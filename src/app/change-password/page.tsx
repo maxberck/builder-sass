@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { changePasswordAction, logoutAction } from "../login/actions";
+import { AuthShell, Field, FormError, submitClass } from "../login/AuthShell";
+
+export const metadata: Metadata = { title: "Changer le mot de passe" };
+
+// Reads searchParams/cookies per request: render on demand instead of prerendering.
+export const instant = false;
+
+const ERRORS: Record<string, string> = {
+  current: "Le mot de passe actuel est incorrect.",
+  length: "Le nouveau mot de passe doit contenir au moins 10 caractères.",
+  match: "Les deux nouveaux mots de passe ne sont pas identiques.",
+  same: "Choisissez un mot de passe différent de l’actuel.",
+};
+
+export default async function ChangePasswordPage({ searchParams }: PageProps<"/change-password">) {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  const { error } = await searchParams;
+
+  return (
+    <AuthShell eyebrow={session.mcp ? "Première connexion" : "Sécurité"} title="Choisissez un nouveau mot de passe">
+      {session.mcp && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Votre compte utilise un mot de passe provisoire. Remplacez-le pour accéder à l’administration, au tableau de bord et à l’éditeur.
+        </p>
+      )}
+      <form action={changePasswordAction} className="mt-8 space-y-5">
+        <FormError message={typeof error === "string" ? ERRORS[error] : undefined} />
+        <Field label="Mot de passe actuel" name="current" type="password" autoComplete="current-password" required />
+        <Field label="Nouveau mot de passe (10 caractères minimum)" name="password" type="password" autoComplete="new-password" minLength={10} required />
+        <Field label="Confirmer le nouveau mot de passe" name="confirm" type="password" autoComplete="new-password" minLength={10} required />
+        <button type="submit" className={submitClass}>Enregistrer</button>
+      </form>
+      <form action={logoutAction} className="mt-4">
+        <button type="submit" className="text-sm underline underline-offset-4 hover:no-underline">Se déconnecter</button>
+      </form>
+    </AuthShell>
+  );
+}

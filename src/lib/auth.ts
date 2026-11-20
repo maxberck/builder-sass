@@ -1,0 +1,98 @@
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+
+export const SESSION_COOKIE = "session";
+const SESSION_TTL_S = 60 * 60 * 24 * 7;
+
+export type Session = { uid: string; role: "ADMIN" | "CLIENT"; mcp: boolean; exp: number };
+
+// Lazy so `next build` (NODE_ENV=production) doesn't need the secret at import time.
+function secret() {
+  const s = process.env.AUTH_SECRET;
+  if (s) return s;
+  if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET is not set");
+  // shortcut: fixed dev-only secret when .env lacks AUTH_SECRET; production refuses to start without one.
+  return "dev-only-insecure-auth-secret";
+}
+
+// ---- Passwords: scrypt with a per-user random salt ----
+
+export function hashPassword(password: string) {
+  const salt = randomBytes(16);
+  return `scrypt$${salt.toString("hex")}$${scryptSync(password, salt, 64).toString("hex")}`;
+}
+
+export function verifyPassword(password: string, stored: string) {
+  const [algo, saltHex, hashHex] = stored.split("$");
+  if (algo !== "scrypt" || !saltHex || !hashHex) return false;
+  const expected = Buffer.from(hashHex, "hex");
+  const actual = scryptSync(password, Buffer.from(saltHex, "hex"), expected.length);
+  return timingSafeEqual(actual, expected);
+}
+
+// ---- Signed session token: base64url(json).base64url(hmac) ----
+// shortcut: stateless sessions can't be revoked one by one before they expire; rotate AUTH_SECRET to log everyone out.
+
+const sign = (data: string) => createHmac("sha256", secret()).update(data).digest("base64url");
+
+export function encodeSession(s: Omit<Session, "exp">, now = Date.now()) {
+  const body = Buffer.from(JSON.stringify({ ...s, exp: Math.floor(now / 1000) + SESSION_TTL_S })).toString("base64url");
+  return `${body}.${sign(body)}`;
+}
+
+export function decodeSession(token: string | undefined, now = Date.now()): Session | null {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const a = Buffer.from(sig);
+  const b = Buffer.from(sign(body));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const s = JSON.parse(Buffer.from(body, "base64url").toString()) as Session;
+    return s.exp * 1000 > now ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---- Cookie helpers (server components / actions / route handlers) ----
+
+export async function setSession(s: Omit<Session, "exp">) {
+  (await cookies()).set(SESSION_COOKIE, encodeSession(s), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_TTL_S,
+  });
+}
+
+export async function clearSession() {
+  (await cookies()).delete(SESSION_COOKIE);
+}
+
+export async function getSession() {
+  await connection(); // expiry check uses Date.now(): request-time only, never prerendered
+  return decodeSession((await cookies()).get(SESSION_COOKIE)?.value);
+}
+
+/** Any logged-in user who has already replaced their initial password. */
+export async function requireUser() {
+  const s = await getSession();
+  if (!s) redirect("/login");
+  if (s.mcp) redirect("/change-password");
+  return s;
+}
+
+export async function requireAdmin() {
+  const s = await requireUser();
+  if (s.role !== "ADMIN") redirect("/dashboard");
+  return s;
+}
+
+/** Only allow same-origin relative paths after login (blocks open redirects like //evil.com). */
+export function safeNext(next: unknown) {
+  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
+}

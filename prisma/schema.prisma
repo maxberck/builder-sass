@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Site {
+  id        String         @id @default(cuid())
+  name      String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  domains   CustomDomain[]
+  pages     Page[]
+}
+
+model CustomDomain {
+  id       String  @id @default(cuid())
+  domain   String  @unique // stored lowercase; middleware matches on cleaned host
+  verified Boolean @default(false)
+  siteId   String
+  site     Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@index([siteId])
+}
+
+model Page {
+  id        String  @id @default(cuid())
+  slug      String
+  title     String
+  puckData  Json    @default("{}")
+  published Boolean @default(false)
+  siteId    String
+  site      Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, slug])
+}
+
+model Lead {
+  id               String   @id @default(cuid())
+  companyName      String
+  category         String?
+  city             String?
+  websiteUrl       String?  @unique
+  email            String?
+  phone            String?
+  hasHttps         Boolean  @default(false)
+  isMobileFriendly Boolean  @default(false)
+  techScore        Int      @default(0)
+  auditNotes       String?
+  status           String   @default("NEW") // NEW | CONTACTED | CONVERTED
+  createdAt        DateTime @default(now())
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  email              String   @unique // stored lowercase
+  passwordHash       String // "scrypt$<salt hex>$<hash hex>"
+  role               String   @default("CLIENT") // ADMIN | CLIENT
+  mustChangePassword Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}

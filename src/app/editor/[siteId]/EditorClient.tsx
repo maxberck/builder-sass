@@ -1,0 +1,64 @@
+"use client";
+
+import { Puck, type Data } from "@measured/puck";
+import "@measured/puck/puck.css";
+import { useState } from "react";
+import { puckConfig, type PuckCategory } from "@/config/puck.config";
+import { savePageAction } from "./actions";
+
+export type EditorPermissions = { canInsert: boolean; canDelete: boolean; canReorder: boolean };
+
+type Props = {
+  siteId: string;
+  slug: string;
+  initialData: Data;
+  permissions: EditorPermissions;
+  allowedCategories: PuckCategory[];
+};
+
+export function EditorClient({ siteId, slug, initialData, permissions, allowedCategories }: Props) {
+  const [status, setStatus] = useState<string | null>(null);
+
+  // Hide every drawer category the role isn't allowed to insert from (incl. uncategorized "other").
+  const config = {
+    ...puckConfig,
+    categories: {
+      ...Object.fromEntries(
+        Object.entries(puckConfig.categories ?? {}).map(([k, c]) => [
+          k,
+          { ...c, visible: allowedCategories.includes(k as PuckCategory) },
+        ]),
+      ),
+      other: { visible: false },
+    },
+  } as typeof puckConfig;
+
+  return (
+    <>
+      <Puck
+        config={config}
+        data={initialData}
+        permissions={{
+          insert: permissions.canInsert,
+          duplicate: permissions.canInsert,
+          delete: permissions.canDelete,
+          drag: permissions.canReorder,
+        }}
+        onPublish={async (data) => {
+          setStatus("Saving…");
+          try {
+            await savePageAction(siteId, slug, data);
+            setStatus("Published");
+          } catch (e) {
+            setStatus(`Save failed: ${(e as Error).message}`);
+          }
+        }}
+      />
+      {status && (
+        <div role="status" className="fixed bottom-4 right-4 z-50 rounded-lg bg-foreground px-4 py-2 text-sm text-background">
+          {status}
+        </div>
+      )}
+    </>
+  );
+}
