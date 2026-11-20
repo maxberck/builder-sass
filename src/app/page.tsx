@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrivingFooter, Raster, Reveal, RevealItem, ScrollRail, StickyHeader } from "@/components/landing/motion";
+import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------------------------------------
  * LANDING_CONTENT: every piece of temporary business info lives here.
@@ -173,10 +176,44 @@ const LANDING_CONTENT: LandingContent = {
 /* ---------------------------------------------------------------------------------------------- */
 
 const C = LANDING_CONTENT;
+// Scroll-rail marks: heading ids below, labels from the copy above.
+const RAIL = [
+  { id: "hero-title", label: C.brand.name },
+  { id: "produit-title", label: C.pillars.heading },
+  { id: "methode-title", label: C.steps.heading },
+  { id: "offres-title", label: C.offers.heading },
+  { id: "faq-title", label: C.faq.heading },
+  { id: "contact-title", label: `${C.contact.heading} ${C.contact.tail}` },
+];
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
-const chip = `inline-flex items-center gap-1.5 min-h-7 border border-current px-2 py-0.5 font-mono text-xs lowercase hover:bg-foreground hover:text-background ${focus}`;
-const btnDark = `inline-flex h-12 items-center justify-center bg-foreground px-6 font-medium text-background hover:bg-foreground/85 ${focus}`;
-const btnLine = `inline-flex h-12 items-center justify-center border border-foreground px-6 font-medium hover:bg-foreground hover:text-background ${focus}`;
+// `wipe` (globals.css): left-to-right inverted fill on hover/focus, 2px press inset. Wrap the label in <Fill>.
+// `--wipe` sets the fill colour, `--wipe-ink` the text on it (defaults: foreground / background).
+const chip = `wipe inline-flex items-center gap-1.5 min-h-7 border border-current px-2 py-0.5 font-mono text-xs lowercase ${focus}`;
+const chipOnDark = "[--wipe:var(--background)] [--wipe-ink:var(--foreground)]";
+const chipInverse = cn(chip, "bg-foreground text-background", chipOnDark);
+const btnDark = `wipe inline-flex h-12 items-center justify-center border border-foreground bg-foreground px-6 font-medium text-background [--wipe:var(--background)] [--wipe-ink:var(--foreground)] ${focus}`;
+const btnLine = `wipe inline-flex h-12 items-center justify-center border border-foreground px-6 font-medium ${focus}`;
+const link = `draw inline-block w-fit py-1 ${focus}`;
+
+/** Label of a `wipe` control, plus its inverted twin that the fill reveals. */
+function Fill({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {children}
+      <span aria-hidden className="wipe-fill">{children}</span>
+    </>
+  );
+}
+
+/** Dot-matrix display text (globals.css `.pixel`): real text masked to dots, plus a lens copy for screen readers to skip. */
+function Pixel({ children }: { children: string }) {
+  return (
+    <span data-spot className="pixel">
+      <span className="pixel-base">{children}</span>
+      <span aria-hidden className="pixel-lens">{children}</span>
+    </span>
+  );
+}
 
 function SectionTitle({ id, heading, tail, invert }: { id: string; heading: string; tail: string; invert?: boolean }) {
   return (
@@ -198,9 +235,9 @@ function Diagram({ rows }: { rows: DiagramRow[] }) {
       </div>
       <ul className="divide-y divide-foreground/15">
         {rows.map((r) => (
-          <li key={r.text} className={`whitespace-pre px-3 py-2 ${r.strong ? "bg-foreground text-background" : ""}`}>
+          <RevealItem key={r.text} kind="wipe" className={`whitespace-pre px-3 py-2 ${r.strong ? "bg-foreground text-background" : ""}`}>
             {r.text}
-          </li>
+          </RevealItem>
         ))}
       </ul>
     </div>
@@ -209,13 +246,16 @@ function Diagram({ rows }: { rows: DiagramRow[] }) {
 
 export default function Home() {
   return (
-    <div className="bg-background text-foreground">
+    <div className="landing text-foreground">
+      <Raster />
+      <ScrollRail marks={RAIL} />
       <a href="#contenu" className={`sr-only bg-foreground px-4 py-3 text-background focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 ${focus}`}>
         Aller au contenu
       </a>
 
       {/* Header */}
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
+      <StickyHeader>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <Link href="/" className={`flex items-center gap-2.5 ${focus}`} aria-label={`${C.brand.name}, accueil`}>
           <span aria-hidden className="grid size-8 place-items-center bg-foreground">
             <span className="h-3 w-5 border-2 border-t-0 border-background" />
@@ -227,17 +267,20 @@ export default function Home() {
             {C.nav.map((n) => (
               <li key={n.href}>
                 <a href={n.href} className={chip}>
-                  <span aria-hidden>/</span>
-                  {n.label}
+                  <Fill>
+                    <span aria-hidden>/</span>
+                    {n.label}
+                  </Fill>
                 </a>
               </li>
             ))}
           </ul>
-          <Link href={C.login.href} className={`${chip} bg-foreground text-background hover:bg-background hover:text-foreground`}>
-            {C.login.label}
+          <Link href={C.login.href} className={chipInverse}>
+            <Fill>{C.login.label}</Fill>
           </Link>
         </nav>
-      </header>
+      </div>
+      </StickyHeader>
 
       <main id="contenu">
         {/* Hero */}
@@ -250,75 +293,81 @@ export default function Home() {
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{C.hero.body}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href={C.hero.primary.href} className={btnDark}>{C.hero.primary.label}</Link>
-              <Link href={C.hero.secondary.href} className={btnLine}>{C.hero.secondary.label}</Link>
+              <Link href={C.hero.primary.href} className={btnDark}><Fill>{C.hero.primary.label}</Fill></Link>
+              <Link href={C.hero.secondary.href} className={btnLine}><Fill>{C.hero.secondary.label}</Fill></Link>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">{C.hero.note}</p>
           </div>
 
-          <figure className="font-mono text-xs sm:text-sm">
-            <ol className="space-y-0">
-              <li className="border border-foreground px-3 py-3">
-                <span className="text-muted-foreground">GET </span>https://{C.routing.request}
-              </li>
-              <li aria-hidden className="ml-6 h-8 border-l border-dashed border-foreground" />
-              <li className="bg-foreground px-3 py-3 text-background">proxy · {C.routing.proxy}</li>
-              <li aria-hidden className="ml-6 h-8 border-l border-dashed border-foreground" />
-              <li className="border border-foreground px-3 py-3 break-all">{C.routing.target}</li>
-            </ol>
+          <figure data-loupe-zone className="font-mono text-xs sm:text-sm">
+            {/* Request path draws step by step: box, line, box, line, box. */}
+            <Reveal stagger={0.16}>
+              <ol className="space-y-0">
+                <RevealItem kind="wipe" className="border border-foreground px-3 py-3">
+                  <span className="text-muted-foreground">GET </span>https://{C.routing.request}
+                </RevealItem>
+                <RevealItem kind="draw" aria-hidden className="ml-6 h-8 border-l border-dashed border-foreground" />
+                <RevealItem kind="wipe" className="bg-foreground px-3 py-3 text-background">proxy · {C.routing.proxy}</RevealItem>
+                <RevealItem kind="draw" aria-hidden className="ml-6 h-8 border-l border-dashed border-foreground" />
+                <RevealItem kind="wipe" className="border border-foreground px-3 py-3 break-all">{C.routing.target}</RevealItem>
+              </ol>
+            </Reveal>
             <figcaption className="mt-4 font-sans text-sm text-muted-foreground">{C.routing.caption}</figcaption>
           </figure>
         </section>
 
-        {/* Outlined slogan: decorative restatement, hidden from assistive tech */}
-        <p
-          aria-hidden
-          className="mx-auto max-w-6xl overflow-hidden px-4 pb-8 text-[13vw] leading-none font-bold tracking-tighter text-transparent [-webkit-text-stroke:1.5px_var(--foreground)] sm:px-6 lg:text-[150px]"
-        >
-          {C.slogan}
+        {/* Dot-matrix slogan: real, selectable text */}
+        <p className="mx-auto max-w-6xl px-4 pb-8 text-[13vw] leading-none font-bold tracking-tighter sm:px-6 lg:text-[150px]">
+          <Pixel>{C.slogan}</Pixel>
         </p>
 
         {/* Pillars */}
-        <section id="produit" aria-labelledby="produit-title" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-24 sm:px-6 md:py-32">
+        <section id="produit" aria-labelledby="produit-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-6 md:py-32">
           <SectionTitle id="produit-title" heading={C.pillars.heading} tail={C.pillars.tail} />
           <div className="mt-16 space-y-20 md:space-y-28">
             {C.pillars.items.map((p, i) => (
-              <article key={p.kicker} className="grid gap-8 md:grid-cols-2 md:items-center md:gap-16">
+              <Reveal key={p.kicker} stagger={0.08}>
+              <article data-spot className="spot grid gap-8 md:grid-cols-2 md:items-center md:gap-16">
                 <div className={i % 2 ? "md:order-2" : ""}>
                   <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{p.kicker}</p>
                   <h3 className="mt-3 text-2xl leading-tight font-bold tracking-tight sm:text-[28px]">{p.title}</h3>
                   <p className="mt-4 leading-relaxed text-muted-foreground">{p.body}</p>
                   <Link href={p.cta.href} className={`${chip} mt-5`}>
-                    <span aria-hidden>/</span>
-                    {p.cta.label}
+                    <Fill>
+                      <span aria-hidden>/</span>
+                      {p.cta.label}
+                    </Fill>
                   </Link>
                 </div>
                 <Diagram rows={p.diagram} />
               </article>
+              </Reveal>
             ))}
           </div>
         </section>
 
         {/* Steps */}
-        <section id="methode" aria-labelledby="methode-title" className="scroll-mt-6 border-y border-foreground">
+        <section id="methode" aria-labelledby="methode-title" className="scroll-mt-24 border-y border-foreground">
           <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
             <SectionTitle id="methode-title" heading={C.steps.heading} tail={C.steps.tail} />
+            <Reveal stagger={0.1}>
             <ol className="mt-12 grid border-foreground md:grid-cols-3 md:border-l">
               {C.steps.items.map((s, i) => (
-                <li key={s.title} className="border-t border-foreground py-6 md:border-t-0 md:border-r md:px-6 md:py-2">
+                <RevealItem key={s.title} data-spot className="spot border-t border-foreground py-6 md:border-t-0 md:border-r md:px-6 md:py-2">
                   <span className="font-mono text-sm">0{i + 1}</span>
                   <h3 className="mt-3 text-xl font-bold">{s.title}</h3>
                   <p className="mt-2 leading-relaxed text-muted-foreground">{s.body}</p>
-                </li>
+                </RevealItem>
               ))}
             </ol>
+            </Reveal>
           </div>
         </section>
 
         {/* Offers */}
-        <section id="offres" aria-labelledby="offres-title" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-24 sm:px-6 md:py-32">
+        <section id="offres" aria-labelledby="offres-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-6 md:py-32">
           <SectionTitle id="offres-title" heading={C.offers.heading} tail={C.offers.tail} />
-          <div className="relative mt-12 overflow-x-auto">
+          <Reveal data-spot className="spot mt-12 overflow-x-auto">
             <table className="w-full min-w-[340px] border-collapse text-left text-sm">
               <caption className="sr-only">Comparaison des offres</caption>
               <thead>
@@ -352,52 +401,54 @@ export default function Home() {
                   {C.offers.plans.map((p) => (
                     <td key={p.name} className="px-2 pt-6 sm:px-4">
                       <Link href={p.cta.href} className={`${p.highlighted ? btnDark : btnLine} w-full !px-2`}>
-                        {p.cta.label}
-                        <span className="sr-only"> avec l’offre {p.name}</span>
+                        <Fill>
+                          {p.cta.label}
+                          <span className="sr-only"> avec l’offre {p.name}</span>
+                        </Fill>
                       </Link>
                     </td>
                   ))}
                 </tr>
               </tbody>
             </table>
-          </div>
+          </Reveal>
           <p className="mt-6 text-sm text-muted-foreground">{C.offers.footnote}</p>
         </section>
 
         {/* FAQ */}
-        <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-6xl scroll-mt-6 px-4 pb-24 sm:px-6 md:pb-32">
+        <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 sm:px-6 md:pb-32">
           <SectionTitle id="faq-title" heading={C.faq.heading} tail={C.faq.tail} />
-          <div className="mt-10 border-t border-foreground">
+          <Reveal className="mt-10 border-t border-foreground">
             {C.faq.items.map((f) => (
-              <details key={f.q} className="group border-b border-foreground">
+              <details key={f.q} data-spot className="spot group border-b border-foreground">
                 <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-bold [&::-webkit-details-marker]:hidden ${focus}`}>
-                  {f.q}
-                  <span aria-hidden className="font-mono text-xl font-normal group-open:rotate-45 motion-safe:transition-transform">+</span>
+                  <span>{f.q}</span>
+                  <span aria-hidden className="font-mono text-xl font-normal group-open:rotate-45 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-crisp">+</span>
                 </summary>
                 <p className="max-w-3xl pb-6 leading-relaxed text-muted-foreground">{f.a}</p>
               </details>
             ))}
-          </div>
+          </Reveal>
         </section>
       </main>
 
       {/* Contact + footer */}
-      <footer aria-labelledby="contact-title" className="bg-foreground text-background">
+      <ArrivingFooter aria-labelledby="contact-title" className="bg-foreground text-background">
         <div className="mx-auto max-w-6xl px-4 pt-20 pb-10 sm:px-6">
           <SectionTitle id="contact-title" heading={C.contact.heading} tail={C.contact.tail} invert />
           <p className="mt-4 max-w-xl text-lg text-background/75">{C.contact.body}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href={C.contact.primary.href} className={`inline-flex h-12 items-center justify-center bg-background px-6 font-medium text-foreground hover:bg-background/85 ${focus}`}>
-              {C.contact.primary.label}
+            <Link href={C.contact.primary.href} className={`wipe inline-flex h-12 items-center justify-center border border-background bg-background px-6 font-medium text-foreground ${focus}`}>
+              <Fill>{C.contact.primary.label}</Fill>
             </Link>
-            <Link href={C.contact.secondary.href} className={`inline-flex h-12 items-center justify-center border border-background px-6 font-medium hover:bg-background hover:text-foreground ${focus}`}>
-              {C.contact.secondary.label}
+            <Link href={C.contact.secondary.href} className={`wipe inline-flex h-12 items-center justify-center border border-background px-6 font-medium ${chipOnDark} ${focus}`}>
+              <Fill>{C.contact.secondary.label}</Fill>
             </Link>
           </div>
 
           <address className="mt-16 grid gap-2 font-mono text-sm not-italic sm:grid-cols-3">
-            <a href={`mailto:${C.contact.email}`} className={`inline-block py-1 underline-offset-4 hover:underline ${focus}`}>{C.contact.email}</a>
-            <a href={`tel:${C.contact.phone.replace(/\s/g, "")}`} className={`inline-block py-1 underline-offset-4 hover:underline ${focus}`}>{C.contact.phone}</a>
+            <a href={`mailto:${C.contact.email}`} className={link}>{C.contact.email}</a>
+            <a href={`tel:${C.contact.phone.replace(/\s/g, "")}`} className={link}>{C.contact.phone}</a>
             <span className="text-background/75">{C.contact.address}</span>
           </address>
 
@@ -405,18 +456,18 @@ export default function Home() {
             <ul className="flex gap-2">
               {C.legal.links.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href} className={chip}>{l.label}</a>
+                  <a href={l.href} className={cn(chip, chipOnDark)}><Fill>{l.label}</Fill></a>
                 </li>
               ))}
             </ul>
             <p>© {C.legal.year} {C.legal.company} · {C.legal.vat}</p>
           </div>
 
-          <p aria-hidden className="mt-12 text-[22vw] leading-[0.8] font-bold tracking-tighter text-background/15 uppercase lg:text-[260px]">
-            {C.brand.name}
+          <p aria-hidden className="arrive mt-12 text-[22vw] leading-[0.8] font-bold tracking-tighter uppercase lg:text-[260px]">
+            <Pixel>{C.brand.name}</Pixel>
           </p>
         </div>
-      </footer>
+      </ArrivingFooter>
     </div>
   );
 }
