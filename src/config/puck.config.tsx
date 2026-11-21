@@ -7,8 +7,12 @@ import { GalleryConfig, type GalleryProps } from "@/components/puck-blocks/Galle
 import { ProductGridConfig, type ProductGridProps } from "@/components/puck-blocks/ProductGrid";
 import { ContactFormConfig, type ContactFormProps } from "@/components/puck-blocks/ContactForm";
 import { FooterConfig, type FooterProps } from "@/components/puck-blocks/Footer";
+import { MenuConfig, type MenuProps } from "@/components/puck-blocks/Menu";
+import { StoryConfig, type StoryProps } from "@/components/puck-blocks/Story";
+import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
+import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 
-type Components = {
+export type Components = {
   Navbar: NavbarProps;
   Hero: HeroProps;
   ShowcaseHero: ShowcaseHeroProps;
@@ -17,20 +21,39 @@ type Components = {
   ProductGrid: ProductGridProps;
   ContactForm: ContactFormProps;
   Footer: FooterProps;
+  Menu: MenuProps;
+  Story: StoryProps;
+  HoursAndAddress: HoursAndAddressProps;
 };
 
+// Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts).
+export type RootProps = { title?: string; description?: string; theme?: string };
+
 // No "use client": this config is also used by <Render> in server components.
-export const puckConfig: Config<Components> = {
+export const puckConfig: Config<Components, RootProps> = {
   categories: {
     Navigation: { components: ["Navbar"] },
     Hero: { components: ["Hero", "ShowcaseHero"] },
-    Features: { components: ["Features"] },
+    Features: { components: ["Features", "Story"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
+    Restaurant: { components: ["Menu", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
     admin: { title: "Admin only", components: [] },
+  },
+  root: {
+    fields: {
+      title: { type: "text", label: "Page title (SEO)" },
+      description: { type: "textarea", label: "Meta description" },
+      theme: themeField,
+    },
+    render: ({ children, theme }) => (
+      <div className="site-theme min-h-screen bg-background text-foreground" style={themeStyle(theme)}>
+        {children}
+      </div>
+    ),
   },
   components: {
     Navbar: NavbarConfig,
@@ -41,12 +64,15 @@ export const puckConfig: Config<Components> = {
     ProductGrid: ProductGridConfig,
     ContactForm: ContactFormConfig,
     Footer: FooterConfig,
+    Menu: MenuConfig,
+    Story: StoryConfig,
+    HoursAndAddress: HoursAndAddressConfig,
   },
 };
 
 export type PuckCategory = keyof NonNullable<typeof puckConfig.categories>;
 
 // Categories a client (non-admin) may insert from. Navbar/Footer are pre-placed, not insertable.
-export const CLIENT_CATEGORIES: PuckCategory[] = ["Hero", "Features", "Gallery", "Pricing", "Contact"];
+export const CLIENT_CATEGORIES: PuckCategory[] = ["Hero", "Features", "Gallery", "Pricing", "Restaurant", "Contact"];
 
-export type PuckData = Data<Components>;
+export type PuckData = Data<Components, RootProps>;

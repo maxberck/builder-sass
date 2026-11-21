@@ -4,23 +4,26 @@ import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { CLIENT_CATEGORIES, puckConfig, type PuckCategory } from "@/config/puck.config";
 import { EditorClient, type EditorPermissions } from "./EditorClient";
+import { editorSlug, newPageRoot } from "./slug";
 
 // Per-request, per-user data: render on demand instead of prerendering.
 export const instant = false;
 
-export default async function EditorPage({ params }: PageProps<"/editor/[siteId]">) {
+export default async function EditorPage({ params, searchParams }: PageProps<"/editor/[siteId]">) {
   const { siteId } = await params;
+  const slug = editorSlug((await searchParams).slug);
   const isAdmin = (await requireSiteAccess(siteId)).session.role === "ADMIN";
 
   const site = await prisma.site.findUnique({
     where: { id: siteId },
-    include: { pages: { where: { slug: "/" } } },
+    include: { pages: { where: { slug: { in: [slug, "/"] } } } },
   });
   if (!site) notFound();
 
-  const stored = site.pages[0]?.puckData as Partial<Data> | undefined;
+  const pageData = (s: string) => site.pages.find((p) => p.slug === s)?.puckData as Partial<Data> | undefined;
+  const stored = pageData(slug);
   const initialData: Data = {
-    root: stored?.root ?? { props: { title: "Home" } },
+    root: stored?.root ?? { props: newPageRoot(slug, pageData("/")?.root?.props) },
     // Clients can't insert Navbar/Footer, so a blank page starts with them pre-placed.
     content: stored?.content?.length
       ? stored.content
@@ -38,8 +41,9 @@ export default async function EditorPage({ params }: PageProps<"/editor/[siteId]
 
   return (
     <EditorClient
+      key={slug}
       siteId={site.id}
-      slug="/"
+      slug={slug}
       initialData={initialData}
       permissions={permissions}
       allowedCategories={allowedCategories}

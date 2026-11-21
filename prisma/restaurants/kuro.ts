@@ -1,0 +1,170 @@
+import { img, NAV_LINKS, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
+
+const ADDRESS = "Rue de la Victoire 112\n1060 Saint-Gilles, Bruxelles";
+const HOURS = [
+  { days: "Mardi – Jeudi", time: "18:00 – 00:00" },
+  { days: "Vendredi – Samedi", time: "18:00 – 01:00" },
+  { days: "Dimanche – Lundi", time: "Fermé" },
+];
+
+export const kuro: RestaurantSeed = {
+  id: "demo-resto-kuro",
+  name: "Kuro Izakaya",
+  domain: "kuro-izakaya.localhost",
+  theme: "izakaya",
+  pages: sitePages(
+    "kuro",
+    { brand: "黒 Kuro Izakaya", links: NAV_LINKS },
+    { text: "© 2026 Kuro Izakaya · Rue de la Victoire 112, Saint-Gilles · Ouvert le soir, tard", email: "kanpai@kuro-izakaya.example" },
+    [
+      {
+        slug: "/",
+        title: "Kuro Izakaya — bar à saké & yakitori, Saint-Gilles",
+        description: "Izakaya à Saint-Gilles : yakitori au binchōtan, petites assiettes à partager, 40 sakés et whiskies japonais. Ouvert jusqu'à 1 h.",
+        sections: [
+          ["ShowcaseHero", {
+            layout: "overlay",
+            badge: "Saint-Gilles · Ouvert jusqu'à 1 h",
+            heading: "Braises, saké, et la nuit devant soi.",
+            subheading: "Un izakaya comme à Tokyo : on s'assoit au comptoir, on commande petit, on recommande souvent.",
+            primaryLabel: "Réserver le comptoir",
+            primaryHref: "/contact",
+            secondaryLabel: "La carte",
+            secondaryHref: "/carte",
+            images: [{ url: img(P.lanternAlley, 2000), alt: "Ruelle japonaise éclairée de lanternes rouges la nuit" }],
+            tone: "default",
+          }],
+          ["Menu", {
+            eyebrow: "Osusume",
+            heading: "Ce que le chef recommande ce soir",
+            intro: "",
+            layout: "cards",
+            items: [
+              { section: "", name: "Nigiri du comptoir", description: "Cinq pièces selon l'arrivage, riz vinaigré au akazu.", price: "18 €", allergens: "poisson, soja", pairing: "Junmai Ginjō, Dassai 45", image: img(P.nigiriBlack, 900) },
+              { section: "", name: "Gyoza au porc noir", description: "Saisis à la poêle, sauce ponzu au yuzu.", price: "9 €", allergens: "gluten, soja", pairing: "Bière Hitachino Nest", image: img(P.gyoza, 900) },
+              { section: "", name: "Tonkotsu ramen (après 22 h)", description: "Bouillon de porc 18 h, chashu, œuf mariné.", price: "16 €", allergens: "gluten, œuf, soja", pairing: "", image: img(P.ramenEgg, 900) },
+            ],
+            footnote: "",
+            tone: "default",
+          }],
+          ["HoursAndAddress", {
+            heading: "Le soir seulement",
+            note: "Le comptoir (12 places) se réserve. Les tables hautes restent libres pour ceux qui passent.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: osm("Rue de la Victoire 112, 1060 Saint-Gilles"),
+            phone: "+32 2 537 92 04",
+            email: "kanpai@kuro-izakaya.example",
+            tone: "muted",
+          }],
+        ],
+      },
+      {
+        slug: "/carte",
+        title: "La carte — Kuro Izakaya",
+        description: "Yakitori au charbon binchōtan, petites assiettes, ramen de fin de soirée et carte de sakés.",
+        sections: [
+          ["Hero", {
+            title: "お品書き · La carte",
+            subtitle: "Tout se partage. Comptez trois à quatre assiettes par personne.",
+            ctaLabel: "",
+            ctaHref: "",
+            imageUrl: "",
+          }],
+          ["Menu", {
+            eyebrow: "",
+            heading: "",
+            intro: "",
+            layout: "cards",
+            items: [
+              { section: "Yakitori · binchōtan", name: "Negima", description: "Cuisse de poulet et poireau, tare maison.", price: "6 €", allergens: "soja, gluten", pairing: "" },
+              { section: "Yakitori · binchōtan", name: "Tsukune", description: "Boulette de poulet, jaune d'œuf à tremper.", price: "7 €", allergens: "œuf, soja", pairing: "" },
+              { section: "Yakitori · binchōtan", name: "Shiitake, beurre de miso", description: "", price: "5 €", allergens: "lait, soja", pairing: "" },
+              { section: "Petites assiettes", name: "Karaage", description: "Poulet frit mariné au gingembre, mayonnaise kewpie.", price: "9 €", allergens: "gluten, œuf, soja", pairing: "", image: img(P.japanesePlates, 900) },
+              { section: "Petites assiettes", name: "Bao au porc braisé", description: "Poitrine laquée, concombre pickle, cacahuètes.", price: "8 €", allergens: "gluten, arachide, soja", pairing: "", image: img(P.baoSteamer, 900) },
+              { section: "Petites assiettes", name: "Assortiment de sashimi", description: "Thon, saumon, sériole — selon l'arrivage.", price: "21 €", allergens: "poisson", pairing: "", image: img(P.sushiPlatter, 900) },
+              { section: "Pour finir", name: "Tonkotsu ramen", description: "Servi à partir de 22 h.", price: "16 €", allergens: "gluten, œuf, soja", pairing: "", image: img(P.ramenChopsticks, 900) },
+              { section: "Pour finir", name: "Wagashi du moment", description: "Pâtisserie japonaise au haricot rouge, thé vert.", price: "7 €", allergens: "", pairing: "", image: img(P.wagashi, 900) },
+            ],
+            footnote: "",
+            tone: "default",
+          }],
+          ["Menu", {
+            eyebrow: "Nomimono",
+            heading: "Saké, shōchū, whisky",
+            intro: "Quarante références, au verre (9 cl) ou en tokkuri. Demandez à Aiko, elle a goûté chacune.",
+            layout: "list",
+            items: [
+              { section: "Saké", name: "Dassai 45, Junmai Daiginjō", description: "Yamaguchi. Poire, melon, finale nette.", price: "11 € / 75 €", allergens: "", pairing: "" },
+              { section: "Saké", name: "Kubota Senju, Ginjō", description: "Niigata. Sec, minéral, à servir chaud ou froid.", price: "9 € / 58 €", allergens: "", pairing: "" },
+              { section: "Shōchū", name: "Iichiko Silhouette", description: "Orge, Ōita. Sur glace ou à l'eau chaude.", price: "8 €", allergens: "", pairing: "" },
+              { section: "Whisky", name: "Highball Suntory Toki", description: "Le classique des izakaya, très pétillant.", price: "10 €", allergens: "", pairing: "" },
+            ],
+            footnote: "L'abus d'alcool est dangereux pour la santé. À consommer avec modération.",
+            tone: "muted",
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Notre maison — Kuro Izakaya",
+        description: "Kuro, « noir » en japonais : l'histoire d'Aiko et Kenji, de Shinjuku à Saint-Gilles.",
+        sections: [
+          ["Story", {
+            eyebrow: "黒 · Kuro",
+            heading: "Noir comme le charbon binchōtan.",
+            body: "Kenji a appris le yakitori à Shinjuku, dans une ruelle de l'Omoide Yokochō où l'on mange debout. Aiko vient d'une famille de brasseurs de saké de Niigata.\n\nEn 2019, ils transforment un ancien atelier de Saint-Gilles en izakaya : un comptoir en cèdre, un grill à charbon blanc, et des lanternes ramenées de Tokyo.",
+            signature: "Aiko & Kenji Mori",
+            imageUrl: img(P.darkLampRoom, 1200),
+            imageAlt: "Salle sombre éclairée par des suspensions",
+            imageSide: "left",
+            tone: "default",
+          }],
+          ["Gallery", {
+            heading: "Le soir, au comptoir",
+            intro: "",
+            layout: "featured",
+            images: [
+              { url: img(P.darkBar, 1600), caption: "Le comptoir, douze places face au grill" },
+              { url: img(P.nigiriChopsticks, 900), caption: "Le nigiri du soir" },
+              { url: img(P.whiskyPour, 900), caption: "Highball et whiskies japonais" },
+              { url: img(P.ramenBowl, 900), caption: "Ramen de fin de soirée" },
+              { url: img(P.sushiPlatter, 900), caption: "Sashimi selon l'arrivage" },
+            ],
+            tone: "default",
+          }],
+        ],
+      },
+      {
+        slug: "/contact",
+        title: "Réserver — Kuro Izakaya",
+        description: "Réservez le comptoir de Kuro Izakaya, rue de la Victoire à Saint-Gilles.",
+        sections: [
+          ["ContactForm", {
+            anchorId: "reservation",
+            heading: "Réserver le comptoir",
+            intro: "Le comptoir se réserve pour 2 à 4 personnes. Pour les groupes jusqu'à 10, demandez l'omakase partagé (55 € par personne).",
+            highlights: [
+              { title: "Comptoir", description: "12 places face au grill, sur réservation." },
+              { title: "Tables hautes", description: "Sans réservation, premier arrivé." },
+              { title: "Omakase", description: "Groupes de 6 à 10, 55 € par personne." },
+            ],
+            showPhone: false,
+            submitLabel: "Envoyer la demande",
+            tone: "muted",
+          }],
+          ["HoursAndAddress", {
+            heading: "Rue de la Victoire",
+            note: "Prémétro Horta (lignes 3, 4, 51) à 4 minutes à pied.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: osm("Rue de la Victoire 112, 1060 Saint-Gilles"),
+            phone: "+32 2 537 92 04",
+            email: "kanpai@kuro-izakaya.example",
+            tone: "default",
+          }],
+        ],
+      },
+    ],
+  ),
+};

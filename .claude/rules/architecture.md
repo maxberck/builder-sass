@@ -22,6 +22,16 @@
 6. The proxy matcher skips paths containing a dot, so `/%5Fsites/<domain>/...` (always dotted) never passes through the proxy. The site page therefore renders only when the cleaned `host` header equals the `[domain]` param; direct access on the app domain (where the admin cookie lives) returns 404.
 - Host helpers live in `src/lib/hosts.ts`: `cleanHost()` (lowercase, strip port) and `isReservedDomain()`.
 
+## Restaurant Demo Sites (`npm run seed:restaurants`)
+- `prisma/seed-restaurants.ts` upserts 5 admin-owned demo sites from `prisma/restaurants/*.ts` (fixed ids `demo-resto-*`, domains `<slug>.localhost`, 4 published pages each: `/`, `/carte`, `/histoire`, `/contact`, one theme preset each). Run `prisma/seed.ts` first (needs the admin user). Re-running overwrites those pages (editor changes to them are lost).
+- `*.localhost` resolves to 127.0.0.1 in Chrome/Playwright with no hosts file: open `http://kuro-izakaya.localhost:3000/`.
+- Published pages are cached (`cacheLife("max")`) until the editor publishes them: restart `next dev` after re-seeding.
+- `prisma/restaurants/restaurants.test.ts` checks the structure; `CHECK_IMAGES=1` also HEAD-checks every Unsplash URL.
+- Site pages set `title: { absolute }` so client sites never inherit the SaaS `%s · Socle` title template.
+
+## Editor Pages
+- `/editor/[siteId]?slug=/carte` edits any page; `editorSlug()` (`src/app/editor/[siteId]/slug.ts`) accepts only `/` or lowercase `/seg/seg` (else `/`), and `savePageAction` rejects any slug it would not produce. `/dashboard` links every page of multi-page sites.
+
 ## Custom Domain Claims
 - `addDomainAction` refuses the app domain and every subdomain of it (`isReservedDomain(domain, NEXT_PUBLIC_APP_DOMAIN)`), and maps the unique-constraint violation (`P2002`, including concurrent claims) to "already connected".
 - `CustomDomain.verified` is not enforced yet: DNS-TXT ownership verification is deferred, so first-come claims of third-party domains are still possible.

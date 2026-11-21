@@ -1,0 +1,182 @@
+import { img, NAV_LINKS, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
+
+const ADDRESS = "63 rue du Faubourg-Saint-Denis\n75010 Paris";
+const HOURS = [
+  { days: "Boulangerie · Mardi – Dimanche", time: "07:30 – 14:00" },
+  { days: "Bistrot · Mercredi – Samedi", time: "19:00 – 22:30" },
+  { days: "Lundi", time: "Fermé" },
+];
+
+export const braise: RestaurantSeed = {
+  id: "demo-resto-braise",
+  name: "Braise & Levain",
+  domain: "braise-et-levain.localhost",
+  theme: "fournil",
+  pages: sitePages(
+    "braise",
+    { brand: "Braise & Levain", links: [...NAV_LINKS.slice(0, 3), { label: "Contact", href: "/contact" }] },
+    { text: "© 2026 Braise & Levain · Fournil le jour, bistrot le soir · 63 rue du Faubourg-Saint-Denis, Paris 10e", email: "bonjour@braise-et-levain.example" },
+    [
+      {
+        slug: "/",
+        title: "Braise & Levain — fournil & bistrot au feu de bois, Paris 10e",
+        description: "Boulangerie au levain le matin, bistrot au feu de bois le soir, rue du Faubourg-Saint-Denis.",
+        sections: [
+          ["Story", {
+            eyebrow: "Fournil le jour · Bistrot le soir",
+            heading: "Un seul four à bois, deux vies.",
+            body: "Le four s'allume à 3 heures du matin pour le pain. À midi, il reste assez de chaleur pour les cocottes. Le soir, on rajoute du chêne et les viandes passent sur la braise.\n\nTout ce qui sort de notre cuisine a vu la flamme : pain de campagne, légumes rôtis, côte de bœuf, même la crème brûlée.",
+            signature: "",
+            imageUrl: img(P.fireChef, 1200),
+            imageAlt: "Cuisinier devant les flammes d'un fourneau",
+            imageSide: "right",
+            tone: "default",
+          }],
+          ["Gallery", {
+            heading: "Sorti du four ce matin",
+            intro: "Farines bio de la ferme de Bellevue (Seine-et-Marne), levain naturel, 36 heures de fermentation.",
+            layout: "grid",
+            images: [
+              { url: img(P.sourdoughBoule, 900), caption: "Campagne au levain · 6,80 € le kilo" },
+              { url: img(P.ryeLoaves, 900), caption: "Seigle et graines · 5,20 €" },
+              { url: img(P.croissant, 900), caption: "Croissant au beurre AOP · 1,60 €" },
+              { url: img(P.baguettes, 900), caption: "Baguette de tradition · 1,40 €" },
+              { url: img(P.slicedLoaf, 900), caption: "Pain de mie au levain · 6,50 €" },
+              { url: img(P.breadAssortment, 900), caption: "Les viennoiseries du dimanche" },
+            ],
+            tone: "muted",
+          }],
+          ["ProductGrid", {
+            heading: "Le soir, à la braise",
+            intro: "Une ardoise courte qui change chaque semaine. Viandes de la boucherie Desnoyer, légumes de Joël Thiébault.",
+            ctaLabel: "Réserver le bistrot",
+            ctaHref: "/contact",
+            items: [
+              { name: "Côte de bœuf maturée, pour deux", description: "Persillade, pommes grenaille rôties au four.", price: "78 €", imageUrl: img(P.steakCastIron, 900) },
+              { name: "Côte de cochon fermier", description: "Pommes et oignons confits à la braise.", price: "26 €", imageUrl: img(P.porkChop, 900) },
+              { name: "Tartine du fournil", description: "Pain grillé, œuf parfait, avocat, radis.", price: "13 €", imageUrl: img(P.eggToast, 900) },
+            ],
+            tone: "default",
+          }],
+          ["HoursAndAddress", {
+            heading: "Faubourg-Saint-Denis",
+            note: "Boulangerie sans réservation. Bistrot sur réservation, 28 couverts.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: osm("63 rue du Faubourg-Saint-Denis, 75010 Paris"),
+            phone: "+33 1 42 46 18 90",
+            email: "bonjour@braise-et-levain.example",
+            tone: "primary",
+          }],
+        ],
+      },
+      {
+        slug: "/carte",
+        title: "La carte — Braise & Levain",
+        description: "Pains au levain, viennoiseries et carte du bistrot au feu de bois : prix et allergènes.",
+        sections: [
+          ["ShowcaseHero", {
+            layout: "overlay",
+            badge: "La carte",
+            heading: "Du pain le matin, de la braise le soir.",
+            subheading: "",
+            primaryLabel: "",
+            primaryHref: "",
+            secondaryLabel: "",
+            secondaryHref: "",
+            images: [{ url: img(P.bakeryDisplay, 2000), alt: "Vitrine de boulangerie avec pains et baguettes" }],
+            tone: "default",
+          }],
+          ["Menu", {
+            eyebrow: "",
+            heading: "Fournil & bistrot",
+            intro: "À gauche, ce qu'on emporte le matin. À droite, ce qu'on partage le soir.",
+            layout: "columns",
+            items: [
+              { section: "Le fournil · 7 h 30 – 14 h", name: "Campagne au levain", description: "Blé T80, seigle, 36 h de fermentation. Au kilo.", price: "6,80 €", allergens: "gluten", pairing: "" },
+              { section: "Le fournil · 7 h 30 – 14 h", name: "Baguette de tradition", description: "", price: "1,40 €", allergens: "gluten", pairing: "" },
+              { section: "Le fournil · 7 h 30 – 14 h", name: "Croissant au beurre AOP Charentes-Poitou", description: "", price: "1,60 €", allergens: "gluten, lait, œuf", pairing: "" },
+              { section: "Le fournil · 7 h 30 – 14 h", name: "Pain au chocolat", description: "Chocolat noir 64 % Valrhona.", price: "1,80 €", allergens: "gluten, lait, œuf, soja", pairing: "" },
+              { section: "Le fournil · 7 h 30 – 14 h", name: "Flan pâtissier à la vanille", description: "La part.", price: "4,50 €", allergens: "gluten, lait, œuf", pairing: "" },
+              { section: "Le bistrot · 19 h – 22 h 30", name: "Poireaux braisés, vinaigrette noisette", description: "", price: "11 €", allergens: "fruits à coque, moutarde", pairing: "Chenin, Anjou" },
+              { section: "Le bistrot · 19 h – 22 h 30", name: "Burrata fumée au feu de bois", description: "Courge rôtie, graines torréfiées.", price: "14 €", allergens: "lait", pairing: "" },
+              { section: "Le bistrot · 19 h – 22 h 30", name: "Côte de cochon fermier", description: "Pommes et oignons confits à la braise.", price: "26 €", allergens: "", pairing: "Gamay, Beaujolais" },
+              { section: "Le bistrot · 19 h – 22 h 30", name: "Côte de bœuf maturée (pour deux)", description: "Environ 1 kg, persillade, grenailles.", price: "78 €", allergens: "", pairing: "Syrah, Crozes-Hermitage" },
+              { section: "Le bistrot · 19 h – 22 h 30", name: "Crème brûlée au feu de bois", description: "", price: "8 €", allergens: "lait, œuf", pairing: "" },
+            ],
+            footnote: "Prix TTC, service compris. Tous nos pains sont aussi disponibles en demi.",
+            tone: "default",
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Notre maison — Braise & Levain",
+        description: "Une ancienne boulangerie de 1902 rallumée par Inès et Thomas, avec un four à bois d'origine.",
+        sections: [
+          ["Gallery", {
+            heading: "Une boulangerie de 1902",
+            intro: "Le four à sole en briques est d'origine. Nous l'avons simplement rallumé.",
+            layout: "featured",
+            images: [
+              { url: img(P.industrialRoom, 1600), caption: "La salle du bistrot, sous la verrière" },
+              { url: img(P.latteArt, 900), caption: "Le café du matin" },
+              { url: img(P.rareSteak, 900), caption: "Les viandes du soir" },
+              { url: img(P.bakeryDisplay, 900), caption: "La vitrine du matin" },
+              { url: img(P.breadAssortment, 900), caption: "Les viennoiseries du dimanche" },
+            ],
+            tone: "default",
+          }],
+          ["Story", {
+            eyebrow: "Inès & Thomas",
+            heading: "Elle au pétrin, lui à la braise.",
+            body: "Inès a appris le levain chez un paysan-boulanger du Perche. Thomas a passé huit ans dans des cuisines au feu de bois, de Saint-Sébastien à Londres.\n\nEn 2022, ils reprennent une boulangerie fermée depuis vingt ans. Le four à sole était encore là, intact, sous des sacs de plâtre.",
+            signature: "Inès Moreau & Thomas Laporte",
+            imageUrl: img(P.sourdoughBoule, 1200),
+            imageAlt: "Miche de pain au levain farinée",
+            imageSide: "left",
+            tone: "muted",
+          }],
+          ["Features", {
+            heading: "Nos engagements",
+            items: [
+              { title: "Farines paysannes", description: "Blés anciens cultivés en bio à moins de 100 km." },
+              { title: "Zéro gaspillage", description: "Le pain de la veille devient pain perdu et chapelure." },
+              { title: "Bois local", description: "Chêne et hêtre de forêts gérées durablement en Picardie." },
+            ],
+          }],
+        ],
+      },
+      {
+        slug: "/contact",
+        title: "Contact & réservation — Braise & Levain",
+        description: "Réservez le bistrot ou commandez vos pains : Braise & Levain, 63 rue du Faubourg-Saint-Denis, Paris 10e.",
+        sections: [
+          ["ContactForm", {
+            anchorId: "reservation",
+            heading: "Réserver le bistrot, commander du pain",
+            intro: "Pour une table le soir, une commande de pains pour un événement ou une question sur nos farines, écrivez-nous.",
+            highlights: [
+              { title: "Bistrot", description: "Du mercredi au samedi, 28 couverts." },
+              { title: "Commandes", description: "48 h à l'avance, à partir de 10 pains." },
+              { title: "Allergies", description: "Dites-le-nous, on adapte ce qui peut l'être." },
+            ],
+            showPhone: true,
+            submitLabel: "Envoyer",
+            tone: "default",
+          }],
+          ["HoursAndAddress", {
+            heading: "Horaires",
+            note: "Métro Strasbourg–Saint-Denis (lignes 4, 8 et 9).",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: osm("63 rue du Faubourg-Saint-Denis, 75010 Paris"),
+            phone: "+33 1 42 46 18 90",
+            email: "bonjour@braise-et-levain.example",
+            tone: "muted",
+          }],
+        ],
+      },
+    ],
+  ),
+};

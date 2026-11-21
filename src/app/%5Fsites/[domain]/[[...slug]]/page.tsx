@@ -35,7 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await resolve(params);
   if (!page) return {};
   const root = (page.puckData as Partial<Data>).root?.props as { title?: string; description?: string } | undefined;
-  return { title: root?.title || page.title, description: root?.description };
+  // absolute: client sites must not inherit the SaaS "%s · Socle" title template from the root layout.
+  return { title: { absolute: root?.title || page.title }, description: root?.description };
 }
 
 export default async function SitePage({ params }: Props) {

@@ -318,3 +318,12 @@
     animation: none;
   }
 }
+
+/* Client-site themes (src/components/puck-blocks/themes.ts): the Puck root wrapper sets --site-heading / --site-body.
+   No var() fallback: unset = invalid at computed time = inherit (font-family inherits). A "var(--x, inherit)" fallback gets dropped by the CSS minifier. */
+.site-theme {
+  font-family: var(--site-body);
+}
+.site-theme :is(h1, h2, h3) {
+  font-family: var(--site-heading);
+}

@@ -15,7 +15,7 @@ const MESSAGES: Record<"ok" | ContactError, string> = {
 type Status = { state: "idle" | "sending" } | { state: "done"; key: "ok" | ContactError };
 
 /** Interactive part of the ContactForm block: posts JSON to /api/contact on the site's own domain. */
-export function ContactFormFields({ showPhone, submitLabel, inputClass }: { showPhone: boolean; submitLabel: string; inputClass: string }) {
+export function ContactFormFields({ showPhone, submitLabel, inputClass, buttonClass }: { showPhone: boolean; submitLabel: string; inputClass: string; buttonClass: string }) {
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -67,7 +67,7 @@ export function ContactFormFields({ showPhone, submitLabel, inputClass }: { show
       <button
         type="submit"
         disabled={sending}
-        className="rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground ring-1 ring-primary-foreground/20 hover:bg-primary/80 disabled:opacity-60 sm:col-span-2"
+        className={`rounded-lg px-5 py-2.5 font-medium disabled:opacity-60 sm:col-span-2 ${buttonClass}`}
       >
         {sending ? "Envoi…" : submitLabel}
       </button>

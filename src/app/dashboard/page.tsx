@@ -17,7 +17,7 @@ export default async function DashboardPage() {
   const sites = await prisma.site.findMany({
     where: isAdmin ? undefined : { ownerId: session.uid },
     orderBy: { createdAt: "desc" },
-    include: { domains: true, owner: { select: { email: true } } },
+    include: { domains: true, owner: { select: { email: true } }, pages: { select: { slug: true }, orderBy: { slug: "asc" } } },
   });
 
   return (
@@ -41,6 +41,15 @@ export default async function DashboardPage() {
             <div>
               <p className="font-medium">{s.name}</p>
               <p className="font-mono text-xs text-muted-foreground">{s.domains.map((d) => d.domain).join(", ") || "Aucun domaine connecté"}</p>
+              {s.pages.length > 1 && (
+                <p className="mt-1 flex flex-wrap gap-x-3 text-xs">
+                  {s.pages.map((p) => (
+                    <Link key={p.slug} href={p.slug === "/" ? `/editor/${s.id}` : `/editor/${s.id}?slug=${encodeURIComponent(p.slug)}`} className={link}>
+                      {p.slug === "/" ? "Accueil" : p.slug}
+                    </Link>
+                  ))}
+                </p>
+              )}
               {isAdmin && <p className="text-xs text-muted-foreground">Propriétaire : {s.owner?.email ?? "Non assigné"}</p>}
             </div>
             <div className="flex gap-4 text-sm">

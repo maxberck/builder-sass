@@ -1,0 +1,160 @@
+import type { ComponentConfig } from "@measured/puck";
+import { TONES, toneField, type Tone } from "./tones";
+
+// Restaurant menu. Dishes are a flat list tagged with a section (easier to edit in Puck than nested arrays);
+// the render groups them in first-seen order. Image is only shown by the "cards" layout.
+export type MenuItem = { section: string; name: string; description: string; price: string; allergens: string; pairing: string; image?: string };
+
+export type MenuProps = {
+  eyebrow: string;
+  heading: string;
+  intro: string;
+  layout: "list" | "columns" | "cards";
+  items: MenuItem[];
+  footnote: string;
+  tone: Tone;
+};
+
+export function groupMenu(items: MenuItem[]) {
+  const groups: { title: string; items: MenuItem[] }[] = [];
+  for (const item of items) {
+    const title = item.section.trim();
+    const group = groups.find((g) => g.title === title) ?? groups[groups.push({ title, items: [] }) - 1];
+    group.items.push(item);
+  }
+  return groups;
+}
+
+function Meta({ item, muted }: { item: MenuItem; muted: string }) {
+  if (!item.allergens && !item.pairing) return null;
+  return (
+    <p className={`mt-1 text-xs ${muted}`}>
+      {item.allergens && <span>Allergènes : {item.allergens}</span>}
+      {item.allergens && item.pairing && <span aria-hidden> · </span>}
+      {item.pairing && <span className="italic">Accord : {item.pairing}</span>}
+    </p>
+  );
+}
+
+function Row({ item, muted }: { item: MenuItem; muted: string }) {
+  return (
+    <li className="py-4">
+      <div className="flex items-baseline gap-3">
+        <h3 className="min-w-0 break-words text-lg font-medium">{item.name}</h3>
+        <span aria-hidden className="min-w-4 flex-1 translate-y-[-0.25em] border-b border-dotted border-current/30" />
+        {item.price && <span className="max-w-[45%] shrink-0 text-right font-medium tabular-nums">{item.price}</span>}
+      </div>
+      {item.description && <p className={`mt-1 max-w-prose text-sm ${muted}`}>{item.description}</p>}
+      <Meta item={item} muted={muted} />
+    </li>
+  );
+}
+
+export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone }: MenuProps) {
+  const t = TONES[tone] ?? TONES.default;
+  const groups = groupMenu(items.filter((i) => i.name));
+  const sectionTitle = "text-xs font-semibold uppercase tracking-[0.25em]";
+  return (
+    <section className={`px-6 py-20 ${t.section}`}>
+      {(eyebrow || heading || intro) && (
+        <header className={`mx-auto mb-12 ${layout === "list" ? "max-w-2xl text-center" : "max-w-6xl"}`}>
+          {eyebrow && <p className={`${sectionTitle} ${t.muted}`}>{eyebrow}</p>}
+          {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</h2>}
+          {intro && <p className={`mt-4 max-w-2xl text-pretty ${layout === "list" ? "mx-auto" : ""} ${t.muted}`}>{intro}</p>}
+        </header>
+      )}
+
+      {layout === "cards" ? (
+        <div className="mx-auto max-w-6xl space-y-14">
+          {groups.map((g, gi) => (
+            <div key={gi}>
+              {g.title && <h3 className={`mb-6 ${sectionTitle}`}>{g.title}</h3>}
+              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {g.items.map((item, i) => (
+                  <li key={i} className={`flex flex-col overflow-hidden rounded-[var(--radius)] border ${t.card}`}>
+                    {item.image && (
+                      // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
+                      <img src={item.image} alt={item.name} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    )}
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h4 className="min-w-0 break-words text-lg font-medium">{item.name}</h4>
+                        {item.price && <span className="shrink-0 font-medium tabular-nums">{item.price}</span>}
+                      </div>
+                      {item.description && <p className={`mt-2 text-sm ${t.muted}`}>{item.description}</p>}
+                      <Meta item={item} muted={t.muted} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={`mx-auto ${layout === "columns" ? "grid max-w-6xl gap-x-16 gap-y-12 lg:grid-cols-2" : "max-w-2xl space-y-12"}`}>
+          {groups.map((g, gi) => (
+            <div key={gi} className="min-w-0">
+              {g.title && (
+                <h3 className={`border-b border-current/20 pb-3 ${sectionTitle} ${layout === "list" ? "text-center" : ""}`}>{g.title}</h3>
+              )}
+              <ul className="divide-y divide-current/10">
+                {g.items.map((item, i) => (
+                  <Row key={i} item={item} muted={t.muted} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {footnote && <p className={`mx-auto mt-12 max-w-2xl text-center text-xs ${t.muted}`}>{footnote}</p>}
+    </section>
+  );
+}
+
+export const MenuConfig: ComponentConfig<MenuProps> = {
+  fields: {
+    eyebrow: { type: "text", label: "Eyebrow" },
+    heading: { type: "text", label: "Heading" },
+    intro: { type: "textarea", label: "Intro" },
+    layout: {
+      type: "radio",
+      label: "Layout",
+      options: [
+        { label: "Single column (dotted leaders)", value: "list" },
+        { label: "Two columns", value: "columns" },
+        { label: "Cards with photos", value: "cards" },
+      ],
+    },
+    items: {
+      type: "array",
+      label: "Dishes",
+      arrayFields: {
+        section: { type: "text", label: "Section (e.g. Entrées)" },
+        name: { type: "text", label: "Dish" },
+        description: { type: "textarea", label: "Description" },
+        price: { type: "text", label: "Price (e.g. 24 €)" },
+        allergens: { type: "text", label: "Allergens" },
+        pairing: { type: "text", label: "Wine / drink pairing" },
+        image: { type: "text", label: "Image URL (cards layout)" },
+      },
+      defaultItemProps: { section: "", name: "Nouveau plat", description: "", price: "", allergens: "", pairing: "", image: "" },
+      getItemSummary: (item) => [item.section, item.name].filter(Boolean).join(" · ") || "Plat",
+    },
+    footnote: { type: "text", label: "Footnote" },
+    tone: toneField,
+  },
+  defaultProps: {
+    eyebrow: "La carte",
+    heading: "Nos plats",
+    intro: "",
+    layout: "list",
+    items: [
+      { section: "Entrées", name: "Velouté de saison", description: "Légumes du marché, huile d'herbes.", price: "12 €", allergens: "lait", pairing: "", image: "" },
+      { section: "Plats", name: "Plat du jour", description: "Selon l'arrivage.", price: "24 €", allergens: "", pairing: "", image: "" },
+    ],
+    footnote: "Prix en euros, service compris. Liste des allergènes disponible sur demande.",
+    tone: "default",
+  },
+  render: Menu,
+};

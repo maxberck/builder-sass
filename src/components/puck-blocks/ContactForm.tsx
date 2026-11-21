@@ -35,7 +35,13 @@ export function ContactForm({ anchorId, heading, intro, highlights, showPhone, s
             ))}
           </div>
         )}
-        <ContactFormFields showPhone={showPhone} submitLabel={submitLabel} inputClass={input} />
+        <ContactFormFields
+          showPhone={showPhone}
+          submitLabel={submitLabel}
+          inputClass={input}
+          // On the brand band a bg-primary button would vanish into the section: invert it.
+          buttonClass={tone === "primary" ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90" : "bg-primary text-primary-foreground hover:bg-primary/80"}
+        />
       </div>
     </section>
   );

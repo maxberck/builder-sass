@@ -1,0 +1,47 @@
+// Seeds the 5 restaurant demo sites (prisma/restaurants/*). Idempotent: fixed site ids, upserts everywhere.
+// Run after prisma/seed.ts (needs the admin user): npm run seed:restaurants
+// Re-running OVERWRITES these demo pages, so edits made to them in the editor are lost (demo content by design).
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
+import { RESTAURANTS } from "./restaurants";
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
+
+async function main() {
+  const admin = await prisma.user.findUnique({ where: { email: "maxence@ipn.be" }, select: { id: true } });
+  if (!admin) throw new Error("Admin user missing: run `npx prisma db seed` (prisma/seed.ts) first.");
+
+  for (const r of RESTAURANTS) {
+    await prisma.$transaction(async (tx) => {
+      await tx.site.upsert({
+        where: { id: r.id },
+        update: { name: r.name },
+        create: { id: r.id, name: r.name, ownerId: admin.id },
+      });
+      const domain = await tx.customDomain.findUnique({ where: { domain: r.domain }, select: { siteId: true } });
+      if (domain && domain.siteId !== r.id) throw new Error(`${r.domain} already belongs to site ${domain.siteId}`);
+      if (!domain) await tx.customDomain.create({ data: { domain: r.domain, siteId: r.id } });
+
+      for (const p of r.pages) {
+        const puckData = { root: { props: { title: p.title, description: p.description, theme: r.theme } }, content: p.content } as unknown as Prisma.InputJsonValue;
+        await tx.page.upsert({
+          where: { siteId_slug: { siteId: r.id, slug: p.slug } },
+          update: { title: p.title, puckData, published: true },
+          create: { siteId: r.id, slug: p.slug, title: p.title, puckData, published: true },
+        });
+      }
+    });
+    console.log(`${r.name.padEnd(20)} http://${r.domain}:3100  (${r.pages.length} pages)`);
+  }
+  console.log("Restart `next dev` if it was running: published pages are cached until the editor publishes them.");
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

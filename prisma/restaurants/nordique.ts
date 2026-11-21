@@ -1,0 +1,182 @@
+import { img, NAV_LINKS, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
+
+const ADDRESS = "Rue du Page 28\n1050 Ixelles, Bruxelles";
+
+export const nordique: RestaurantSeed = {
+  id: "demo-resto-nordique",
+  name: "L'Atelier Nordique",
+  domain: "l-atelier-nordique.localhost",
+  theme: "nordique",
+  pages: sitePages(
+    "nordique",
+    { brand: "L'Atelier Nordique", links: NAV_LINKS },
+    { text: "© 2026 L'Atelier Nordique · Rue du Page 28, 1050 Ixelles · Mercredi – Samedi, le soir", email: "table@atelier-nordique.example" },
+    [
+      {
+        slug: "/",
+        title: "L'Atelier Nordique — cuisine nordique à Ixelles",
+        description: "Menu dégustation en sept temps autour du fumé, du fermenté et du sauvage. Seize couverts, Ixelles.",
+        sections: [
+          ["ShowcaseHero", {
+            layout: "overlay",
+            badge: "Ixelles · Seize couverts",
+            heading: "Le froid, le feu, la patience.",
+            subheading: "Une cuisine du Nord écrite au jour le jour : poissons de la mer du Nord, légumes de Flandre, herbes cueillies, fermentations maison.",
+            primaryLabel: "Réserver une table",
+            primaryHref: "/contact",
+            secondaryLabel: "Découvrir le menu",
+            secondaryHref: "/carte",
+            images: [{ url: img(P.finePlateCandles, 2000), alt: "Assiette dressée à la lueur des bougies sur une table de restaurant" }],
+            tone: "default",
+          }],
+          ["Story", {
+            eyebrow: "Le menu",
+            heading: "Sept temps, un seul service.",
+            body: "Chaque soir à 19 h 30, la salle s'installe et la cuisine envoie le même menu à toutes les tables. Pas de carte, pas de choix : une progression pensée comme un paysage, du cru au fumé.\n\nLe menu change avec ce que les pêcheurs d'Ostende et nos maraîchers du Pajottenland nous apportent. Les régimes particuliers sont accueillis sur demande, 48 heures à l'avance.",
+            signature: "",
+            imageUrl: img(P.chefTweezers, 1200),
+            imageAlt: "Chef dressant une assiette à la pince",
+            imageSide: "right",
+            tone: "default",
+          }],
+          ["Gallery", {
+            heading: "",
+            intro: "",
+            layout: "featured",
+            images: [
+              { url: img(P.salmonPlated, 1600), caption: "Truite de mer, oignon brûlé, baies de sureau" },
+              { url: img(P.fishPlate, 1000), caption: "Cabillaud de ligne, beurre noisette, chou pointu" },
+              { url: img(P.pannaCotta, 1000), caption: "Crème de babeurre, fraises de Wépion, oseille" },
+              { url: img(P.wineVineyard, 1000), caption: "Accords : vignerons belges et européens" },
+              { url: img(P.brightDiningRoom, 1000), caption: "La salle, seize couverts" },
+            ],
+            tone: "muted",
+          }],
+          ["HoursAndAddress", {
+            heading: "Le soir, du mercredi au samedi",
+            note: "Un seul service à 19 h 30. Arrivée possible jusqu'à 20 h.",
+            hours: [
+              { days: "Mercredi – Samedi", time: "19:30 – 23:00" },
+              { days: "Dimanche – Mardi", time: "Fermé" },
+            ],
+            address: ADDRESS,
+            mapUrl: osm("Rue du Page 28, 1050 Ixelles"),
+            phone: "+32 2 538 41 70",
+            email: "table@atelier-nordique.example",
+            tone: "default",
+          }],
+        ],
+      },
+      {
+        slug: "/carte",
+        title: "Le menu dégustation — L'Atelier Nordique",
+        description: "Menu en sept temps à 95 €, accord mets-vins à 65 €, accord sans alcool à 42 €.",
+        sections: [
+          ["Hero", {
+            title: "Menu d'automne",
+            subtitle: "Sept temps · 95 € par personne · accord vins 65 € · accord sans alcool 42 €",
+            ctaLabel: "",
+            ctaHref: "",
+            imageUrl: "",
+          }],
+          ["Menu", {
+            eyebrow: "Novembre",
+            heading: "Du cru au fumé",
+            intro: "Le menu est servi à toute la table. Signalez-nous vos allergies lors de la réservation.",
+            layout: "list",
+            items: [
+              { section: "Pour commencer", name: "Huître de Zélande, pomme verte, aneth", description: "Granité de pomme Jonagold, huile d'aneth.", price: "", allergens: "mollusques", pairing: "Crémant de Wallonie, Ruffus" },
+              { section: "Pour commencer", name: "Pain de seigle au levain, beurre fumé", description: "Beurre baratté à la ferme, fumé au foin.", price: "", allergens: "gluten, lait", pairing: "" },
+              { section: "La mer", name: "Truite de mer, oignon brûlé, baies de sureau", description: "Truite marinée 24 h, jus d'oignon rôti, câpres de sureau.", price: "", allergens: "poisson", pairing: "Riesling, Moselle 2022" },
+              { section: "La mer", name: "Cabillaud de ligne, beurre noisette, chou pointu", description: "Pêche d'Ostende, chou grillé au feu de bois.", price: "", allergens: "poisson, lait", pairing: "Chardonnay du Hageland 2021" },
+              { section: "La terre", name: "Céleri-rave cuit en croûte de sel", description: "Sauce au foin, noisettes torréfiées, levure grillée.", price: "", allergens: "fruits à coque, céleri", pairing: "Pinot noir, Alsace 2020" },
+              { section: "La terre", name: "Pigeonneau, betterave fermentée, genièvre", description: "Cuit sur l'os, jus réduit au genièvre de Hasselt.", price: "", allergens: "sulfites", pairing: "Saint-Joseph 2019" },
+              { section: "Douceurs", name: "Crème de babeurre, fraises, oseille", description: "Fraises de Wépion confites, granité d'oseille.", price: "", allergens: "lait", pairing: "Cidre de glace, Québec" },
+            ],
+            footnote: "Menu 95 € · Accord vins 65 € · Accord sans alcool (jus et infusions maison) 42 €. Prix TVA et service compris.",
+            tone: "default",
+          }],
+          ["Features", {
+            heading: "Ce qu'il faut savoir",
+            items: [
+              { title: "Régimes particuliers", description: "Végétarien, sans gluten ou sans lactose : prévenez-nous 48 h à l'avance." },
+              { title: "Durée du repas", description: "Comptez environ 2 h 30 pour les sept temps." },
+              { title: "Enfants", description: "Le menu convient aux enfants à partir de 12 ans." },
+            ],
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Notre maison — L'Atelier Nordique",
+        description: "Une ancienne imprimerie d'Ixelles, seize couverts, une cuisine ouverte et des producteurs que nous connaissons par leur prénom.",
+        sections: [
+          ["Story", {
+            eyebrow: "La maison",
+            heading: "Une ancienne imprimerie, seize couverts.",
+            body: "Nous avons ouvert en 2021 dans l'atelier d'un imprimeur de la rue du Page. Les murs de briques sont restés, les presses sont parties, la cuisine s'est installée au milieu de la salle.\n\nSeize couverts, une table d'hôtes en chêne et un comptoir face aux fourneaux : on voit tout, on entend tout, et c'est voulu.",
+            signature: "Sofie Claes & Jonas Lindqvist",
+            imageUrl: img(P.brightDiningRoom, 1200),
+            imageAlt: "Salle de restaurant lumineuse, tables dressées",
+            imageSide: "left",
+            tone: "default",
+          }],
+          ["Story", {
+            eyebrow: "Les producteurs",
+            heading: "Du Nord, mais d'ici.",
+            body: "Jonas a grandi à Göteborg, Sofie à Gand. Leur cuisine relie les deux mers : les techniques scandinaves du fumage et de la fermentation, appliquées aux produits belges.\n\nLe poisson arrive d'Ostende le matin, les légumes du Pajottenland, le beurre d'une ferme de Herve. Les herbes, nous allons les cueillir nous-mêmes en forêt de Soignes.",
+            signature: "",
+            imageUrl: img(P.fjordTerrace, 1200),
+            imageAlt: "Terrasse au bord de l'eau face aux montagnes",
+            imageSide: "right",
+            tone: "muted",
+          }],
+          ["Gallery", {
+            heading: "En cuisine",
+            intro: "Quelques assiettes de la saison.",
+            layout: "grid",
+            images: [
+              { url: img(P.finePlateCandles, 900), caption: "Le service du soir" },
+              { url: img(P.chefTweezers, 900), caption: "Le dressage" },
+              { url: img(P.wineVineyard, 900), caption: "Nos accords" },
+            ],
+            tone: "default",
+          }],
+        ],
+      },
+      {
+        slug: "/contact",
+        title: "Réserver — L'Atelier Nordique",
+        description: "Réservez votre table à L'Atelier Nordique, rue du Page à Ixelles. Service unique à 19 h 30.",
+        sections: [
+          ["ContactForm", {
+            anchorId: "reservation",
+            heading: "Réserver une table",
+            intro: "Indiquez la date souhaitée, le nombre de couverts et vos éventuelles allergies. Nous confirmons par e-mail sous 24 heures.",
+            highlights: [
+              { title: "Service unique", description: "19 h 30, du mercredi au samedi." },
+              { title: "Groupes", description: "La salle entière (16 personnes) est privatisable." },
+              { title: "Annulation", description: "Gratuite jusqu'à 48 h avant." },
+            ],
+            showPhone: true,
+            submitLabel: "Envoyer ma demande",
+            tone: "default",
+          }],
+          ["HoursAndAddress", {
+            heading: "Nous trouver",
+            note: "Tram 81 et 93, arrêt Bailli. Parking Châtelain à 300 m.",
+            hours: [
+              { days: "Mercredi – Samedi", time: "19:30 – 23:00" },
+              { days: "Dimanche – Mardi", time: "Fermé" },
+            ],
+            address: ADDRESS,
+            mapUrl: osm("Rue du Page 28, 1050 Ixelles"),
+            phone: "+32 2 538 41 70",
+            email: "table@atelier-nordique.example",
+            tone: "muted",
+          }],
+        ],
+      },
+    ],
+  ),
+};
