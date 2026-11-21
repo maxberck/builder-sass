@@ -1,12 +1,13 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { EMAIL_RE } from "./contact";
 
 export const SESSION_COOKIE = "session";
 const SESSION_TTL_S = 60 * 60 * 24 * 7;
 
-export type Session = { uid: string; role: "ADMIN" | "CLIENT"; mcp: boolean; exp: number };
+// sv = User.sessionVersion at issue time; bumping it in the DB revokes every older cookie.
+export type Session = { uid: string; role: "ADMIN" | "CLIENT"; mcp: boolean; sv: number; exp: number };
 
 // Lazy so `next build` (NODE_ENV=production) doesn't need the secret at import time.
 function secret() {
@@ -33,7 +34,6 @@ export function verifyPassword(password: string, stored: string) {
 }
 
 // ---- Signed session token: base64url(json).base64url(hmac) ----
-// shortcut: stateless sessions can't be revoked one by one before they expire; rotate AUTH_SECRET to log everyone out.
 
 const sign = (data: string) => createHmac("sha256", secret()).update(data).digest("base64url");
 
@@ -78,18 +78,9 @@ export async function getSession() {
   return decodeSession((await cookies()).get(SESSION_COOKIE)?.value);
 }
 
-/** Any logged-in user who has already replaced their initial password. */
-export async function requireUser() {
-  const s = await getSession();
-  if (!s) redirect("/login");
-  if (s.mcp) redirect("/change-password");
-  return s;
-}
-
-export async function requireAdmin() {
-  const s = await requireUser();
-  if (s.role !== "ADMIN") redirect("/dashboard");
-  return s;
+/** Cookie still matches the user's current session version (false for deleted users and pre-`sv` cookies). */
+export function isSessionCurrent<U extends { sessionVersion: number }>(s: Session, user: U | null): user is U {
+  return user !== null && s.sv === user.sessionVersion;
 }
 
 /** ADMIN can reach any site; CLIENT only the sites they own (unowned sites are admin-only). */
@@ -97,7 +88,6 @@ export function canAccessSite(s: Pick<Session, "uid" | "role">, ownerId: string 
   return s.role === "ADMIN" || (ownerId !== null && ownerId === s.uid);
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD = 8;
 
 /** Validation for new accounts (signup + admin provisioning). Expects an already lowercased/trimmed email. */
@@ -109,5 +99,14 @@ export function credentialsError(email: string, password: string): "invalid" | "
 
 /** Only allow same-origin relative paths after login (blocks open redirects like //evil.com). */
 export function safeNext(next: unknown) {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
+  // Control chars and backslashes are dropped/normalised by browsers ("/\t/x" -> "//x"), so refuse them outright.
+  if (typeof next !== "string" || !next.startsWith("/") || /[\x00-\x1f\x7f\\]/.test(next)) return null;
+  try {
+    return new URL(next, "http://n").origin === "http://n" ? next : null;
+  } catch {
+    return null;
+  }
 }
+
+// Verified against when the email is unknown, so both failure paths cost one scrypt (no timing-based account probing).
+export const DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));

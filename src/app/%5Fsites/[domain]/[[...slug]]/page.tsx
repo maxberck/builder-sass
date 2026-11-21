@@ -1,11 +1,13 @@
 import type { Data } from "@measured/puck";
 import { Render } from "@measured/puck/rsc";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { puckConfig, type PuckData } from "@/config/puck.config";
 import { sitePageTag } from "@/lib/cache-tags";
+import { cleanHost } from "@/lib/hosts";
 
 type Props = PageProps<"/_sites/[domain]/[[...slug]]">;
 
@@ -23,6 +25,9 @@ async function getPage(domain: string, slug: string) {
 
 async function resolve(params: Props["params"]) {
   const { domain, slug } = await params;
+  // Only serve through the client's own host. Paths with a dot (all of /%5Fsites/x.com/...) skip the proxy matcher,
+  // so without this the app domain (where the admin cookie lives) would render client-controlled pages.
+  if (cleanHost((await headers()).get("host")) !== decodeURIComponent(domain).toLowerCase()) return null;
   return getPage(domain, "/" + (slug ?? []).join("/"));
 }
 

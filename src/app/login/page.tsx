@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Connexion" };
 // Reads searchParams/cookies per request: render on demand instead of prerendering.
 export const instant = false;
 
+const RATE_LIMITED = "Trop de tentatives. Réessayez dans quelques minutes.";
+
 const SIGNUP_ERRORS: Record<string, string> = {
+  rate: RATE_LIMITED,
   invalid: "Adresse e-mail invalide.",
   length: "Le mot de passe doit faire au moins 8 caractères.",
   exists: "Impossible de créer un compte avec cette adresse. Essayez de vous connecter.",
@@ -55,7 +58,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </form>
       ) : (
         <form action={loginAction} className="mt-8 space-y-5">
-          <FormError message={err ? "E-mail ou mot de passe incorrect." : undefined} />
+          <FormError message={err ? (err === "rate" ? RATE_LIMITED : "E-mail ou mot de passe incorrect.") : undefined} />
           {nextPath && <input type="hidden" name="next" value={nextPath} />}
           <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />
           <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" required />

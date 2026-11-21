@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { auditSite, mapLimit, normalizeUrl, overpassSearch, type Business } from "@/lib/scraper";
 
@@ -14,7 +14,7 @@ type Body = { mode: "niche"; niche: string; city: string } | { mode: "urls"; url
 
 export async function POST(req: Request) {
   // The proxy matcher skips /api, so this route checks the session itself.
-  const session = await getSession();
+  const session = await getCurrentSession();
   if (session?.role !== "ADMIN" || session.mcp) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = (await req.json().catch(() => null)) as Body | null;

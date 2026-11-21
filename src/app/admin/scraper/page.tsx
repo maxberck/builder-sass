@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { requireAdmin } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { LEAD_STATUSES } from "./statuses";
@@ -9,8 +10,8 @@ import { ScrapeForms, StatusSelect } from "./ScraperClient";
 // Per-request admin data (and soon per-user auth): render on demand instead of prerendering.
 export const instant = false;
 
-// Admin-only: gated by src/proxy.ts; mutations re-check with requireAdmin().
 export default async function ScraperPage({ searchParams }: PageProps<"/admin/scraper">) {
+  await requireAdmin(); // the proxy only checks the cookie signature, not sessionVersion
   const { status } = await searchParams;
   const filter = LEAD_STATUSES.find((s) => s === status);
   const leads = await prisma.lead.findMany({

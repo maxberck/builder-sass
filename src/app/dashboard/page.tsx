@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { logoutAction } from "../login/actions";
 
@@ -46,6 +46,7 @@ export default async function DashboardPage() {
             <div className="flex gap-4 text-sm">
               <Link href={`/editor/${s.id}`} className={link}>Modifier les pages</Link>
               <Link href={`/dashboard/sites/${s.id}/domains`} className={link}>Domaines</Link>
+              <Link href={`/dashboard/sites/${s.id}/messages`} className={link}>Messages</Link>
             </div>
           </li>
         ))}

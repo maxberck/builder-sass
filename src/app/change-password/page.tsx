@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/authorization";
 import { changePasswordAction, logoutAction } from "../login/actions";
 import { AuthShell, Field, FormError, submitClass } from "../login/AuthShell";
 
@@ -14,10 +14,11 @@ const ERRORS: Record<string, string> = {
   length: "Le nouveau mot de passe doit contenir au moins 10 caractères.",
   match: "Les deux nouveaux mots de passe ne sont pas identiques.",
   same: "Choisissez un mot de passe différent de l’actuel.",
+  rate: "Trop de tentatives. Réessayez dans quelques minutes.",
 };
 
 export default async function ChangePasswordPage({ searchParams }: PageProps<"/change-password">) {
-  const session = await getSession();
+  const session = await getCurrentSession();
   if (!session) redirect("/login");
   const { error } = await searchParams;
 

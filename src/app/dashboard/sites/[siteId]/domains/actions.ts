@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSiteAccess } from "@/lib/authorization";
+import { isReservedDomain } from "@/lib/hosts";
 import { prisma } from "@/lib/prisma";
 
 // Bare hostname: labels of letters/digits/hyphens, at least one dot, no scheme/port/path.
@@ -15,13 +16,15 @@ export async function addDomainAction(siteId: string, formData: FormData) {
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "");
   if (!DOMAIN_RE.test(domain)) return { error: "Enter a valid domain, e.g. www.example.com" };
-  const appDomain = process.env.NEXT_PUBLIC_APP_DOMAIN?.toLowerCase();
-  if (domain === appDomain) return { error: "That domain is reserved." };
+  if (isReservedDomain(domain, process.env.NEXT_PUBLIC_APP_DOMAIN)) return { error: "That domain is reserved." };
 
-  const existing = await prisma.customDomain.findUnique({ where: { domain } });
-  if (existing) return { error: "This domain is already connected to a site." };
-
-  await prisma.customDomain.create({ data: { domain, siteId } });
+  try {
+    await prisma.customDomain.create({ data: { domain, siteId } });
+  } catch (e) {
+    // Unique violation, including two concurrent claims of the same domain.
+    if ((e as { code?: string }).code === "P2002") return { error: "This domain is already connected to a site." };
+    throw e;
+  }
   revalidatePath(`/dashboard/sites/${siteId}/domains`);
   return { error: null };
 }

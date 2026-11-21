@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { credentialsError, hashPassword, requireAdmin } from "@/lib/auth";
+import { credentialsError, hashPassword } from "@/lib/auth";
+import { requireAdmin } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 
 type CreateClientState = { error: string | null; ok?: string };

@@ -1,8 +1,39 @@
-import { notFound } from "next/navigation";
-import { canAccessSite, requireUser } from "@/lib/auth";
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
+import { canAccessSite, getSession, isSessionCurrent, type Session } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-// Kept out of auth.ts so src/proxy.ts (which imports auth.ts) never bundles Prisma.
+// DB-backed guards. Kept out of auth.ts so src/proxy.ts (which imports auth.ts) never bundles Prisma.
+
+/**
+ * Signed cookie that still matches the user's `sessionVersion`, with `role` / `mcp` refreshed from the DB.
+ * Deduped per request so stacked guards cost one query.
+ */
+export const getCurrentSession = cache(async (): Promise<Session | null> => {
+  const s = await getSession();
+  if (!s) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: s.uid },
+    select: { role: true, mustChangePassword: true, sessionVersion: true },
+  });
+  if (!isSessionCurrent(s, user)) return null;
+  return { ...s, role: user.role === "ADMIN" ? "ADMIN" : "CLIENT", mcp: user.mustChangePassword };
+});
+
+/** Any logged-in user who has already replaced their initial password. */
+export async function requireUser() {
+  const s = await getCurrentSession();
+  if (!s) redirect("/login");
+  if (s.mcp) redirect("/change-password");
+  return s;
+}
+
+export async function requireAdmin() {
+  const s = await requireUser();
+  if (s.role !== "ADMIN") redirect("/dashboard");
+  return s;
+}
+
 /** Logged-in user allowed on this site, else 404 (doesn't reveal whether the site exists). */
 export async function requireSiteAccess(siteId: string) {
   const session = await requireUser();

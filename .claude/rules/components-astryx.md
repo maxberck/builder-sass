@@ -21,7 +21,7 @@ When importing any component (from Astryx or other sources):
 - `Features` (Features)
 - `Gallery` (Gallery) — from Astryx `classic-gallery` + `mixed-gallery`. Layout `grid` | `featured` (first image spans 2 cols), captions, tone. Filter tabs not ported.
 - `ProductGrid` (Pricing) — from Astryx `product-gallery`. Split intro + CTA, cards with image/name/description/price (free text), tone.
-- `ContactForm` (Contact) — from Astryx `contact-form`. Anchor id, intro, highlight cards, name/email/(phone)/message form posting to `formEndpoint` or `mailto:recipientEmail`, tone.
+- `ContactForm` (Contact) — from Astryx `contact-form`. Anchor id, intro, highlight cards, French name/email/(phone)/message form posting to `POST /api/contact` (stored as `ContactMessage`, see `architecture.md`), honeypot, tone.
 - `Footer` (Footer, structural: no drag/delete/duplicate)
 - Admin-only: none yet.
 

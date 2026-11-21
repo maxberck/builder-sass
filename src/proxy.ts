@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decodeSession, SESSION_COOKIE } from "@/lib/auth";
+import { cleanHost } from "@/lib/hosts";
 
 const PROTECTED = /^\/(admin|dashboard|editor)(\/|$)/;
 
 // Multi-tenancy via independent custom domains only (no subdomains).
 export function proxy(req: NextRequest) {
-  const host = (req.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "");
-  const appDomain = process.env.NEXT_PUBLIC_APP_DOMAIN?.toLowerCase().replace(/:\d+$/, "");
+  const host = cleanHost(req.headers.get("host"));
+  const appDomain = cleanHost(process.env.NEXT_PUBLIC_APP_DOMAIN);
 
   if (host === "localhost" || host === appDomain) return gate(req);
 
@@ -16,7 +17,7 @@ export function proxy(req: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
-// Fast redirect for pages; server actions and /api routes re-check with requireUser/requireAdmin.
+// Fast cookie-only redirect for pages; pages, server actions and /api routes re-check (incl. sessionVersion) via src/lib/authorization.ts.
 function gate(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const isProtected = PROTECTED.test(pathname);

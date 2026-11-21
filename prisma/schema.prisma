@@ -8,14 +8,15 @@ datasource db {
 }
 
 model Site {
-  id        String         @id @default(cuid())
+  id        String           @id @default(cuid())
   name      String
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
   domains   CustomDomain[]
   pages     Page[]
+  messages  ContactMessage[]
   ownerId   String?
-  owner     User?          @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  owner     User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
 
   @@index([ownerId])
 }
@@ -64,7 +65,32 @@ model User {
   passwordHash       String // "scrypt$<salt hex>$<hash hex>"
   role               String   @default("CLIENT") // ADMIN | CLIENT
   mustChangePassword Boolean  @default(true)
+  sessionVersion     Int      @default(0) // bump to revoke every existing session cookie
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   sites              Site[]
+}
+
+// Fixed-window counters for login/signup/password-change throttling. `key` = "<scope>:<sha256(value)>", never raw emails/IPs.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+// Public ContactForm submissions (POST /api/contact). siteId comes from the request host, never from the client.
+model ContactMessage {
+  id          String   @id @default(cuid())
+  siteId      String
+  site        Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  senderName  String
+  senderEmail String
+  phone       String?
+  message     String
+  sourcePath  String
+  createdAt   DateTime @default(now())
+
+  @@index([siteId, createdAt])
 }

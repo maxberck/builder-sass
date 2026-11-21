@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { CreateClientForm, OwnerSelect } from "./ClientsForms";
 
