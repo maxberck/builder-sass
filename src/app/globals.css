@@ -7,6 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-cobalt: var(--accent-cobalt);
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-heading: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
@@ -49,6 +50,8 @@
 }
 
 :root {
+  /* Electric cobalt: the only hue on the landing (headings, active pixels, rail, status marks). */
+  --accent-cobalt: #002eff;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -135,12 +138,8 @@
 
 /* Pixel tiles, used as masks so they take the theme colour and stay crisp at any DPR. */
 :root {
-  --tile-fine: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'><rect width='1' height='1'/></svg>");
-  --tile-coarse: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'><rect width='2' height='2'/></svg>");
-  --tile-dense: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'><rect width='2' height='2'/></svg>");
-  --tile-bold: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'><rect width='4' height='4'/></svg>");
-  /* 192px pixel lens on an 8px grid, rim dithered (same shape as the Raster loupe, generated). */
-  --tile-lens: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' shape-rendering='crispEdges'><path d='M80 0h8v8h-8zM96 0h8v8h-8zM112 0h8v8h-8zM56 8h8v8h-8zM72 8h8v8h-8zM88 8h8v8h-8zM104 8h8v8h-8zM120 8h8v8h-8zM136 8h8v8h-8zM48 16h8v8h-8zM64 16h56v8h-56zM128 16h8v8h-8zM144 16h8v8h-8zM40 24h8v8h-8zM56 24h88v8h-88zM152 24h8v8h-8zM32 32h120v8h-120zM160 32h8v8h-8zM24 40h136v8h-136zM168 40h8v8h-8zM16 48h8v8h-8zM32 48h136v8h-136zM176 48h8v8h-8zM8 56h8v8h-8zM24 56h152v8h-152zM16 64h152v8h-152zM176 64h8v8h-8zM8 72h168v8h-168zM184 72h8v8h-8zM0 80h8v8h-8zM16 80h168v8h-168zM8 88h168v8h-168zM184 88h8v8h-8zM0 96h8v8h-8zM16 96h168v8h-168zM8 104h168v8h-168zM184 104h8v8h-8zM0 112h8v8h-8zM16 112h168v8h-168zM8 120h8v8h-8zM24 120h152v8h-152zM16 128h152v8h-152zM176 128h8v8h-8zM8 136h8v8h-8zM24 136h136v8h-136zM168 136h8v8h-8zM16 144h8v8h-8zM32 144h136v8h-136zM24 152h8v8h-8zM40 152h120v8h-120zM32 160h8v8h-8zM48 160h88v8h-88zM144 160h8v8h-8zM40 168h8v8h-8zM56 168h8v8h-8zM72 168h56v8h-56zM136 168h8v8h-8zM48 176h8v8h-8zM64 176h8v8h-8zM80 176h8v8h-8zM96 176h8v8h-8zM112 176h8v8h-8zM128 176h8v8h-8zM72 184h8v8h-8zM88 184h8v8h-8zM104 184h8v8h-8z'/></svg>");
+  --tile-fine: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'><rect width='1' height='1'/></svg>");
+  --tile-coarse: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'><rect width='2' height='2'/></svg>");
   /* 4x32 Bayer ramp: opaque at the top, dissolving to nothing (generated, ordered dither). */
   --tile-ramp: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='32' shape-rendering='crispEdges'><path d='M0 0h4v1h-4zM0 1h4v1h-4zM0 2h4v1h-4zM1 3h3v1h-3zM0 4h4v1h-4zM0 5h2v1h-2zM3 5h1v1h-1zM0 6h4v1h-4zM1 7h1v1h-1zM3 7h1v1h-1zM0 8h4v1h-4zM1 9h1v1h-1zM3 9h1v1h-1zM0 10h1v1h-1zM2 10h2v1h-2zM1 11h1v1h-1zM3 11h1v1h-1zM0 12h3v1h-3zM1 13h1v1h-1zM3 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM1 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM2 26h1v1h-1zM0 28h1v1h-1z'/></svg>");
 }
@@ -195,7 +194,7 @@
   }
 }
 
-/* Fixed page raster (1px dot every 4px) and the cursor loupe (2px dot every 8px), both behind content. */
+/* Fixed page raster (1px dot every 3px) and the cursor loupe (2px dot every 6px, same ink coverage so it never darkens), both behind content. */
 .raster,
 .loupe {
   position: fixed;
@@ -206,7 +205,7 @@
   inset: 0;
   background: var(--foreground);
   opacity: 0.1;
-  mask: var(--tile-fine) 0 0 / 4px 4px;
+  mask: var(--tile-fine) 0 0 / 3px 3px;
 }
 .loupe {
   top: 0;
@@ -225,63 +224,7 @@
     position: absolute;
     inset: 0;
     background: color-mix(in oklab, var(--foreground) 10%, transparent);
-    mask: var(--tile-coarse) 0 0 / 8px 8px;
-  }
-}
-
-/* Pointer-local hover: only the lens under the mouse lights up, never the whole block.
-   `.pixel` = dot-matrix display text (real DOM text masked to a 2px dot grid; 4px dots under the lens).
-   `.spot`  = surface whose dot raster thickens under the lens. Both need `data-spot` for the pointer vars. */
-/* Lens centred on the pointer; `--mx/--my` (8px-snapped, element-local) are set by Raster on the `[data-spot]` parent.
-   Declared on the masked elements so var() resolves against the inherited pointer vars, never :root's fallback. */
-.pixel-base,
-.pixel-lens,
-.spot::before {
-  --lens-at: calc(var(--mx, -999px) - 96px) calc(var(--my, -999px) - 96px) / 192px 192px no-repeat;
-}
-.pixel {
-  position: relative;
-  display: block;
-}
-.pixel-base {
-  display: block;
-  mask: var(--tile-dense) 0 0 / 4px 4px;
-}
-.pixel-lens {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  user-select: none;
-  mask: var(--tile-bold) 0 0 / 8px 8px, var(--tile-lens) var(--lens-at);
-  mask-composite: intersect;
-}
-.spot {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: currentColor;
-    opacity: 0;
-    mask: var(--tile-coarse) 0 0 / 8px 8px, var(--tile-lens) var(--lens-at);
-    mask-composite: intersect;
-    transition: opacity 0.2s linear;
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .pixel:hover .pixel-lens {
-    opacity: 1;
-  }
-  .pixel:hover .pixel-base {
-    mask: var(--tile-dense) 0 0 / 4px 4px, var(--tile-lens) var(--lens-at);
-    mask-composite: subtract;
-  }
-  .spot:hover::before {
-    opacity: 0.3;
+    mask: var(--tile-coarse) 0 0 / 6px 6px;
   }
 }
 
@@ -301,14 +244,17 @@
 .rail-thumb {
   transition: width 0.12s ease-out, right 0.12s ease-out;
 }
-.rail:hover .rail-thumb,
-.rail[data-end] .rail-thumb {
+.rail:hover + .rail-accent .rail-thumb,
+.rail-accent[data-end] .rail-thumb {
   width: 4px;
   right: 6px;
 }
 .rail-mark {
   transition: background-color 0.3s var(--ease-crisp), border-color 0.3s var(--ease-crisp);
   transition-delay: calc(var(--i, 0) * 60ms);
+}
+.rail-dot {
+  transition: top 0.3s var(--ease-crisp);
 }
 .rail[data-end] .rail-mark {
   background: currentColor;
@@ -333,7 +279,8 @@
   }
   .arrive,
   .rail-thumb,
-  .rail-mark {
+  .rail-mark,
+  .rail-dot {
     transition: none;
   }
 }
@@ -349,4 +296,25 @@
   background: var(--background);
   mask: var(--tile-ramp) 0 0 / 4px 32px repeat-x;
   pointer-events: none;
+}
+
+/* Cobalt status pulse on the active diagram node: a square ring that expands and fades. */
+.pulse {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    outline: 1px solid var(--accent-cobalt);
+    animation: pulse 1.6s var(--ease-crisp) infinite;
+  }
+}
+@keyframes pulse {
+  from { outline-offset: 0; opacity: 1; }
+  to { outline-offset: 6px; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse::after {
+    animation: none;
+  }
 }
