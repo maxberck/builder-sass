@@ -1,0 +1,32 @@
+# Restaurant Design Pipeline (anti-slop)
+
+Four project skills in `.claude/skills/`, run **in this order**. Each one outputs a fenced YAML spec that the next one requires; a missing key sends the work back one step.
+
+| # | Skill (file) | Output | Owns |
+|---|---|---|---|
+| 1 | `restaurant-brief-strategist` (`.claude/skills/restaurant-brief-strategist/SKILL.md`) | `BriefSpec` | positioning, service facts, real French menu + prices, page purposes, voice, banned phrases |
+| 2 | `brand-color-typography-director` (`.claude/skills/brand-color-typography-director/SKILL.md`) | `PaletteSpec` | `THEMES` preset tokens, font pairing, radius, WCAG ratios |
+| 3 | `uxplanet-style-architect` (`.claude/skills/uxplanet-style-architect/SKILL.md`) | `LayoutSpec` | named UX Planet style, block variants, section cadence, no-clone rule, landing `showcase` copy |
+| 4 | `anti-slop-ui-auditor` (`.claude/skills/anti-slop-ui-auditor/SKILL.md`) | `AuditVerdict` | automated gates + Playwright at 390×844 / 1440×900; `block` stops approval |
+
+## Color & typography steps (Shopify, "palette de couleurs pour site web")
+1. Définir votre identité de marque — 3-5 adjectives, emotions, sector codes followed or broken on purpose.
+2. Choisir une couleur principale — color psychology (warm = dynamic, cool = calm); `--primary` sourced from something real in the place.
+3. Sélectionner des couleurs secondaires — "une ou deux" max, named relationship (complémentaires, analogues, triadiques, complémentaires divisées, monochromatique).
+4. Déterminer la couleur d'arrière-plan — neutral tinted paper, or deep non-black for night venues; content first.
+5. Choisir la couleur de la typographie — one body color, contrast ≥ 4.5:1 (enforced by `themes.test.ts`).
+
+## Style diversity rules (UX Planet, "50 Design Styles Every Designer Should Know")
+- Each site names one style from the article (current: Japandi, Farmhouse / Cottagecore, Tenebrism, Neo-Brutalism, Art Deco).
+- Structure comes from block variants only (`Navbar.variant`, `Footer.variant`, `ShowcaseHero.layout`, `Story.layout`, `Gallery.layout`, `Menu.layout`, `tone`); see the variant list in `components-astryx.md`.
+- No-consecutive-clone (in `RESTAURANTS` order): adjacent sites differ in navbar variant, home hero, footer variant and first-3 home blocks; all 5 navbar variants distinct. Enforced by `prisma/restaurants/restaurants.test.ts`.
+- Banned copy phrases live in the brief skill and in `BANNED` in `restaurants.test.ts` (change both together).
+
+## Current assignments
+| Site (`RESTAURANTS` order) | Style | Navbar | Home hero | Footer |
+|---|---|---|---|---|
+| L'Atelier Nordique | Japandi (#11) | minimal | editorial | simple |
+| Osteria Vecchia | Farmhouse / Cottagecore (#15) | ribbon | split | columns |
+| Kuro Izakaya | Tenebrism (#30) | overlay | overlay | wordmark |
+| Braise & Levain | Neo-Brutalism (#50) | bar | (ProductGrid first) centered | columns |
+| Maison Marais | Art Deco (#17) | centered | overlay | wordmark |
