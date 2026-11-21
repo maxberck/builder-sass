@@ -30,7 +30,7 @@ Scroll to the bottom first (images are `loading="lazy"`). Take a screenshot per 
 ```js
 () => [...document.querySelectorAll('.site-theme section')].filter(s => { const c = getComputedStyle(s); return c.opacity !== '1' || c.transform !== 'none'; }).length   // must be 0
 ```
-Also at normal motion, scroll to the bottom and check the last section reached `opacity: 1` (nothing stuck half-revealed).
+Also at normal motion: at scroll 0 on a landscape phone (844×390) the first section has `opacity: 1`, and after scrolling to the bottom every section has `opacity: 1` (nothing stuck half-revealed).
 
 ## Editor check (Playwright, logged in as admin)
 For each site: `http://localhost:3100/editor/demo-resto-<slug>?slug=/carte`. Click one Menu block, change a dish name in the right panel and confirm the preview iframe shows it; select a ShowcaseHero/Story and edit its heading; drag one content block (not Navbar/Footer) one slot and back; confirm `browser_console_messages` has no errors and no Next/Turbopack error overlay. Do not publish. The automated half (every seeded prop is a Puck field) is in `restaurants.test.ts`.

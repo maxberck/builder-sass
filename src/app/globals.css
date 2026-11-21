@@ -330,21 +330,21 @@
 
 /* Site motion presets (Puck root `motion`, src/components/puck-blocks/motion.ts). transform/opacity only (no layout shift),
    off under prefers-reduced-motion, no reveal in the editor ([data-editing]). Longhands on purpose: the `animation`
-   shorthand resets animation-timeline. Range ends before "entry 100%" so the last section is never left half-revealed. */
+   shorthand resets animation-timeline. The first block after the navbar (children 1-2) never reveals: it is above the fold and would load half-faded on short viewports. Range ends before "entry 100%" so the last section is never left half-revealed. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .site-theme[data-motion]:not([data-editing]) section {
+    .site-theme[data-motion]:not([data-editing]) > section:nth-child(n + 3) {
       animation-duration: auto;
       animation-fill-mode: both;
       animation-timing-function: ease-out;
       animation-timeline: view();
       animation-range: entry 5% entry 80%;
     }
-    .site-theme[data-motion="calm"]:not([data-editing]) section { animation-name: site-reveal-calm; }
-    .site-theme[data-motion="warm"]:not([data-editing]) section { animation-name: site-reveal-warm; }
-    .site-theme[data-motion="dramatic"]:not([data-editing]) section { animation-name: site-reveal-dramatic; }
-    .site-theme[data-motion="brutal"]:not([data-editing]) section { animation-name: site-reveal-brutal; animation-timing-function: steps(3, end); }
-    .site-theme[data-motion="deco"]:not([data-editing]) section { animation-name: site-reveal-deco; }
+    .site-theme[data-motion="calm"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-calm; }
+    .site-theme[data-motion="warm"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-warm; }
+    .site-theme[data-motion="dramatic"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-dramatic; }
+    .site-theme[data-motion="brutal"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-brutal; animation-timing-function: steps(3, end); }
+    .site-theme[data-motion="deco"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-deco; }
   }
 }
 @keyframes site-reveal-calm { from { opacity: 0; } }

@@ -37,7 +37,21 @@ No client restaurant site is done until all four specs exist and the `AuditVerdi
 
 Palette note: izakaya uses ink text (`#140b09`) on vermilion `#e5533a`; on a near-black page no red reaches 4.5:1 against both the page and white text.
 
-## Last audit (2026-11-21, `anti-slop-ui-auditor`)
-- `status: pass` at 390×844 and 1440×900 on the landing, all 20 `/demo` pages and `kuro-izakaya.localhost`: no overflow, no broken images (71 URLs return 200), alt text everywhere, every theme ≥ 4.5:1.
-- Fixed during the audit: Nordique editorial hero gap (text now top-aligned), ribbon/centered navbar links fit on one row at 390 px.
-- Minor, deferred: pages that open with a Story/Menu/ContactForm block have no `h1` (blocks use `h2`).
+## Last audit (2026-11-22, `anti-slop-ui-auditor`)
+```yaml
+AuditVerdict:
+  scope: [l-atelier-nordique, osteria-vecchia, kuro-izakaya, braise-et-levain, maison-marais, landing]
+  viewports: [390x844, 1440x900, 844x390, 390x600]
+  checks: [gates, rendered, motion, reduced-motion, editor]
+  status: pass
+  findings:
+    - { severity: fixed, where: "maison-marais / osteria-vecchia 844x390", rule: motion, fix: "first block after the navbar no longer reveals (loaded at 88% opacity on short screens)" }
+    - { severity: fixed, where: "braise-et-levain ProductGrid", rule: motion, fix: "hard shadow moved from the surfaceless card to the bordered image tile" }
+    - { severity: fixed, where: "/demo/*", rule: editor, fix: "instant = false: Next 16 dev error on every /demo navigation" }
+    - { severity: minor, where: "/editor (all sites)", rule: editor, fix: "deferred: a content block can be dropped above the locked Navbar (drag permission is per block, not per slot)" }
+    - { severity: minor, where: "pages opening with Story/Menu/ContactForm", rule: broken-flow, fix: "deferred: no h1 (blocks use h2)" }
+```
+- Gates: the 13 CLAUDE.md commands + `CHECK_IMAGES=1` (71 images 200), `tsc`, lint: green.
+- Rendered: 20 `/demo` pages + landing + `kuro-izakaya.localhost` at 390 and 1440: no overflow, no broken image, alt everywhere, no section stuck below `opacity: 1`. Landing `#modeles` unchanged.
+- Motion: hover computed styles match each preset (calm scale, warm lift, dramatic light + glow, brutal hard shadow, deco center rule); no overflow on hover. Reduced motion: 0 animated sections, CTAs static.
+- Editor (admin, all 5 sites, `/carte`): `data-editing` set, 0 animated/faded sections, 0 console errors. Kuro: dish name and Menu heading edits show in the preview, a Menu block drags and undoes (nothing published).

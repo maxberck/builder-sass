@@ -56,7 +56,7 @@ Pick the Puck root `motion` preset with the style; it is part of the identity, l
 - The 5 demos use 5 distinct `motion` values (`restaurants.test.ts`); adjacent sites never share one.
 - Hover only reaches the hook classes `motion-card`, `motion-media` (an `overflow-hidden` wrapper), `motion-cta`. A new block opts in with those classes, never with its own keyframes.
 - Allowed: `transform`, `opacity`, `filter`, `box-shadow`, `border-color`. Never animate size/margin/letter-spacing (layout shift). Never put `motion-media` on a full-bleed image (scale overflows at 390 px).
-- Reduced motion = no motion, and the editor never reveals (`data-editing`): both are handled globally, so don't bypass them with inline styles.
+- The first block after the navbar never reveals (above the fold; would load half-faded on short screens). Reduced motion = no motion, and the editor never reveals (`data-editing`): both are handled globally, so don't bypass them with inline styles.
 
 ## Output — fenced YAML, all keys required
 ```yaml
