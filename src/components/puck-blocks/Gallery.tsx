@@ -45,8 +45,10 @@ export function Gallery(props: GalleryProps) {
         >
           {shown.map((img, i) => (
             <figure key={i} className={strip ? "w-[78vw] max-w-md shrink-0 snap-start" : "mb-4 break-inside-avoid"}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
-              <img src={img.url} alt={img.caption} loading="lazy" className={`w-full rounded-[var(--radius)] object-cover ${strip ? "aspect-[4/5]" : ""}`} />
+              <div className="motion-media overflow-hidden rounded-[var(--radius)]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                <img src={img.url} alt={img.caption} loading="lazy" className={`w-full object-cover ${strip ? "aspect-[4/5]" : ""}`} />
+              </div>
               {img.caption && <figcaption className={`mt-2 text-sm ${t.muted}`}>{img.caption}</figcaption>}
             </figure>
           ))}
@@ -65,8 +67,10 @@ export function Gallery(props: GalleryProps) {
           const hero = featured && i === 0;
           return (
             <figure key={i} className={hero ? "sm:col-span-2" : ""}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
-              <img src={img.url} alt={img.caption} className={`w-full rounded-xl object-cover ${hero ? "aspect-[3/2] lg:aspect-[3/1]" : "aspect-[3/2]"}`} />
+              <div className="motion-media overflow-hidden rounded-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                <img src={img.url} alt={img.caption} className={`w-full object-cover ${hero ? "aspect-[3/2] lg:aspect-[3/1]" : "aspect-[3/2]"}`} />
+              </div>
               {img.caption && <figcaption className={`mt-2 text-sm ${t.muted}`}>{img.caption}</figcaption>}
             </figure>
           );

@@ -11,6 +11,7 @@ import { MenuConfig, type MenuProps } from "@/components/puck-blocks/Menu";
 import { StoryConfig, type StoryProps } from "@/components/puck-blocks/Story";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
+import { motionField, siteMotion } from "@/components/puck-blocks/motion";
 
 export type Components = {
   Navbar: NavbarProps;
@@ -26,8 +27,8 @@ export type Components = {
   HoursAndAddress: HoursAndAddressProps;
 };
 
-// Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts).
-export type RootProps = { title?: string; description?: string; theme?: string };
+// Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
+export type RootProps = { title?: string; description?: string; theme?: string; motion?: string };
 
 // No "use client": this config is also used by <Render> in server components.
 export const puckConfig: Config<Components, RootProps> = {
@@ -48,12 +49,22 @@ export const puckConfig: Config<Components, RootProps> = {
       title: { type: "text", label: "Page title (SEO)" },
       description: { type: "textarea", label: "Meta description" },
       theme: themeField,
+      motion: motionField,
     },
-    render: ({ children, theme }) => (
-      <div className="site-theme relative min-h-screen bg-background text-foreground" style={themeStyle(theme)}>
-        {children}
-      </div>
-    ),
+    render: ({ children, theme, motion, puck }) => {
+      const m = siteMotion(motion);
+      return (
+        <div
+          className="site-theme relative min-h-screen bg-background text-foreground"
+          style={themeStyle(theme)}
+          data-motion={m === "none" ? undefined : m}
+          // No scroll reveal while editing: blocks must stay fully visible when clients edit or drag them.
+          data-editing={puck?.isEditing ? "" : undefined}
+        >
+          {children}
+        </div>
+      );
+    },
   },
   components: {
     Navbar: NavbarConfig,

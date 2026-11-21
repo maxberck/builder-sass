@@ -8,7 +8,7 @@ export function Hero({ title, subtitle, ctaLabel, ctaHref, imageUrl }: HeroProps
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
       <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">{subtitle}</p>
       {ctaLabel && (
-        <a href={ctaHref} className="mt-8 inline-block rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/80">
+        <a href={ctaHref} className="motion-cta mt-8 inline-block rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/80">
           {ctaLabel}
         </a>
       )}

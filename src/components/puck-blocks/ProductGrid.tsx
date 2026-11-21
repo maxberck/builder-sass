@@ -21,7 +21,7 @@ export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone }: 
         <div className="flex flex-col items-start gap-4">
           {intro && <p className={t.muted}>{intro}</p>}
           {ctaLabel && (
-            <a href={ctaHref} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground ring-1 ring-primary-foreground/20 hover:bg-primary/80">
+            <a href={ctaHref} className="motion-cta inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground ring-1 ring-primary-foreground/20 hover:bg-primary/80">
               {ctaLabel}
               <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
             </a>
@@ -30,8 +30,8 @@ export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone }: 
       </div>
       <div className="mx-auto mt-12 grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, i) => (
-          <article key={i} className="flex flex-col gap-3">
-            <div className={`aspect-square overflow-hidden rounded-xl border ${t.card}`}>
+          <article key={i} className="motion-card flex flex-col gap-3">
+            <div className={`motion-media aspect-square overflow-hidden rounded-xl border ${t.card}`}>
               {item.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
                 <img src={item.imageUrl} alt={item.name} className="size-full object-cover" />

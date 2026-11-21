@@ -71,7 +71,7 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone }:
               {g.title && <h3 className={`mb-6 ${sectionTitle}`}>{g.title}</h3>}
               <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {g.items.map((item, i) => (
-                  <li key={i} className={`flex flex-col overflow-hidden rounded-[var(--radius)] border ${t.card}`}>
+                  <li key={i} className={`motion-card motion-media flex flex-col overflow-hidden rounded-[var(--radius)] border ${t.card}`}>
                     {item.image && (
                       // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
                       <img src={item.image} alt={item.name} loading="lazy" className="aspect-[4/3] w-full object-cover" />

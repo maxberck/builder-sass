@@ -63,13 +63,10 @@ export function Story(props: StoryProps) {
     <section className={`px-6 py-20 ${t.section}`}>
       <div className={`mx-auto grid max-w-6xl items-center gap-10 ${imageUrl ? "lg:grid-cols-2 lg:gap-16" : "max-w-3xl"}`}>
         {imageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
-          <img
-            src={imageUrl}
-            alt={imageAlt}
-            loading="lazy"
-            className={`aspect-[4/5] w-full rounded-[var(--radius)] object-cover ${imageSide === "right" ? "lg:order-2" : ""}`}
-          />
+          <div className={`motion-media overflow-hidden rounded-[var(--radius)] ${imageSide === "right" ? "lg:order-2" : ""}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+            <img src={imageUrl} alt={imageAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+          </div>
         )}
         <div>
           {eyebrow && <p className={`text-xs font-semibold uppercase tracking-[0.25em] ${t.muted}`}>{eyebrow}</p>}

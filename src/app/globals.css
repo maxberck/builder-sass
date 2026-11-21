@@ -327,3 +327,66 @@
 .site-theme :is(h1, h2, h3, .site-heading) {
   font-family: var(--site-heading);
 }
+
+/* Site motion presets (Puck root `motion`, src/components/puck-blocks/motion.ts). transform/opacity only (no layout shift),
+   off under prefers-reduced-motion, no reveal in the editor ([data-editing]). Longhands on purpose: the `animation`
+   shorthand resets animation-timeline. Range ends before "entry 100%" so the last section is never left half-revealed. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .site-theme[data-motion]:not([data-editing]) section {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: ease-out;
+      animation-timeline: view();
+      animation-range: entry 5% entry 80%;
+    }
+    .site-theme[data-motion="calm"]:not([data-editing]) section { animation-name: site-reveal-calm; }
+    .site-theme[data-motion="warm"]:not([data-editing]) section { animation-name: site-reveal-warm; }
+    .site-theme[data-motion="dramatic"]:not([data-editing]) section { animation-name: site-reveal-dramatic; }
+    .site-theme[data-motion="brutal"]:not([data-editing]) section { animation-name: site-reveal-brutal; animation-timing-function: steps(3, end); }
+    .site-theme[data-motion="deco"]:not([data-editing]) section { animation-name: site-reveal-deco; }
+  }
+}
+@keyframes site-reveal-calm { from { opacity: 0; } }
+@keyframes site-reveal-warm { from { opacity: 0; transform: translateY(24px); } }
+@keyframes site-reveal-dramatic { from { opacity: 0; transform: scale(0.97); } }
+@keyframes site-reveal-brutal { from { transform: translateX(-24px); } }
+@keyframes site-reveal-deco { from { opacity: 0; transform: scaleX(0.94); } }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* calm (Japandi): slow, barely-there image drift */
+  .site-theme[data-motion="calm"] .motion-media img { transition: transform 700ms ease-out; }
+  .site-theme[data-motion="calm"] .motion-media:hover img { transform: scale(1.03); }
+  /* warm (Cottagecore): cards lift off the table */
+  .site-theme[data-motion="warm"] :is(.motion-card, .motion-cta) { transition: transform 250ms ease, box-shadow 250ms ease; }
+  .site-theme[data-motion="warm"] :is(.motion-card, .motion-cta):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -14px color-mix(in oklab, var(--foreground) 45%, transparent);
+  }
+  /* dramatic (Tenebrism): images come out of the dark, CTAs glow like a lantern */
+  .site-theme[data-motion="dramatic"] .motion-media img { filter: brightness(0.78); transition: filter 450ms ease, transform 450ms ease; }
+  .site-theme[data-motion="dramatic"] .motion-media:hover img { filter: brightness(1); transform: scale(1.02); }
+  .site-theme[data-motion="dramatic"] .motion-cta { transition: box-shadow 300ms ease; }
+  .site-theme[data-motion="dramatic"] .motion-cta:hover { box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 40%, transparent), 0 0 28px var(--primary); }
+  /* brutal (Neo-Brutalism): hard offset shadow, instant */
+  .site-theme[data-motion="brutal"] :is(.motion-card, .motion-cta) { transition: transform 90ms linear, box-shadow 90ms linear; }
+  .site-theme[data-motion="brutal"] :is(.motion-card, .motion-cta):hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--foreground);
+  }
+  /* deco (Art Deco): CTA rule draws from the center, card borders turn brass */
+  .site-theme[data-motion="deco"] .motion-cta { position: relative; }
+  .site-theme[data-motion="deco"] .motion-cta::after {
+    content: "";
+    position: absolute;
+    inset-inline: 1rem;
+    bottom: 0.35rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform 350ms ease;
+  }
+  .site-theme[data-motion="deco"] .motion-cta:hover::after { transform: scaleX(1); }
+  .site-theme[data-motion="deco"] .motion-card { transition: border-color 300ms ease; }
+  .site-theme[data-motion="deco"] .motion-card:hover { border-color: var(--primary); }
+}

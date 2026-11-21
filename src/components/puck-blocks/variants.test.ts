@@ -8,6 +8,8 @@ import { FooterConfig, footerVariant } from "./Footer";
 import { ShowcaseHeroConfig, heroLayout } from "./ShowcaseHero";
 import { StoryConfig, storyLayout } from "./Story";
 import { GalleryConfig, galleryLayout } from "./Gallery";
+import { MOTIONS, siteMotion, motionField } from "./motion";
+import { puckConfig } from "../../config/puck.config";
 
 assert.equal(navbarVariant({}), "bar");
 assert.equal(navbarVariant({ variant: "nope" as never }), "bar");
@@ -36,3 +38,16 @@ console.log("variants ok");
 const overlayNav = renderToStaticMarkup(createElement(Navbar, { variant: "overlay", brand: "B", links: [] }));
 assert.match(overlayNav, /bg-black\/55/, "overlay navbar has its own readable backing");
 console.log("overlay nav ok");
+
+// Page-level motion (root field): old pages have none and render no attribute; the editor never reveals.
+assert.equal(siteMotion(undefined), "none");
+assert.equal(siteMotion("toString"), "none");
+assert.equal(siteMotion("brutal"), "brutal");
+assert.deepEqual(options(motionField), [...MOTIONS].sort());
+const root = (p: object) => renderToStaticMarkup(createElement(puckConfig.root!.render as never, p, null));
+assert.ok(!root({}).includes("data-motion"), "old pages: no motion attribute");
+assert.ok(!root({ motion: "none" }).includes("data-motion"), "none: no motion attribute");
+assert.ok(root({ motion: "calm" }).includes('data-motion="calm"'));
+assert.ok(!root({ motion: "calm" }).includes("data-editing"), "live site: no editor flag");
+assert.ok(root({ motion: "calm", puck: { isEditing: true } }).includes("data-editing"), "editor flag set");
+console.log("motion ok");

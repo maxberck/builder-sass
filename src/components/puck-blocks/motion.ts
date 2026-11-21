@@ -1,0 +1,21 @@
+import { pickVariant, variantOptions } from "./tones";
+
+// Page-level motion presets (Puck root `motion`). The root wrapper gets data-motion; all motion is CSS in globals.css
+// (scroll reveal on block <section>s + hover on .motion-card / .motion-media / .motion-cta). "none" = no attribute.
+export const MOTIONS = ["none", "calm", "warm", "dramatic", "brutal", "deco"] as const;
+export type SiteMotion = (typeof MOTIONS)[number];
+
+export const siteMotion = (value: unknown): SiteMotion => pickVariant(value, MOTIONS);
+
+export const motionField = {
+  type: "select" as const,
+  label: "Motion",
+  options: variantOptions([
+    ["none", "None"],
+    ["calm", "Calm (fade)"],
+    ["warm", "Warm (lift)"],
+    ["dramatic", "Dramatic (light)"],
+    ["brutal", "Brutal (hard shadow)"],
+    ["deco", "Deco (symmetric)"],
+  ]),
+};

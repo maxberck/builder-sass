@@ -31,7 +31,7 @@ function Ctas({ p, center = false }: { p: ShowcaseHeroProps; center?: boolean })
   return (
     <div className={`mt-8 flex flex-wrap gap-3 ${center ? "justify-center" : ""}`}>
       {p.primaryLabel && (
-        <a href={p.primaryHref} className="inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
+        <a href={p.primaryHref} className="motion-cta inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
           {p.primaryLabel}
           <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
         </a>
@@ -103,7 +103,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
             {subheading && <p className="mt-6 max-w-xl text-lg text-pretty text-white">{subheading}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               {primaryLabel && (
-                <a href={primaryHref} className="inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
+                <a href={primaryHref} className="motion-cta inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
                   {primaryLabel}
                   <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
                 </a>
@@ -129,7 +129,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
           {primaryLabel && (
             <a
               href={primaryHref}
-              className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 font-medium ${invert ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90" : "bg-primary text-primary-foreground hover:bg-primary/80"}`}
+              className={`motion-cta inline-flex items-center gap-2 rounded-lg px-5 py-2.5 font-medium ${invert ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90" : "bg-primary text-primary-foreground hover:bg-primary/80"}`}
             >
               {primaryLabel}
               <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
