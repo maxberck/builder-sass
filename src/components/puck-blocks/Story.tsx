@@ -1,8 +1,16 @@
 import type { ComponentConfig } from "@measured/puck";
-import { TONES, toneField, type Tone } from "./tones";
+import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
 
 // Split editorial section: image on one side, eyebrow + heading + paragraphs (+ signature) on the other.
+// "overlap": full-width photo, text card overlapping its bottom edge. "quote": first paragraph as a pull-quote, no photo.
+const LAYOUTS = [
+  ["split", "Split (photo | text)"],
+  ["overlap", "Overlap (wide photo + card)"],
+  ["quote", "Pull-quote (no photo)"],
+] as const;
+
 export type StoryProps = {
+  layout?: (typeof LAYOUTS)[number][0];
   eyebrow: string;
   heading: string;
   body: string;
@@ -13,9 +21,44 @@ export type StoryProps = {
   tone: Tone;
 };
 
-export function Story({ eyebrow, heading, body, signature, imageUrl, imageAlt, imageSide, tone }: StoryProps) {
+export const storyLayout = (p: Pick<StoryProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
+
+export function Story(props: StoryProps) {
+  const { eyebrow, heading, body, signature, imageUrl, imageAlt, imageSide, tone } = props;
   const t = TONES[tone] ?? TONES.default;
   const paragraphs = body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const layout = storyLayout(props);
+  if (layout === "quote") {
+    return (
+      <section className={`px-6 py-24 sm:py-32 ${t.section}`}>
+        <figure className="mx-auto max-w-4xl">
+          {eyebrow && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{eyebrow}</p>}
+          {heading && <h2 className="mt-4 text-2xl text-balance">{heading}</h2>}
+          {paragraphs[0] && <blockquote className="site-heading mt-8 text-3xl leading-snug font-light text-pretty sm:text-5xl">« {paragraphs[0]} »</blockquote>}
+          {paragraphs.slice(1).map((p, i) => (
+            <p key={i} className={`mt-6 max-w-2xl text-lg leading-relaxed ${t.muted}`}>{p}</p>
+          ))}
+          {signature && <figcaption className="mt-10 text-sm tracking-[0.2em] uppercase">— {signature}</figcaption>}
+        </figure>
+      </section>
+    );
+  }
+  if (layout === "overlap" && imageUrl) {
+    return (
+      <section className={`pb-20 ${t.section}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+        <img src={imageUrl} alt={imageAlt} loading="lazy" className="aspect-[4/3] w-full object-cover sm:aspect-[21/9]" />
+        <div className={`relative mx-6 -mt-16 max-w-3xl border-2 border-foreground bg-card p-8 text-card-foreground sm:mx-auto sm:-mt-32 sm:p-12`}>
+          {eyebrow && <p className="text-xs font-semibold tracking-[0.25em] uppercase">{eyebrow}</p>}
+          {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</h2>}
+          <div className="mt-6 space-y-4 text-lg leading-relaxed text-pretty">
+            {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+          {signature && <p className="mt-8 font-medium italic">{signature}</p>}
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={`px-6 py-20 ${t.section}`}>
       <div className={`mx-auto grid max-w-6xl items-center gap-10 ${imageUrl ? "lg:grid-cols-2 lg:gap-16" : "max-w-3xl"}`}>
@@ -45,6 +88,7 @@ export function Story({ eyebrow, heading, body, signature, imageUrl, imageAlt, i
 
 export const StoryConfig: ComponentConfig<StoryProps> = {
   fields: {
+    layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
     eyebrow: { type: "text", label: "Eyebrow" },
     heading: { type: "text", label: "Heading" },
     body: { type: "textarea", label: "Text (blank line = new paragraph)" },
@@ -53,7 +97,7 @@ export const StoryConfig: ComponentConfig<StoryProps> = {
     imageAlt: { type: "text", label: "Image description (alt)" },
     imageSide: {
       type: "radio",
-      label: "Image side",
+      label: "Image side (split)",
       options: [
         { label: "Left", value: "left" },
         { label: "Right", value: "right" },
@@ -62,6 +106,7 @@ export const StoryConfig: ComponentConfig<StoryProps> = {
     tone: toneField,
   },
   defaultProps: {
+    layout: "split",
     eyebrow: "Notre histoire",
     heading: "Une maison, une idée",
     body: "Racontez en quelques lignes ce qui rend votre maison unique.\n\nUn deuxième paragraphe pour les détails.",

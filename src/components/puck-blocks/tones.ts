@@ -16,3 +16,10 @@ export const toneField = {
     { label: "Brand", value: "primary" },
   ],
 };
+
+/** Returns `value` when it is one of `allowed`, else `allowed[0]` (the pre-variant default render). */
+export const pickVariant = <T extends string>(value: unknown, allowed: readonly T[]): T =>
+  allowed.includes(value as T) ? (value as T) : allowed[0];
+
+/** Puck radio/select options from a [value, label] list. */
+export const variantOptions = (pairs: readonly (readonly [string, string])[]) => pairs.map(([value, label]) => ({ value, label }));

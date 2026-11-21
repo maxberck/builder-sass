@@ -324,6 +324,6 @@
 .site-theme {
   font-family: var(--site-body);
 }
-.site-theme :is(h1, h2, h3) {
+.site-theme :is(h1, h2, h3, .site-heading) {
   font-family: var(--site-heading);
 }

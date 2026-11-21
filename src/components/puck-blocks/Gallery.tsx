@@ -1,19 +1,59 @@
 import type { ComponentConfig } from "@measured/puck";
-import { TONES, toneField, type Tone } from "./tones";
+import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
 
 // Adapted from Astryx "classic-gallery" (uniform grid) and "mixed-gallery" (featured: first tile spans 2 columns).
 // shortcut: classic-gallery's category filter tabs are omitted, add a client component if clients ask for filtering.
+// "masonry": CSS columns, natural image ratios. "strip": one horizontal scroll-snap row (keyboard-scrollable).
+const LAYOUTS = [
+  ["grid", "Uniform grid"],
+  ["featured", "Featured first image"],
+  ["masonry", "Masonry columns"],
+  ["strip", "Horizontal strip"],
+] as const;
+
 export type GalleryProps = {
   heading: string;
   intro: string;
-  layout: "grid" | "featured";
+  layout: (typeof LAYOUTS)[number][0];
   images: { url: string; caption: string }[];
   tone: Tone;
 };
 
-export function Gallery({ heading, intro, layout, images, tone }: GalleryProps) {
+export const galleryLayout = (p: Pick<GalleryProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
+
+export function Gallery(props: GalleryProps) {
+  const { heading, intro, images, tone } = props;
   const t = TONES[tone] ?? TONES.default;
+  const layout = galleryLayout(props);
   const featured = layout === "featured";
+  const shown = images.filter((img) => img.url);
+  if (layout === "masonry" || layout === "strip") {
+    const strip = layout === "strip";
+    return (
+      <section className={`py-16 ${t.section}`}>
+        <div className={`mx-auto max-w-6xl px-6 ${strip ? "" : "text-center"}`}>
+          {heading && <h2 className="text-3xl font-semibold text-balance">{heading}</h2>}
+          {intro && <p className={`mt-3 ${t.muted}`}>{intro}</p>}
+        </div>
+        <div
+          {...(strip ? { tabIndex: 0, role: "region", "aria-label": heading || "Galerie" } : {})}
+          className={
+            strip
+              ? "mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 focus-visible:outline-2 focus-visible:outline-ring"
+              : "mx-auto mt-10 max-w-6xl columns-1 gap-4 px-6 sm:columns-2 lg:columns-3"
+          }
+        >
+          {shown.map((img, i) => (
+            <figure key={i} className={strip ? "w-[78vw] max-w-md shrink-0 snap-start" : "mb-4 break-inside-avoid"}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+              <img src={img.url} alt={img.caption} loading="lazy" className={`w-full rounded-[var(--radius)] object-cover ${strip ? "aspect-[4/5]" : ""}`} />
+              {img.caption && <figcaption className={`mt-2 text-sm ${t.muted}`}>{img.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={`px-6 py-16 ${t.section}`}>
       <div className="mx-auto max-w-2xl text-center">
@@ -21,7 +61,7 @@ export function Gallery({ heading, intro, layout, images, tone }: GalleryProps) 
         {intro && <p className={`mt-3 ${t.muted}`}>{intro}</p>}
       </div>
       <div className="mx-auto mt-10 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {images.filter((img) => img.url).map((img, i) => {
+        {shown.map((img, i) => {
           const hero = featured && i === 0;
           return (
             <figure key={i} className={hero ? "sm:col-span-2" : ""}>
@@ -40,14 +80,7 @@ export const GalleryConfig: ComponentConfig<GalleryProps> = {
   fields: {
     heading: { type: "text", label: "Heading" },
     intro: { type: "textarea", label: "Intro" },
-    layout: {
-      type: "radio",
-      label: "Layout",
-      options: [
-        { label: "Uniform grid", value: "grid" },
-        { label: "Featured first image", value: "featured" },
-      ],
-    },
+    layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
     images: {
       type: "array",
       label: "Images",

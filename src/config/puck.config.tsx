@@ -50,7 +50,7 @@ export const puckConfig: Config<Components, RootProps> = {
       theme: themeField,
     },
     render: ({ children, theme }) => (
-      <div className="site-theme min-h-screen bg-background text-foreground" style={themeStyle(theme)}>
+      <div className="site-theme relative min-h-screen bg-background text-foreground" style={themeStyle(theme)}>
         {children}
       </div>
     ),

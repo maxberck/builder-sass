@@ -1,11 +1,19 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
-import { TONES, toneField, type Tone } from "./tones";
+import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
 
 // Adapted from Astryx "centered-hero" (1 image, wide 16:9) and "gallery-hero" (2+ images, 4:5 grid).
 // "overlay": first image full-bleed behind the text, dark scrim, copy bottom-left (ambiance photo).
+// "split": copy left, first image right. "editorial": oversized heading on hairlines, small offset image.
+const LAYOUTS = [
+  ["centered", "Centered"],
+  ["overlay", "Full-bleed photo"],
+  ["split", "Split (text | photo)"],
+  ["editorial", "Editorial (big type, small photo)"],
+] as const;
+
 export type ShowcaseHeroProps = {
-  layout?: "centered" | "overlay";
+  layout?: (typeof LAYOUTS)[number][0];
   badge: string;
   heading: string;
   subheading: string;
@@ -17,12 +25,69 @@ export type ShowcaseHeroProps = {
   tone: Tone;
 };
 
+export const heroLayout = (p: Pick<ShowcaseHeroProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
+
+function Ctas({ p, center = false }: { p: ShowcaseHeroProps; center?: boolean }) {
+  return (
+    <div className={`mt-8 flex flex-wrap gap-3 ${center ? "justify-center" : ""}`}>
+      {p.primaryLabel && (
+        <a href={p.primaryHref} className="inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
+          {p.primaryLabel}
+          <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+        </a>
+      )}
+      {p.secondaryLabel && (
+        <a href={p.secondaryHref} className="rounded-[var(--radius)] border border-current/25 px-6 py-3 font-medium hover:bg-current/5">
+          {p.secondaryLabel}
+        </a>
+      )}
+    </div>
+  );
+}
+
 export function ShowcaseHero(props: ShowcaseHeroProps) {
-  const { layout, badge, heading, subheading, primaryLabel, primaryHref, secondaryLabel, secondaryHref, images, tone } = props;
+  const { badge, heading, subheading, primaryLabel, primaryHref, secondaryLabel, secondaryHref, images, tone } = props;
   const t = TONES[tone] ?? TONES.default;
   const shown = images.filter((img) => img.url);
   const wide = shown.length === 1;
   const invert = tone === "primary";
+  const layout = heroLayout(props);
+  if (layout === "split" && shown[0]) {
+    return (
+      <section className={`px-6 py-14 sm:py-20 ${t.section}`}>
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+          <div>
+            {badge && <p className={`text-sm font-medium ${t.muted}`}>{badge}</p>}
+            <h1 className="mt-3 text-5xl leading-[1.02] text-balance sm:text-6xl">{heading}</h1>
+            {subheading && <p className={`mt-6 max-w-lg text-lg text-pretty ${t.muted}`}>{subheading}</p>}
+            <Ctas p={props} />
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+          <img src={shown[0].url} alt={shown[0].alt} className="aspect-[4/5] w-full rounded-[var(--radius)] object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
+        </div>
+      </section>
+    );
+  }
+  if (layout === "editorial") {
+    return (
+      <section className={`px-6 py-16 sm:py-24 ${t.section}`}>
+        <div className="mx-auto max-w-6xl border-y border-current/30 py-10 sm:py-14">
+          {badge && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{badge}</p>}
+          <h1 className="mt-6 max-w-5xl text-[clamp(2.75rem,8vw,7rem)] leading-[0.95] font-light text-balance">{heading}</h1>
+          <div className="mt-10 grid gap-8 sm:grid-cols-[1fr_minmax(0,22rem)] sm:items-end">
+            <div>
+              {subheading && <p className={`max-w-md text-lg text-pretty ${t.muted}`}>{subheading}</p>}
+              <Ctas p={props} />
+            </div>
+            {shown[0] && (
+              // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
+              <img src={shown[0].url} alt={shown[0].alt} className="aspect-[3/4] w-full rounded-[var(--radius)] object-cover sm:-mb-24" />
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
   if (layout === "overlay" && shown[0]) {
     return (
       <section className="relative isolate flex min-h-[85svh] items-end overflow-hidden px-6 py-16 text-white sm:py-24">
@@ -91,14 +156,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
 
 export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
   fields: {
-    layout: {
-      type: "radio",
-      label: "Layout",
-      options: [
-        { label: "Centered", value: "centered" },
-        { label: "Full-bleed photo", value: "overlay" },
-      ],
-    },
+    layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
     badge: { type: "text", label: "Badge" },
     heading: { type: "text", label: "Heading" },
     subheading: { type: "textarea", label: "Subheading" },
