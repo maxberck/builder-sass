@@ -65,9 +65,10 @@ export function Navbar(props: NavbarProps) {
         </header>
       );
     case "overlay":
-      // Sits on the next block (a full-bleed ShowcaseHero, whose scrim keeps white text readable); the site root is `relative`.
+      // Sits on the next block (meant for a full-bleed ShowcaseHero); the site root is `relative`. Its own black/55 backing
+      // keeps white text >= 4.8:1 even when a client puts it above a light block.
       return (
-        <nav className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-5 text-white">
+        <nav className="absolute inset-x-0 top-0 z-10 flex bg-black/55 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-5 text-white">
           <span className="site-heading text-xl">{brand}</span>
           <Links links={links} className="flex flex-wrap gap-x-6 gap-y-1 text-sm" linkClass="underline-offset-4 hover:underline" />
         </nav>

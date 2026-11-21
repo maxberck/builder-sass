@@ -18,7 +18,7 @@ When importing any component (from Astryx or other sources):
 
 ## Active Blocks Inventory
 *(Claude updates this list automatically after each import)*
-- `Navbar` (Navigation, structural: no drag/delete/duplicate). `variant`: `bar` (default) | `minimal` | `centered` | `ribbon` (primary strip with `tagline`) | `overlay` (absolute, white text: only directly above an overlay `ShowcaseHero`).
+- `Navbar` (Navigation, structural: no drag/delete/duplicate). `variant`: `bar` (default) | `minimal` | `centered` | `ribbon` (primary strip with `tagline`) | `overlay` (absolute, white text on its own `bg-black/55` band so it stays readable over any block; designed for an overlay `ShowcaseHero`).
 - `Hero` (Hero)
 - `ShowcaseHero` (Hero) — from Astryx `centered-hero` + `gallery-hero`. Badge, heading, subheading, 2 CTAs, images (1 = 16:9 banner, 2+ = 4:5 grid), tone. `layout: "overlay"` = first image full-bleed behind white text with a dark scrim (missing `layout` = centered). `split` = copy left, first image right; `editorial` = oversized light heading between hairlines, small offset image.
 - `Features` (Features)

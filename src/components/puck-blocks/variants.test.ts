@@ -1,7 +1,9 @@
 // Run: npx tsx src/components/puck-blocks/variants.test.ts
 // Pages saved before the structural variants existed have no variant/layout prop: they must keep the old render.
 import assert from "node:assert/strict";
-import { NavbarConfig, navbarVariant } from "./Navbar";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Navbar, NavbarConfig, navbarVariant } from "./Navbar";
 import { FooterConfig, footerVariant } from "./Footer";
 import { ShowcaseHeroConfig, heroLayout } from "./ShowcaseHero";
 import { StoryConfig, storyLayout } from "./Story";
@@ -28,3 +30,9 @@ assert.deepEqual(options(StoryConfig.fields!.layout), ["overlap", "quote", "spli
 assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "strip"]);
 
 console.log("variants ok");
+
+// Overlay navbar can be picked by clients above any block: it must carry its own dark backing
+// (white text on bg-black/55 over white = 4.8:1), not rely on the hero's scrim.
+const overlayNav = renderToStaticMarkup(createElement(Navbar, { variant: "overlay", brand: "B", links: [] }));
+assert.match(overlayNav, /bg-black\/55/, "overlay navbar has its own readable backing");
+console.log("overlay nav ok");
