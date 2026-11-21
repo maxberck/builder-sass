@@ -6,6 +6,9 @@ import { demoData, demoSiteKey, findDemoPage } from "@/lib/demo";
 import { RESTAURANTS } from "../../../../../prisma/restaurants";
 
 // Public read-only template previews (landing #modeles). Seed data only, see src/lib/demo.ts.
+// Params-driven page (same as /_sites): blocking navigation, no instant-navigation dev error.
+export const instant = false;
+
 type Props = { params: Promise<{ site: string; slug?: string[] }> };
 
 export function generateStaticParams() {

@@ -30,8 +30,8 @@ export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone }: 
       </div>
       <div className="mx-auto mt-12 grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, i) => (
-          <article key={i} className="motion-card flex flex-col gap-3">
-            <div className={`motion-media aspect-square overflow-hidden rounded-xl border ${t.card}`}>
+          <article key={i} className="flex flex-col gap-3">
+            <div className={`motion-card motion-media aspect-square overflow-hidden rounded-xl border ${t.card}`}>
               {item.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
                 <img src={item.imageUrl} alt={item.name} className="size-full object-cover" />
