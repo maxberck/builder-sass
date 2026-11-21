@@ -383,7 +383,7 @@ export default function Home() {
                       ))}
                     </div>
                     <p className="font-mono text-xs text-muted-foreground">{C.templates.pages}</p>
-                    <Link href={demoHref(r)} className={`${chip} mt-auto`} aria-label={`${C.templates.cta} : ${r.name}`}>
+                    <Link href={demoHref(r)} className={`${chip} mt-auto self-start`} aria-label={`${C.templates.cta} : ${r.name}`}>
                       <Fill>
                         <span aria-hidden className="text-cobalt">/</span>
                         {C.templates.cta}

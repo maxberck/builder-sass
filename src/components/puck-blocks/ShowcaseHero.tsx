@@ -74,7 +74,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
         <div className="mx-auto max-w-6xl border-y border-current/30 py-10 sm:py-14">
           {badge && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{badge}</p>}
           <h1 className="mt-6 max-w-5xl text-[clamp(2.75rem,8vw,7rem)] leading-[0.95] font-light text-balance">{heading}</h1>
-          <div className="mt-10 grid gap-8 sm:grid-cols-[1fr_minmax(0,22rem)] sm:items-end">
+          <div className="mt-10 grid gap-8 sm:grid-cols-[1fr_minmax(0,22rem)] sm:items-start">
             <div>
               {subheading && <p className={`max-w-md text-lg text-pretty ${t.muted}`}>{subheading}</p>}
               <Ctas p={props} />

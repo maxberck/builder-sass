@@ -46,7 +46,7 @@ export function Navbar(props: NavbarProps) {
           {tagline && <p className="mt-1 text-xs tracking-[0.3em] text-muted-foreground uppercase">{tagline}</p>}
           <Links
             links={links}
-            className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-x-8 gap-y-2 border-y border-foreground/70 py-3 text-sm tracking-wide uppercase"
+            className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-x-5 gap-y-2 border-y border-foreground/70 py-3 text-xs tracking-wide uppercase sm:gap-x-8 sm:text-sm"
           />
         </nav>
       );
@@ -58,8 +58,8 @@ export function Navbar(props: NavbarProps) {
             <span className="site-heading text-2xl italic">{brand}</span>
             <Links
               links={links}
-              className="flex flex-wrap gap-2 text-sm"
-              linkClass="inline-block rounded-[var(--radius)] px-3 py-1.5 hover:bg-muted"
+              className="flex flex-wrap gap-1 text-sm sm:gap-2"
+              linkClass="inline-block rounded-[var(--radius)] px-2 py-1.5 hover:bg-muted sm:px-3"
             />
           </nav>
         </header>

@@ -32,3 +32,8 @@ Four project skills in `.claude/skills/`, run **in this order**. Each one output
 | Maison Marais | Art Deco (#17) | centered | overlay | wordmark |
 
 Palette note: izakaya uses ink text (`#140b09`) on vermilion `#e5533a`; on a near-black page no red reaches 4.5:1 against both the page and white text.
+
+## Last audit (2026-11-21, `anti-slop-ui-auditor`)
+- `status: pass` at 390×844 and 1440×900 on the landing, all 20 `/demo` pages and `kuro-izakaya.localhost`: no overflow, no broken images (71 URLs return 200), alt text everywhere, every theme ≥ 4.5:1.
+- Fixed during the audit: Nordique editorial hero gap (text now top-aligned), ribbon/centered navbar links fit on one row at 390 px.
+- Minor, deferred: pages that open with a Story/Menu/ContactForm block have no `h1` (blocks use `h2`).
