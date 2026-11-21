@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrivingFooter, PixelDisplayText, Raster, Reveal, RevealItem, ScrollRail, StickyHeader } from "@/components/landing/motion";
 import { cn } from "@/lib/utils";
+import { demoHref } from "@/lib/demo";
+import { THEMES } from "@/components/puck-blocks/themes";
+import { RESTAURANTS } from "../../prisma/restaurants";
 
 /* ------------------------------------------------------------------------------------------------
  * LANDING_CONTENT: every piece of temporary business info lives here.
@@ -24,6 +27,8 @@ type LandingContent = {
     tail: string;
     items: { kicker: string; title: string; body: string; cta: Cta; diagram: DiagramRow[] }[];
   };
+  // Cards themselves come from the seed files (RESTAURANTS[].showcase), so they always match the live demos.
+  templates: { heading: string; tail: string; body: string; cta: string; pages: string };
   steps: { heading: string; tail: string; items: { title: string; body: string }[] };
   offers: {
     heading: string;
@@ -41,6 +46,7 @@ const LANDING_CONTENT: LandingContent = {
   brand: { name: "Socle", tagline: "Studio de sites B2B" }, // PLACEHOLDER brand name
   nav: [
     { label: "produit", href: "#produit" },
+    { label: "modèles", href: "#modeles" },
     { label: "méthode", href: "#methode" },
     { label: "offres", href: "#offres" },
     { label: "faq", href: "#faq" },
@@ -62,6 +68,13 @@ const LANDING_CONTENT: LandingContent = {
     caption: "Chaque domaine client pointe vers la plateforme ; la page servie dépend uniquement du domaine demandé.",
   },
   slogan: "Leur domaine. Vos blocs.",
+  templates: {
+    heading: "Cinq restaurants, cinq structures",
+    tail: "mêmes blocs.",
+    body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Chaque démo s’ouvre en lecture seule, avec ses quatre pages.",
+    cta: "voir la démo",
+    pages: "accueil · carte · maison · réserver",
+  },
   pillars: {
     heading: "Ce que fait la plateforme",
     tail: "en quatre pièces.",
@@ -180,6 +193,7 @@ const C = LANDING_CONTENT;
 const RAIL = [
   { id: "hero-title", label: C.brand.name },
   { id: "produit-title", label: C.pillars.heading },
+  { id: "modeles-title", label: C.templates.heading },
   { id: "methode-title", label: C.steps.heading },
   { id: "offres-title", label: C.offers.heading },
   { id: "faq-title", label: C.faq.heading },
@@ -340,6 +354,47 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+        </section>
+
+        {/* Template showcase: one card per seeded restaurant demo */}
+        <section id="modeles" aria-labelledby="modeles-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 sm:px-6 md:pb-32">
+          <SectionTitle id="modeles-title" heading={C.templates.heading} tail={C.templates.tail} />
+          <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{C.templates.body}</p>
+          <Reveal stagger={0.08}>
+          <ul className="mt-12 grid gap-px border border-foreground bg-foreground md:grid-cols-2 lg:grid-cols-3">
+            {RESTAURANTS.map((r, i) => {
+              const t = THEMES[r.theme] as Record<string, string>;
+              return (
+                <RevealItem key={r.id} className={cn("flex flex-col bg-background", i === 0 && "md:col-span-2 md:flex-row")}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Unsplash, next/image hosts not configured */}
+                  <img
+                    src={r.showcase.heroImage}
+                    alt=""
+                    loading="lazy"
+                    className={cn("aspect-[4/3] w-full object-cover", i === 0 && "md:aspect-auto md:w-1/2")}
+                  />
+                  <div className="flex flex-1 flex-col gap-3 p-6">
+                    <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{r.showcase.style}</p>
+                    <h3 className="text-xl font-bold tracking-tight">{r.name}</h3>
+                    <p className="leading-relaxed text-muted-foreground">{r.showcase.character}</p>
+                    <div aria-hidden className="flex border border-foreground">
+                      {(["--background", "--foreground", "--primary", "--muted"] as const).map((v) => (
+                        <span key={v} className="h-6 flex-1" style={{ background: t[v] }} />
+                      ))}
+                    </div>
+                    <p className="font-mono text-xs text-muted-foreground">{C.templates.pages}</p>
+                    <Link href={demoHref(r)} className={`${chip} mt-auto`} aria-label={`${C.templates.cta} : ${r.name}`}>
+                      <Fill>
+                        <span aria-hidden className="text-cobalt">/</span>
+                        {C.templates.cta}
+                      </Fill>
+                    </Link>
+                  </div>
+                </RevealItem>
+              );
+            })}
+          </ul>
+          </Reveal>
         </section>
 
         {/* Steps */}
