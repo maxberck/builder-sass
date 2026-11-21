@@ -12,6 +12,7 @@ export const kuro: RestaurantSeed = {
   name: "Kuro Izakaya",
   domain: "kuro-izakaya.localhost",
   theme: "izakaya",
+  motion: "dramatic",
   showcase: {
     style: "Tenebrism",
     character: "Nuit noire, photo plein cadre sous l'en-tête, défilé horizontal au comptoir, nom géant en pied de page.",

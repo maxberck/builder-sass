@@ -7,6 +7,7 @@ export const nordique: RestaurantSeed = {
   name: "L'Atelier Nordique",
   domain: "l-atelier-nordique.localhost",
   theme: "nordique",
+  motion: "calm",
   showcase: {
     style: "Japandi",
     character: "Typographie claire et aérée, une seule photo par écran, la phrase du chef en citation.",

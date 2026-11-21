@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { puckConfig } from "../../src/config/puck.config";
 import { THEMES } from "../../src/components/puck-blocks/themes";
+import { MOTIONS } from "../../src/components/puck-blocks/motion";
 import { RESTAURANTS } from "./index";
 
 assert.equal(RESTAURANTS.length, 5);
@@ -89,6 +90,24 @@ for (const r of RESTAURANTS) {
 
 // Home pages must not share the same block sequence either (distinct rhythm per restaurant).
 assert.equal(new Set(RESTAURANTS.map((r) => r.pages[0].content.map((b) => b.type).join(">"))).size, 5, "5 distinct home compositions");
+
+// Motion: every demo has one, all 5 distinct (no-consecutive-clone extends to interactions).
+assert.equal(new Set(RESTAURANTS.map((r) => r.motion)).size, 5, "5 distinct motions");
+for (const r of RESTAURANTS) assert.ok(MOTIONS.includes(r.motion) && r.motion !== "none", `${r.name}: motion`);
+
+// Editor usability: every seeded prop (and array item key) is a Puck field, so clients can edit it.
+// A gap here is fixed by adding the field to the block, never by loosening this check.
+for (const r of RESTAURANTS) for (const p of r.pages) for (const b of p.content) {
+  const fields = puckConfig.components[b.type].fields as Record<string, { arrayFields?: Record<string, unknown> }>;
+  for (const [k, v] of Object.entries(b.props)) {
+    if (k === "id") continue;
+    assert.ok(fields && k in fields, `${r.name} ${p.slug} ${b.type}.${k}: seeded but not editable`);
+    const sub = fields[k].arrayFields;
+    if (Array.isArray(v) && sub) for (const item of v) for (const ik of Object.keys(item as object))
+      assert.ok(ik in sub, `${r.name} ${p.slug} ${b.type}.${k}[].${ik}: seeded but not editable`);
+  }
+}
+for (const k of ["title", "description", "theme", "motion"]) assert.ok(k in puckConfig.root!.fields!, `root.${k} editable`);
 
 for (const url of images) assert.match(url, /^https:\/\/images\.unsplash\.com\/photo-[\w-]+\?/, url);
 

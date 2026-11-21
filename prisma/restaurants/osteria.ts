@@ -13,6 +13,7 @@ export const osteria: RestaurantSeed = {
   name: "Osteria Vecchia",
   domain: "osteria-vecchia.localhost",
   theme: "trattoria",
+  motion: "warm",
   showcase: {
     style: "Farmhouse / Cottagecore",
     character: "Bandeau d'horaires, photo d'assiette en regard du titre, galerie en colonnes comme un carnet.",

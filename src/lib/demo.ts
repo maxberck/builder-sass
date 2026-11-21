@@ -34,5 +34,5 @@ export function demoData({ restaurant, page }: { restaurant: RestaurantSeed; pag
   const content = prefixDemoLinks(page.content, `/demo/${demoSiteKey(restaurant)}`).map((b) =>
     b.type === "ContactForm" ? { ...b, props: { ...b.props, preview: true } } : b,
   );
-  return { root: { props: { title: page.title, description: page.description, theme: restaurant.theme } }, content } as PuckData;
+  return { root: { props: { title: page.title, description: page.description, theme: restaurant.theme, motion: restaurant.motion } }, content } as PuckData;
 }

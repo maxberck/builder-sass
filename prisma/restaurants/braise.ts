@@ -12,6 +12,7 @@ export const braise: RestaurantSeed = {
   name: "Braise & Levain",
   domain: "braise-et-levain.localhost",
   theme: "fournil",
+  motion: "brutal",
   showcase: {
     style: "Néo-brutalisme",
     character: "Blocs francs, cartes cerclées de noir, prix affichés tout de suite, comme l'ardoise du fournil.",

@@ -11,6 +11,7 @@ export const marais: RestaurantSeed = {
   name: "Maison Marais",
   domain: "maison-marais.localhost",
   theme: "brasserie",
+  motion: "deco",
   showcase: {
     style: "Art déco",
     character: "En-tête symétrique entre deux filets, grande salle en plein cadre, carte à points de conduite.",

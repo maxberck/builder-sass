@@ -1,5 +1,6 @@
 import type { Components } from "../../src/config/puck.config";
 import type { ThemePreset } from "../../src/components/puck-blocks/themes";
+import type { SiteMotion } from "../../src/components/puck-blocks/motion";
 
 // Shared helpers for the restaurant demo seed (prisma/seed-restaurants.ts).
 
@@ -11,6 +12,8 @@ export type RestaurantSeed = {
   name: string;
   domain: string;
   theme: ThemePreset;
+  /** Root `motion` preset, picked in the LayoutSpec with the style (uxplanet-style-architect §5). */
+  motion: SiteMotion;
   showcase: { style: string; character: string; heroImage: string };
   pages: DemoPage[];
 };

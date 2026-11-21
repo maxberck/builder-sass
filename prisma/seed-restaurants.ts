@@ -26,7 +26,7 @@ async function main() {
       if (!domain) await tx.customDomain.create({ data: { domain: r.domain, siteId: r.id } });
 
       for (const p of r.pages) {
-        const puckData = { root: { props: { title: p.title, description: p.description, theme: r.theme } }, content: p.content } as unknown as Prisma.InputJsonValue;
+        const puckData = { root: { props: { title: p.title, description: p.description, theme: r.theme, motion: r.motion } }, content: p.content } as unknown as Prisma.InputJsonValue;
         await tx.page.upsert({
           where: { siteId_slug: { siteId: r.id, slug: p.slug } },
           update: { title: p.title, puckData, published: true },
