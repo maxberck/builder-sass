@@ -5,7 +5,15 @@ import type { ThemePreset } from "../../src/components/puck-blocks/themes";
 
 export type Block = { [K in keyof Components]: { type: K; props: Components[K] & { id: string } } }[keyof Components];
 export type DemoPage = { slug: string; title: string; description: string; content: Block[] };
-export type RestaurantSeed = { id: string; name: string; domain: string; theme: ThemePreset; pages: DemoPage[] };
+/** `showcase` feeds the landing #modeles card (copied from the site's LayoutSpec, see .claude/rules/design-pipeline.md). */
+export type RestaurantSeed = {
+  id: string;
+  name: string;
+  domain: string;
+  theme: ThemePreset;
+  showcase: { style: string; character: string; heroImage: string };
+  pages: DemoPage[];
+};
 
 /** One Puck content item; ids are stable (`<prefix>-<type>-<n>`) so re-seeding produces identical JSON. */
 export function blocks(prefix: string, items: { [K in keyof Components]: [K, Components[K]] }[keyof Components][]): Block[] {

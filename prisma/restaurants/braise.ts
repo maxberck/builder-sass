@@ -12,22 +12,40 @@ export const braise: RestaurantSeed = {
   name: "Braise & Levain",
   domain: "braise-et-levain.localhost",
   theme: "fournil",
+  showcase: {
+    style: "Néo-brutalisme",
+    character: "Blocs francs, cartes cerclées de noir, prix affichés tout de suite, comme l'ardoise du fournil.",
+    heroImage: img(P.sourdoughBoule, 900),
+  },
   pages: sitePages(
     "braise",
-    { brand: "Braise & Levain", links: [...NAV_LINKS.slice(0, 3), { label: "Contact", href: "/contact" }] },
-    { text: "© 2026 Braise & Levain · Fournil le jour, bistrot le soir · 63 rue du Faubourg-Saint-Denis, Paris 10e", email: "bonjour@braise-et-levain.example" },
+    { variant: "bar", brand: "Braise & Levain", links: [...NAV_LINKS.slice(0, 3), { label: "Contact", href: "/contact" }] },
+    { variant: "columns", brand: "Braise & Levain", address: "63 rue du Faubourg-Saint-Denis\n75010 Paris", text: "© 2026 Braise & Levain · Fournil le jour, bistrot le soir · 63 rue du Faubourg-Saint-Denis, Paris 10e", email: "bonjour@braise-et-levain.example" },
     [
       {
         slug: "/",
         title: "Braise & Levain — fournil & bistrot au feu de bois, Paris 10e",
         description: "Boulangerie au levain le matin, bistrot au feu de bois le soir, rue du Faubourg-Saint-Denis.",
         sections: [
+          ["ShowcaseHero", {
+            layout: "centered",
+            badge: "Paris 10e · four à bois",
+            heading: "Le pain le matin, la braise le soir.",
+            subheading: "Levain naturel, 36 heures de fermentation, un seul four à bois chauffé au chêne.",
+            primaryLabel: "Réserver le bistrot",
+            primaryHref: "/contact",
+            secondaryLabel: "La carte du soir",
+            secondaryHref: "/carte",
+            images: [{ url: img(P.bakeryDisplay, 2000), alt: "Comptoir de boulangerie garni de pains" }],
+            tone: "default",
+          }],
           ["Story", {
+            layout: "overlap",
             eyebrow: "Fournil le jour · Bistrot le soir",
             heading: "Un seul four à bois, deux vies.",
             body: "Le four s'allume à 3 heures du matin pour le pain. À midi, il reste assez de chaleur pour les cocottes. Le soir, on rajoute du chêne et les viandes passent sur la braise.\n\nTout ce qui sort de notre cuisine a vu la flamme : pain de campagne, légumes rôtis, côte de bœuf, même la crème brûlée.",
             signature: "",
-            imageUrl: img(P.fireChef, 1200),
+            imageUrl: img(P.fireChef, 2000),
             imageAlt: "Cuisinier devant les flammes d'un fourneau",
             imageSide: "right",
             tone: "default",

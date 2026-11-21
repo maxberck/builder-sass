@@ -13,10 +13,15 @@ export const osteria: RestaurantSeed = {
   name: "Osteria Vecchia",
   domain: "osteria-vecchia.localhost",
   theme: "trattoria",
+  showcase: {
+    style: "Farmhouse / Cottagecore",
+    character: "Bandeau d'horaires, photo d'assiette en regard du titre, galerie en colonnes comme un carnet.",
+    heroImage: img(P.cacioPepe, 900),
+  },
   pages: sitePages(
     "osteria",
-    { brand: "Osteria Vecchia", links: NAV_LINKS },
-    { text: "© 2026 Osteria Vecchia · 41 rue de la Folie-Méricourt, Paris 11e · Pâtes fraîches tous les matins", email: "ciao@osteria-vecchia.example" },
+    { variant: "ribbon", brand: "Osteria Vecchia", tagline: "Midi et soir sauf le lundi · pâtes tirées chaque matin · 01 43 57 21 08", links: NAV_LINKS },
+    { variant: "columns", brand: "Osteria Vecchia", address: "41 rue de la Folie-Méricourt\n75011 Paris", text: "© 2026 Osteria Vecchia · 41 rue de la Folie-Méricourt, Paris 11e · Pâtes fraîches tous les matins", email: "ciao@osteria-vecchia.example" },
     [
       {
         slug: "/",
@@ -24,7 +29,7 @@ export const osteria: RestaurantSeed = {
         description: "Pâtes fraîches tirées chaque matin, pizza au feu de bois et vins naturels italiens, rue de la Folie-Méricourt.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "split",
             badge: "Paris 11e · depuis 2014",
             heading: "La cucina di nonna Lina, à deux pas d'Oberkampf.",
             subheading: "Pâtes tirées à la main chaque matin, pizza au feu de bois, une cave de vins naturels des Abruzzes et de Sicile.",

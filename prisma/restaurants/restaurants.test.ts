@@ -43,6 +43,50 @@ for (const r of RESTAURANTS) {
   assert.ok(r.pages[1].content.some((b) => b.type === "Menu"), `${r.name}: /carte has a Menu`);
 }
 
+// --- Design pipeline gates (.claude/rules/design-pipeline.md) ---
+// Mirrors restaurant-brief-strategist's banned list: change both together.
+const BANNED = [
+  "voyage culinaire", "symphonie de saveurs", "expérience unique", "laissez-vous tenter", "au cœur de", "écrin",
+  "savoureux mélange", "passion", "explosion de saveurs", "fait maison avec amour", "incontournable", "sublimer",
+];
+const strings = (v: unknown): string[] =>
+  typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === "object" ? Object.values(v).flatMap(strings) : [];
+
+const sig = RESTAURANTS.map((r) => {
+  const home = r.pages[0].content;
+  const nav = new Set(r.pages.map((p) => JSON.stringify(p.content[0].type === "Navbar" ? p.content[0].props.variant : null)));
+  const foot = new Set(r.pages.map((p) => { const b = p.content.at(-1)!; return b.type === "Footer" ? b.props.variant : null; }));
+  assert.equal(nav.size, 1, `${r.name}: one navbar variant across pages`);
+  assert.equal(foot.size, 1, `${r.name}: one footer variant across pages`);
+  const first = home[1];
+  return {
+    name: r.name,
+    navbar: home[0].type === "Navbar" ? home[0].props.variant : undefined,
+    footer: [...foot][0],
+    hero: `${first.type}:${"layout" in first.props ? first.props.layout : ""}`,
+    opening: home.slice(1, 4).map((b) => b.type).join(">"),
+  };
+});
+for (const s of sig) assert.ok(s.navbar && s.footer, `${s.name}: explicit navbar + footer variant`);
+assert.equal(new Set(sig.map((s) => s.navbar)).size, 5, "5 distinct navbar variants");
+for (let i = 1; i < sig.length; i++) {
+  const [a, b] = [sig[i - 1], sig[i]];
+  for (const k of ["navbar", "footer", "hero", "opening"] as const) assert.notEqual(a[k], b[k], `no-consecutive-clone: ${a.name} / ${b.name} share ${k} (${b[k]})`);
+}
+
+for (const r of RESTAURANTS) {
+  assert.ok(r.showcase.style && r.showcase.character, `${r.name}: showcase style + character`);
+  assert.match(r.showcase.heroImage, /^https:\/\/images\.unsplash\.com\/photo-/, `${r.name}: showcase image`);
+  images.add(r.showcase.heroImage);
+  for (const t of strings(r)) for (const w of BANNED) assert.ok(!t.toLowerCase().includes(w), `${r.name}: banned phrase "${w}" in "${t.slice(0, 60)}"`);
+  for (const p of r.pages) {
+    const [nav, next] = p.content;
+    if (nav.type === "Navbar" && nav.props.variant === "overlay")
+      assert.ok(next.type === "ShowcaseHero" && next.props.layout === "overlay", `${r.name} ${p.slug}: overlay navbar needs an overlay ShowcaseHero right after it`);
+    if (nav.type === "Navbar" && nav.props.variant === "ribbon") assert.ok(nav.props.tagline, `${r.name}: ribbon navbar needs a tagline`);
+  }
+}
+
 // Home pages must not share the same block sequence either (distinct rhythm per restaurant).
 assert.equal(new Set(RESTAURANTS.map((r) => r.pages[0].content.map((b) => b.type).join(">"))).size, 5, "5 distinct home compositions");
 

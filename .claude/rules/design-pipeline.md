@@ -25,8 +25,10 @@ Four project skills in `.claude/skills/`, run **in this order**. Each one output
 ## Current assignments
 | Site (`RESTAURANTS` order) | Style | Navbar | Home hero | Footer |
 |---|---|---|---|---|
-| L'Atelier Nordique | Japandi (#11) | minimal | editorial | simple |
+| L'Atelier Nordique | Japandi (#11) | minimal | editorial (+ Story `quote`) | simple |
 | Osteria Vecchia | Farmhouse / Cottagecore (#15) | ribbon | split | columns |
-| Kuro Izakaya | Tenebrism (#30) | overlay | overlay | wordmark |
-| Braise & Levain | Neo-Brutalism (#50) | bar | (ProductGrid first) centered | columns |
+| Kuro Izakaya | Tenebrism (#30) | overlay (every page opens on an overlay hero) | overlay | wordmark |
+| Braise & Levain | Neo-Brutalism (#50) | bar | centered (+ Story `overlap`) | columns |
 | Maison Marais | Art Deco (#17) | centered | overlay | wordmark |
+
+Palette note: izakaya uses ink text (`#140b09`) on vermilion `#e5533a`; on a near-black page no red reaches 4.5:1 against both the page and white text.

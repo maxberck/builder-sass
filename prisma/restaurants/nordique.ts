@@ -7,10 +7,15 @@ export const nordique: RestaurantSeed = {
   name: "L'Atelier Nordique",
   domain: "l-atelier-nordique.localhost",
   theme: "nordique",
+  showcase: {
+    style: "Japandi",
+    character: "Typographie claire et aérée, une seule photo par écran, la phrase du chef en citation.",
+    heroImage: img(P.chefTweezers, 900),
+  },
   pages: sitePages(
     "nordique",
-    { brand: "L'Atelier Nordique", links: NAV_LINKS },
-    { text: "© 2026 L'Atelier Nordique · Rue du Page 28, 1050 Ixelles · Mercredi – Samedi, le soir", email: "table@atelier-nordique.example" },
+    { variant: "minimal", brand: "L'Atelier Nordique", links: NAV_LINKS },
+    { variant: "simple", text: "© 2026 L'Atelier Nordique · Rue du Page 28, 1050 Ixelles · Mercredi – Samedi, le soir", email: "table@atelier-nordique.example" },
     [
       {
         slug: "/",
@@ -18,7 +23,7 @@ export const nordique: RestaurantSeed = {
         description: "Menu dégustation en sept temps autour du fumé, du fermenté et du sauvage. Seize couverts, Ixelles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "editorial",
             badge: "Ixelles · Seize couverts",
             heading: "Le froid, le feu, la patience.",
             subheading: "Une cuisine du Nord écrite au jour le jour : poissons de la mer du Nord, légumes de Flandre, herbes cueillies, fermentations maison.",
@@ -26,10 +31,11 @@ export const nordique: RestaurantSeed = {
             primaryHref: "/contact",
             secondaryLabel: "Découvrir le menu",
             secondaryHref: "/carte",
-            images: [{ url: img(P.finePlateCandles, 2000), alt: "Assiette dressée à la lueur des bougies sur une table de restaurant" }],
+            images: [{ url: img(P.finePlateCandles, 900), alt: "Assiette dressée à la lueur des bougies sur une table de restaurant" }],
             tone: "default",
           }],
           ["Story", {
+            layout: "quote",
             eyebrow: "Le menu",
             heading: "Sept temps, un seul service.",
             body: "Chaque soir à 19 h 30, la salle s'installe et la cuisine envoie le même menu à toutes les tables. Pas de carte, pas de choix : une progression pensée comme un paysage, du cru au fumé.\n\nLe menu change avec ce que les pêcheurs d'Ostende et nos maraîchers du Pajottenland nous apportent. Les régimes particuliers sont accueillis sur demande, 48 heures à l'avance.",
@@ -122,6 +128,7 @@ export const nordique: RestaurantSeed = {
             tone: "default",
           }],
           ["Story", {
+            layout: "overlap",
             eyebrow: "Les producteurs",
             heading: "Du Nord, mais d'ici.",
             body: "Jonas a grandi à Göteborg, Sofie à Gand. Leur cuisine relie les deux mers : les techniques scandinaves du fumage et de la fermentation, appliquées aux produits belges.\n\nLe poisson arrive d'Ostende le matin, les légumes du Pajottenland, le beurre d'une ferme de Herve. Les herbes, nous allons les cueillir nous-mêmes en forêt de Soignes.",

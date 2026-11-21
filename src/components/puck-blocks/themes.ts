@@ -28,11 +28,11 @@ export const THEMES = {
     "--border": "#dcc7aa", "--input": "#cdb595", "--ring": "#a63f24", "--radius": "0.75rem",
     "--site-heading": "var(--font-playfair), Georgia, serif", "--site-body": "var(--font-lora), Georgia, serif",
   },
-  // Tokyo izakaya: charcoal night, rice-paper text, vermilion. Square, mincho display.
+  // Tokyo izakaya: charcoal night, rice-paper text, lantern vermilion (ink text on it: white fails 4.5:1 on a near-black page). Square, mincho display.
   izakaya: {
     "--background": "#121112", "--foreground": "#ece6da", "--card": "#1c1a1b", "--card-foreground": "#ece6da",
-    "--primary": "#c8361f", "--primary-foreground": "#fff4ea", "--muted": "#1f1c1c", "--muted-foreground": "#a89f92",
-    "--border": "#332e2c", "--input": "#3d3735", "--ring": "#c8361f", "--radius": "0rem",
+    "--primary": "#e5533a", "--primary-foreground": "#140b09", "--muted": "#1f1c1c", "--muted-foreground": "#a89f92",
+    "--border": "#332e2c", "--input": "#3d3735", "--ring": "#e5533a", "--radius": "0rem",
     "--site-heading": "var(--font-mincho), 'Hiragino Mincho ProN', serif", "--site-body": sans,
   },
   // Wood-fired bakery-bistro: wheat, soot, ember. Generous rounding, chunky grotesque.

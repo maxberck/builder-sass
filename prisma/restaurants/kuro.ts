@@ -12,10 +12,15 @@ export const kuro: RestaurantSeed = {
   name: "Kuro Izakaya",
   domain: "kuro-izakaya.localhost",
   theme: "izakaya",
+  showcase: {
+    style: "Tenebrism",
+    character: "Nuit noire, photo plein cadre sous l'en-tête, défilé horizontal au comptoir, nom géant en pied de page.",
+    heroImage: img(P.lanternAlley, 900),
+  },
   pages: sitePages(
     "kuro",
-    { brand: "黒 Kuro Izakaya", links: NAV_LINKS },
-    { text: "© 2026 Kuro Izakaya · Rue de la Victoire 112, Saint-Gilles · Ouvert le soir, tard", email: "kanpai@kuro-izakaya.example" },
+    { variant: "overlay", brand: "黒 Kuro Izakaya", links: NAV_LINKS },
+    { variant: "wordmark", brand: "黒 Kuro", text: "© 2026 Kuro Izakaya · Rue de la Victoire 112, Saint-Gilles · Ouvert le soir, tard", email: "kanpai@kuro-izakaya.example" },
     [
       {
         slug: "/",
@@ -47,6 +52,18 @@ export const kuro: RestaurantSeed = {
             footnote: "",
             tone: "default",
           }],
+          ["Gallery", {
+            heading: "Au comptoir, ce soir",
+            intro: "",
+            layout: "strip",
+            images: [
+              { url: img(P.darkBar, 1200), caption: "Douze places face au grill" },
+              { url: img(P.nigiriChopsticks, 900), caption: "Le nigiri du soir" },
+              { url: img(P.whiskyPour, 900), caption: "Highball Suntory Toki" },
+              { url: img(P.ramenBowl, 900), caption: "Ramen après 22 h" },
+            ],
+            tone: "muted",
+          }],
           ["HoursAndAddress", {
             heading: "Le soir seulement",
             note: "Le comptoir (12 places) se réserve. Les tables hautes restent libres pour ceux qui passent.",
@@ -55,7 +72,7 @@ export const kuro: RestaurantSeed = {
             mapUrl: osm("Rue de la Victoire 112, 1060 Saint-Gilles"),
             phone: "+32 2 537 92 04",
             email: "kanpai@kuro-izakaya.example",
-            tone: "muted",
+            tone: "default",
           }],
         ],
       },
@@ -64,12 +81,17 @@ export const kuro: RestaurantSeed = {
         title: "La carte — Kuro Izakaya",
         description: "Yakitori au charbon binchōtan, petites assiettes, ramen de fin de soirée et carte de sakés.",
         sections: [
-          ["Hero", {
-            title: "お品書き · La carte",
-            subtitle: "Tout se partage. Comptez trois à quatre assiettes par personne.",
-            ctaLabel: "",
-            ctaHref: "",
-            imageUrl: "",
+          ["ShowcaseHero", {
+            layout: "overlay",
+            badge: "お品書き",
+            heading: "La carte",
+            subheading: "Tout se partage. Comptez trois à quatre assiettes par personne.",
+            primaryLabel: "Réserver le comptoir",
+            primaryHref: "/contact",
+            secondaryLabel: "",
+            secondaryHref: "",
+            images: [{ url: img(P.japanesePlates, 2000), alt: "Petites assiettes japonaises sur une table sombre" }],
+            tone: "default",
           }],
           ["Menu", {
             eyebrow: "",
@@ -110,13 +132,25 @@ export const kuro: RestaurantSeed = {
         title: "Notre maison — Kuro Izakaya",
         description: "Kuro, « noir » en japonais : l'histoire d'Aiko et Kenji, de Shinjuku à Saint-Gilles.",
         sections: [
+          ["ShowcaseHero", {
+            layout: "overlay",
+            badge: "Depuis 2019",
+            heading: "De Shinjuku à Saint-Gilles.",
+            subheading: "Un comptoir en cèdre, un grill au charbon blanc, des lanternes ramenées de Tokyo.",
+            primaryLabel: "",
+            primaryHref: "",
+            secondaryLabel: "",
+            secondaryHref: "",
+            images: [{ url: img(P.darkLampRoom, 2000), alt: "Salle sombre éclairée par des suspensions" }],
+            tone: "default",
+          }],
           ["Story", {
             eyebrow: "黒 · Kuro",
             heading: "Noir comme le charbon binchōtan.",
             body: "Kenji a appris le yakitori à Shinjuku, dans une ruelle de l'Omoide Yokochō où l'on mange debout. Aiko vient d'une famille de brasseurs de saké de Niigata.\n\nEn 2019, ils transforment un ancien atelier de Saint-Gilles en izakaya : un comptoir en cèdre, un grill à charbon blanc, et des lanternes ramenées de Tokyo.",
             signature: "Aiko & Kenji Mori",
-            imageUrl: img(P.darkLampRoom, 1200),
-            imageAlt: "Salle sombre éclairée par des suspensions",
+            imageUrl: img(P.nigiriBlack, 1200),
+            imageAlt: "Nigiri posés sur une ardoise noire",
             imageSide: "left",
             tone: "default",
           }],
@@ -140,9 +174,21 @@ export const kuro: RestaurantSeed = {
         title: "Réserver — Kuro Izakaya",
         description: "Réservez le comptoir de Kuro Izakaya, rue de la Victoire à Saint-Gilles.",
         sections: [
+          ["ShowcaseHero", {
+            layout: "overlay",
+            badge: "Rue de la Victoire 112",
+            heading: "Réserver le comptoir",
+            subheading: "Douze places face au grill, le soir à partir de 18 h.",
+            primaryLabel: "",
+            primaryHref: "",
+            secondaryLabel: "",
+            secondaryHref: "",
+            images: [{ url: img(P.darkBar, 2000), alt: "Comptoir de bar sombre éclairé par des lampes" }],
+            tone: "default",
+          }],
           ["ContactForm", {
             anchorId: "reservation",
-            heading: "Réserver le comptoir",
+            heading: "Votre demande",
             intro: "Le comptoir se réserve pour 2 à 4 personnes. Pour les groupes jusqu'à 10, demandez l'omakase partagé (55 € par personne).",
             highlights: [
               { title: "Comptoir", description: "12 places face au grill, sur réservation." },

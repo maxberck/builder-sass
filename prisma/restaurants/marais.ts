@@ -11,10 +11,15 @@ export const marais: RestaurantSeed = {
   name: "Maison Marais",
   domain: "maison-marais.localhost",
   theme: "brasserie",
+  showcase: {
+    style: "Art déco",
+    character: "En-tête symétrique entre deux filets, grande salle en plein cadre, carte à points de conduite.",
+    heroImage: img(P.brasserieFloor, 900),
+  },
   pages: sitePages(
     "marais",
-    { brand: "Maison Marais", links: NAV_LINKS },
-    { text: "© 2026 Maison Marais · Brasserie depuis 1924 · 47 rue de Bretagne, Paris 3e · Ouvert 7 jours sur 7", email: "accueil@maison-marais.example" },
+    { variant: "centered", brand: "Maison Marais", tagline: "Brasserie · depuis 1924", links: NAV_LINKS },
+    { variant: "wordmark", brand: "Maison Marais", text: "© 2026 Maison Marais · Brasserie depuis 1924 · 47 rue de Bretagne, Paris 3e · Ouvert 7 jours sur 7", email: "accueil@maison-marais.example" },
     [
       {
         slug: "/",
@@ -22,8 +27,8 @@ export const marais: RestaurantSeed = {
         description: "Brasserie du Haut-Marais : banc d'huîtres, plateaux de fruits de mer, grands classiques et service tous les jours jusqu'à minuit.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
-            badge: "Brasserie · depuis 1924",
+            layout: "overlay",
+            badge: "47 rue de Bretagne · Paris 3e",
             heading: "Le Haut-Marais, à la parisienne.",
             subheading: "Banc d'huîtres, sole meunière et steak-frites, sous les miroirs et les banquettes d'origine. Tous les jours, midi et soir, jusqu'à minuit.",
             primaryLabel: "Réserver une table",
@@ -34,7 +39,7 @@ export const marais: RestaurantSeed = {
             tone: "default",
           }],
           ["Menu", {
-            eyebrow: "Les incontournables",
+            eyebrow: "Depuis 1924 à la carte",
             heading: "Les classiques de la maison",
             intro: "",
             layout: "list",
