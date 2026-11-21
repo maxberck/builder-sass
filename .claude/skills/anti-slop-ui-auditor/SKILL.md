@@ -26,6 +26,15 @@ Viewports **390×844** and **1440×900**. Pages: `http://localhost:3100/demo/<sl
 ```
 Scroll to the bottom first (images are `loading="lazy"`). Take a screenshot per page/viewport and look at it.
 
+**Motion check** (desktop): hover one `.motion-card` / `.motion-media` / `.motion-cta` per site, re-run the snippet (`overflow` must stay false) and screenshot the hover state. Then emulate reduced motion (`page.emulateMedia({ reducedMotion: "reduce" })`) and run:
+```js
+() => [...document.querySelectorAll('.site-theme section')].filter(s => { const c = getComputedStyle(s); return c.opacity !== '1' || c.transform !== 'none'; }).length   // must be 0
+```
+Also at normal motion, scroll to the bottom and check the last section reached `opacity: 1` (nothing stuck half-revealed).
+
+## Editor check (Playwright, logged in as admin)
+For each site: `http://localhost:3100/editor/demo-resto-<slug>?slug=/carte`. Click one Menu block, change a dish name in the right panel and confirm the preview iframe shows it; select a ShowcaseHero/Story and edit its heading; drag one content block (not Navbar/Footer) one slot and back; confirm `browser_console_messages` has no errors and no Next/Turbopack error overlay. Do not publish. The automated half (every seeded prop is a Puck field) is in `restaurants.test.ts`.
+
 ## Blocking findings (any one → `status: block`)
 | Rule | Check |
 |---|---|
@@ -36,6 +45,8 @@ Scroll to the bottom first (images are `loading="lazy"`). Take a screenshot per 
 | overflow | `overflow: true`, text cut off, nav links unreachable at 390 px |
 | cookie-cutter | Hero → 3 icon cards → testimonial → CTA template; centered-everything with no style from LayoutSpec; decorative gradients/blobs/glass |
 | broken-flow | Primary CTA missing on home, nav link to a 404, form without labels |
+| motion | Hover causes overflow/layout shift, content stuck below `opacity: 1`, any motion under reduced motion, two adjacent sites with the same `motion` |
+| editor | Field gate fails (a seeded prop has no Puck field: add the field to the block, never loosen the test), a field can't be typed into, a content block can't be dragged, console/runtime errors in `/editor` |
 
 Non-blocking (`severity: minor`): spacing inconsistencies, one-off weak photo crop, copy that could be sharper.
 
@@ -44,6 +55,7 @@ Non-blocking (`severity: minor`): spacing inconsistencies, one-off weak photo cr
 AuditVerdict:
   scope: [l-atelier-nordique, osteria-vecchia, kuro-izakaya, braise-et-levain, maison-marais, landing]
   viewports: [390x844, 1440x900]
+  checks: [gates, rendered, motion, reduced-motion, editor]   # all required
   status: pass            # pass | block
   findings:
     - { severity: block, where: "kuro-izakaya /carte 390", rule: overflow, fix: "Menu cards grid → 1 col below sm" }

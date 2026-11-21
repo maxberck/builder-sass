@@ -19,7 +19,7 @@
 - Follow `.claude/rules/auth-and-landing.md` for admin bootstrap (`maxence@ipn.be` / `password` with forced first-login password change), protected routes, and anti-AI-slop SaaS landing page design.
 
 ## Design Pipeline (restaurant / client sites)
-- Follow `.claude/rules/design-pipeline.md`: run the project skills `restaurant-brief-strategist` → `brand-color-typography-director` → `uxplanet-style-architect` → `anti-slop-ui-auditor` (in `.claude/skills/`) for any new or reworked site design.
+- Follow `.claude/rules/design-pipeline.md`: run the project skills `restaurant-brief-strategist` → `brand-color-typography-director` → `uxplanet-style-architect` → `anti-slop-ui-auditor` (in `.claude/skills/`) for any new or reworked site design, including its root `motion` preset and the editor-usability check.
 
 ## Auth & Site Ownership
 - Session: HTTP-only signed cookie (HMAC-SHA256, `AUTH_SECRET`) in `src/lib/auth.ts`, revocable via `User.sessionVersion`; DB-backed guards `getCurrentSession()` / `requireUser()` / `requireAdmin()` in `src/lib/authorization.ts`.

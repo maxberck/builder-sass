@@ -23,7 +23,7 @@
 - Host helpers live in `src/lib/hosts.ts`: `cleanHost()` (lowercase, strip port) and `isReservedDomain()`.
 
 ## Restaurant Demo Sites (`npm run seed:restaurants`)
-- `prisma/seed-restaurants.ts` upserts 5 admin-owned demo sites from `prisma/restaurants/*.ts` (fixed ids `demo-resto-*`, domains `<slug>.localhost`, 4 published pages each: `/`, `/carte`, `/histoire`, `/contact`, one theme preset each). Run `prisma/seed.ts` first (needs the admin user). Re-running overwrites those pages (editor changes to them are lost).
+- `prisma/seed-restaurants.ts` upserts 5 admin-owned demo sites from `prisma/restaurants/*.ts` (fixed ids `demo-resto-*`, domains `<slug>.localhost`, 4 published pages each: `/`, `/carte`, `/histoire`, `/contact`, one theme preset and one `motion` preset each, both in the Puck root props). Run `prisma/seed.ts` first (needs the admin user). Re-running overwrites those pages (editor changes to them are lost).
 - `*.localhost` resolves to 127.0.0.1 in Chrome/Playwright with no hosts file: open `http://kuro-izakaya.localhost:3000/`.
 - Published pages are cached (`cacheLife("max")`) until the editor publishes them: restart `next dev` after re-seeding.
 - `prisma/restaurants/restaurants.test.ts` checks the structure; `CHECK_IMAGES=1` also HEAD-checks every Unsplash URL.

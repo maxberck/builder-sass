@@ -42,6 +42,22 @@ Sites are compared in `RESTAURANTS` order (`prisma/restaurants/index.ts`). For e
 - the sequence of the first 3 home block types
 And across all 5 sites: 5 distinct `Navbar.variant`s and 5 distinct styles. `restaurants.test.ts` enforces this.
 
+## 5. Motion & hover (required)
+Pick the Puck root `motion` preset with the style; it is part of the identity, like the navbar. CSS lives in `src/app/globals.css` (`[data-motion]`), values in `src/components/puck-blocks/motion.ts`.
+
+| `motion` | Fits | Reveal on scroll | Hover |
+|---|---|---|---|
+| `calm` | Japandi, Wabi Sabi | slow fade | images drift `scale(1.03)` |
+| `warm` | Cottagecore, Light Academia | rise + fade | cards/CTAs lift with soft shadow |
+| `dramatic` | Tenebrism | fade from `scale(.97)` | dimmed images light up, CTA glows `--primary` |
+| `brutal` | Neo-Brutalism, Bento Box | stepped slide, no fade | hard offset shadow `6px 6px 0` |
+| `deco` | Art Deco, Neoclassical | symmetric `scaleX` | CTA rule draws from center, card border → `--primary` |
+
+- The 5 demos use 5 distinct `motion` values (`restaurants.test.ts`); adjacent sites never share one.
+- Hover only reaches the hook classes `motion-card`, `motion-media` (an `overflow-hidden` wrapper), `motion-cta`. A new block opts in with those classes, never with its own keyframes.
+- Allowed: `transform`, `opacity`, `filter`, `box-shadow`, `border-color`. Never animate size/margin/letter-spacing (layout shift). Never put `motion-media` on a full-bleed image (scale overflows at 390 px).
+- Reduced motion = no motion, and the editor never reveals (`data-editing`): both are handled globally, so don't bypass them with inline styles.
+
 ## Output — fenced YAML, all keys required
 ```yaml
 LayoutSpec:
@@ -50,13 +66,14 @@ LayoutSpec:
   character: "Nuit noire, photo plein cadre, lecture au comptoir"   # 1 line, shown on the landing card
   navbar: overlay
   footer: wordmark
+  motion: dramatic                  # root motion preset (§5) -> seed `motion`
   pages:
     "/": [ShowcaseHero:overlay, Menu:cards:default, Gallery:strip:muted, HoursAndAddress:default]
     "/carte": [...]
   rhythm: "noir / photo / noir, une seule bande primaire (contact)"
-  differsFrom: { osteria-vecchia: [navbar ribbon→overlay, hero split→overlay, footer columns→wordmark] }
+  differsFrom: { osteria-vecchia: [navbar ribbon→overlay, hero split→overlay, footer columns→wordmark, motion warm→dramatic] }
 ```
-`style` and `character` are copied into the seed's `showcase` field (`prisma/restaurants/kit.ts`) so the landing showcase can't drift from the site.
+`motion` goes to the seed's `motion` field; `style` and `character` are copied into the seed's `showcase` field (`prisma/restaurants/kit.ts`) so the landing showcase can't drift from the site.
 
 ## Designer ↔ engineer handoff
 Designer owns style choice and rhythm; engineer writes the seed file and must not invent new variants: if a style needs one, add it to the block (optional prop, old default unchanged) and update this list and `components-astryx.md`. Next: **anti-slop-ui-auditor**.
