@@ -15,11 +15,12 @@ const MESSAGES: Record<"ok" | ContactError, string> = {
 type Status = { state: "idle" | "sending" } | { state: "done"; key: "ok" | ContactError };
 
 /** Interactive part of the ContactForm block: posts JSON to /api/contact on the site's own domain. */
-export function ContactFormFields({ showPhone, submitLabel, inputClass, buttonClass }: { showPhone: boolean; submitLabel: string; inputClass: string; buttonClass: string }) {
+export function ContactFormFields({ showPhone, submitLabel, inputClass, buttonClass, preview = false }: { showPhone: boolean; submitLabel: string; inputClass: string; buttonClass: string; preview?: boolean }) {
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (preview) return;
     const form = e.currentTarget;
     setStatus({ state: "sending" });
     let key: "ok" | ContactError = "server";
@@ -66,13 +67,13 @@ export function ContactFormFields({ showPhone, submitLabel, inputClass, buttonCl
       </div>
       <button
         type="submit"
-        disabled={sending}
+        disabled={sending || preview}
         className={`rounded-lg px-5 py-2.5 font-medium disabled:opacity-60 sm:col-span-2 ${buttonClass}`}
       >
         {sending ? "Envoi…" : submitLabel}
       </button>
       <p role="status" aria-live="polite" className="text-sm sm:col-span-2">
-        {status.state === "done" ? MESSAGES[status.key] : ""}
+        {preview ? "Aperçu : formulaire désactivé." : status.state === "done" ? MESSAGES[status.key] : ""}
       </p>
     </form>
   );

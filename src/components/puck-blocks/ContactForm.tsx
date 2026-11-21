@@ -12,11 +12,13 @@ export type ContactFormProps = {
   showPhone: boolean;
   submitLabel: string;
   tone: Tone;
+  /** Set by the /demo preview route only (not an editor field): the form shows but can't submit. */
+  preview?: boolean;
 };
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-export function ContactForm({ anchorId, heading, intro, highlights, showPhone, submitLabel, tone }: ContactFormProps) {
+export function ContactForm({ anchorId, heading, intro, highlights, showPhone, submitLabel, tone, preview }: ContactFormProps) {
   const t = TONES[tone] ?? TONES.default;
   return (
     <section id={anchorId || undefined} className={`px-6 py-16 ${t.section}`}>
@@ -38,6 +40,7 @@ export function ContactForm({ anchorId, heading, intro, highlights, showPhone, s
         <ContactFormFields
           showPhone={showPhone}
           submitLabel={submitLabel}
+          preview={preview}
           inputClass={input}
           // On the brand band a bg-primary button would vanish into the section: invert it.
           buttonClass={tone === "primary" ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90" : "bg-primary text-primary-foreground hover:bg-primary/80"}
