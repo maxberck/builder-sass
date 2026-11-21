@@ -1,0 +1,30 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { credentialsError, hashPassword, requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+type CreateClientState = { error: string | null; ok?: string };
+
+export async function createClientAction(_: CreateClientState, formData: FormData): Promise<CreateClientState> {
+  await requireAdmin();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const invalid = credentialsError(email, password);
+  if (invalid === "invalid") return { error: "Adresse e-mail invalide." };
+  if (invalid === "length") return { error: "Le mot de passe temporaire doit faire au moins 8 caractères." };
+  if (await prisma.user.findUnique({ where: { email } })) return { error: "Un compte existe déjà avec cette adresse." };
+
+  await prisma.user.create({ data: { email, passwordHash: hashPassword(password), role: "CLIENT", mustChangePassword: true } });
+  revalidatePath("/admin/clients");
+  return { error: null, ok: `Compte créé pour ${email}. Il devra changer son mot de passe à la première connexion.` };
+}
+
+/** ownerId "" unassigns the site (admin-only from then on). */
+export async function assignSiteOwnerAction(siteId: string, ownerId: string) {
+  await requireAdmin();
+  if (ownerId && !(await prisma.user.findUnique({ where: { id: ownerId }, select: { id: true } }))) throw new Error("Unknown user");
+  await prisma.site.update({ where: { id: siteId }, data: { ownerId: ownerId || null } });
+  revalidatePath("/admin/clients");
+  revalidatePath("/dashboard");
+}

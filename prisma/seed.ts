@@ -27,11 +27,13 @@ async function main() {
     },
   });
   // Bootstrap admin. `update: {}` so re-seeding never resets a password that was already changed.
-  await prisma.user.upsert({
+  const admin = await prisma.user.upsert({
     where: { email: "maxence@ipn.be" },
     update: {},
     create: { email: "maxence@ipn.be", passwordHash: hashPassword("password"), role: "ADMIN", mustChangePassword: true },
   });
+  // Backfill: sites created before ownership existed go to the admin so they stay reachable.
+  await prisma.site.updateMany({ where: { ownerId: null }, data: { ownerId: admin.id } });
   console.log(`siteId: ${site.id}`);
 }
 

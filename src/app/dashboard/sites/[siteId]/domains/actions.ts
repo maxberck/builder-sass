@@ -1,15 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 
 // Bare hostname: labels of letters/digits/hyphens, at least one dot, no scheme/port/path.
 const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
-// shortcut: any logged-in user can attach/detach domains on any site (no User↔Site ownership yet). Add an ownership check once sites belong to users.
 export async function addDomainAction(siteId: string, formData: FormData) {
-  await requireUser();
+  await requireSiteAccess(siteId);
   const domain = String(formData.get("domain") ?? "")
     .trim()
     .toLowerCase()
@@ -28,7 +27,7 @@ export async function addDomainAction(siteId: string, formData: FormData) {
 }
 
 export async function removeDomainAction(siteId: string, domainId: string) {
-  await requireUser();
+  await requireSiteAccess(siteId);
   // siteId in the where clause stops removing another site's domain via a forged id.
   await prisma.customDomain.deleteMany({ where: { id: domainId, siteId } });
   revalidatePath(`/dashboard/sites/${siteId}/domains`);

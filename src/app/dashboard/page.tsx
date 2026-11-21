@@ -13,15 +13,20 @@ const link = "underline underline-offset-4 hover:no-underline focus-visible:outl
 
 export default async function DashboardPage() {
   const session = await requireUser();
-  // shortcut: lists every site (no User↔Site ownership yet). Filter by owner once sites belong to users.
-  const sites = await prisma.site.findMany({ orderBy: { createdAt: "desc" }, include: { domains: true } });
+  const isAdmin = session.role === "ADMIN";
+  const sites = await prisma.site.findMany({
+    where: isAdmin ? undefined : { ownerId: session.uid },
+    orderBy: { createdAt: "desc" },
+    include: { domains: true, owner: { select: { email: true } } },
+  });
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-8 p-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Tableau de bord</h1>
         <div className="flex items-center gap-4 text-sm">
-          {session.role === "ADMIN" && <Link href="/admin/scraper" className={link}>Prospection B2B</Link>}
+          {isAdmin && <Link href="/admin/clients" className={link}>Clients</Link>}
+          {isAdmin && <Link href="/admin/scraper" className={link}>Prospection B2B</Link>}
           <Link href="/change-password" className={link}>Mot de passe</Link>
           <form action={logoutAction}>
             <button type="submit" className={link}>Se déconnecter</button>
@@ -36,6 +41,7 @@ export default async function DashboardPage() {
             <div>
               <p className="font-medium">{s.name}</p>
               <p className="font-mono text-xs text-muted-foreground">{s.domains.map((d) => d.domain).join(", ") || "Aucun domaine connecté"}</p>
+              {isAdmin && <p className="text-xs text-muted-foreground">Propriétaire : {s.owner?.email ?? "Non assigné"}</p>}
             </div>
             <div className="flex gap-4 text-sm">
               <Link href={`/editor/${s.id}`} className={link}>Modifier les pages</Link>

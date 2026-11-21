@@ -5,9 +5,10 @@
 - Do NOT put `url = env(...)` inside `datasource db` in `prisma/schema.prisma` (Prisma 7 standard).
 
 ## Core Models
-- `Site`: Client website container (`id`, `name`, `createdAt`, `updatedAt`).
+- `Site`: Client website container (`id`, `name`, `createdAt`, `updatedAt`, `ownerId`, `domains`, `pages`). `ownerId` is an optional FK to `User.id` (`onDelete: SetNull`, indexed); `null` means admin-only.
 - `CustomDomain`: Independent domain (`id`, `domain` lowercase unique, `verified` boolean, `siteId`).
 - `Page`: Stores Puck JSON payload (`id`, `slug`, `title`, `puckData` Json, `published` boolean, `siteId`).
+- `User`: Account (`id`, `email` lowercase unique, `passwordHash` `scrypt$salt$hash`, `role` `ADMIN` | `CLIENT`, `mustChangePassword`, `sites` `Site[]`).
 - `Lead`: B2B prospects discovered by the admin scraper (`id`, `companyName`, `category`, `city`, `websiteUrl`, `email`, `phone`, `hasHttps`, `isMobileFriendly`, `techScore`, `auditNotes`, `status`, `createdAt`).
 
 ## Routing Flow
@@ -24,4 +25,8 @@
   - Content sections (`Hero`, `Features`, `Pricing`, etc.) allow `drag: true`, `delete: true`, `edit: true`, while restricting `insert` strictly to an allowlist of client-approved block categories (hiding internal/admin-only blocks).
   - Global `permissions` on `<Puck />` enforce role-based capabilities (`canInsert`, `canDelete`, `canReorder`) passed from the server based on the client's plan/role.
 
-
+## Site Access Control
+- `canAccessSite(session, ownerId)` in `src/lib/auth.ts`: `ADMIN` reaches every site; `CLIENT` only sites where `site.ownerId === session.uid` (unowned sites are admin-only).
+- `requireSiteAccess(siteId)` in `src/lib/authorization.ts`: requires a logged-in user, loads the site, and calls `notFound()` when it is missing or not allowed (never reveals existence). Use it in every `/editor/[siteId]` and `/dashboard/sites/[siteId]/*` page and server action.
+- It lives outside `auth.ts` so `src/proxy.ts` (which imports `auth.ts`) never bundles Prisma.
+- Owners are assigned by admins in `/admin/clients` (`assignSiteOwnerAction`).

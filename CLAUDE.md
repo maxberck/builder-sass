@@ -19,3 +19,9 @@
 
 ## Auth & Landing Rules
 - Follow `.claude/rules/auth-and-landing.md` for admin bootstrap (`maxence@ipn.be` / `password` with forced first-login password change), protected routes, and anti-AI-slop SaaS landing page design.
+
+## Auth & Site Ownership
+- Session: HTTP-only signed cookie (HMAC-SHA256, `AUTH_SECRET`) in `src/lib/auth.ts`; guards `requireUser()` / `requireAdmin()`.
+- `/login` handles both sign in and self-service sign up (`?mode=signup`, always `role: "CLIENT"`); `/change-password` enforces `mustChangePassword`.
+- `/admin/clients` (admin only): provision CLIENT accounts with a temporary password and assign site owners.
+- `Site.ownerId` -> `User` isolates sites per user; every site-scoped page/action calls `requireSiteAccess(siteId)` from `src/lib/authorization.ts` (404 when not allowed).

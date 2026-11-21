@@ -11,7 +11,18 @@
 ## Session & Route Protection
 - Use an HTTP-only, `SameSite=Lax`, signed session cookie (`AUTH_SECRET` from env with a safe dev fallback only if needed, clearly marked with `shortcut:`).
 - Protect `/admin`, `/dashboard`, and `/editor` (plus their mutations/server actions). Keep `/_sites/[domain]` public for rendered client sites.
-- Provide clean login (`/login`) and logout (`POST /api/auth/logout` or server action) routes/flows.
+- `/login` (sign in + sign up) and logout via the `logoutAction` server action (`src/app/login/actions.ts`).
+- Guards in `src/lib/auth.ts`: `requireUser()` (redirects to `/login`, or `/change-password` while `mustChangePassword`), `requireAdmin()` (CLIENT -> `/dashboard`). Site-scoped routes use `requireSiteAccess()` (see `architecture.md`).
+
+## Account Creation Paths
+Both create `role: "CLIENT"`; `ADMIN` is only ever created by the seed.
+| Path | Who | Password | `mustChangePassword` |
+|------|-----|----------|----------------------|
+| `/login?mode=signup` (`signupAction`) | Public visitor | Chosen by user, min 8 chars | `false`; session issued, redirect to `/dashboard` (or safe `next`) |
+| `/admin/clients` (`createClientAction`) | Admin | Temporary, min 8 chars | `true`; forced change on first login |
+- Email is trimmed, lowercased and regex-checked. Duplicates (unique constraint `P2002`) return a generic "cannot create an account with this address" message.
+- `/change-password` requires the current password and a new one of min 10 chars, different from the current one.
+- No signup rate limiting or email verification yet.
 
 ## Anti-AI-Slop Landing Page (`src/app/page.tsx`)
 - Design like a serious European B2B SaaS product, NOT generic AI templates:
@@ -25,3 +36,8 @@
   - Adapt all copy, features, pricing/offerings, and social proof placeholders to our website-builder SaaS (independent custom domains without subdomains, controlled client drag-and-drop editor, reusable block library, B2B prospecting).
   - Mark any temporary business info (company name, metrics, testimonials, contact details) clearly in a single config object at the top of `src/app/page.tsx` (e.g., `LANDING_CONTENT`) so the user can swap in real data later in 2 minutes.
 - Run `design:design-system`, `design:ux-copy`, `design:design-critique`, and `design:accessibility-review` to eliminate any AI-slop patterns and verify contrast/responsiveness.
+
+## Landing Motion (`src/components/landing/motion.tsx`)
+- Accent color: `--accent-cobalt: #002eff` in `src/app/globals.css` (use the token, not the hex).
+- `Reveal` / `RevealItem` (scroll-in), `StickyHeader`, `Raster` (fixed dot raster behind the page with a mouse-following lens, fine pointers only), `ScrollRail` (section progress rail with cobalt hairline), `ArrivingFooter`.
+- `PixelDisplayText`: display text drawn on a DPR-aware canvas as a pixel grid; pixels near the pointer are pushed away and tinted cobalt. Glyphs are sampled from a hidden DOM copy (CSS controls layout); an `sr-only` heading carries the text, and the plain copy shows on touch, with reduced motion, and before JS. `decorative` drops the heading.

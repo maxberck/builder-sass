@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { removeDomainAction } from "./actions";
 import { AddDomainForm } from "./AddDomainForm";
 
-// Per-request admin data (and soon per-user auth): render on demand instead of prerendering.
+// Per-request, per-user data: render on demand instead of prerendering.
 export const instant = false;
 
 // shortcut: placeholder IP until the production server IP is set in DNS_A_RECORD_IP.
@@ -13,6 +14,7 @@ const A_RECORD_IP = process.env.DNS_A_RECORD_IP ?? "203.0.113.10";
 
 export default async function DomainsPage({ params }: PageProps<"/dashboard/sites/[siteId]/domains">) {
   const { siteId } = await params;
+  await requireSiteAccess(siteId);
   const site = await prisma.site.findUnique({ where: { id: siteId }, include: { domains: true } });
   if (!site) notFound();
   const cnameTarget = process.env.NEXT_PUBLIC_APP_DOMAIN ?? "your-app-domain.com";

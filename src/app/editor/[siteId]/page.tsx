@@ -1,16 +1,16 @@
 import type { Data } from "@measured/puck";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { CLIENT_CATEGORIES, puckConfig, type PuckCategory } from "@/config/puck.config";
 import { EditorClient, type EditorPermissions } from "./EditorClient";
 
-// Per-request admin data (and soon per-user auth): render on demand instead of prerendering.
+// Per-request, per-user data: render on demand instead of prerendering.
 export const instant = false;
 
 export default async function EditorPage({ params }: PageProps<"/editor/[siteId]">) {
   const { siteId } = await params;
-  const isAdmin = (await requireUser()).role === "ADMIN";
+  const isAdmin = (await requireSiteAccess(siteId)).session.role === "ADMIN";
 
   const site = await prisma.site.findUnique({
     where: { id: siteId },

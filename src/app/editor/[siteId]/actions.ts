@@ -3,13 +3,12 @@
 import type { Data } from "@measured/puck";
 import { revalidatePath, updateTag } from "next/cache";
 import { sitePageTag } from "@/lib/cache-tags";
-import { requireUser } from "@/lib/auth";
+import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 
-// shortcut: any logged-in user can save any site (no User↔Site ownership yet). Add an ownership check once sites belong to users.
 export async function savePageAction(siteId: string, slug: string, data: Data) {
-  await requireUser();
+  await requireSiteAccess(siteId);
   if (!slug.startsWith("/") || !Array.isArray(data?.content)) throw new Error("Invalid page payload");
 
   const site = await prisma.site.findUnique({ where: { id: siteId }, include: { domains: true } });

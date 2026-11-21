@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { clearSession, getSession, hashPassword, safeNext, setSession, verifyPassword } from "@/lib/auth";
+import { clearSession, credentialsError, getSession, hashPassword, safeNext, setSession, verifyPassword } from "@/lib/auth";
 
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -17,6 +17,32 @@ export async function loginAction(formData: FormData) {
 
   await setSession({ uid: user.id, role: user.role === "ADMIN" ? "ADMIN" : "CLIENT", mcp: user.mustChangePassword });
   redirect(user.mustChangePassword ? "/change-password" : (next ?? "/dashboard"));
+}
+
+/** Public self-service signup: always a CLIENT, never ADMIN, password chosen by the user so no forced change. */
+export async function signupAction(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const next = safeNext(formData.get("next"));
+  const back = (error: string) => redirect(`/login?mode=signup&error=${error}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+
+  const invalid = credentialsError(email, password);
+  if (invalid) back(invalid);
+
+  let uid: string;
+  try {
+    ({ id: uid } = await prisma.user.create({
+      data: { email, passwordHash: hashPassword(password), role: "CLIENT", mustChangePassword: false },
+      select: { id: true },
+    }));
+  } catch (e) {
+    // Unique email violation (also covers two concurrent signups with the same address).
+    if ((e as { code?: string }).code === "P2002") back("exists");
+    throw e;
+  }
+
+  await setSession({ uid, role: "CLIENT", mcp: false });
+  redirect(next ?? "/dashboard");
 }
 
 export async function logoutAction() {

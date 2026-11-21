@@ -92,6 +92,21 @@ export async function requireAdmin() {
   return s;
 }
 
+/** ADMIN can reach any site; CLIENT only the sites they own (unowned sites are admin-only). */
+export function canAccessSite(s: Pick<Session, "uid" | "role">, ownerId: string | null) {
+  return s.role === "ADMIN" || (ownerId !== null && ownerId === s.uid);
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const MIN_PASSWORD = 8;
+
+/** Validation for new accounts (signup + admin provisioning). Expects an already lowercased/trimmed email. */
+export function credentialsError(email: string, password: string): "invalid" | "length" | null {
+  if (!EMAIL_RE.test(email)) return "invalid";
+  if (password.length < MIN_PASSWORD) return "length";
+  return null;
+}
+
 /** Only allow same-origin relative paths after login (blocks open redirects like //evil.com). */
 export function safeNext(next: unknown) {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
