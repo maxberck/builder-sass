@@ -4,7 +4,7 @@ import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tone
 // Adapted from Astryx "classic-gallery" (uniform grid) and "mixed-gallery" (featured: first tile spans 2 columns).
 // shortcut: classic-gallery's category filter tabs are omitted, add a client component if clients ask for filtering.
 // "masonry": CSS columns, natural image ratios. "strip": one horizontal scroll-snap row (keyboard-scrollable).
-// "notebook": kitchen notebook — 5-print size cycle (large, small, tall, wide, stamp), slight tilts, `note` paper slips.
+// "notebook": kitchen notebook — 5-print size cycle (large, small, tall, two small), slight tilts, `note` paper slips taped on a top corner.
 const LAYOUTS = [
   ["grid", "Uniform grid"],
   ["featured", "Featured first image"],
@@ -13,13 +13,13 @@ const LAYOUTS = [
   ["notebook", "Kitchen notebook"],
 ] as const;
 
-// lg grid has 6 columns: large(4x2) + small(2x1) + tall(2x2) + wide(3x1) + stamp(1x1) tile 3 rows with no hole.
+// lg grid has 6 columns: large(4x2) + small(2x1) + tall(2x2) + two 2x1 prints tile 3 rows with no hole.
 const PRINTS = [
   "col-span-2 lg:col-span-4 lg:row-span-2",
   "lg:col-span-2 lg:row-span-1",
   "lg:col-span-2 lg:row-span-2",
-  "col-span-2 lg:col-span-3 lg:row-span-1",
-  "lg:col-span-1 lg:row-span-1",
+  "lg:col-span-2 lg:row-span-1",
+  "col-span-2 lg:col-span-2 lg:row-span-1",
 ];
 const TILTS = ["-rotate-1", "rotate-1", "rotate-2", "-rotate-[1.5deg]", "rotate-0"];
 
@@ -54,7 +54,7 @@ export function Gallery(props: GalleryProps) {
                 </div>
                 {img.caption && <figcaption className={`mt-2 text-xs ${t.muted}`}>{img.caption}</figcaption>}
                 {img.note && (
-                  <p data-note className="site-heading absolute right-2 -bottom-6 z-10 max-w-[85%] rotate-2 bg-card px-3 py-2 text-sm leading-snug text-card-foreground whitespace-pre-line italic shadow-md sm:text-base">
+                  <p data-note className="site-heading absolute -top-5 right-2 z-10 max-w-[85%] rotate-2 bg-card px-3 py-2 text-sm leading-snug text-card-foreground whitespace-pre-line italic shadow-md sm:text-base">
                     {img.note}
                   </p>
                 )}

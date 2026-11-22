@@ -30,7 +30,7 @@ export function Manifesto({ lines, sub, ctaLabel, ctaHref, ticker, tone }: Manif
     <section className={`overflow-hidden ${t.section}`}>
       <div className="px-4 pt-10 pb-8 sm:px-6 sm:pt-14">
         {shown.length > 0 && (
-          <h1 className="site-heading text-[clamp(3.25rem,15vw,12rem)] leading-[0.85] break-words uppercase">
+          <h1 className="site-heading text-[clamp(3.25rem,13vw,9.5rem)] leading-[0.95] break-words uppercase">
             {shown.map((l, i) => (
               <span key={i} className="block">{l.text}</span>
             ))}

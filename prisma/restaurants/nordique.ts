@@ -22,13 +22,13 @@ export const nordique: RestaurantSeed = {
       {
         slug: "/",
         title: "L'Atelier Nordique — cuisine nordique à Ixelles",
-        description: "Menu dégustation en sept temps autour du fumé, du fermenté et du sauvage. Seize couverts, un seul service à 19 h 30, Ixelles.",
+        description: "Menu dégustation en sept temps autour du fumé, du fermenté et du sauvage. Seize couverts, un seul service à 19 h 30, Ixelles.",
         sections: [
           ["ShowcaseHero", {
             layout: "editorial",
             badge: "Ixelles · seize couverts · un seul service",
             heading: "Le froid, le feu, la patience.",
-            subheading: "Sept assiettes servies à toute la salle à 19 h 30. Du poisson débarqué à Ostende le matin, du beurre fumé au foin, et les herbes que Jonas cueille en forêt de Soignes le mardi.",
+            subheading: "Sept assiettes servies à toute la salle à 19 h 30. Du poisson débarqué à Ostende le matin, du beurre fumé au foin, et les herbes que Jonas cueille en forêt de Soignes le mardi.",
             primaryLabel: "Réserver une table",
             primaryHref: "/contact",
             secondaryLabel: "Le menu en détail",
@@ -40,7 +40,7 @@ export const nordique: RestaurantSeed = {
             layout: "quote",
             eyebrow: "Jonas Lindqvist, en cuisine",
             heading: "Sept temps, un seul service.",
-            body: "« On ne cuisine pas pour impressionner. On cuisine pour que la septième assiette donne envie d'une huitième. »\n\nChaque soir à 19 h 30, la salle s'installe et la cuisine envoie le même menu à toutes les tables. Pas de carte, pas de choix : on passe du cru au fumé, du sel au sucre, en deux heures et demie. Le menu suit les bateaux et les potagers ; il change à peu près toutes les trois semaines.",
+            body: "« On ne cuisine pas pour impressionner. On cuisine pour que la septième assiette donne envie d'une huitième. »\n\nChaque soir à 19 h 30, la salle s'installe et la cuisine envoie le même menu à toutes les tables. Pas de carte, pas de choix : on passe du cru au fumé, du sel au sucre, en deux heures et demie. Le menu suit les bateaux et les potagers ; il change à peu près toutes les trois semaines.",
             signature: "Jonas Lindqvist & Sofie Claes",
             imageUrl: img(P.chefTweezers, 1200),
             imageAlt: "Chef dressant une assiette à la pince",
@@ -48,9 +48,9 @@ export const nordique: RestaurantSeed = {
             tone: "default",
           }],
           ["Courses", {
-            eyebrow: "Menu d'automne · 95 €",
+            eyebrow: "Menu d'automne · 95 €",
             heading: "Dans l'ordre où ils arrivent",
-            intro: "Sept assiettes, et les gens qui les rendent possibles. Accord vins 65 €, accord sans alcool 42 €.",
+            intro: "Sept assiettes, et les gens qui les rendent possibles. Accord vins 65 €, accord sans alcool 42 €.",
             courses: [
               { name: "Pain de seigle au levain, beurre fumé au foin", note: "Le beurre est baratté le lundi, fumé le mardi, servi tiède. On vous en redonne si vous demandez.", producer: "Ferme Delvaux", origin: "Plateau de Herve" },
               { name: "Huître creuse, pomme Jonagold, aneth", note: "Un granité de pomme pressée l'après-midi même, qui fond sur l'huître en dix secondes.", producer: "Kees Verhage, ostréiculteur", origin: "Yerseke, Zélande" },
@@ -60,7 +60,7 @@ export const nordique: RestaurantSeed = {
               { name: "Pigeonneau, betterave fermentée, genièvre", note: "Cuit sur l'os, rosé au centre. Le jus est monté au genièvre jeune de Hasselt.", producer: "Élevage Van Damme", origin: "Flandre-Occidentale" },
               { name: "Crème de babeurre, fraise de Wépion, oseille", note: "Les dernières fraises de l'été, confites en septembre pour tenir jusqu'à Noël.", producer: "Famille Bodart", origin: "Wépion, Namur" },
             ],
-            footnote: "Allergies ou régime particulier : prévenez-nous 48 h à l'avance, on réécrit le menu pour vous.",
+            footnote: "Allergies ou régime particulier : prévenez-nous 48 h à l'avance, on réécrit le menu pour vous.",
             tone: "muted",
           }],
           ["Gallery", {
@@ -78,7 +78,7 @@ export const nordique: RestaurantSeed = {
           }],
           ["HoursAndAddress", {
             heading: "Le soir, du mercredi au samedi",
-            note: "Un seul service à 19 h 30, arrivée possible jusqu'à 20 h. Après, le pain est déjà servi.",
+            note: "Un seul service à 19 h 30, arrivée possible jusqu'à 20 h. Après, le pain est déjà servi.",
             hours: [
               { days: "Mercredi – Samedi", time: "19:30 – 23:00" },
               { days: "Dimanche – Mardi", time: "Fermé" },
@@ -94,11 +94,11 @@ export const nordique: RestaurantSeed = {
       {
         slug: "/carte",
         title: "Le menu dégustation — L'Atelier Nordique",
-        description: "Menu en sept temps à 95 €, accord mets-vins à 65 €, accord sans alcool à 42 €.",
+        description: "Menu en sept temps à 95 €, accord mets-vins à 65 €, accord sans alcool à 42 €.",
         sections: [
           ["Hero", {
             title: "Menu d'automne",
-            subtitle: "Sept temps · 95 € par personne · accord vins 65 € · accord sans alcool 42 €",
+            subtitle: "Sept temps · 95 € par personne · accord vins 65 € · accord sans alcool 42 €",
             ctaLabel: "",
             ctaHref: "",
             imageUrl: "",
@@ -111,21 +111,21 @@ export const nordique: RestaurantSeed = {
             items: [
               { section: "Pour commencer", name: "Huître de Zélande, pomme verte, aneth", description: "Granité de pomme Jonagold, huile d'aneth.", price: "", allergens: "mollusques", pairing: "Crémant de Wallonie, Ruffus" },
               { section: "Pour commencer", name: "Pain de seigle au levain, beurre fumé", description: "Beurre baratté à la ferme, fumé au foin.", price: "", allergens: "gluten, lait", pairing: "" },
-              { section: "La mer", name: "Truite de mer, oignon brûlé, baies de sureau", description: "Truite marinée 24 h, jus d'oignon rôti, câpres de sureau.", price: "", allergens: "poisson", pairing: "Riesling, Moselle 2022" },
+              { section: "La mer", name: "Truite de mer, oignon brûlé, baies de sureau", description: "Truite marinée 24 h, jus d'oignon rôti, câpres de sureau.", price: "", allergens: "poisson", pairing: "Riesling, Moselle 2022" },
               { section: "La mer", name: "Cabillaud de ligne, beurre noisette, chou pointu", description: "Pêche d'Ostende, chou grillé au feu de bois.", price: "", allergens: "poisson, lait", pairing: "Chardonnay du Hageland 2021" },
               { section: "La terre", name: "Céleri-rave cuit en croûte de sel", description: "Sauce au foin, noisettes torréfiées, levure grillée.", price: "", allergens: "fruits à coque, céleri", pairing: "Pinot noir, Alsace 2020" },
               { section: "La terre", name: "Pigeonneau, betterave fermentée, genièvre", description: "Cuit sur l'os, jus réduit au genièvre de Hasselt.", price: "", allergens: "sulfites", pairing: "Saint-Joseph 2019" },
               { section: "Douceurs", name: "Crème de babeurre, fraises, oseille", description: "Fraises de Wépion confites, granité d'oseille.", price: "", allergens: "lait", pairing: "Cidre de glace, Québec" },
             ],
-            footnote: "Menu 95 € · Accord vins 65 € · Accord sans alcool (jus et infusions maison) 42 €. Prix TVA et service compris.",
+            footnote: "Menu 95 € · Accord vins 65 € · Accord sans alcool (jus et infusions maison) 42 €. Prix TVA et service compris.",
             tone: "default",
           }],
           ["Features", {
             heading: "Ce qu'il faut savoir",
             items: [
-              { title: "Régimes particuliers", description: "Végétarien, sans gluten ou sans lactose : prévenez-nous 48 h à l'avance." },
-              { title: "Durée du repas", description: "Comptez environ 2 h 30 pour les sept temps." },
-              { title: "Enfants", description: "Le menu convient aux enfants à partir de 12 ans." },
+              { title: "Régimes particuliers", description: "Végétarien, sans gluten ou sans lactose : prévenez-nous 48 h à l'avance." },
+              { title: "Durée du repas", description: "Comptez environ 2 h 30 pour les sept temps." },
+              { title: "Enfants", description: "Le menu convient aux enfants à partir de 12 ans." },
             ],
           }],
         ],
@@ -172,16 +172,16 @@ export const nordique: RestaurantSeed = {
       {
         slug: "/contact",
         title: "Réserver — L'Atelier Nordique",
-        description: "Réservez votre table à L'Atelier Nordique, rue du Page à Ixelles. Service unique à 19 h 30.",
+        description: "Réservez votre table à L'Atelier Nordique, rue du Page à Ixelles. Service unique à 19 h 30.",
         sections: [
           ["ContactForm", {
             anchorId: "reservation",
             heading: "Réserver une table",
             intro: "Indiquez la date souhaitée, le nombre de couverts et vos éventuelles allergies. Nous confirmons par e-mail sous 24 heures.",
             highlights: [
-              { title: "Service unique", description: "19 h 30, du mercredi au samedi." },
-              { title: "Groupes", description: "La salle entière (16 personnes) est privatisable." },
-              { title: "Annulation", description: "Gratuite jusqu'à 48 h avant." },
+              { title: "Service unique", description: "19 h 30, du mercredi au samedi." },
+              { title: "Groupes", description: "La salle entière (16 personnes) est privatisable." },
+              { title: "Annulation", description: "Gratuite jusqu'à 48 h avant." },
             ],
             showPhone: true,
             submitLabel: "Envoyer ma demande",

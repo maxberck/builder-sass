@@ -27,28 +27,40 @@ export function Bento({ eyebrow, heading, tiles, tone }: BentoProps) {
             const k = i % SPANS.length;
             const inverse = k === 3;
             const anchor = k === 0;
+            const wide = k === 2;
             return (
               <li
                 key={i}
-                className={`motion-card flex flex-col overflow-hidden rounded-[var(--radius)] border p-6 ${SPANS[k]} ${anchor ? "sm:col-span-2" : ""} ${
+                className={`motion-card flex flex-col overflow-hidden rounded-[var(--radius)] border p-6 ${wide ? "lg:flex-row" : ""} ${SPANS[k]} ${anchor ? "sm:col-span-2" : ""} ${
                   inverse ? "border-primary bg-primary text-primary-foreground" : `border-primary/40 ${t.card}`
                 }`}
               >
                 {x.image && !inverse && (
-                  <div className={`motion-media -mx-6 -mt-6 mb-6 overflow-hidden ${anchor ? "lg:min-h-0 lg:flex-1" : ""}`}>
+                  <div
+                    className={`motion-media -mx-6 -mt-6 mb-6 overflow-hidden ${anchor ? "lg:min-h-0 lg:flex-1" : ""} ${
+                      wide ? "lg:my-[-1.5rem] lg:mr-6 lg:ml-[-1.5rem] lg:w-1/2 lg:shrink-0" : ""
+                    }`}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
-                    <img src={x.image} alt={x.title} loading="lazy" className={`w-full object-cover ${anchor ? "aspect-[16/9] lg:aspect-auto lg:h-full" : "aspect-[16/9]"}`} />
+                    <img
+                      src={x.image}
+                      alt={x.title}
+                      loading="lazy"
+                      className={`w-full object-cover ${anchor || wide ? "aspect-[16/9] lg:aspect-auto lg:h-full" : "aspect-[16/9] lg:aspect-[4/5]"}`}
+                    />
                   </div>
                 )}
-                {x.time && (
-                  <p className="site-heading flex items-center gap-3 tabular-nums">
-                    <span className={anchor ? "text-5xl" : "text-3xl"}>{x.time}</span>
-                    <span aria-hidden className="h-px flex-1 bg-current opacity-40" />
-                  </p>
-                )}
-                <h3 className={`mt-3 text-balance ${anchor ? "text-2xl sm:text-3xl" : "text-xl"}`}>{x.title}</h3>
-                {x.body && <p className={`mt-2 text-pretty ${inverse ? "" : t.muted}`}>{x.body}</p>}
-                {x.dish && <p className="mt-auto pt-4 text-sm italic">{x.dish}</p>}
+                <div className={`flex flex-col ${anchor ? "" : "flex-1"}`}>
+                  {x.time && (
+                    <p className="site-heading flex items-center gap-3 tabular-nums">
+                      <span className={anchor ? "text-5xl" : "text-3xl"}>{x.time}</span>
+                      <span aria-hidden className="h-px flex-1 bg-current opacity-40" />
+                    </p>
+                  )}
+                  <h3 className={`mt-3 text-balance ${anchor ? "text-2xl sm:text-3xl" : "text-xl"}`}>{x.title}</h3>
+                  {x.body && <p className={`mt-2 text-pretty ${inverse ? "" : t.muted}`}>{x.body}</p>}
+                  {x.dish && <p className="mt-auto pt-4 text-sm italic">{x.dish}</p>}
+                </div>
               </li>
             );
           })}
