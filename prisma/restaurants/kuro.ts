@@ -111,7 +111,7 @@ export const kuro: RestaurantSeed = {
             items: [
               { section: "Yakitori · binchōtan", name: "Negima", description: "Cuisse de poulet et poireau, tare maison.", price: "6 €", allergens: "soja, gluten", pairing: "" },
               { section: "Yakitori · binchōtan", name: "Tsukune", description: "Boulette de poulet, jaune d'œuf à tremper.", price: "7 €", allergens: "œuf, soja", pairing: "" },
-              { section: "Yakitori · binchōtan", name: "Shiitake, beurre de miso", description: "", price: "5 €", allergens: "lait, soja", pairing: "" },
+              { section: "Yakitori · binchōtan", name: "Shiitake, beurre de miso", description: "Shiitake de Wallonie, laqués au beurre et au miso blanc de Kyoto.", price: "5 €", allergens: "lait, soja", pairing: "" },
               { section: "Petites assiettes", name: "Karaage", description: "Poulet frit mariné au gingembre, mayonnaise kewpie.", price: "9 €", allergens: "gluten, œuf, soja", pairing: "", image: img(P.japanesePlates, 900) },
               { section: "Petites assiettes", name: "Bao au porc braisé", description: "Poitrine laquée, concombre pickle, cacahuètes.", price: "8 €", allergens: "gluten, arachide, soja", pairing: "", image: img(P.baoSteamer, 900) },
               { section: "Petites assiettes", name: "Assortiment de sashimi", description: "Thon, saumon, sériole — selon l'arrivage.", price: "21 €", allergens: "poisson", pairing: "", image: img(P.sushiPlatter, 900) },

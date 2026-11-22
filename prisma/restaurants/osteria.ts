@@ -104,7 +104,7 @@ export const osteria: RestaurantSeed = {
               { section: "Secondi", name: "Saltimbocca alla romana", description: "Escalope de veau, jambon de Parme, sauge, vin blanc.", price: "26 €", allergens: "lait", pairing: "Montepulciano d'Abruzzo" },
               { section: "Secondi", name: "Pizza margherita (le soir)", description: "Fior di latte, San Marzano, basilic. Pâte 48 h.", price: "14 €", allergens: "gluten, lait", pairing: "" },
               { section: "Dolci", name: "Tiramisù di Lina", description: "Mascarpone, savoiardi, café serré, cacao amer.", price: "9 €", allergens: "gluten, œuf, lait", pairing: "Marsala Superiore" },
-              { section: "Dolci", name: "Panna cotta, caramel au balsamique", description: "", price: "8 €", allergens: "lait", pairing: "" },
+              { section: "Dolci", name: "Panna cotta, caramel au balsamique", description: "Crème de Normandie, vinaigre balsamique de Modène 12 ans réduit en caramel.", price: "8 €", allergens: "lait", pairing: "" },
             ],
             footnote: "Prix nets, service compris. Plats végétariens et sans gluten sur demande.",
             tone: "default",
