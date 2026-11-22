@@ -54,7 +54,7 @@ export function Gallery(props: GalleryProps) {
                 </div>
                 {img.caption && <figcaption className={`mt-2 text-xs ${t.muted}`}>{img.caption}</figcaption>}
                 {img.note && (
-                  <p data-note className="site-heading absolute right-2 -bottom-6 z-10 max-w-[85%] rotate-2 bg-card px-3 py-2 text-sm leading-snug text-card-foreground italic shadow-md sm:text-base">
+                  <p data-note className="site-heading absolute right-2 -bottom-6 z-10 max-w-[85%] rotate-2 bg-card px-3 py-2 text-sm leading-snug text-card-foreground whitespace-pre-line italic shadow-md sm:text-base">
                     {img.note}
                   </p>
                 )}

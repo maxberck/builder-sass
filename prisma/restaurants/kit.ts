@@ -14,6 +14,8 @@ export type RestaurantSeed = {
   theme: ThemePreset;
   /** Root `motion` preset, picked in the LayoutSpec with the style (uxplanet-style-architect §5). */
   motion: SiteMotion;
+  /** Signature centerpiece (`type` or `type:layout`), used by this site only (uxplanet-style-architect §4b, restaurants.test.ts lock 2). */
+  signature: string;
   showcase: { style: string; character: string; heroImage: string };
   pages: DemoPage[];
 };

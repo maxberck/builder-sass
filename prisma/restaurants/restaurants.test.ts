@@ -49,6 +49,7 @@ for (const r of RESTAURANTS) {
 const BANNED = [
   "voyage culinaire", "symphonie de saveurs", "expérience unique", "laissez-vous tenter", "au cœur de", "écrin",
   "savoureux mélange", "passion", "explosion de saveurs", "fait maison avec amour", "incontournable", "sublimer",
+  "niché", "véritable institution", "ambiance chaleureuse", "produits frais et de saison", "cadre idyllique", "pour les papilles", "pépite",
 ];
 const strings = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === "object" ? Object.values(v).flatMap(strings) : [];
@@ -69,6 +70,17 @@ const sig = RESTAURANTS.map((r) => {
   };
 });
 for (const s of sig) assert.ok(s.navbar && s.footer, `${s.name}: explicit navbar + footer variant`);
+// Lock 1: no two restaurants open their home page with the same block/layout (all pairs, not only neighbours).
+assert.equal(new Set(sig.map((s) => s.hero)).size, 5, `lock 1: 5 distinct openings (${sig.map((s) => s.hero).join(", ")})`);
+
+// Lock 2: one signature centerpiece per site (`type` or `type:layout`), present on that site and on no other.
+const keys = (r: (typeof RESTAURANTS)[number]) =>
+  new Set(r.pages.flatMap((p) => p.content.flatMap((b) => [b.type, `${b.type}:${"layout" in b.props ? b.props.layout : ""}`])));
+assert.equal(new Set(RESTAURANTS.map((r) => r.signature)).size, 5, "lock 2: 5 distinct signatures");
+for (const r of RESTAURANTS) {
+  assert.ok(keys(r).has(r.signature), `${r.name}: signature ${r.signature} is on the site`);
+  for (const o of RESTAURANTS) if (o !== r) assert.ok(!keys(o).has(r.signature), `${o.name} also uses ${r.name}'s signature ${r.signature}`);
+}
 assert.equal(new Set(sig.map((s) => s.navbar)).size, 5, "5 distinct navbar variants");
 for (let i = 1; i < sig.length; i++) {
   const [a, b] = [sig[i - 1], sig[i]];
@@ -83,7 +95,7 @@ for (const r of RESTAURANTS) {
   for (const p of r.pages) {
     const [nav, next] = p.content;
     if (nav.type === "Navbar" && nav.props.variant === "overlay")
-      assert.ok(next.type === "ShowcaseHero" && next.props.layout === "overlay", `${r.name} ${p.slug}: overlay navbar needs an overlay ShowcaseHero right after it`);
+      assert.ok(next.type === "ShowcaseHero" && (next.props.layout === "overlay" || next.props.layout === "spotlight"), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight ShowcaseHero right after it`);
     if (nav.type === "Navbar" && nav.props.variant === "ribbon") assert.ok(nav.props.tagline, `${r.name}: ribbon navbar needs a tagline`);
   }
 }
