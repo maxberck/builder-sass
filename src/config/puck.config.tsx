@@ -9,6 +9,7 @@ import { ContactFormConfig, type ContactFormProps } from "@/components/puck-bloc
 import { FooterConfig, type FooterProps } from "@/components/puck-blocks/Footer";
 import { MenuConfig, type MenuProps } from "@/components/puck-blocks/Menu";
 import { StoryConfig, type StoryProps } from "@/components/puck-blocks/Story";
+import { ManifestoConfig, type ManifestoProps } from "@/components/puck-blocks/Manifesto";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -25,6 +26,7 @@ export type Components = {
   Menu: MenuProps;
   Story: StoryProps;
   HoursAndAddress: HoursAndAddressProps;
+  Manifesto: ManifestoProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -34,7 +36,7 @@ export type RootProps = { title?: string; description?: string; theme?: string; 
 export const puckConfig: Config<Components, RootProps> = {
   categories: {
     Navigation: { components: ["Navbar"] },
-    Hero: { components: ["Hero", "ShowcaseHero"] },
+    Hero: { components: ["Hero", "ShowcaseHero", "Manifesto"] },
     Features: { components: ["Features", "Story"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
@@ -78,6 +80,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Menu: MenuConfig,
     Story: StoryConfig,
     HoursAndAddress: HoursAndAddressConfig,
+    Manifesto: ManifestoConfig,
   },
 };
 

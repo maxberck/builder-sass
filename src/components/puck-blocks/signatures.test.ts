@@ -8,6 +8,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./ShowcaseHero";
 import { Gallery, type GalleryProps } from "./Gallery";
 import { Menu, type MenuProps } from "./Menu";
+import { Manifesto, ManifestoConfig, type ManifestoProps } from "./Manifesto";
+import { puckConfig } from "../../config/puck.config";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
 
@@ -51,3 +53,17 @@ assert.equal((ticket.match(/Sortie du four/g) ?? []).length, 1, "ticket: one hea
 const emptyTicket = html(Menu, { ...menu, items: [] });
 assert.ok(emptyTicket.includes("Au comptoir") && !emptyTicket.includes("<ul"), "ticket: empty list renders header only");
 console.log("notebook + ticket ok");
+
+// --- Manifesto ---
+const mani: ManifestoProps = { lines: [{ text: "Pain." }, { text: "Feu." }, { text: "7 h – 23 h." }], sub: "S", ctaLabel: "Venir", ctaHref: "/contact", ticker: [{ text: "Seigle 7 h 10" }, { text: "Baguette 7 h 40" }], tone: "default" };
+const m = html(Manifesto, mani);
+assert.equal((m.match(/<h1/g) ?? []).length, 1, "manifesto: one h1");
+for (const l of mani.lines) assert.ok(m.includes(`<span class="block">${l.text}</span>`), `manifesto line ${l.text}`);
+assert.equal((m.match(/Seigle 7 h 10/g) ?? []).length, 2, "ticker items duplicated for the loop");
+assert.match(m, /<div aria-hidden="true" class="site-ticker-copy[^"]*">.*Seigle 7 h 10/, "second ticker copy is aria-hidden");
+assert.ok(!html(Manifesto, { ...mani, ticker: [] }).includes("site-ticker"), "no ticker when empty");
+const noLines = html(Manifesto, { ...mani, lines: [] });
+assert.ok(!noLines.includes("<h1") && noLines.includes(">S<"), "no lines: no h1, sub still shown");
+html(Manifesto, ManifestoConfig.defaultProps as ManifestoProps);
+assert.ok("Manifesto" in puckConfig.components && puckConfig.categories!.Hero.components!.includes("Manifesto"), "Manifesto registered in Hero");
+console.log("manifesto ok");

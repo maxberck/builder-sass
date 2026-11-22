@@ -397,3 +397,15 @@
     radial-gradient(circle at 10px 0, transparent 6px, #000 6.5px) 0 0 / 20px 51% repeat-x,
     radial-gradient(circle at 10px 100%, transparent 6px, #000 6.5px) 0 100% / 20px 51% repeat-x;
 }
+
+/* Manifesto ticker: two identical runs, the track slides by one run (-50%). Static and wrapped under reduced motion. */
+.site-ticker { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .site-ticker-track { animation-name: site-ticker; animation-duration: 40s; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .site-ticker:hover .site-ticker-track { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-ticker-track { width: auto; flex-wrap: wrap; padding-inline: 1rem; }
+  .site-ticker-copy { display: none; }
+}
+@keyframes site-ticker { to { transform: translateX(-50%); } }
