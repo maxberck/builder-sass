@@ -26,7 +26,7 @@ export const sumac: RestaurantSeed = {
   pages: sitePages(
     "sumac",
     { variant: "bar", brand: "Sumac", links: [...NAV_LINKS.slice(0, 3), { label: "Commander", href: "/contact" }] },
-    { variant: "columns", brand: "Sumac", address: ADDRESS, text: "© 2026 Sumac · Cantine libanaise, à emporter et traiteur · Noailles, Marseille 1er", email: EMAIL },
+    { variant: "ledger", brand: "Sumac", address: ADDRESS, facts: [{ label: "Midi", value: "Mardi – samedi, 12 h – 15 h" }, { label: "Soir", value: "Jeudi – samedi, 19 h – 22 h 30" }, { label: "À emporter", value: "11 h 30 – 21 h 30, prêt en 10 min" }, { label: "Traiteur", value: "48 h à l'avance, dès 10 personnes" }], text: "© 2026 Sumac · Noailles, Marseille 1er", email: EMAIL },
     [
       {
         slug: "/",
@@ -102,7 +102,7 @@ export const sumac: RestaurantSeed = {
             footnote: "",
             tone: "muted",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "card",
             heading: "Au marché des Capucins",
             note: "28 places et un comptoir sur la rue. À emporter : commandez au comptoir, c'est prêt en 10 minutes.",
             hours: HOURS,
@@ -182,7 +182,7 @@ export const sumac: RestaurantSeed = {
             ],
             tone: "muted",
           }],
-          ["Features", {
+          ["Features", { layout: "numbered",
             heading: "Comment on travaille",
             items: [
               { title: "Le pain à la commande", description: "Rien n'attend sous une cloche : le saj sort de la plaque quand vous commandez." },
@@ -197,7 +197,7 @@ export const sumac: RestaurantSeed = {
         title: "Commander, réserver — Sumac, Marseille",
         description: "Réservez une table, commandez à emporter ou un traiteur : Sumac, rue Longue-des-Capucins, Marseille 1er.",
         sections: [
-          ["ContactForm", {
+          ["ContactForm", { layout: "logbook",
             anchorId: "commande",
             heading: "Une table, un plateau, un traiteur",
             intro: "Pour une table ou une commande traiteur, écrivez-nous. Pour emporter tout de suite, passez au comptoir : c'est prêt en 10 minutes.",
@@ -210,7 +210,7 @@ export const sumac: RestaurantSeed = {
             submitLabel: "Envoyer",
             tone: "default",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "card",
             heading: "Horaires",
             note: "Métro Noailles (ligne 2), tram 2 arrêt Canebière-Capucins.",
             hours: HOURS,

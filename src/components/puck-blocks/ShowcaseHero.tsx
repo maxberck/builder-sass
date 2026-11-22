@@ -1,5 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
+import { Ctas } from "./HeroParts";
+import { moreHero } from "./HeroLayouts";
 import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
 
 // Adapted from Astryx "centered-hero" (1 image, wide 16:9) and "gallery-hero" (2+ images, 4:5 grid).
@@ -24,10 +26,16 @@ const LAYOUTS = [
   ["entry", "Dictionary entry"],
   ["sheet", "Fact sheet (statement + facts + photo row)"],
   ["pane", "Pane (framed orders | photo with status)"],
+  ["vitrail", "Vitrail (curved window photo, today's case)"],
+  ["label", "Spec plate (coded fields, crop-marked photo)"],
+  ["raster", "Raster (Swiss grid, flush-left name, index)"],
+  ["collage", "Collage (circle photo among shapes, sticker)"],
+  ["fragment", "Fragment (torn photo, text in the empty space)"],
 ] as const;
+export type HeroLayout = (typeof LAYOUTS)[number][0];
 
 export type ShowcaseHeroProps = {
-  layout?: (typeof LAYOUTS)[number][0];
+  layout?: HeroLayout;
   badge: string;
   heading: string;
   subheading: string;
@@ -39,30 +47,12 @@ export type ShowcaseHeroProps = {
   /** "board" layout only: title and lines of the chalkboard. */
   boardTitle?: string;
   board?: { name: string; price: string }[];
-  /** "pane" layout only: card in the photo's corner (address), line breaks kept. */
+  /** "pane": card in the photo's corner (address); "collage": the sticker; "label": the plate number. Line breaks kept. */
   note?: string;
   tone: Tone;
 };
 
 export const heroLayout = (p: Pick<ShowcaseHeroProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
-
-function Ctas({ p, center = false }: { p: ShowcaseHeroProps; center?: boolean }) {
-  return (
-    <div className={`mt-8 flex flex-wrap gap-3 ${center ? "justify-center" : ""}`}>
-      {p.primaryLabel && (
-        <a href={p.primaryHref} className="motion-cta inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
-          {p.primaryLabel}
-          <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-        </a>
-      )}
-      {p.secondaryLabel && (
-        <a href={p.secondaryHref} className="rounded-[var(--radius)] border border-current/25 px-6 py-3 font-medium hover:bg-current/5">
-          {p.secondaryLabel}
-        </a>
-      )}
-    </div>
-  );
-}
 
 export function ShowcaseHero(props: ShowcaseHeroProps) {
   const { badge, heading, subheading, primaryLabel, primaryHref, secondaryLabel, secondaryHref, images, tone } = props;
@@ -71,6 +61,8 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
   const wide = shown.length === 1;
   const invert = tone === "primary";
   const layout = heroLayout(props);
+  const more = moreHero(layout, props, shown, t);
+  if (more) return more;
   if (layout === "split" && shown[0]) {
     return (
       <section className={`px-6 py-14 sm:py-20 ${t.section}`}>
@@ -468,15 +460,15 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
     },
-    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon)" },
+    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail)" },
     board: {
       type: "array",
-      label: "Lines (chalkboard dishes, horizon times, sheet facts, pane orders)",
+      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage)",
       arrayFields: { name: { type: "text", label: "Dish / label" }, price: { type: "textarea", label: "Price / time / value" } },
       defaultItemProps: { name: "Nouveau plat", price: "" },
       getItemSummary: (item) => item.name || "Line",
     },
-    note: { type: "textarea", label: "Photo corner card (pane layout, e.g. address)" },
+    note: { type: "textarea", label: "Note (pane address card, collage sticker, label plate n°)" },
     tone: toneField,
   },
   defaultProps: {

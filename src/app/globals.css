@@ -410,3 +410,17 @@
   .site-ticker-copy { display: none; }
 }
 @keyframes site-ticker { to { transform: translateX(-50%); } }
+
+/* Sites 11-15 surfaces (theme tokens only). Mosaic: Horta-style floor tiles (Lierre frieze, vitrail frame). */
+.site-mosaic {
+  background: repeating-conic-gradient(var(--primary) 0 25%, var(--muted) 0 50%) 0 0 / 10px 10px;
+}
+/* Paper/ash grain (Cendre): fixed SVG noise, decorative, multiplies over the section color. */
+.site-grain { position: relative; isolation: isolate; }
+.site-grain::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* ContactForm "workorder": every field caption gets a work-order code (F-01, F-02…). */
+.cf-codes { counter-reset: cf-field; }
+.cf-codes label > span:first-child::before { counter-increment: cf-field; content: "F-0" counter(cf-field) " · "; opacity: 0.7; }

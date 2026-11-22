@@ -17,6 +17,12 @@ import { WineList, WineListConfig, type WineListProps } from "./WineList";
 import { Spread, SpreadConfig, clampPct, pinsOverlap, type SpreadProps } from "./Spread";
 import { Sauces, SaucesConfig, sauceSwatch, type SaucesProps } from "./Sauces";
 import { puckConfig } from "../../config/puck.config";
+import { Coda, CodaConfig, codaLevel } from "./Coda";
+import { Vitrine, VitrineConfig, shelves } from "./Vitrine";
+import { Specs, SpecsConfig } from "./Specs";
+import { Affinage, AffinageConfig, agePct } from "./Affinage";
+import { Timetable, TimetableConfig } from "./Timetable";
+import { Almanac, AlmanacConfig, ringPos } from "./Almanac";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
 
@@ -227,3 +233,89 @@ assert.ok(!html(Sauces, { ...sa, sauces: [] }).includes("<ul"), "sauces: empty -
 html(Sauces, SaucesConfig.defaultProps as SaucesProps);
 assert.ok(puckConfig.categories!.Features.components!.includes("Spread") && puckConfig.categories!.Restaurant.components!.includes("Sauces"), "Spread + Sauces registered");
 console.log("spread + sauces ok");
+
+// --- Sites 11-15: openings vitrail / label / raster / collage / fragment ---
+{
+  const SH = ShowcaseHero;
+  const vt = html(SH, { ...hero, layout: "vitrail", boardTitle: "En vitrine", board: lines });
+  assert.ok(vt.includes("site-mosaic") && vt.includes("En vitrine") && vt.includes("06 h 12"), "vitrail: mosaic frame + today's case");
+  const lb = html(SH, { ...hero, layout: "label", note: "Plaque n° 1060", board: lines });
+  assert.ok(lb.includes("01 · Pleine mer") && lb.includes("Plaque n° 1060") && (lb.match(/size-6 border-current/g) ?? []).length === 4, "label: coded fields + plate n° + 4 crop marks");
+  const rs = html(SH, { ...hero, layout: "raster", board: lines });
+  assert.ok(rs.includes("lg:grid-cols-12") && rs.includes(">01<") && rs.includes(">02<"), "raster: 12-col grid + numbered index");
+  const cl = html(SH, { ...hero, layout: "collage", note: "Plat du jour\n13,50 €", board: lines });
+  assert.ok(cl.includes("rounded-full border-4") && cl.includes("Plat du jour") && cl.includes("whitespace-pre-line"), "collage: circle photo + sticker");
+  assert.ok(html(SH, { ...hero, layout: "fragment" }).includes("clip-path:polygon"), "fragment: torn crop");
+  for (const layout of ["vitrail", "label", "raster", "collage", "fragment"] as const) {
+    const bare = html(SH, { ...hero, layout, images: [{ url: "", alt: "" }], board: [] });
+    assert.ok(!bare.includes("<img") && !/grid-cols-2|grid-cols-\[/.test(bare), `${layout}: no photo -> no img, no empty column`);
+    assert.ok(bare.includes(">H</h1>"), `${layout}: heading kept`);
+    html(SH, { ...(ShowcaseHeroConfig.defaultProps as ShowcaseHeroProps), layout });
+  }
+  console.log("openings 11-15 ok");
+}
+
+// --- Coda (pre-footer) ---
+{
+  type P = Parameters<typeof Coda>[0];
+  const base: P = { eyebrow: "E", heading: "Commandez la veille", body: "", ctaLabel: "Commander", ctaHref: "/contact", tone: "default",
+    items: [{ label: "Lundi", value: "Fermé", note: "" }, { label: "Mardi", value: "Avant 16 h", note: "" }] };
+  const cal = html(Coda, { ...base, layout: "calendar" });
+  assert.equal((cal.match(/opacity-60/g) ?? []).length, 1, "calendar: closed day dimmed");
+  assert.equal(codaLevel(140), 100); assert.equal(codaLevel(-5), 0); assert.equal(codaLevel("x"), 0, "non-number -> 0");
+  const af = html(Coda, { ...base, layout: "affluence", items: [{ label: "12 h 30", value: "plein", note: "", level: 180 }, { label: "14 h", value: "", note: "", level: -3 }] });
+  assert.ok(af.includes("height:100%") && af.includes("height:0%"), "affluence: levels clamped into the chart");
+  assert.ok(af.includes("12 h 30 : plein") && af.includes("14 h : 0 %"), "affluence: every bar read out");
+  assert.ok(html(Coda, { ...base, layout: "rules" }).includes(">1.<"), "rules: numbered");
+  assert.ok(html(Coda, { ...base, layout: "statement" }).includes("clamp(2.75rem"), "statement: giant line");
+  assert.ok(html(Coda, { ...base, layout: "booking" }).includes("border-b border-primary"), "booking: quiet text link");
+  for (const layout of ["calendar", "affluence", "statement", "rules", "booking"] as const) {
+    const e = html(Coda, { ...base, layout, items: [], ctaLabel: "" });
+    assert.ok(!e.includes("<ol") && !e.includes("<dl") && !e.includes("<a "), `${layout}: empty -> no list, no button`);
+  }
+  html(Coda, CodaConfig.defaultProps as P);
+  assert.equal(html(Coda, { ...base, layout: "nope" as never }), html(Coda, { ...base, layout: "calendar" }), "unknown layout -> calendar");
+  console.log("coda ok");
+}
+
+// --- Vitrine / Specs / Affinage / Timetable / Almanac ---
+{
+  const pastry = (shelf: string, name: string, status = "", image = "https://x/p.jpg") => ({ shelf, name, price: "5 €", note: "", image, status });
+  const vi = html(Vitrine, { eyebrow: "", heading: "Ce matin", intro: "", footnote: "", tone: "default",
+    items: [pastry("Viennoiseries", "Croissant"), pastry("Entremets", "Saint-Honoré", "Épuisé"), pastry("Viennoiseries", "Pain au chocolat", "", "")] });
+  assert.deepEqual(shelves([pastry("A", "a"), pastry("B", "b"), pastry("A", "c")]).map(([s, r]) => [s, r.length]), [["A", 2], ["B", 1]], "vitrine: shelves in first-seen order");
+  assert.equal((vi.match(/<h3/g) ?? []).length, 2, "vitrine: one label per shelf");
+  assert.ok(vi.includes("line-through") && vi.includes("Épuisé"), "vitrine: sold-out tag");
+  assert.equal((vi.match(/<img/g) ?? []).length, 2, "vitrine: no img without a photo");
+  assert.ok(!html(Vitrine, { ...(VitrineConfig.defaultProps as Parameters<typeof Vitrine>[0]), items: [] }).includes("<ul"), "vitrine: empty -> nothing");
+
+  const sp1 = html(Specs, { eyebrow: "", heading: "Les bols", intro: "", footnote: "", tone: "default",
+    specs: [{ code: "B·07", name: "Phở bò tái", components: "Bouillon 14 h", weight: "750 ml", time: "", price: "15 €", allergens: "soja" }, { code: "", name: "Bánh mì", components: "", weight: "", time: "", price: "", allergens: "" }] });
+  assert.ok(sp1.includes("B·07") && sp1.includes(">02<") && sp1.includes("Allergènes : soja"), "specs: code, fallback number, allergens");
+  assert.ok(!sp1.includes(">Temps<"), "specs: empty spec cells are skipped");
+  assert.ok(!html(Specs, { ...(SpecsConfig.defaultProps as Parameters<typeof Specs>[0]), specs: [] }).includes("<ol"), "specs: empty -> nothing");
+
+  assert.equal(agePct(48, 36), 100); assert.equal(agePct(-2, 36), 0); assert.equal(agePct("x", 36), 0); assert.equal(agePct(18, 0), 50, "bad max -> 36");
+  const cheese = (name: string, months: number) => ({ name, months, milk: "Vache", origin: "", note: "" });
+  const af2 = html(Affinage, { eyebrow: "", heading: "H", intro: "", max: 36, unit: "mois", footnote: "", tone: "default", cheeses: [cheese("Vieux", 99), cheese("Tomme", 3)] });
+  assert.ok(af2.indexOf("Tomme") < af2.indexOf("Vieux"), "affinage: sorted by age");
+  assert.ok(af2.includes("--x:100%") && af2.includes("lg:-translate-x-full"), "affinage: over-age clamped to the axis end, label kept inside");
+  assert.ok(!html(Affinage, { ...(AffinageConfig.defaultProps as Parameters<typeof Affinage>[0]), cheeses: [] }).includes("<ol"), "affinage: empty -> nothing");
+
+  const day = (d: string) => ({ day: d, soup: "Potiron", main: "Stoemp", veggie: "", dessert: "Riz au lait", note: "" });
+  const tt = html(Timetable, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", labels: undefined as never, days: [day("Lundi"), day("Mardi")] });
+  assert.equal((tt.match(/scope="col"/g) ?? []).length, 2, "timetable: one column per day");
+  assert.ok(tt.includes(">Soupe<") && tt.includes(">Dessert<"), "timetable: default row labels for old pages");
+  assert.ok(!html(Timetable, { ...(TimetableConfig.defaultProps as Parameters<typeof Timetable>[0]), days: [] }).includes("<table"), "timetable: empty -> nothing");
+
+  assert.deepEqual(ringPos(0, 12), { x: 50, y: 6 }, "almanac: first month at 12 o'clock");
+  assert.deepEqual(ringPos(3, 12), { x: 94, y: 50 }, "almanac: quarter at 3 o'clock");
+  assert.deepEqual(ringPos(0, 0), { x: 50, y: 6 }, "almanac: n = 0 does not divide by zero");
+  const al = html(Almanac, { eyebrow: "", heading: "L'année", intro: "", footnote: "", tone: "default", highlight: "mars",
+    months: [{ month: "Janvier", vegetable: "Poireau", producer: "", note: "" }, { month: "Mars", vegetable: "Ail des ours", producer: "", note: "" }] });
+  assert.ok(al.includes("(ce mois-ci)") && (al.match(/<li/g) ?? []).length === 2, "almanac: highlight read out, one li per month");
+  assert.ok(!html(Almanac, { ...(AlmanacConfig.defaultProps as Parameters<typeof Almanac>[0]), months: [] }).includes("<ol"), "almanac: empty -> nothing");
+  for (const b of ["Vitrine", "Specs", "Affinage", "Timetable", "Almanac"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  assert.ok(puckConfig.categories!.Features.components!.includes("Coda"), "Coda registered in Features");
+  console.log("signatures 11-15 ok");
+}

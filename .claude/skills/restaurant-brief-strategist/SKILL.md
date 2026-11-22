@@ -5,49 +5,59 @@ description: Use when starting a restaurant (or food business) website in this r
 
 # Restaurant Brief Strategist → `BriefSpec`
 
-Step 1 of 4 in the design pipeline (`.claude/rules/design-pipeline.md`). Nothing visual is decided here: this skill fixes **who the place is, what it serves, at what price, and how it talks**. Every later skill reads this spec; vague input here becomes generic output everywhere.
+Step 1 of 4 (`.claude/rules/design-pipeline.md`). Decides **who the place is, what it serves, at what price, how it talks**, and supplies the raw facts every later block is built from. Nothing visual here. Vague facts here become uniform cards later: a card grid is what a designer reaches for when the content has no shape.
 
-## Inputs
-A description of the restaurant (real or imagined) or an existing seed file in `prisma/restaurants/<slug>.ts`.
+Input: a description of the restaurant, or an existing `prisma/restaurants/<slug>.ts`.
 
-## Checklist
-1. **Positioning in one sentence, with a fact.** Cuisine + place + one verifiable specific (cooking method, origin, owner's background, seat count). "Izakaya à Saint-Gilles, yakitori au binchōtan, comptoir de 12 places" — not "une adresse incontournable".
-2. **Service & atmosphere as observable facts.** How you order, when it opens, how long a meal lasts, noise level, reservation policy. Facts a guest could check on site.
-3. **Menu: authentic and priced like a real French/Belgian restaurant.** Real dish names of that cuisine (no invented fusion unless the brief is fusion), 1-line descriptions naming ingredients/technique, prices in `€` matching the price band (bistro mains 18–28 €, fine dining menus 85–160 €, bakery items 2–6 €). Allergens listed with the 14 EU allergen names in French.
-4. **Page architecture.** The 4 seeded pages are fixed (`/`, `/carte`, `/histoire`, `/contact`); give each a single purpose and the one action a visitor should take there.
-5. **Voice: 3 adjectives + 2 sample sentences** in the house voice (French), written as the owner would say them.
-6. **Local flavour module (one per site).** A recurring, checkable detail only this place has, which later becomes the site's signature content: market list of the morning, oven-out times, producers and their villages, the hours of the day, counter seats. One Page Love's best food sites all carry one (Madie's weather report, TAB's rooms named one by one).
-7. **Texture, not adjectives.** Name producers (fictional but plausible: first name + village/market), the season, the weight or the hour ("sortie du four à 7 h 10", "le cabillaud arrive le mardi de Boulogne"). Mix sentence lengths; allow one dry joke or house rule per page. A paragraph a guest could not quote back is cut.
-7b. **Lead times and states are copy.** Le Petit Bleu writes "prêt en 15 minutes", "48 h à l'avance"; the best sites state what is open *now*, what is sold out, when the next batch lands. Put at least one time-bound fact in the first screen (tide, batch, service hours) and one lead time per order/booking action.
-7c. **Two venues = two doors.** When a place has two rooms or two businesses (cave + table, bar + dining room, shop + counter), the brief names both and gives each its own purpose and action (The Devonshire: Public House / Restaurant).
-8. **Pacing.** Home tells who cooks before showing the full menu (story → menu), and ends with a second, concrete call to action before the footer (Madie: hero CTA → biography → menu → CTA → footer).
-9. **Anti-slop copy rules.** Copy the banned list below into `bannedPhrases` and add any cliché specific to the cuisine ("comme chez la nonna", "zen"…). Every claim needs a concrete noun: a product, a number, a name, a place.
+## The brief, section by section
+| Key | Rule | Good | Slop |
+|---|---|---|---|
+| `concept` | one routing row of **uxplanet-style-architect** §1b: `counter`, `cellar`, `bakery`, `late-night`, `tasting` | "bakery: pâtisserie, entremets sur commande" | "restaurant" |
+| `closing` | the fact that closes the home page before the footer, with its role (`when`, `plan`, `rule`, `loyalty`, `statement`); never the footer's hours again | "plan: entremets 48 h à l'avance, pas de commande le lundi" | "Venez nous voir !" |
+| `positioning` | cuisine + place + one checkable fact | "Izakaya à Saint-Gilles, yakitori au binchōtan, comptoir de 12 places" | "une adresse incontournable" |
+| `service` | facts a guest can check: how to order, hours, meal length, booking policy | "Un seul service à 19 h 30" | "un moment convivial" |
+| `menu` | real dish names of that cuisine, 1-line ingredients/technique, `€` in band (bistro mains 18–28, tasting 85–160, bakery 2–6), EU allergens in French | "Negima · 6 € · soja, gluten" | invented fusion |
+| `pages` | `/`, `/carte`, `/histoire`, `/contact`: one purpose + one action each | `/contact`: "réserver le comptoir" | "découvrir" |
+| `voice` | 3 adjectives + 2 sample sentences, as the owner says them | "On commande petit, on recommande souvent." | |
+| `localFlavour` | one recurring, checkable detail only this place has → the signature block | oven-out times, catch board, tea index | "le sourire du chef" |
+| `timeFacts` | ≥ 1 time-bound fact for the first screen + one lead time per order/booking action | "prêt en 10 minutes", "48 h à l'avance" | |
+| `doors` | two venues/businesses → name both, each with its purpose and action | La Cave / La Table | one merged hero |
+| `practical` | 3–5 **shaped** facts for info sections (see below) | "1924 — ouverture par Jean Vasseur" | "Qualité · Service · Passion" |
+| `contact` | what is booked or ordered, by whom, with which lead time (3 items) + the house sign-off line | "Bourriches · prêtes en 2 h" | "Réponse rapide" |
+| `footer` | address, one hours line, one house line (a rule, a date, a joke) | "Lundi : fermé (on change l'huile)" | "Tous droits réservés" only |
+
+**Shape every `practical` item** so the layout step can stage it without cards. Tag each list with its natural form: `dates` (years → chronology), `steps` (ordered → numbered index), `rules` (house rules/bans → ruled list), `facts` (label/value → fact sheet), `lead` (one big item + small ones → feature + list). A list with no natural form is cut, not boxed.
+
+**Texture**: name producers (first name + village/market), the season, the weight, the hour. Mix sentence lengths; one dry joke or house rule per page. A paragraph a guest could not quote back is cut.
+
+**Pacing**: home tells who cooks before the full menu (story → menu) and ends on a second concrete CTA before the footer.
 
 ## Banned phrases (always, case-insensitive)
-`voyage culinaire`, `symphonie de saveurs`, `expérience unique`, `laissez-vous tenter`, `au cœur de`, `écrin`, `savoureux mélange`, `passion`, `explosion de saveurs`, `fait maison avec amour`, `incontournable`, `sublimer`, `niché`, `véritable institution`, `ambiance chaleureuse`, `produits frais et de saison`, `cadre idyllique`, `pour les papilles`, `pépite`. This list is mirrored in `prisma/restaurants/restaurants.test.ts` (`BANNED`): change both together.
+`voyage culinaire`, `symphonie de saveurs`, `expérience unique`, `laissez-vous tenter`, `au cœur de`, `écrin`, `savoureux mélange`, `passion`, `explosion de saveurs`, `fait maison avec amour`, `incontournable`, `sublimer`, `niché`, `véritable institution`, `ambiance chaleureuse`, `produits frais et de saison`, `cadre idyllique`, `pour les papilles`, `pépite`. Mirrored in `BANNED` in `prisma/restaurants/restaurants.test.ts`: change both together. Add cuisine-specific clichés to `bannedPhrases` ("comme chez la nonna", "zen"). Every claim needs a concrete noun: a product, a number, a name, a place.
 
-## Output — a fenced YAML block, all keys required
+## Output — fenced YAML, all keys required
 ```yaml
 BriefSpec:
-  slug: kuro-izakaya            # = domain without .localhost
+  slug: kuro-izakaya
   name: Kuro Izakaya
   city: Saint-Gilles, Bruxelles
+  concept: late-night
+  closing: { role: when, text: "Dernière commande au grill à minuit et demi" }
   positioning: "Izakaya du soir : yakitori au binchōtan, 40 sakés, comptoir de 12 places."
-  service: ["Le soir seulement, jusqu'à 1 h", "Assiettes à partager, 3-4 par personne", "Comptoir sur réservation, tables hautes libres"]
+  service: ["Le soir seulement, jusqu'à 1 h", "Assiettes à partager, 3-4 par personne"]
   priceBand: "25-45 € par personne"
-  menu:
-    - { section: "Yakitori · binchōtan", name: "Negima", price: "6 €", allergens: "soja, gluten" }
-  pages:
-    - { slug: "/", purpose: "donner envie de venir ce soir", action: "Réserver le comptoir" }
-  localFlavour: "40 sakés notés à la craie, le comptoir de 12 places"   # becomes the signature content
+  menu: [{ section: "Yakitori · binchōtan", name: "Negima", price: "6 €", allergens: "soja, gluten" }]
+  pages: [{ slug: "/", purpose: "donner envie de venir ce soir", action: "Réserver le comptoir" }]
+  localFlavour: "40 sakés notés à la craie, le comptoir de 12 places"
+  timeFacts: ["Ouvert jusqu'à 1 h le vendredi"]
+  doors: []
+  practical: { form: rules, items: [{ title: "Comptoir", text: "12 places face au grill, sur réservation." }] }
+  contact: { items: [{ title: "Omakase", text: "Groupes de 6 à 10, 55 € par personne." }], signoff: "Kanpai." }
+  footer: { address: "Rue de la Victoire 112, 1060 Saint-Gilles", hours: "Mardi – samedi, 18 h – tard", line: "Le grill s'éteint à minuit et demi." }
   voice: { adjectives: [direct, nocturne, précis], samples: ["On commande petit, on recommande souvent."] }
   bannedPhrases: [voyage culinaire, symphonie de saveurs, ...]
 ```
 
-## Refuse / send back when
-- Positioning has no concrete fact, or a price is missing/implausible for the band.
-- Any banned phrase appears anywhere in the brief.
+Send back when: positioning has no fact, a price is missing or out of band, a banned phrase appears, or a `practical` list has no `form`.
 
-## Designer ↔ engineer handoff
-- Designer owns `positioning`, `voice`, `menu` wording. Engineer owns mapping `menu` to `Menu` block items (`section`, `name`, `description`, `price`, `allergens`, `pairing`, `image`) and `pages` to `sitePages()` in `prisma/restaurants/kit.ts`.
-- Next: hand the BriefSpec to **brand-color-typography-director**.
+Handoff: designer owns positioning, voice and menu wording; engineer maps `menu` to `Menu` items and `pages` to `sitePages()` (`prisma/restaurants/kit.ts`). Next: **brand-color-typography-director**.

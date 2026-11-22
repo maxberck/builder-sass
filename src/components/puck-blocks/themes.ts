@@ -84,6 +84,41 @@ export const THEMES = {
     "--border": "#e0cfa8", "--input": "#d3bf92", "--ring": "#126b66", "--radius": "1rem",
     "--site-heading": "var(--font-shrikhand), Georgia, serif", "--site-body": sans,
   },
+  // Pâtisserie, Saint-Gilles (Art Nouveau): ivory, ivy green from the Horta ironwork, biscuit. Soft corners, ornamental display.
+  lierre: {
+    "--background": "#f3eee3", "--foreground": "#1e2a20", "--card": "#faf7ef", "--card-foreground": "#1e2a20",
+    "--primary": "#3f5e34", "--primary-foreground": "#f8f4ea", "--muted": "#e8dcc6", "--muted-foreground": "#5a4e3d",
+    "--border": "#d6c9b0", "--input": "#c9b99c", "--ring": "#3f5e34", "--radius": "1rem",
+    "--site-heading": "var(--font-federant), Georgia, serif", "--site-body": "var(--font-eb-garamond), Georgia, serif",
+  },
+  // Night phở counter, Gare du Midi (Utilitarian): concrete grey, ink, safety orange from the floor tape. 0px, stencil caps.
+  bouillon: {
+    "--background": "#e3e1db", "--foreground": "#161819", "--card": "#f1f0ec", "--card-foreground": "#161819",
+    "--primary": "#a8380a", "--primary-foreground": "#fbf7f2", "--muted": "#d2cfc6", "--muted-foreground": "#45463f",
+    "--border": "#b9b5ab", "--input": "#a9a59b", "--ring": "#a8380a", "--radius": "0rem",
+    "--site-heading": "var(--font-stardos), Impact, sans-serif", "--site-body": sans,
+  },
+  // Cheese cellar & raclette bar, Ixelles (Swiss International): paper white, black, one signal red. 0px, one grotesque.
+  alpage: {
+    "--background": "#f6f5f1", "--foreground": "#111111", "--card": "#fdfdfb", "--card-foreground": "#111111",
+    "--primary": "#c8101e", "--primary-foreground": "#ffffff", "--muted": "#e9e7e1", "--muted-foreground": "#4f4f4f",
+    "--border": "#d4d2cc", "--input": "#bdbbb4", "--ring": "#c8101e", "--radius": "0rem",
+    "--site-heading": "var(--font-inter-tight), Arial, sans-serif", "--site-body": "var(--font-inter-tight), Arial, sans-serif",
+  },
+  // Weekday canteen, Molenbeek (Memphis): cream, black outlines, magenta trays, canteen-yellow. Pill radius, chunky display.
+  canal: {
+    "--background": "#fbf2e2", "--foreground": "#141414", "--card": "#fffaf1", "--card-foreground": "#141414",
+    "--primary": "#a3134f", "--primary-foreground": "#fff6f8", "--muted": "#f6d35b", "--muted-foreground": "#4a3b0a",
+    "--border": "#141414", "--input": "#141414", "--ring": "#a3134f", "--radius": "1.5rem",
+    "--site-heading": "var(--font-dela-gothic), Impact, sans-serif", "--site-body": sans,
+  },
+  // Ten seats around a wood fire (Wabi Sabi): ash, bone, ember (ink text on it). Near-square, soft heavy serif.
+  cendre: {
+    "--background": "#1b1917", "--foreground": "#ebe4d8", "--card": "#24211e", "--card-foreground": "#ebe4d8",
+    "--primary": "#d9773a", "--primary-foreground": "#1b1917", "--muted": "#2b2723", "--muted-foreground": "#aaa092",
+    "--border": "#3a352f", "--input": "#4a443c", "--ring": "#d9773a", "--radius": "0.25rem",
+    "--site-heading": "var(--font-young-serif), Georgia, serif", "--site-body": sans,
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -107,5 +142,10 @@ export const themeField = {
     { label: "Cabinet (bookshop tea room)", value: "cabinet" },
     { label: "Sumac (Levantine)", value: "sumac" },
     { label: "Friterie (mid-century)", value: "friterie" },
+    { label: "Lierre (art nouveau pâtisserie)", value: "lierre" },
+    { label: "Bouillon (utilitarian night counter)", value: "bouillon" },
+    { label: "Alpage (swiss cheese cellar)", value: "alpage" },
+    { label: "Canal (memphis canteen)", value: "canal" },
+    { label: "Cendre (wabi sabi fire room)", value: "cendre" },
   ],
 };

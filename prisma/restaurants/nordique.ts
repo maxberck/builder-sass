@@ -17,7 +17,7 @@ export const nordique: RestaurantSeed = {
   pages: sitePages(
     "nordique",
     { variant: "minimal", brand: "L'Atelier Nordique", links: NAV_LINKS },
-    { variant: "simple", text: "© 2026 L'Atelier Nordique · Rue du Page 28, 1050 Ixelles · Mercredi – Samedi, le soir", email: "table@atelier-nordique.example" },
+    { variant: "colophon", brand: "L'Atelier Nordique", address: ADDRESS, facts: [{ label: "Service", value: "Mercredi – samedi, 19 h 30" }, { label: "Salle", value: "16 couverts, privatisable" }], note: "Le pain est servi à 20 h, pas avant.", text: "© 2026 L'Atelier Nordique", email: "table@atelier-nordique.example" },
     [
       {
         slug: "/",
@@ -76,7 +76,7 @@ export const nordique: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "ruled",
             heading: "Le soir, du mercredi au samedi",
             note: "Un seul service à 19 h 30, arrivée possible jusqu'à 20 h. Après, le pain est déjà servi.",
             hours: [
@@ -120,7 +120,7 @@ export const nordique: RestaurantSeed = {
             footnote: "Menu 95 € · Accord vins 65 € · Accord sans alcool (jus et infusions maison) 42 €. Prix TVA et service compris.",
             tone: "default",
           }],
-          ["Features", {
+          ["Features", { layout: "ruled",
             heading: "Ce qu'il faut savoir",
             items: [
               { title: "Régimes particuliers", description: "Végétarien, sans gluten ou sans lactose : prévenez-nous 48 h à l'avance." },
@@ -174,7 +174,7 @@ export const nordique: RestaurantSeed = {
         title: "Réserver — L'Atelier Nordique",
         description: "Réservez votre table à L'Atelier Nordique, rue du Page à Ixelles. Service unique à 19 h 30.",
         sections: [
-          ["ContactForm", {
+          ["ContactForm", { layout: "split",
             anchorId: "reservation",
             heading: "Réserver une table",
             intro: "Indiquez la date souhaitée, le nombre de couverts et vos éventuelles allergies. Nous confirmons par e-mail sous 24 heures.",
@@ -187,7 +187,7 @@ export const nordique: RestaurantSeed = {
             submitLabel: "Envoyer ma demande",
             tone: "default",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "ruled",
             heading: "Nous trouver",
             note: "Tram 81 et 93, arrêt Bailli. Parking Châtelain à 300 m.",
             hours: [

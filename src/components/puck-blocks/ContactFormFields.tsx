@@ -15,7 +15,13 @@ const MESSAGES: Record<"ok" | ContactError, string> = {
 type Status = { state: "idle" | "sending" } | { state: "done"; key: "ok" | ContactError };
 
 /** Interactive part of the ContactForm block: posts JSON to /api/contact on the site's own domain. */
-export function ContactFormFields({ showPhone, submitLabel, inputClass, buttonClass, preview = false }: { showPhone: boolean; submitLabel: string; inputClass: string; buttonClass: string; preview?: boolean }) {
+/** Layout hooks so each ContactForm layout sets its own field feel; defaults = the original stacked form. */
+export type FieldsLook = { formClass?: string; fieldClass?: string; captionClass?: string; fullClass?: string };
+
+export function ContactFormFields({
+  showPhone, submitLabel, inputClass, buttonClass, preview = false,
+  formClass = "grid gap-4 sm:grid-cols-2", fieldClass = "grid gap-1.5 text-sm font-medium", captionClass = "", fullClass = "sm:col-span-2",
+}: { showPhone: boolean; submitLabel: string; inputClass: string; buttonClass: string; preview?: boolean } & FieldsLook) {
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -39,23 +45,23 @@ export function ContactFormFields({ showPhone, submitLabel, inputClass, buttonCl
 
   const sending = status.state === "sending";
   return (
-    <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
-      <label className="grid gap-1.5 text-sm font-medium">
-        Nom
+    <form onSubmit={onSubmit} className={formClass}>
+      <label className={fieldClass}>
+        <span className={captionClass}>Nom</span>
         <input name="name" required maxLength={CONTACT_LIMITS.name} autoComplete="name" className={inputClass} />
       </label>
-      <label className="grid gap-1.5 text-sm font-medium">
-        E-mail
+      <label className={fieldClass}>
+        <span className={captionClass}>E-mail</span>
         <input name="email" type="email" required maxLength={CONTACT_LIMITS.email} autoComplete="email" className={inputClass} />
       </label>
       {showPhone && (
-        <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
-          Téléphone
+        <label className={`${fieldClass} ${fullClass}`}>
+          <span className={captionClass}>Téléphone</span>
           <input name="phone" type="tel" maxLength={CONTACT_LIMITS.phone} autoComplete="tel" className={inputClass} />
         </label>
       )}
-      <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
-        Message
+      <label className={`${fieldClass} ${fullClass}`}>
+        <span className={captionClass}>Message</span>
         <textarea name="message" required rows={5} maxLength={CONTACT_LIMITS.message} className={inputClass} />
       </label>
       {/* Honeypot: hidden from people and assistive tech, bots fill it. */}
@@ -68,11 +74,11 @@ export function ContactFormFields({ showPhone, submitLabel, inputClass, buttonCl
       <button
         type="submit"
         disabled={sending || preview}
-        className={`rounded-lg px-5 py-2.5 font-medium disabled:opacity-60 sm:col-span-2 ${buttonClass}`}
+        className={`px-5 py-2.5 font-medium disabled:opacity-60 ${fullClass} ${buttonClass}`}
       >
         {sending ? "Envoi…" : submitLabel}
       </button>
-      <p role="status" aria-live="polite" className="text-sm sm:col-span-2">
+      <p role="status" aria-live="polite" className={`text-sm ${fullClass}`}>
         {preview ? "Aperçu : formulaire désactivé." : status.state === "done" ? MESSAGES[status.key] : ""}
       </p>
     </form>

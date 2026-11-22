@@ -17,6 +17,12 @@ import { ArrivalsConfig, type ArrivalsProps } from "@/components/puck-blocks/Arr
 import { WineListConfig, type WineListProps } from "@/components/puck-blocks/WineList";
 import { SpreadConfig, type SpreadProps } from "@/components/puck-blocks/Spread";
 import { SaucesConfig, type SaucesProps } from "@/components/puck-blocks/Sauces";
+import { CodaConfig, type CodaProps } from "@/components/puck-blocks/Coda";
+import { VitrineConfig, type VitrineProps } from "@/components/puck-blocks/Vitrine";
+import { SpecsConfig, type SpecsProps } from "@/components/puck-blocks/Specs";
+import { AffinageConfig, type AffinageProps } from "@/components/puck-blocks/Affinage";
+import { TimetableConfig, type TimetableProps } from "@/components/puck-blocks/Timetable";
+import { AlmanacConfig, type AlmanacProps } from "@/components/puck-blocks/Almanac";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -41,6 +47,12 @@ export type Components = {
   WineList: WineListProps;
   Spread: SpreadProps;
   Sauces: SaucesProps;
+  Coda: CodaProps;
+  Vitrine: VitrineProps;
+  Specs: SpecsProps;
+  Affinage: AffinageProps;
+  Timetable: TimetableProps;
+  Almanac: AlmanacProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -51,10 +63,10 @@ export const puckConfig: Config<Components, RootProps> = {
   categories: {
     Navigation: { components: ["Navbar"] },
     Hero: { components: ["Hero", "ShowcaseHero", "Manifesto"] },
-    Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread"] },
+    Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -102,6 +114,12 @@ export const puckConfig: Config<Components, RootProps> = {
     WineList: WineListConfig,
     Spread: SpreadConfig,
     Sauces: SaucesConfig,
+    Coda: CodaConfig,
+    Vitrine: VitrineConfig,
+    Specs: SpecsConfig,
+    Affinage: AffinageConfig,
+    Timetable: TimetableConfig,
+    Almanac: AlmanacConfig,
   },
 };
 

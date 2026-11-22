@@ -1,114 +1,106 @@
 ---
 name: uxplanet-style-architect
-description: Use when deciding the page structure of a site in this repo — which Puck blocks, in which order, with which variant/layout (Navbar, Footer, ShowcaseHero, Story, Gallery, Menu) — after BriefSpec and PaletteSpec exist, or when two sites look like clones. Produces the LayoutSpec that anti-slop-ui-auditor checks.
+description: Use when deciding the page structure of a site in this repo — which Puck blocks, in which order, with which variant/layout (Navbar, Footer, ShowcaseHero, Story, Gallery, Menu, Features, ContactForm, HoursAndAddress) — after BriefSpec and PaletteSpec exist, or when two sites look like clones, footers or contact forms look alike, or sections fall back on uniform card grids. Produces the LayoutSpec that anti-slop-ui-auditor checks.
 ---
 
-# UX Planet Style Architect → `LayoutSpec`
+# Style Architect → `LayoutSpec`
 
-Step 3 of 4 (`.claude/rules/design-pipeline.md`). Inputs: `BriefSpec` + `PaletteSpec`. Missing either → stop.
+Step 3 of 4 (`.claude/rules/design-pipeline.md`). Inputs: `BriefSpec` + `PaletteSpec`; missing either → stop. Colors and fonts are not a layout: this step names a style and turns it into **structure**, using block variants only (list and props: `.claude/rules/components-astryx.md`).
 
-Colors and fonts are not a layout. This skill picks a **named design style** from UX Planet's "50 Design Styles Every Designer Should Know" (uxplanet.org, Himanshu Bhardwaj) and turns it into structure: chrome, hero, section cadence, component rhythm.
+## 1. Name the style on four layers
+Write one value per layer. A layer left blank is where template fatigue gets in.
 
-## 1. Pick one style by name
-Use the article's names. Styles that translate well to restaurant sites:
-
-| UX Planet style | Structural translation in this repo |
+| Layer | Vocabulary (studio terms) |
 |---|---|
-| Japandi (#11) — simplicity, craftsmanship, calm decluttered UI, neutral tones | `Navbar minimal`, `ShowcaseHero editorial`, `Story quote`, wide margins, one image per section |
-| Farmhouse / Cottagecore (#15) — handmade, rural, wood, serif type | `Navbar ribbon` (hours strip), `ShowcaseHero split`, `Gallery masonry`, `Footer columns` |
-| Tenebrism (#30) — dramatic light/dark contrast, depth | dark preset, `Navbar overlay` on `ShowcaseHero overlay`, `Gallery strip`, `Footer wordmark` |
-| Neo-Brutalism (#50) — raw honesty, bold blocks, still functional | `Navbar bar`, product/price grid early, `Story overlap`, heavy radius-free or chunky blocks |
-| Art Deco (#17) — symmetry, geometry, glamour | `Navbar centered`, symmetrical centered sections, `Menu list` with leaders, `Footer wordmark` |
-| Nautical (#46) — navy and white, ropes, stencil/condensed type | `Navbar ribbon` (practical facts), `ShowcaseHero horizon`, `Arrivals`, `Gallery strip` |
-| Luxury Typography (#10) — refined serif letterforms carry the brand | `Navbar overlay` on `ShowcaseHero diptych`, `WineList`, `Footer wordmark`, few photos, big italic heads |
-| Light Academia (#43) — creamy neutrals, serif, books, linen | `Navbar centered`, `ShowcaseHero entry`, `Menu accordion`, `Story quote` |
-| Bohemian (#13) — layered, warm, collected | `ShowcaseHero sheet`, `Spread`, `Menu cards`, `Story overlap` |
-| Mid-Century (#39) — retro colors, organic shapes, sign-painter type | `Navbar minimal`, `ShowcaseHero pane`, `Sauces`, `Footer wordmark` |
-| Wabi Sabi (#44), Bento Box (#28), Modular Typography (#49), Neoclassical (#1), Art Nouveau (#18), Bauhaus (#22), Utilitarian (#38) | not used yet: combine the variants differently; Bento Box → `Gallery featured` + `ProductGrid` |
+| **1 Aesthetic movement** | the UX Planet name + number. Used: Luxury Typography #10, Japandi #11, Memphis #12, Bohemian #13, Farmhouse/Cottagecore #15, Art Deco #17, Art Nouveau #18, Tenebrism #30, Utilitarian #38, Mid-Century #39, Light Academia #43, Wabi Sabi #44, Nautical #46, Modular Typography #49 (as Swiss International: grid, flush-left grotesque, objectivity), Neo-Brutalism #50. Unused, food-compatible: Neoclassical #1, Shabby Chic #14, Victorian #16, Bauhaus #22 (close to Swiss and Memphis now: needs a strong reason), Pop Art #27, Mixed Media #33, Scrapbook #40, South West #45. A movement already used is never reused; its sibling counts as used too (Dark Academia #42 next to Light Academia, Brutalism #23 next to Neo-Brutalism, Bento Box #28 next to the `Bento` block). |
+| **2 Spatial architecture & grid** | asymmetric split · diptych · single-column monograph (≤ 40 ch) · bento grid · ruled index · masonry / scrapbook · Swiss grid (visible columns, flush left) · horizon strip · symmetric axis · sticky split · collage (overlapping shapes) · axis / scale (items placed on a measured line) |
+| **3 Surface, border & card alternative** | 1px hairline rules · hard 2px rules + offset shadow · double frame / arch · organic frame (ogee, whiplash curve) · inverse board · tactile paper (tilt, tape, grain) · torn / irregular crop · label tape and spec plates · sharp 0px corners · soft craft radius. Name what replaces the card on every info section (§2 column 3). Glassmorphism stays out. |
+| **4 Typographic & component vocabulary** | from PaletteSpec `fonts` + `details` (high-contrast editorial serif, condensed display, typewriter mono, all-caps tracked labels, tabular figures), plus one named treatment each for the opening, the signature, the **pre-footer zone** (§4e), `ContactForm` and `Footer` |
 
-Avoid for restaurants unless the brief demands it: Aurora, Glassmorphism, Synthwave, Vaporwave, Y2K, Cybercore (they read as generic tech/AI aesthetics).
+Avoid for restaurants: Aurora, Glassmorphism, Synthwave, Vaporwave, Y2K, Cybercore, Corporate Memphis (read as generic tech).
 
-## 2. Map to block variants (the only structural levers)
-- `Navbar.variant`: `bar` | `minimal` | `centered` | `ribbon` (needs `tagline`) | `overlay` (only directly above `ShowcaseHero` layout `overlay` or `spotlight`)
-- `Footer.variant`: `simple` | `columns` (uses `brand`, `address`) | `wordmark` (uses `brand`)
-- `ShowcaseHero.layout`: `centered` | `overlay` | `split` | `editorial` | `board` (photo + today's chalkboard, `board` lines) | `spotlight` (black field, one small lit photo, vertical name) | `poster` (framed symmetric poster, arched photo, fan ornaments) | `horizon` (huge name, thin panorama, `board` times) | `diptych` (two photos, two doors, name on the seam) | `entry` (dictionary entry, numbered definitions) | `sheet` (statement + `board` fact sheet + photo row off the edge) | `pane` (framed `board` orders + photo with status pill and `note` card)
-- New blocks: `Manifesto` (Hero: giant stacked words + optional CSS ticker), `Courses` (Restaurant: tasting timeline with producer/origin), `SplitScene` (Features: sticky photo beside scrolling steps), `Bento` (Features: asymmetric tiles, tile 1 = 2×2 anchor), `Arrivals` (Restaurant: catch board), `WineList` (Restaurant: by region, 3 prices), `Spread` (Features: overhead photo + numbered pins), `Sauces` (Restaurant: round theme-token dabs + heat)
-- `Story.layout`: `split` (+ `imageSide`) | `overlap` | `quote`
-- `Gallery.layout`: `grid` | `featured` (2, 5, 8… images) | `masonry` | `strip` | `notebook` (kitchen notebook: mixed print sizes, tilts, handwritten `note` slips)
-- `Menu.layout`: `list` | `columns` | `cards` | `ticket` (printed counter sheet, mono, perforated edge) | `accordion` (index of sections you open); every section block: `tone` `default` | `muted` | `primary`
+## 1b. Restaurant-type routing
+Start from what the guest does on the site, then pick a movement that is still unused. The type sets the job; the movement only styles it.
 
-## 3. Rhythm rules
-- Alternate tones so two adjacent sections never share the same `tone` unless one is a hero.
-- At most one `tone: "primary"` band per page.
-- The home page's first screen shows the place or the food (a real photo), the name, and the main action within 1 viewport at 390 px.
+| Concept type | What the first screen must answer | Structures that fit | Signature comes from | Pre-footer role (§4e) |
+|---|---|---|---|---|
+| Counter / bistro / canteen | what's on today, how long, how much | dense grid, ruled index, ribbon with hours | the day's board, the week's menu | when to come (rush hours), house rules |
+| Wine / cellar / cheese | what's open, by the glass, who made it | long ruled lists, axis / scale, monograph column | the list itself (region, age, maturity) | a closing statement, tasting dates |
+| Bakery / pâtisserie | what's out of the oven, when, until it runs out | display case, timetable, small photos at product scale | oven times, the display case | order lead times (48 h cakes) |
+| Late-night / street | open now? until when? how to order | condensed type, inverse boards, spec labels | the order process, the night's timeline | the night's last call, the way in |
+| Tasting / monograph room | one idea, the seats, the price | single column, one photo, lots of empty space | the sequence (courses, seasons) | the booking rule, one line, no grid |
 
-## 4. No-consecutive-clone rule (hard)
-Sites are compared in `RESTAURANTS` order (`prisma/restaurants/index.ts`). For each site and the one before it, ALL must differ:
-- `Navbar.variant`, home `ShowcaseHero.layout` (or first block type), `Footer.variant`
-- the sequence of the first 3 home block types
-Also adjacent: `motion` and the `/carte` main `Menu.layout`. Across all sites: distinct styles, and each `Navbar.variant` / `motion` used at most twice (5 variants for 10 sites). `restaurants.test.ts` enforces this.
+Two sites of the same type differ on all four layers. References are inputs, not templates: One Page Love (Madie ends on a CTA block before its footer, The Devonshire on a newsletter, Monte lets the menu run into the footer) and Typewolf (bars pair a mono with their display face).
 
-## 4b. Opening & signature locks (hard, all sites)
-- **Unique opening:** the home block right after the Navbar (`type:layout`) differs across *all* sites, not only adjacent ones. Openings must read differently as a thumbnail: full-bleed photo, oversized type, split photo/menu, framed poster, dark staging are five different silhouettes; two photo-behind-text heroes are one.
-- **One signature centerpiece:** `signature` = a `type` or `type:layout` used by this site only, built from the BriefSpec `localFlavour`. A card grid with a different border is not a signature.
-- **Silhouette pitch first:** write one sentence per site describing what a squinting visitor sees on the first screen and on the signature, before touching the seed.
-- Asymmetry rules: `Gallery:notebook` needs ≥ 5 images, ≥ 3 print sizes and ≥ 3 `note` slips (market list, recipe scrap, supplier). `Bento` keeps tile 1 as the anchor (longest text + photo); the others contrast (tall, wide, text-only inverse). Never four equal boxes.
+## 2. Style-to-Structure Matrix (6 dimensions)
+Each style dictates all six. Pick the row; deviate only with a reason written in `differsFrom`.
 
-## 4c. Lessons from One Page Love (restaurant genre, visited live)
-| Seen on | Technique | Where it lives here |
-|---|---|---|
-| TAB Kitchen & Bakery | one object or room as the stage, small photos floating in big color fields, mono corner labels, serif + script words mixed in one title | `spotlight`, `Courses` numbers, `site-heading` word mixing |
-| 11 Bar | dark full-bleed room, a row of small portrait frames around the mark, one ghost CTA at the bottom | `spotlight`, `SplitScene` |
-| Nowa | a greeting tied to the hour, a huge faint geometric line ornament filling the background | `poster` fan ornaments, `Bento` hours of the day |
-| Madie | photos stacked as a tilted deck, one bold key phrase inside body copy, italic + heavy caps heading, wavy separator, eyebrow with a leading rule | `notebook` tilts and slips, Story copy |
-| The Devonshire (Soho pub + grill) | **diptych** opening: two full-height photos side by side, one per venue (pub / restaurant), each with its own outlined door label; wordmark centered on the seam; whole page inside a thin colored frame; one narrow centered text column (~250 px) for everything below | a two-venue site opens on two doors, not one hero |
-| Le Petit Bleu (café) | framed left column scrolls past a fixed right photo; the photo carries a live status pill ("open 7–19 h") and an address card in its corner; menu as an **accordion of section names** (typewriter caps + `+`); each section opens with one giant word filling the column width | menu as an index you open, not a wall of dishes |
-| Monte (café-brunch) | intro paragraph set as light display serif (~30 px) beside a **fact sheet** (muted label column, value column, hairline rows: hours, address, phone, email); photo row of mixed widths running off the right edge | hours/address as a ledger, not a card |
-| Madie (menu, revisited) | tab pills per menu family, outlined caps section titles with the **item count in mono at the right edge** ("03", "11"), cut-out product shots breaking out of their cards | counts and edges give a menu rhythm |
-| Nowa (revisited) | the name set phonetically as the H1 ("[no•wuh]") | a name explained like a dictionary entry |
-Shared pacing: story before the full menu, a second CTA before the footer, long single scroll with one strong idea per screen.
+| Style | 1 Border & framing | 2 Type, numerals, labels | 3 Instead of a card grid | 4 `ContactForm.layout` | 5 `Footer.variant` | 6 Spacing / `motion` |
+|---|---|---|---|---|---|---|
+| Japandi | hairlines only, 0px, no boxes | light serif heads, tracked caps labels | `Features:ruled`, `HoursAndAddress:ruled` | `split` (hairline inputs) | `colophon` | very airy, one idea per screen / `calm` |
+| Cottagecore | soft radius, paper, tilts | romantic serif, italic eyebrows | `Gallery:notebook`, `Story` | `letter` (underline inputs, salutation) | `columns` | generous, uneven / `warm` |
+| Tenebrism | no borders, light carves the shape | Mincho/serif, mono caps labels | `SplitScene`, `HoursAndAddress:board` | `split` on the dark field | `wordmark` | deep vertical gaps / `dramatic` |
+| Neo-Brutalism | hard 2px rules, offset shadow, 0px | grotesque caps, oversized numerals | `Features:numbered`, `Menu:ticket` | `slip` (hard boxed inputs) | `ledger` | tight, dense / `brutal` |
+| Art Deco | double frame, arch, symmetric axis | high-contrast didone, centered caps | `Bento`, `Features:chronology` | `plaque` (framed, centered) | `plaque` | symmetric, framed / `deco` |
+| Nautical | thin rules, horizon bands | condensed display, tabular times | `Arrivals`, `Features:lead` | `logbook` (ruled rows, mono labels) | `columns` | horizontal bands / `calm` |
+| Luxury Typography | almost none; type carries it | Cormorant light at paragraph size, italic | `WineList`, `Story:quote` | `letter` (italic salutation) | `wordmark` | narrow monograph column / `dramatic` |
+| Light Academia | ruled index, small caps | old-style text serif, small caps | `Menu:accordion`, `Features:ruled` | `plaque` (book-plate) | `colophon` | book margins / `deco` |
+| Bohemian | layered, mixed widths, craft radius | display serif + sans, mixed sizes | `Spread`, `Features:numbered` | `logbook` | `ledger` (fact sheet) | collected, off-grid / `warm` |
+| Mid-Century | rounded pills, organic shapes | sign-painter display, tabular prices | `Sauces`, `Features:lead` | `slip` (order slip) | `receipt` | bouncy / `brutal` |
+| Art Nouveau | organic curved frames, mosaic band, fleurons | ornamental display serif + text Garamond, italic eyebrows | `Vitrine`, `Features:chronology` | `vignette` (curved-corner card) | `frieze` | symmetric, ornamental / `deco` |
+| Utilitarian | hard 2px frames, crop marks, label tape, 0px | stencil caps + mono codes, tabular specs | `Specs`, `Features:numbered`, `Coda:rules` | `workorder` (coded fields) | `manifest` | dense, labelled / `brutal` |
+| Swiss International | visible 12-col grid, hairlines, one red | one grotesque, flush left, giant numerals | `Affinage`, `Features:ruled`, `Coda:statement` | `index` (label column) | `grid` | strict, flush-left / `calm` |
+| Memphis | thick black outlines, flat shapes, pills, patterns | chunky display, bold labels, tabular prices | `Timetable`, `Coda:affluence` | `pop` (pill inputs, offset shadow) | `stamp` | playful, collaged / `warm` |
+| Wabi Sabi | torn crops, grain, no frames, ash | soft heavy serif, plain sentences | `Almanac`, `Coda:booking` | `ash` (one quiet column) | `ember` | sparse, uneven / `dramatic` |
 
-## 4d. Staging menus, wine, hours (from the same visits)
-- **Menu:** pick one staging per site and never repeat it next door: dotted list, columns, cards, printed ticket, tasting timeline, accordion index, catalogue with counts. Long menus (> 4 sections) need an index (accordion, tabs, or section counts), never one 30-row list.
-- **Wine:** a cave or bar à vin stages wine as its own object (region → producer → glass/bottle prices in tabular columns), never as `pairing` text inside dishes.
-- **Hours/address:** state them as facts in the first screen when the venue lives on walk-ins (status pill, ribbon tagline, fact sheet); the `HoursAndAddress` block then sits near the end.
-- **Pacing:** one idea per screen; a fixed photo beside scrolling text, or a thin full-width band, counts as one idea. The narrowest text column seen on the best sites was ~250 px: short measures read as luxury, long ones as admin UI.
+**Card rule (hard):** a uniform grid of equal boxes is never the default. Stage the BriefSpec `practical.form`: `dates` → `Features:chronology`, `steps` → `numbered`, `rules` → `ruled`, `facts` → `HoursAndAddress:ruled` or `Footer:ledger`, `lead` → `Features:lead`. `Features:cards` and `ContactForm:stacked` stay only for old client pages, never in a demo. Cards survive only when the matrix row says so (Neo-Brutalism: hard offset-shadow product cards in `ProductGrid`).
 
-## 5. Motion & hover (required)
-Pick the Puck root `motion` preset with the style; it is part of the identity, like the navbar. CSS lives in `src/app/globals.css` (`[data-motion]`), values in `src/components/puck-blocks/motion.ts`.
+## 3. Locks (hard, enforced by `prisma/restaurants/restaurants.test.ts`)
+Compared in `RESTAURANTS` order (`prisma/restaurants/index.ts`):
+- **Neighbours differ** in `Navbar.variant`, home opening, `Footer.variant`, first 3 home block types, `motion`, `/carte` main `Menu.layout`, and `ContactForm.layout`.
+- **Caps across all sites**: each `Navbar.variant`, `Footer.variant`, `ContactForm.layout` and `motion` used at most twice.
+- **Lock 1**: the block after the Navbar (`type:layout`) is distinct across all sites. Two photo-behind-text heroes are one silhouette.
+- **Lock 2**: `seed.signature` (`type` or `type:layout`, from `localFlavour`) appears on that site only. A card grid with a new border is not a signature.
+- **Silhouette pitch first**: one sentence per site for the first screen and the signature, before touching the seed.
+- `Gallery:notebook` ≥ 5 images, ≥ 3 sizes, ≥ 3 `note` slips; `Bento` keeps tile 1 as the anchor.
 
-| `motion` | Fits | Reveal on scroll | Hover |
-|---|---|---|---|
-| `calm` | Japandi, Wabi Sabi | slow fade | images drift `scale(1.03)` |
-| `warm` | Cottagecore, Light Academia | rise + fade | cards/CTAs lift with soft shadow |
-| `dramatic` | Tenebrism | fade from `scale(.97)` | dimmed images light up, CTA glows `--primary` |
-| `brutal` | Neo-Brutalism, Bento Box | stepped slide, no fade | hard offset shadow `6px 6px 0` |
-| `deco` | Art Deco, Neoclassical | symmetric `scaleX` | CTA rule draws from center, card border → `--primary` |
+## 4. Rhythm & staging
+- Adjacent sections never share a `tone` (heroes excepted); at most one `tone: "primary"` band per page.
+- The home first screen at 390 px shows a real photo or the food, the name, and the main action.
+- One staging per menu, never the neighbour's: dotted list, columns, cards, ticket, timeline, accordion. Over 4 sections → an index (accordion, counts).
+- Wine is its own object (`WineList`), never `pairing` text. Walk-in venues state hours in the first screen (ribbon tagline, status pill, fact sheet).
+- References seen live (One Page Love): The Devonshire (diptych, two doors), Le Petit Bleu (status pill, accordion menu), Monte (fact sheet beside a light display paragraph), Madie (tilted deck, mono counts), TAB (one lit object), Nowa (phonetic name). Short measures (~250 px) read as luxury; long ones as admin UI.
 
-- Adjacent sites never share a `motion`; each value is used at most twice (`restaurants.test.ts`). Count the existing demos before picking: a pitch once put `calm` on three sites.
-- Hover only reaches the hook classes `motion-card`, `motion-media` (an `overflow-hidden` wrapper), `motion-cta`. A new block opts in with those classes, never with its own keyframes.
-- Allowed: `transform`, `opacity`, `filter`, `box-shadow`, `border-color`. Never animate size/margin/letter-spacing (layout shift). Never put `motion-media` on a full-bleed image (scale overflows at 390 px).
-- The first block after the navbar never reveals (above the fold; would load half-faded on short screens). Reduced motion = no motion, and the editor never reveals (`data-editing`): both are handled globally, so don't bypass them with inline styles.
+## 4e. Pre-footer zone
+The block right before the `Footer` is where sites converge: on the first 10 demos, 8 home pages ended on `HoursAndAddress`, 5 of those on a `primary` band. Treat that slot as its own design decision:
+- `preFooter` in the LayoutSpec names the block (`type:layout`) and its **role**: one of `when` (rush hours, the night's last call), `plan` (order lead times, booking dates), `rule` (house rules), `loyalty` (punch card, subscription), `statement` (one declaration + CTA), `info` (hours/address), `story` (quote, photo strip).
+- Home pre-footers differ from the neighbour's (`type:layout` and role). Each `type:layout` closes at most two homes.
+- A pre-footer and the footer right under it never repeat the same content (hours in both = cut one) or the same surface (inverse band over an inverse footer).
+- `/contact` pages vary too: alternate "form last" and "info last" between neighbours.
+
+## 5. Motion
+Root `motion` (`src/components/puck-blocks/motion.ts`, CSS in `globals.css`): `calm` slow fade + image drift · `warm` rise + soft lift · `dramatic` fade from 0.97 + dim images light up · `brutal` stepped slide + 6px offset shadow · `deco` symmetric scaleX + rule drawn from center. Hover reaches only `motion-card`, `motion-media` (overflow-hidden wrapper), `motion-cta`; animate only transform/opacity/filter/box-shadow/border-color; never `motion-media` on a full-bleed image. The first block after the navbar never reveals; reduced motion and the editor (`data-editing`) disable it globally.
 
 ## Output — fenced YAML, all keys required
 ```yaml
 LayoutSpec:
   slug: kuro-izakaya
   style: "Tenebrism (#30)"
-  character: "Nuit noire, photo plein cadre, lecture au comptoir"   # 1 line, shown on the landing card
+  concept: late-night                                                 # §1b routing row
+  layers: { movement: "Tenebrism (#30)", grid: "sticky split", surface: "no borders, inverse board", type: "Mincho heads, mono caps labels, tabular times" }
+  preFooter: { block: "HoursAndAddress:board", role: info }          # §4e
+  character: "Nuit noire, photo plein cadre, lecture au comptoir"   # landing card
   navbar: overlay
   footer: wordmark
-  motion: dramatic                  # root motion preset (§5) -> seed `motion`
-  opening: ShowcaseHero:spotlight   # §4b, unique across all sites
-  signature: SplitScene             # §4b -> seed `signature`, unique across all sites
+  contact: split
+  cards: { "/carte Features": none, "/contact HoursAndAddress": board }   # every info section and how it avoids the grid
+  motion: dramatic
+  opening: ShowcaseHero:spotlight
+  signature: SplitScene
   silhouette: "Noir presque total, une seule photo éclairée décentrée, le nom à la verticale"
-  pages:
-    "/": [ShowcaseHero:overlay, Menu:cards:default, Gallery:strip:muted, HoursAndAddress:default]
-    "/carte": [...]
-  rhythm: "noir / photo / noir, une seule bande primaire (contact)"
-  differsFrom: { osteria-vecchia: [navbar ribbon→overlay, hero split→overlay, footer columns→wordmark, motion warm→dramatic] }
+  pages: { "/": [ShowcaseHero:spotlight, SplitScene, Menu:cards:muted, HoursAndAddress:board] }
+  differsFrom: { osteria-vecchia: [navbar ribbon→overlay, footer columns→wordmark, contact letter→split, motion warm→dramatic] }
 ```
-`motion` and `signature` go to the seed's fields of the same name; `style` and `character` are copied into the seed's `showcase` field (`prisma/restaurants/kit.ts`) so the landing showcase can't drift from the site.
+`motion` and `signature` go to the seed fields of the same name; `style` and `character` to `showcase` (`prisma/restaurants/kit.ts`).
 
-## Designer ↔ engineer handoff
-Designer owns style choice and rhythm; engineer writes the seed file and must not invent new variants: if a style needs one, add it to the block (optional prop, old default unchanged) and update this list and `components-astryx.md`. Next: **anti-slop-ui-auditor**.
+Handoff: designer owns style and rhythm; engineer writes the seed and never invents a variant inline: a missing one is added to the block (optional prop, old default unchanged) and to `components-astryx.md` + `variants.test.ts`. Next: **anti-slop-ui-auditor**.

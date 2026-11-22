@@ -21,7 +21,7 @@ export const marais: RestaurantSeed = {
   pages: sitePages(
     "marais",
     { variant: "centered", brand: "Maison Marais", tagline: "Brasserie · depuis 1924", links: NAV_LINKS },
-    { variant: "wordmark", brand: "Maison Marais", text: "© 2026 Maison Marais · Brasserie depuis 1924 · 47 rue de Bretagne, Paris 3e · Ouvert 7 jours sur 7", email: "accueil@maison-marais.example" },
+    { variant: "plaque", brand: "Maison Marais", note: "Brasserie · depuis 1924", address: ADDRESS, facts: [{ label: "Service", value: "Tous les jours\n12 h – 15 h · 18 h 30 – minuit" }, { label: "Banc d'huîtres", value: "Continu le samedi\net le dimanche" }], text: "© 2026 Maison Marais · Paris 3e", email: "accueil@maison-marais.example" },
     [
       {
         slug: "/",
@@ -146,7 +146,7 @@ export const marais: RestaurantSeed = {
             imageSide: "left",
             tone: "default",
           }],
-          ["Features", {
+          ["Features", { layout: "chronology",
             heading: "Quelques dates",
             items: [
               { title: "1924", description: "Ouverture par Jean Vasseur, bougnat originaire d'Aurillac." },
@@ -173,17 +173,7 @@ export const marais: RestaurantSeed = {
             images: [],
             tone: "primary",
           }],
-          ["HoursAndAddress", {
-            heading: "Rue de Bretagne",
-            note: "Métro Filles du Calvaire (ligne 8) ou Temple (ligne 3). Face au Marché des Enfants Rouges.",
-            hours: HOURS,
-            address: ADDRESS,
-            mapUrl: osm("47 rue de Bretagne, 75003 Paris"),
-            phone: "+33 1 42 72 31 24",
-            email: "accueil@maison-marais.example",
-            tone: "default",
-          }],
-          ["ContactForm", {
+          ["ContactForm", { layout: "plaque",
             anchorId: "reservation",
             heading: "Demande de réservation",
             intro: "Précisez la date, l'heure et le nombre de couverts. Pour les groupes de plus de 10 personnes, le salon du premier étage est privatisable.",
@@ -195,6 +185,16 @@ export const marais: RestaurantSeed = {
             showPhone: true,
             submitLabel: "Envoyer ma demande",
             tone: "muted",
+          }],
+          ["HoursAndAddress", { layout: "card",
+            heading: "Rue de Bretagne",
+            note: "Métro Filles du Calvaire (ligne 8) ou Temple (ligne 3). Face au Marché des Enfants Rouges.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: osm("47 rue de Bretagne, 75003 Paris"),
+            phone: "+33 1 42 72 31 24",
+            email: "accueil@maison-marais.example",
+            tone: "default",
           }],
         ],
       },

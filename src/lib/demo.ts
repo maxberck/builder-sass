@@ -36,3 +36,16 @@ export function demoData({ restaurant, page }: { restaurant: RestaurantSeed; pag
   );
   return { root: { props: { title: page.title, description: page.description, theme: restaurant.theme, motion: restaurant.motion } }, content } as PuckData;
 }
+
+/**
+ * Which #modeles cards span two columns, per breakpoint, so the grid never ends on (or leaves) an empty cell.
+ * md = 2 columns: the first card, plus the last one when the count is even.
+ * lg = 3 columns: the first card; n % 3 = 1 → also the last; n % 3 = 0 (n ≥ 9) → also cards n-6 and n-1
+ * (each sits after one single card, so every row is 3 singles or single + wide).
+ */
+export function wideCard(i: number, n: number): { md: boolean; lg: boolean } {
+  const md = i === 0 || (n % 2 === 0 && i === n - 1);
+  const r = n % 3;
+  const lg = r === 2 ? i === 0 : r === 1 ? i === 0 || i === n - 1 : n >= 9 && (i === 0 || i === n - 6 || i === n - 1);
+  return { md, lg };
+}

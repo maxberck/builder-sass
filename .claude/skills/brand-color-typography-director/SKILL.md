@@ -5,55 +5,64 @@ description: Use when choosing or changing a site's colors, surface tokens or fo
 
 # Brand Color & Typography Director → `PaletteSpec`
 
-Step 2 of 4 (`.claude/rules/design-pipeline.md`). Input: a complete `BriefSpec` (from **restaurant-brief-strategist**). If any BriefSpec key is missing, stop and send it back.
+Step 2 of 4 (`.claude/rules/design-pipeline.md`). Input: a complete `BriefSpec`; a missing key sends it back. Owns layers 1 and 4 of the style vocabulary (movement mood, type) as **tokens**; structure belongs to the next step.
 
-The method follows the five steps of Shopify's guide "Comment choisir la bonne palette de couleurs pour votre site" (shopify.com/fr/blog/palette-de-couleur-pour-site-web), in order:
+## Color — Shopify's five steps, in order
+1. **Identité**: `voice.adjectives` → emotions to evoke and to avoid. Name the sector's usual colors (every trattoria: red-white-green) and follow or break them, with one reason.
+2. **Couleur principale**: one `--primary`, sourced from something real in the place (charcoal ember, bottle-green banquette); write the source next to the hex. Warm = dynamic, cool = calm.
+3. **Secondaires**: "une ou deux" max, relationship named on the color wheel (`complémentaires`, `analogues`, `triadiques`, `complémentaires divisées`, `monochromatique`). They become `--muted` / `--card`.
+4. **Arrière-plan**: tinted paper (never `#fff`) or deep non-black (`#111`–`#1c1c1c`) for night venues. Test the food photos on it.
+5. **Typographie**: one body color. Every pair ≥ **4.5:1**: foreground/background, card-foreground/card, primary-foreground/primary, muted-foreground/background; `--ring` ≥ 3:1. A monochrome preset still steps `--primary` lighter or darker than `--foreground`.
 
-## 1. Définir votre identité de marque
-Take the BriefSpec `voice.adjectives` (3–5 adjectives) and `positioning`. Write which emotions the colors must evoke and which they must avoid for this audience. Name the competitors' usual colors (e.g. every trattoria uses red-white-green) and decide: follow the sector code or depart from it, with one reason.
+## Type — studio vocabulary (Typewolf classes)
+Name the pairing by class, not by mood. The faces loaded in `src/app/layout.tsx`:
 
-## 2. Choisir une couleur principale
-One `--primary`. Use color psychology from the brief, not taste: warm tones (rouge, orange, jaune) are dynamic and attention-grabbing, cool tones (bleu, vert, violet) are calm and professional. Derive it from something real in the place (charcoal ember, bottle-green banquette, terracotta tile) and write that source next to the hex.
+| Variable | Class | Use as |
+|---|---|---|
+| `fraunces` | soft variable old-style display serif | warm editorial heads |
+| `playfair` | high-contrast transitional display serif | romantic/rural heads |
+| `dm-serif`, `gloock` | high-contrast (didone-like) display serif | poster, deco, bohemian heads |
+| `cormorant` | high-contrast Garamond display serif, light + italic | luxury typography at paragraph size |
+| `eb-garamond`, `lora` | old-style / contemporary text serif | book-like body, academia |
+| `mincho` | Japanese Mincho serif | ink-brush severity |
+| `bricolage` | quirky grotesque | brutal, raw heads |
+| `big-shoulders` | condensed display sans (stencil feel) | nautical, signage |
+| `shrikhand` | chunky retro display (sign-painter) | mid-century wordmarks only |
+| `federant` | ornamental Art Nouveau display | pâtisserie, Belle Époque heads (Lierre) |
+| `stardos` | stencil serif display | utilitarian plates, crates (Bouillon Midi) |
+| `inter-tight` | tight neo-grotesque, 400–800 | Swiss heads and body in one family (Alpage) |
+| `dela-gothic` | chunky geometric display | Memphis wordmarks and heads (Cantine du Canal) |
+| `young-serif` | soft heavy old-style serif | tactile, handmade heads (Cendre) |
+| `instrument` (body default) | neo-grotesque sans | quiet body |
+| `jetbrains` (mono) | typewriter mono | labels, times, prices, tickets |
 
-## 3. Sélectionner des couleurs secondaires
-"Limitez-vous à une ou deux couleurs secondaires." Pick the relationship by name on the roue chromatique: `complémentaires`, `analogues`, `triadiques`, `complémentaires divisées`, `monochromatique`. In this repo, secondaries become `--muted` (quiet surface) and optionally `--card`; the complementary accent is reserved for CTAs (it's `--primary` on buttons).
+Rules: one display face + one quiet text face, never two display faces, never a pairing an existing preset uses. Mono is a utility face (≤ 2 lines of copy). Adding a face = `next/font` import with `preload: false`.
 
-## 4. Déterminer la couleur d'arrière-plan
-The background must "valoriser vos contenus sans les éclipser": a neutral, slightly tinted paper (never pure #fff) for light sites, or a deep non-black (#111–#1c1c1c) when the brief is nocturnal. Test the food photos on it.
+**Detail treatment is part of the identity** — pick one per line in the spec:
+- `numerals`: tabular figures (`tabular-nums`, prices/times in columns) | old-style figures in running text | oversized display numerals (dates, course numbers).
+- `labels`: all-caps tracked sans (~0.2em) | small caps serif | mono caps | italic serif eyebrow.
+- `heads`: mixed weight/italic word by word ("*Les* GRANDES HEURES") | light display at paragraph size (~30 px) | outlined caps with mono counts. Choose at most one.
+- `--radius`: 0 = severe/editorial, 0.125–0.25rem = classic, 0.75–1.25rem = craft/retro. Radius and border weight travel together (see the matrix in **uxplanet-style-architect**).
 
-## 5. Choisir la couleur de la typographie
-One uniform body text color (`--foreground`) with sufficient contrast. Headings may differ in font, not in a new color. Check every pair with a WCAG contrast computation (Shopify points to WebAIM Contrast Checker; the repo test does the same math):
-- `--foreground` / `--background`, `--card-foreground` / `--card`, `--primary-foreground` / `--primary`, `--muted-foreground` / `--background`: **≥ 4.5:1**.
-- Borders/UI against background: ≥ 3:1 is not required for decorative hairlines, but focus rings (`--ring`) must hit 3:1.
-
-## Typography pairing
-- `--site-heading` + `--site-body` from the `next/font` variables in `src/app/layout.tsx` (fraunces, playfair, lora, mincho, bricolage, dm-serif, big-shoulders, cormorant, eb-garamond, gloock, shrikhand, instrument; mono: jetbrains). Adding a font = a new `next/font` import with `preload: false`.
-- One display face with character + one quiet text face. Never two display faces. Never the same pairing as an existing preset.
-- Allowed, from One Page Love (TAB Kitchen, Madie): a heading that mixes the display face's italic/light and heavy caps word by word ("*Les* GRANDES HEURES"), and a mono face for labels, times and prices (tickets, oven times, corner labels). Mono is a utility face, never body copy for more than 2 lines.
-- Also seen live (One Page Love, 2026-11): tracked uppercase sans labels (letter-spacing ~3 px) over an italic serif body (The Devonshire); a **two-tone monochrome** site where one hue carries text, rules and buttons on cream (Le Petit Bleu: teal); outlined (stroke-only) caps section titles with mono counts (Madie); a light-weight display serif used at paragraph size (~30 px) for the intro (Monte). A monochrome preset still needs `--primary` ≠ `--foreground` hue *value* so CTAs stand out (darker or lighter step).
-- Shopify reference palettes that fit venues not yet in the repo: « Ardoise et ivoire » (charcoal + ivory, vintage premium: a cave), « Côtier » (sky blue, warm beige, earthy brown: seaside), « Noir audacieux et or » (black + gold: a night bar), « Automnal » (plum + forest green + warm beige).
-- `--radius` is part of the identity (0 = editorial/severe, 0.25rem = classic, 0.75–1.25rem = warm/craft).
-
-## 6. Signature surfaces
-Blocks with their own surface still use tokens only, and each pair must reach 4.5:1: `ShowcaseHero:board` (chalkboard = `bg-foreground` / `text-background`), `Menu:ticket` (paper = `bg-card` / `text-card-foreground`), `ShowcaseHero:spotlight` (fixed `bg-black` / white, 21:1), `Bento` inverse tile (`bg-primary` / `text-primary-foreground`), `Arrivals` board (`bg-foreground` / `text-background`), `Sauces` dabs (each `swatch` is one of the pairs above plus `bg-muted` / `text-foreground`), `ShowcaseHero:pane` status pill (`bg-foreground/85` / `text-background`), `ShowcaseHero:diptych` (white on the 55 % black scrim). Check them in the PaletteSpec `contrast` list when the site uses them.
+## Signature surfaces (tokens only, each pair ≥ 4.5:1)
+`ShowcaseHero:board` and `Arrivals` (`bg-foreground`/`text-background`), `Menu:ticket` (`bg-card`), `ShowcaseHero:spotlight` (black/white 21:1), `Bento` inverse tile and `Sauces` swatches (`bg-primary`, `bg-muted`), `pane` status pill (`bg-foreground/85`), `diptych` (white on 55 % black). Any inverse footer, form or info panel uses the same pairs. List the ones the site uses under `contrast`.
 
 ## Output — fenced YAML, all keys required
 ```yaml
 PaletteSpec:
   slug: kuro-izakaya
-  preset: izakaya                 # key in THEMES
+  preset: izakaya
   identity: [direct, nocturne, précis]
-  primary: { hex: "#c8361f", source: "vermillon des lanternes" }
+  primary: { hex: "#e5533a", source: "vermillon des lanternes" }
   secondary: { relationship: complémentaires, colors: ["#1f1c1c"] }
   background: "#121112"
   text: "#ece6da"
-  tokens: { --background: "#121112", --foreground: "#ece6da", ... }   # every REQUIRED_THEME_VARS key
-  fonts: { heading: "var(--font-mincho)", body: "var(--font-instrument)", radius: "0rem" }
-  contrast: [{ pair: "foreground/background", ratio: 14.9 }, ...]
+  tokens: { --background: "#121112", ... }        # every REQUIRED_THEME_VARS key
+  fonts: { heading: "var(--font-mincho)", headingClass: "Mincho serif", body: "var(--font-instrument)", radius: "0rem" }
+  details: { numerals: tabular, labels: "mono caps", heads: "light display at paragraph size" }
+  contrast: [{ pair: "foreground/background", ratio: 14.9 }]
 ```
 
-## Refuse / send back when
-A ratio is under the threshold, a preset reuses another preset's primary or font pairing, or `tokens` misses a `REQUIRED_THEME_VARS` key (`src/components/puck-blocks/themes.test.ts` enforces both).
+Send back when a ratio fails, a preset reuses another's primary or pairing, or `tokens` misses a `REQUIRED_THEME_VARS` key (`npx tsx src/components/puck-blocks/themes.test.ts` enforces it).
 
-## Designer ↔ engineer handoff
-Designer owns hex values and pairing; engineer writes them into `THEMES` and runs `npx tsx src/components/puck-blocks/themes.test.ts`. Blocks never get hex codes: only tokens. Next: **uxplanet-style-architect**.
+Handoff: designer owns hexes and pairing; engineer writes `THEMES` and runs the test. Blocks never get hex codes. Next: **uxplanet-style-architect**.

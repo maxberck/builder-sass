@@ -1,6 +1,6 @@
 // Run: npx tsx src/lib/demo.test.ts
 import assert from "node:assert/strict";
-import { demoData, demoSiteKey, findDemoPage, prefixDemoLinks } from "./demo";
+import { demoData, demoSiteKey, findDemoPage, prefixDemoLinks, wideCard } from "./demo";
 import { RESTAURANTS } from "../../prisma/restaurants";
 
 const base = "/demo/kuro-izakaya";
@@ -33,3 +33,18 @@ const nav = data.content[0].props as { links: { href: string }[] };
 assert.equal(nav.links[1].href, "/demo/kuro-izakaya/carte");
 
 console.log("demo ok");
+
+// Landing #modeles grid: sequential placement (no dense packing) must leave no empty cell at 2 and 3 columns.
+const holes = (n: number, cols: 2 | 3) => {
+  let col = 0, gaps = 0;
+  for (let i = 0; i < n; i++) {
+    const w = cols === 2 ? wideCard(i, n).md : wideCard(i, n).lg;
+    const span = w ? 2 : 1;
+    if (col + span > cols) { gaps += cols - col; col = 0; }
+    col = (col + span) % cols;
+  }
+  return gaps + (col ? cols - col : 0);
+};
+for (let n = 2; n <= 30; n++) for (const cols of [2, 3] as const) assert.equal(holes(n, cols), 0, `${n} cards, ${cols} columns: no empty cell`);
+assert.equal(holes(RESTAURANTS.length, 3), 0);
+console.log("landing grid ok");

@@ -1,9 +1,18 @@
 import type { ComponentConfig } from "@measured/puck";
 import { MapPin, Phone, Mail } from "lucide-react";
-import { TONES, toneField, type Tone } from "./tones";
+import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tones";
+
+const LAYOUTS = [
+  ["card", "Card (boxed hours table)"],
+  ["ruled", "Ruled (hairline rows, no box)"],
+  ["board", "Board (inverse panel, mono figures)"],
+] as const;
+export type HoursLayout = (typeof LAYOUTS)[number][0];
+export const hoursLayout = (p: { layout?: unknown }) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 
 // Practical info: opening hours table + address, phone, email and a map link.
 export type HoursAndAddressProps = {
+  layout?: HoursLayout;
   heading: string;
   hours: { days: string; time: string }[];
   address: string;
@@ -14,8 +23,16 @@ export type HoursAndAddressProps = {
   tone: Tone;
 };
 
-export function HoursAndAddress({ heading, hours, address, phone, email, mapUrl, note, tone }: HoursAndAddressProps) {
+export function HoursAndAddress(props: HoursAndAddressProps) {
+  const { heading, hours, address, phone, email, mapUrl, note, tone } = props;
   const t = TONES[tone] ?? TONES.default;
+  const layout = hoursLayout(props);
+  const table = {
+    card: { dl: `divide-y divide-current/10 rounded-[var(--radius)] border px-6 ${t.card}`, dt: "font-medium", dd: `tabular-nums ${t.muted}` },
+    ruled: { dl: "divide-y divide-current/25 border-y border-current/25", dt: "text-xs font-medium uppercase tracking-[0.18em]", dd: "tabular-nums" },
+    // Inverse board: foreground/background pair (>= 4.5:1 in every preset), no opacity on the text.
+    board: { dl: "divide-y divide-background/20 rounded-[var(--radius)] bg-foreground px-6 font-mono text-sm text-background", dt: "uppercase", dd: "tabular-nums" },
+  }[layout];
   const link = "underline-offset-4 hover:underline";
   return (
     <section className={`px-6 py-20 ${t.section}`}>
@@ -46,11 +63,11 @@ export function HoursAndAddress({ heading, hours, address, phone, email, mapUrl,
             )}
           </address>
         </div>
-        <dl className={`divide-y divide-current/10 self-start rounded-[var(--radius)] border px-6 ${t.card}`}>
+        <dl className={`self-start ${table.dl}`}>
           {hours.map((h, i) => (
             <div key={i} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-4">
-              <dt className="font-medium">{h.days}</dt>
-              <dd className={`tabular-nums ${t.muted}`}>{h.time}</dd>
+              <dt className={table.dt}>{h.days}</dt>
+              <dd className={table.dd}>{h.time}</dd>
             </div>
           ))}
         </dl>
@@ -61,6 +78,7 @@ export function HoursAndAddress({ heading, hours, address, phone, email, mapUrl,
 
 export const HoursAndAddressConfig: ComponentConfig<HoursAndAddressProps> = {
   fields: {
+    layout: { type: "select", label: "Hours style", options: variantOptions(LAYOUTS) },
     heading: { type: "text", label: "Heading" },
     note: { type: "textarea", label: "Note (e.g. booking policy)" },
     hours: {
@@ -76,6 +94,7 @@ export const HoursAndAddressConfig: ComponentConfig<HoursAndAddressProps> = {
     tone: toneField,
   },
   defaultProps: {
+    layout: "card",
     heading: "Horaires & accès",
     note: "",
     hours: [

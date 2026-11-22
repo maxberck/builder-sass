@@ -5,16 +5,37 @@ const VARIANTS = [
   ["simple", "Simple (centered line)"],
   ["columns", "Columns (brand, address, contact)"],
   ["wordmark", "Wordmark (oversized brand)"],
+  ["colophon", "Colophon (narrow centered column, small caps)"],
+  ["ledger", "Ledger (fact rows: label / value)"],
+  ["plaque", "Plaque (symmetric double frame)"],
+  ["receipt", "Receipt (mono, dotted leaders)"],
+  ["frieze", "Frieze (curved top edge, mosaic band)"],
+  ["manifest", "Manifest (shipping label, coded cells)"],
+  ["grid", "Grid (Swiss index on 12 columns)"],
+  ["stamp", "Stamp (round loyalty stamp, pills)"],
+  ["ember", "Ember (one quiet line on dark)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 
-export type FooterProps = { variant?: FooterVariant; brand?: string; address?: string; text: string; email: string };
+export type FooterFact = { label: string; value: string };
+export type FooterProps = {
+  variant?: FooterVariant;
+  brand?: string;
+  address?: string;
+  /** Label/value rows (ledger, receipt, plaque, colophon). */
+  facts?: FooterFact[];
+  /** One house line (colophon, plaque, receipt). */
+  note?: string;
+  text: string;
+  email: string;
+};
 
 export const footerVariant = (p: Pick<FooterProps, "variant">) => pickVariant(p.variant, VARIANTS.map((v) => v[0]));
 
 export function Footer(props: FooterProps) {
-  const { brand, address, text, email } = props;
-  const mail = email && <a href={`mailto:${email}`} className="hover:text-primary">{email}</a>;
+  const { brand, address, text, email, note } = props;
+  const facts = props.facts ?? [];
+  const mail = email && <a href={`mailto:${email}`} className="underline-offset-4 hover:text-primary hover:underline">{email}</a>;
   switch (footerVariant(props)) {
     case "columns":
       return (
@@ -40,6 +61,246 @@ export function Footer(props: FooterProps) {
           <p aria-hidden className="site-heading mx-auto mt-8 max-w-6xl text-[clamp(3rem,13vw,11rem)] leading-[0.85] break-words">{brand}</p>
         </footer>
       );
+    case "colophon":
+      // A book's last page: one narrow column, hairline, small caps, lots of air.
+      return (
+        <footer className="bg-background px-6 pt-24 pb-12 text-center text-foreground">
+          <div className="mx-auto max-w-xs">
+            <span aria-hidden className="mx-auto block h-px w-12 bg-foreground/40" />
+            {brand && <p className="site-heading mt-8 text-xl tracking-wide">{brand}</p>}
+            {address && <p className="mt-4 whitespace-pre-line text-sm text-muted-foreground">{address}</p>}
+            {facts.length > 0 && (
+              <dl className="mt-6 space-y-1 text-sm">
+                {facts.map((f, i) => (
+                  <div key={i}>
+                    <dt className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {note && <p className="site-heading mt-8 text-sm italic text-muted-foreground">{note}</p>}
+            <p className="mt-10 text-xs uppercase tracking-[0.2em] text-muted-foreground">{text}</p>
+            {mail && <p className="mt-2 text-sm">{mail}</p>}
+          </div>
+        </footer>
+      );
+    case "ledger":
+      // Fact sheet: brand over full-width ruled rows, label column / value column.
+      return (
+        <footer className="border-t-2 border-foreground bg-background px-6 py-12 text-foreground">
+          <div className="mx-auto max-w-6xl">
+            <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[1fr_2fr]">
+              <div>
+                {brand && <p className="site-heading text-3xl uppercase sm:text-4xl">{brand}</p>}
+                {address && <p className="mt-3 whitespace-pre-line text-sm text-muted-foreground">{address}</p>}
+              </div>
+              <dl className="border-t border-foreground/30">
+                {facts.map((f, i) => (
+                  <div key={i} className="grid gap-1 border-b border-foreground/30 py-3 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{f.label}</dt>
+                    <dd className="tabular-nums whitespace-pre-line">{f.value}</dd>
+                  </div>
+                ))}
+                {mail && (
+                  <div className="grid gap-1 border-b border-foreground/30 py-3 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">E-mail</dt>
+                    <dd className="break-all">{mail}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+            <p className="mt-8 text-xs text-muted-foreground">{text}</p>
+          </div>
+        </footer>
+      );
+    case "plaque":
+      // Symmetric engraved plaque: double frame on a centered axis.
+      return (
+        <footer className="bg-muted px-6 py-16 text-foreground">
+          <div className="mx-auto max-w-3xl border-4 border-double border-foreground/60 p-1.5">
+            <div className="border border-foreground/40 px-6 py-10 text-center">
+              {brand && <p className="site-heading text-3xl uppercase tracking-[0.12em] sm:text-4xl">{brand}</p>}
+              {note && <p className="mt-2 text-xs uppercase tracking-[0.3em] text-muted-foreground">{note}</p>}
+              {address && <p className="mt-6 whitespace-pre-line text-sm">{address}</p>}
+              {facts.length > 0 && (
+                <dl className="mx-auto mt-6 grid max-w-md gap-3 border-y border-foreground/30 py-4 text-sm sm:grid-cols-2">
+                  {facts.map((f, i) => (
+                    <div key={i}>
+                      <dt className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{f.label}</dt>
+                      <dd className="whitespace-pre-line">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {mail && <p className="mt-6 text-sm">{mail}</p>}
+              <p className="mt-6 text-xs text-muted-foreground">{text}</p>
+            </div>
+          </div>
+        </footer>
+      );
+    case "receipt":
+      // Till receipt: mono, dashed rules, dotted leaders between label and value.
+      return (
+        <footer className="bg-muted px-6 py-14 text-foreground">
+          <div className="mx-auto max-w-md bg-card px-6 py-8 font-mono text-sm text-card-foreground shadow-[6px_6px_0_var(--foreground)]">
+            {brand && <p className="site-heading text-center text-3xl">{brand}</p>}
+            {address && <p className="mt-2 whitespace-pre-line text-center text-xs uppercase">{address}</p>}
+            <div className="my-5 border-t-2 border-dashed border-current/40" />
+            <ul className="space-y-2">
+              {facts.map((f, i) => (
+                <li key={i} className="flex items-baseline gap-2">
+                  <span className="shrink-0 uppercase">{f.label}</span>
+                  <span aria-hidden className="min-w-4 flex-1 border-b-2 border-dotted border-current/40" />
+                  <span className="text-right tabular-nums">{f.value}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="my-5 border-t-2 border-dashed border-current/40" />
+            {note && <p className="text-center uppercase">{note}</p>}
+            {mail && <p className="mt-2 text-center break-all">{mail}</p>}
+            <p className="mt-4 text-center text-xs opacity-80">{text}</p>
+          </div>
+        </footer>
+      );
+    case "frieze":
+      // Art Nouveau: a whiplash curve as the top edge, a mosaic band, facts joined by fleurons.
+      return (
+        <footer className="bg-muted text-foreground">
+          <svg aria-hidden viewBox="0 0 1440 48" preserveAspectRatio="none" className="block h-8 w-full bg-background text-muted sm:h-12">
+            <path d="M0 48V30C180 4 300 44 480 26S780 0 960 22s300 26 480-6v32Z" fill="currentColor" />
+          </svg>
+          <div aria-hidden className="site-mosaic h-2" />
+          <div className="mx-auto max-w-4xl px-6 py-14 text-center">
+            {brand && <p className="site-heading text-4xl sm:text-5xl">{brand}</p>}
+            {address && <p className="mt-4 whitespace-pre-line text-sm text-muted-foreground">{address}</p>}
+            {facts.length > 0 && (
+              <dl className="mt-8 flex flex-wrap justify-center gap-x-3 gap-y-2 text-sm">
+                {facts.map((f, i) => (
+                  <div key={i} className="flex items-baseline gap-2">
+                    {i > 0 && <span aria-hidden className="text-primary">❦</span>}
+                    <dt className="site-heading italic">{f.label}</dt>
+                    <dd className="whitespace-pre-line">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {note && <p className="site-heading mt-8 italic text-muted-foreground">{note}</p>}
+            {mail && <p className="mt-6 text-sm">{mail}</p>}
+            <p className="mt-4 text-xs text-muted-foreground">{text}</p>
+          </div>
+        </footer>
+      );
+    case "manifest":
+      // Utilitarian shipping label: hard frame, coded cells, a printed (decorative) barcode.
+      return (
+        <footer className="bg-muted px-4 py-12 text-foreground sm:px-6">
+          <div className="mx-auto max-w-4xl border-2 border-foreground bg-card font-mono text-sm text-card-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-foreground px-4 py-3">
+              {brand && <p className="site-heading text-3xl uppercase sm:text-4xl">{brand}</p>}
+              {note && <p className="text-xs uppercase tracking-wider">{note}</p>}
+            </div>
+            {address && (
+              <div className="border-b-2 border-foreground px-4 py-3">
+                <p className="text-xs uppercase text-muted-foreground">00 · Adresse</p>
+                <p className="mt-1 whitespace-pre-line">{address}</p>
+              </div>
+            )}
+            <dl className="grid sm:grid-cols-2">
+              {facts.map((f, i) => (
+                <div key={i} className="border-b-2 border-foreground px-4 py-3 sm:odd:border-r-2">
+                  <dt className="text-xs uppercase text-muted-foreground">{`${String(i + 1).padStart(2, "0")} · ${f.label}`}</dt>
+                  <dd className="mt-1 whitespace-pre-line tabular-nums">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="flex flex-wrap items-end justify-between gap-4 px-4 py-4">
+              <div>
+                {mail && <p className="break-all">{mail}</p>}
+                <p className="mt-1 text-xs">{text}</p>
+              </div>
+              <span aria-hidden className="block h-10 w-40 bg-[repeating-linear-gradient(90deg,var(--foreground)_0_2px,transparent_2px_4px,var(--foreground)_4px_7px,transparent_7px_9px)]" />
+            </div>
+          </div>
+        </footer>
+      );
+    case "grid":
+      // Swiss index: thick rule, brand flush left over 8 columns, numbered fact columns.
+      return (
+        <footer className="bg-background px-6 pt-10 pb-8 text-foreground">
+          <div className="mx-auto max-w-6xl border-t-4 border-foreground pt-6">
+            <div className="grid gap-8 lg:grid-cols-12">
+              {brand && <p className="site-heading text-[clamp(2.5rem,8vw,6rem)] leading-[0.9] font-bold tracking-tight lg:col-span-8">{brand}</p>}
+              {address && <p className="whitespace-pre-line text-sm lg:col-span-4 lg:text-right">{address}</p>}
+            </div>
+            {facts.length > 0 && (
+              <dl className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {facts.map((f, i) => (
+                  <div key={i} className="border-t border-foreground pt-3">
+                    <dt className="text-sm font-bold"><span className="text-primary tabular-nums">{String(i + 1).padStart(2, "0")}</span> {f.label}</dt>
+                    <dd className="mt-1 whitespace-pre-line text-sm tabular-nums">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className="mt-10 flex flex-wrap justify-between gap-3 text-xs">
+              <p>{text}</p>
+              {mail}
+            </div>
+          </div>
+        </footer>
+      );
+    case "stamp":
+      // Memphis: brand in a round, dashed, tilted stamp; facts as outlined pills.
+      return (
+        <footer className="overflow-hidden bg-card px-6 py-14 text-card-foreground">
+          <div className="mx-auto flex max-w-5xl flex-col items-center gap-10 lg:flex-row lg:items-center">
+            {brand && (
+              <p className="site-heading grid size-44 shrink-0 -rotate-6 place-items-center rounded-full border-4 border-dashed border-foreground bg-primary p-4 text-center text-2xl leading-tight text-primary-foreground">
+                {brand}
+              </p>
+            )}
+            <div className="min-w-0 flex-1 text-center lg:text-left">
+              {address && <p className="whitespace-pre-line">{address}</p>}
+              {facts.length > 0 && (
+                <ul className="mt-5 flex flex-wrap justify-center gap-2 lg:justify-start">
+                  {facts.map((f, i) => (
+                    <li key={i} className="rounded-full border-2 border-foreground bg-background px-4 py-1.5 text-sm text-foreground">
+                      <strong>{f.label}</strong> {f.value}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {note && <p className="site-heading mt-5 text-lg">{note}</p>}
+              <div className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm lg:justify-start">
+                {mail}
+                <p>{text}</p>
+              </div>
+            </div>
+          </div>
+        </footer>
+      );
+    case "ember":
+      // Wabi Sabi: a short ember line and one quiet row, flush left, lots of dark air.
+      return (
+        <footer className="bg-background px-6 pt-20 pb-10 text-foreground">
+          <div className="mx-auto max-w-5xl">
+            <span aria-hidden className="block h-0.5 w-16 bg-primary" />
+            <div className="mt-6 flex flex-col gap-x-10 gap-y-3 text-sm lg:flex-row lg:items-baseline">
+              {brand && <p className="site-heading text-2xl">{brand}</p>}
+              {address && <p className="whitespace-pre-line text-muted-foreground">{address}</p>}
+              {facts.map((f, i) => (
+                <p key={i} className="text-muted-foreground"><span className="text-foreground">{f.label}</span> {f.value}</p>
+              ))}
+            </div>
+            {note && <p className="site-heading mt-10 max-w-md text-lg text-muted-foreground">{note}</p>}
+            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-1 text-xs text-muted-foreground">
+              <p>{text}</p>
+              {mail}
+            </div>
+          </div>
+        </footer>
+      );
     default:
       return (
         <footer className="border-t border-border bg-muted px-6 py-8 text-center text-sm text-muted-foreground">
@@ -55,8 +316,15 @@ export const FooterConfig: ComponentConfig<FooterProps> = {
   permissions: { delete: false, drag: false, duplicate: false },
   fields: {
     variant: { type: "select", label: "Style", options: variantOptions(VARIANTS) },
-    brand: { type: "text", label: "Brand (columns / wordmark)" },
-    address: { type: "textarea", label: "Address (columns)" },
+    brand: { type: "text", label: "Brand (all but simple)" },
+    address: { type: "textarea", label: "Address" },
+    facts: {
+      type: "array",
+      label: "Facts (all but simple / columns / wordmark)",
+      arrayFields: { label: { type: "text" }, value: { type: "textarea" } },
+      getItemSummary: (item) => item.label || "Fact",
+    },
+    note: { type: "text", label: "House line (colophon, plaque, receipt, frieze, manifest, stamp, ember)" },
     text: { type: "text", label: "Text" },
     email: { type: "text", label: "Contact email" },
   },

@@ -41,7 +41,7 @@ export const cabinet: RestaurantSeed = {
   pages: sitePages(
     "cabinet",
     { variant: "centered", brand: "Le Cabinet", links: [...NAV_LINKS.slice(0, 3), { label: "Nous écrire", href: "/contact" }] },
-    { variant: "simple", text: "© 2026 Le Cabinet · Librairie d'occasion & salon de thé · 27 rue du Page, Ixelles", email: EMAIL },
+    { variant: "colophon", brand: "Le Cabinet", address: ADDRESS, facts: [{ label: "Salon", value: "Mardi – samedi, 10 h – 18 h 30" }, { label: "Rachat de livres", value: "Le mardi matin" }], note: "De 15 h à 16 h, la salle du fond ne parle pas.", text: "© 2026 Le Cabinet · Librairie d'occasion & salon de thé", email: EMAIL },
     [
       {
         slug: "/",
@@ -79,6 +79,16 @@ export const cabinet: RestaurantSeed = {
             footnote: "",
             tone: "default",
           }],
+          ["HoursAndAddress", { layout: "ruled",
+            heading: "Rue du Page",
+            note: "34 places, dont 6 fauteuils près de la fenêtre. Ordinateurs bienvenus le matin, rangés après midi.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: MAP,
+            phone: PHONE,
+            email: EMAIL,
+            tone: "primary",
+          }],
           ["Gallery", {
             heading: "Entre les rayonnages",
             intro: "",
@@ -92,15 +102,20 @@ export const cabinet: RestaurantSeed = {
             ],
             tone: "muted",
           }],
-          ["HoursAndAddress", {
-            heading: "Rue du Page",
-            note: "34 places, dont 6 fauteuils près de la fenêtre. Ordinateurs bienvenus le matin, rangés après midi.",
-            hours: HOURS,
-            address: ADDRESS,
-            mapUrl: MAP,
-            phone: PHONE,
-            email: EMAIL,
-            tone: "primary",
+          ["Coda", {
+            layout: "rules",
+            eyebrow: "Règlement de la salle de lecture",
+            heading: "Quatre règles, au dos de la carte des thés",
+            body: "Affichées depuis l'ouverture, recopiées à la main chaque printemps.",
+            items: [
+              { label: "Une théière par table.", value: "Resservie gratuitement tant qu'il reste des feuilles.", note: "" },
+              { label: "Les livres se lisent sur place.", value: "Ils se rangent sur le chariot, pas dans les rayonnages : la libraire s'en charge.", note: "" },
+              { label: "On parle à voix basse à l'étage.", value: "Le rez-de-chaussée est fait pour la conversation.", note: "" },
+              { label: "Pas d'ordinateur le samedi.", value: "Les carnets et les stylos sont bienvenus.", note: "Depuis 2019" },
+            ],
+            ctaLabel: "",
+            ctaHref: "/contact",
+            tone: "default",
           }],
         ],
       },
@@ -164,7 +179,7 @@ export const cabinet: RestaurantSeed = {
             ],
             tone: "muted",
           }],
-          ["Features", {
+          ["Features", { layout: "ruled",
             heading: "Les règles du Cabinet",
             items: [
               { title: "Lire à table", description: "Tous les livres se lisent sur place ; on les achète à la caisse." },
@@ -179,7 +194,7 @@ export const cabinet: RestaurantSeed = {
         title: "Nous écrire — Le Cabinet, Ixelles",
         description: "Réservez un fauteuil, un goûter ou une lecture : Le Cabinet, 27 rue du Page, Ixelles.",
         sections: [
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "ruled",
             heading: "Venir au Cabinet",
             note: "Tram 81 et 8, arrêt Bailli. Le mercredi après-midi, les enfants du quartier lisent dans la salle du fond.",
             hours: HOURS,
@@ -189,7 +204,7 @@ export const cabinet: RestaurantSeed = {
             email: EMAIL,
             tone: "default",
           }],
-          ["ContactForm", {
+          ["ContactForm", { layout: "plaque",
             anchorId: "reservation",
             heading: "Réserver un fauteuil ou un goûter",
             intro: "On garde six fauteuils pour les réservations. Pour un goûter de groupe ou une lecture privée, écrivez-nous deux jours avant.",

@@ -73,7 +73,7 @@ export const osteria: RestaurantSeed = {
             ],
             tone: "muted",
           }],
-          ["ContactForm", {
+          ["ContactForm", { layout: "letter",
             anchorId: "reservation",
             heading: "Une table pour ce soir ?",
             intro: "Écrivez-nous, on vous répond dans l'heure pendant le service. Le midi, on garde toujours quatre tables sans réservation.",
@@ -166,7 +166,7 @@ export const osteria: RestaurantSeed = {
         title: "Réserver — Osteria Vecchia",
         description: "Réservez votre table à l'Osteria Vecchia, 41 rue de la Folie-Méricourt, Paris 11e.",
         sections: [
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "card",
             heading: "Vieni a trovarci",
             note: "Métro Oberkampf (lignes 5 et 9) ou Parmentier (ligne 3). Terrasse chauffée d'octobre à mars.",
             hours: HOURS,
@@ -176,7 +176,7 @@ export const osteria: RestaurantSeed = {
             email: "ciao@osteria-vecchia.example",
             tone: "default",
           }],
-          ["ContactForm", {
+          ["ContactForm", { layout: "letter",
             anchorId: "reservation",
             heading: "Réservation & privatisation",
             intro: "Pour une table, un anniversaire ou une privatisation de la salle du fond (jusqu'à 24 personnes), laissez-nous un message.",

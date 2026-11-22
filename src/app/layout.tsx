@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Big_Shoulders, Bricolage_Grotesque, Cormorant_Garamond, DM_Serif_Display, EB_Garamond, Fraunces, Gloock, Instrument_Sans, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Zen_Old_Mincho } from "next/font/google";
+import { Big_Shoulders, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
 import "./globals.css";
 
 const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
@@ -17,7 +17,12 @@ const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["
 const ebGaramond = EB_Garamond({ variable: "--font-eb-garamond", subsets: ["latin"], style: ["normal", "italic"], preload: false });
 const gloock = Gloock({ variable: "--font-gloock", subsets: ["latin"], weight: "400", preload: false });
 const shrikhand = Shrikhand({ variable: "--font-shrikhand", subsets: ["latin"], weight: "400", preload: false });
-const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand].map((f) => f.variable);
+const federant = Federant({ variable: "--font-federant", subsets: ["latin"], weight: "400", preload: false });
+const stardos = Stardos_Stencil({ variable: "--font-stardos", subsets: ["latin"], weight: ["400", "700"], preload: false });
+const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], weight: ["400", "700", "800"], preload: false });
+const delaGothic = Dela_Gothic_One({ variable: "--font-dela-gothic", subsets: ["latin"], weight: "400", preload: false });
+const youngSerif = Young_Serif({ variable: "--font-young-serif", subsets: ["latin"], weight: "400", preload: false });
+const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif].map((f) => f.variable);
 
 export const metadata: Metadata = {
   title: { default: "Socle — sites clients sur leur propre domaine", template: "%s · Socle" },

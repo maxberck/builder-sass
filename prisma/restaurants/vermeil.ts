@@ -88,7 +88,7 @@ export const vermeil: RestaurantSeed = {
             footnote: "",
             tone: "default",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "card",
             heading: "Rue Mercière",
             note: "La cave est en accès libre. La table se réserve : 22 couverts, un service par soir.",
             hours: HOURS,
@@ -181,7 +181,7 @@ export const vermeil: RestaurantSeed = {
         description: "Réservez la table ou une dégustation : Vermeil, 8 rue Mercière, Lyon 2e.",
         sections: [
           overlay("Réserver", "Une table, un coffret, une soirée.", img(P.longTableNight, 2000), "Longue table dressée dans une salle tamisée"),
-          ["ContactForm", {
+          ["ContactForm", { layout: "letter",
             anchorId: "reservation",
             heading: "Réserver la table",
             intro: "Un seul service, à partir de 19 h 30. Pour une dégustation privée ou un coffret à offrir, dites-nous le budget, Claire compose.",
@@ -194,7 +194,7 @@ export const vermeil: RestaurantSeed = {
             submitLabel: "Envoyer la demande",
             tone: "default",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "card",
             heading: "Horaires",
             note: "Métro Cordeliers (ligne A). La cave livre dans Lyon intra-muros le vendredi.",
             hours: HOURS,

@@ -8,7 +8,7 @@ import { pinsOverlap } from "../../src/components/puck-blocks/Spread";
 import { RESTAURANTS } from "./index";
 
 const N = RESTAURANTS.length;
-assert.equal(N, 10);
+assert.equal(N, 15);
 assert.equal(new Set(RESTAURANTS.map((r) => r.id)).size, N, "unique site ids");
 assert.equal(new Set(RESTAURANTS.map((r) => r.domain)).size, N, "unique domains");
 assert.equal(new Set(RESTAURANTS.map((r) => r.theme)).size, N, "one distinct theme per restaurant");
@@ -73,7 +73,13 @@ const sig = RESTAURANTS.map((r) => {
     opening: home.slice(1, 4).map((b) => b.type).join(">"),
     motion: r.motion,
     // menu-staging (anti-slop-ui-auditor): the main menu of /carte is staged differently from the neighbour's.
+    // template-fatigue (anti-slop-ui-auditor): contact forms are staged per style, like menus.
+    contact: (() => { const c = r.pages[3].content.find((b) => b.type === "ContactForm"); return c?.type === "ContactForm" ? c.props.layout : ""; })(),
     carte: (() => { const m = r.pages[1].content.find((b) => b.type === "Menu"); return m?.type === "Menu" ? m.props.layout : ""; })(),
+    // pre-footer (uxplanet-style-architect §4e): the home block right before the Footer.
+    prefooter: (() => { const b = home.at(-2)!; return `${b.type}:${"layout" in b.props ? (b.props.layout ?? "") : ""}`; })(),
+    // /contact closes on the form or on the hours: neighbours alternate.
+    contactLast: r.pages[3].content.at(-2)!.type,
   };
 });
 for (const s of sig) assert.ok(s.navbar && s.footer, `${s.name}: explicit navbar + footer variant`);
@@ -88,17 +94,32 @@ for (const r of RESTAURANTS) {
   assert.ok(keys(r).has(r.signature), `${r.name}: signature ${r.signature} is on the site`);
   for (const o of RESTAURANTS) if (o !== r) assert.ok(!keys(o).has(r.signature), `${o.name} also uses ${r.name}'s signature ${r.signature}`);
 }
-// 5 navbar variants and 5 motions for 10 sites (approved 2026-11-22): each used at most twice, never by neighbours.
-const atMostTwice = (k: "navbar" | "motion") => {
+// 5 navbar variants and 5 motions for 15 sites (approved 2026-11-22): each used at most 3 times, never by neighbours.
+// Footers, contact layouts and pre-footer closings: at most twice.
+const capped = (k: "navbar" | "motion" | "footer" | "contact" | "prefooter", max: number) => {
   const count = new Map<string, number>();
   for (const s of sig) count.set(String(s[k]), (count.get(String(s[k])) ?? 0) + 1);
-  for (const [v, n] of count) assert.ok(n <= 2, `${k} "${v}" used by ${n} sites (max 2)`);
+  for (const [v, n] of count) assert.ok(n <= max, `${k} "${v}" used by ${n} sites (max ${max})`);
 };
-atMostTwice("navbar");
-atMostTwice("motion");
+capped("navbar", 3);
+capped("motion", 3);
+capped("footer", 2);
+capped("contact", 2);
+capped("prefooter", 2);
+// No uniform fallbacks in a demo: every info section and contact form names its style's layout.
+for (const r of RESTAURANTS) for (const p of r.pages) for (const b of p.content) {
+  if (b.type === "Features") assert.ok(b.props.layout && b.props.layout !== "cards", `${r.name} ${p.slug}: Features falls back on a uniform card grid`);
+  if (b.type === "ContactForm") assert.ok(b.props.layout && b.props.layout !== "stacked", `${r.name} ${p.slug}: ContactForm uses the generic stacked layout`);
+  if (b.type === "HoursAndAddress") assert.ok(b.props.layout, `${r.name} ${p.slug}: HoursAndAddress has no explicit layout`);
+}
+// One contact layout per site (Osteria has two forms).
+for (const r of RESTAURANTS) {
+  const ls = new Set(r.pages.flatMap((p) => p.content.flatMap((b) => (b.type === "ContactForm" ? [b.props.layout] : []))));
+  assert.equal(ls.size, 1, `${r.name}: one ContactForm layout across pages`);
+}
 for (let i = 1; i < sig.length; i++) {
   const [a, b] = [sig[i - 1], sig[i]];
-  for (const k of ["navbar", "footer", "hero", "opening", "motion", "carte"] as const) assert.notEqual(a[k], b[k], `no-consecutive-clone: ${a.name} / ${b.name} share ${k} (${b[k]})`);
+  for (const k of ["navbar", "footer", "hero", "opening", "motion", "carte", "contact", "prefooter", "contactLast"] as const) assert.notEqual(a[k], b[k], `no-consecutive-clone: ${a.name} / ${b.name} share ${k} (${b[k]})`);
 }
 
 for (const r of RESTAURANTS) {
@@ -109,7 +130,7 @@ for (const r of RESTAURANTS) {
   for (const p of r.pages) {
     const [nav, next] = p.content;
     if (nav.type === "Navbar" && nav.props.variant === "overlay")
-      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych ShowcaseHero right after it`);
+      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych", "fragment"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych/fragment ShowcaseHero right after it`);
     if (nav.type === "Navbar" && nav.props.variant === "ribbon") assert.ok(nav.props.tagline, `${r.name}: ribbon navbar needs a tagline`);
   }
 }

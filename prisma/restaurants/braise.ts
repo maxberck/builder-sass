@@ -22,7 +22,7 @@ export const braise: RestaurantSeed = {
   pages: sitePages(
     "braise",
     { variant: "bar", brand: "Braise & Levain", links: [...NAV_LINKS.slice(0, 3), { label: "Contact", href: "/contact" }] },
-    { variant: "columns", brand: "Braise & Levain", address: "63 rue du Faubourg-Saint-Denis\n75010 Paris", text: "© 2026 Braise & Levain · Fournil le jour, bistrot le soir · 63 rue du Faubourg-Saint-Denis, Paris 10e", email: "bonjour@braise-et-levain.example" },
+    { variant: "ledger", brand: "Braise & Levain", address: ADDRESS, facts: [{ label: "Fournil", value: "Mardi – dimanche, 7 h 30 – 14 h" }, { label: "Bistrot", value: "Mercredi – samedi, 19 h – 22 h 30" }, { label: "Fournées", value: "Seigle 7 h 10 · baguette 8 h, 11 h, 16 h" }, { label: "Lundi", value: "Fermé, le four refroidit" }], text: "© 2026 Braise & Levain · Paris 10e", email: "bonjour@braise-et-levain.example" },
     [
       {
         slug: "/",
@@ -83,7 +83,7 @@ export const braise: RestaurantSeed = {
             ],
             tone: "muted",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "ruled",
             heading: "Faubourg-Saint-Denis",
             note: "Boulangerie sans réservation. Bistrot sur réservation, 28 couverts, du mercredi au samedi.",
             hours: HOURS,
@@ -162,7 +162,7 @@ export const braise: RestaurantSeed = {
             imageSide: "left",
             tone: "muted",
           }],
-          ["Features", {
+          ["Features", { layout: "numbered",
             heading: "Nos engagements",
             items: [
               { title: "Farines paysannes", description: "Blés anciens cultivés en bio à moins de 100 km." },
@@ -177,7 +177,17 @@ export const braise: RestaurantSeed = {
         title: "Contact & réservation — Braise & Levain",
         description: "Réservez le bistrot ou commandez vos pains : Braise & Levain, 63 rue du Faubourg-Saint-Denis, Paris 10e.",
         sections: [
-          ["ContactForm", {
+          ["HoursAndAddress", { layout: "ruled",
+            heading: "Horaires",
+            note: "Métro Strasbourg–Saint-Denis (lignes 4, 8 et 9).",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: osm("63 rue du Faubourg-Saint-Denis, 75010 Paris"),
+            phone: "+33 1 42 46 18 90",
+            email: "bonjour@braise-et-levain.example",
+            tone: "muted",
+          }],
+          ["ContactForm", { layout: "slip",
             anchorId: "reservation",
             heading: "Réserver le bistrot, commander du pain",
             intro: "Pour une table le soir, une commande de pains pour un événement ou une question sur nos farines, écrivez-nous.",
@@ -189,16 +199,6 @@ export const braise: RestaurantSeed = {
             showPhone: true,
             submitLabel: "Envoyer",
             tone: "default",
-          }],
-          ["HoursAndAddress", {
-            heading: "Horaires",
-            note: "Métro Strasbourg–Saint-Denis (lignes 4, 8 et 9).",
-            hours: HOURS,
-            address: ADDRESS,
-            mapUrl: osm("63 rue du Faubourg-Saint-Denis, 75010 Paris"),
-            phone: "+33 1 42 46 18 90",
-            email: "bonjour@braise-et-levain.example",
-            tone: "muted",
           }],
         ],
       },

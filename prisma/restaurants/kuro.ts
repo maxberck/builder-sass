@@ -74,7 +74,7 @@ export const kuro: RestaurantSeed = {
             footnote: "",
             tone: "muted",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "board",
             heading: "Le soir seulement",
             note: "Le comptoir se réserve. Les tables hautes restent libres pour ceux qui passent.",
             hours: HOURS,
@@ -196,7 +196,7 @@ export const kuro: RestaurantSeed = {
             images: [{ url: img(P.darkBar, 2000), alt: "Comptoir de bar sombre éclairé par des lampes" }],
             tone: "default",
           }],
-          ["ContactForm", {
+          ["ContactForm", { layout: "split",
             anchorId: "reservation",
             heading: "Votre demande",
             intro: "Le comptoir se réserve pour 2 à 4 personnes. Pour les groupes jusqu'à 10, demandez l'omakase partagé (55 € par personne).",
@@ -209,7 +209,7 @@ export const kuro: RestaurantSeed = {
             submitLabel: "Envoyer la demande",
             tone: "muted",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "board",
             heading: "Rue de la Victoire",
             note: "Prémétro Horta (lignes 3, 4, 51) à 4 minutes à pied.",
             hours: HOURS,

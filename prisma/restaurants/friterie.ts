@@ -26,7 +26,7 @@ export const friterie: RestaurantSeed = {
   pages: sitePages(
     "friterie",
     { variant: "minimal", brand: "Friterie Pirotte", links: [{ label: "Accueil", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Depuis 1958", href: "/histoire" }, { label: "Commander", href: "/contact" }] },
-    { variant: "wordmark", brand: "Pirotte", text: "© 2026 Friterie Pirotte · Frites au blanc de bœuf depuis 1958 · 18 rue Saint-Gilles, Liège", email: EMAIL },
+    { variant: "receipt", brand: "Pirotte", address: "18 rue Saint-Gilles · Liège", facts: [{ label: "Mar – jeu", value: "11:30–14 · 17:30–23" }, { label: "Ven – sam", value: "11:30 – 01:00" }, { label: "Dimanche", value: "17:30 – 22:00" }, { label: "Lundi", value: "On change l'huile" }], note: "Servi dans l'ordre d'arrivée", text: "© 2026 Friterie Pirotte · depuis 1958", email: EMAIL },
     [
       {
         slug: "/",
@@ -93,7 +93,7 @@ export const friterie: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "board",
             heading: "Rue Saint-Gilles",
             note: "12 tabourets au comptoir, le reste se mange dehors ou en marchant. Paiement par carte dès 2 €.",
             hours: HOURS,
@@ -169,7 +169,7 @@ export const friterie: RestaurantSeed = {
             imageSide: "left",
             tone: "muted",
           }],
-          ["Features", {
+          ["Features", { layout: "lead",
             heading: "Ce qui ne change pas",
             items: [
               { title: "Le blanc de bœuf", description: "Changé tous les lundis, filtré chaque soir." },
@@ -184,7 +184,7 @@ export const friterie: RestaurantSeed = {
         title: "Commander — Friterie Pirotte, Liège",
         description: "Commandes de groupe, fêtes et associations : Friterie Pirotte, 18 rue Saint-Gilles, Liège.",
         sections: [
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { layout: "board",
             heading: "Horaires",
             note: "Bus 1, 4 et 48, arrêt Saint-Gilles. Pas de réservation : au comptoir, on sert dans l'ordre d'arrivée.",
             hours: HOURS,
@@ -194,7 +194,7 @@ export const friterie: RestaurantSeed = {
             email: EMAIL,
             tone: "default",
           }],
-          ["ContactForm", {
+          ["ContactForm", { layout: "slip",
             anchorId: "commande",
             heading: "Une commande pour un groupe ?",
             intro: "Au-delà de dix cornets, écrivez-nous ou appelez : on lance une cuisson rien que pour vous.",
