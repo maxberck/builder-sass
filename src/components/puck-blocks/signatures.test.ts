@@ -9,6 +9,7 @@ import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./Show
 import { Gallery, type GalleryProps } from "./Gallery";
 import { Menu, type MenuProps } from "./Menu";
 import { Manifesto, ManifestoConfig, type ManifestoProps } from "./Manifesto";
+import { Courses, CoursesConfig, type CoursesProps } from "./Courses";
 import { puckConfig } from "../../config/puck.config";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
@@ -67,3 +68,17 @@ assert.ok(!noLines.includes("<h1") && noLines.includes(">S<"), "no lines: no h1,
 html(Manifesto, ManifestoConfig.defaultProps as ManifestoProps);
 assert.ok("Manifesto" in puckConfig.components && puckConfig.categories!.Hero.components!.includes("Manifesto"), "Manifesto registered in Hero");
 console.log("manifesto ok");
+
+// --- Courses ---
+const course = (name: string, producer = "", origin = "") => ({ name, note: "N", producer, origin });
+const crs: CoursesProps = { eyebrow: "", heading: "Le menu", intro: "", footnote: "", tone: "default",
+  courses: [course("Pain de seigle, beurre fumé", "Ferme Vanderstraeten", "Tielt-Winge"), course("Huître, oseille"), course("Cabillaud, beurre noisette")] };
+const c = html(Courses, crs);
+assert.equal((c.match(/<li/g) ?? []).length, 3, "courses: one li per course");
+for (const n of ["01", "02", "03"]) assert.ok(c.includes(`>${n}<`), `course number ${n}`);
+assert.equal((c.match(/lg:ml-auto/g) ?? []).length, 1, "courses: every second course sits on the right at lg");
+assert.ok(c.includes("Ferme Vanderstraeten · Tielt-Winge"), "producer · origin");
+assert.ok(!html(Courses, { ...crs, courses: [] }).includes("<ol"), "courses: empty -> no list");
+html(Courses, CoursesConfig.defaultProps as CoursesProps);
+assert.ok(puckConfig.categories!.Restaurant.components!.includes("Courses"), "Courses registered in Restaurant");
+console.log("courses ok");

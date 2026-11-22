@@ -10,6 +10,7 @@ import { FooterConfig, type FooterProps } from "@/components/puck-blocks/Footer"
 import { MenuConfig, type MenuProps } from "@/components/puck-blocks/Menu";
 import { StoryConfig, type StoryProps } from "@/components/puck-blocks/Story";
 import { ManifestoConfig, type ManifestoProps } from "@/components/puck-blocks/Manifesto";
+import { CoursesConfig, type CoursesProps } from "@/components/puck-blocks/Courses";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -27,6 +28,7 @@ export type Components = {
   Story: StoryProps;
   HoursAndAddress: HoursAndAddressProps;
   Manifesto: ManifestoProps;
+  Courses: CoursesProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -40,7 +42,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -81,6 +83,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Story: StoryConfig,
     HoursAndAddress: HoursAndAddressConfig,
     Manifesto: ManifestoConfig,
+    Courses: CoursesConfig,
   },
 };
 
