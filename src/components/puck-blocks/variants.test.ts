@@ -18,6 +18,7 @@ assert.equal(footerVariant({}), "simple");
 assert.equal(footerVariant({ variant: "wordmark" }), "wordmark");
 assert.equal(heroLayout({}), "centered");
 assert.equal(heroLayout({ layout: "editorial" }), "editorial");
+assert.equal(heroLayout({ layout: "poster" }), "poster");
 assert.equal(storyLayout({}), "split");
 assert.equal(storyLayout({ layout: "toString" as never }), "split", "prototype keys are not layouts");
 assert.equal(galleryLayout({ layout: "x" as never }), "grid");
@@ -27,7 +28,7 @@ assert.equal(galleryLayout({ layout: "featured" }), "featured");
 const options = (f: unknown) => ((f as { options: { value: string }[] }).options ?? []).map((o) => o.value).sort();
 assert.deepEqual(options(NavbarConfig.fields!.variant), ["bar", "centered", "minimal", "overlay", "ribbon"]);
 assert.deepEqual(options(FooterConfig.fields!.variant), ["columns", "simple", "wordmark"]);
-assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["centered", "editorial", "overlay", "split"]);
+assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "centered", "editorial", "overlay", "poster", "split", "spotlight"]);
 assert.deepEqual(options(StoryConfig.fields!.layout), ["overlap", "quote", "split"]);
 assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "strip"]);
 

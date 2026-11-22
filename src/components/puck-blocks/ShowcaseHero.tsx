@@ -4,12 +4,17 @@ import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tone
 
 // Adapted from Astryx "centered-hero" (1 image, wide 16:9) and "gallery-hero" (2+ images, 4:5 grid).
 // "overlay": first image full-bleed behind the text, dark scrim, copy bottom-left (ambiance photo).
-// "split": copy left, first image right. "editorial": oversized heading on hairlines, small offset image.
+// "split": copy left, first image right. "editorial": asymmetric, photo bleeds to the right edge over 2/3, light oversized heading left.
+// "board": photo + "ardoise du jour" (the `board` lines) as the opening. "spotlight": black field, one small lit photo, vertical name
+// (extra images = small dim frames, after 11 Bar). "poster": symmetric framed poster, arched photo, faint fan rays behind (Art Deco).
 const LAYOUTS = [
   ["centered", "Centered"],
   ["overlay", "Full-bleed photo"],
   ["split", "Split (text | photo)"],
   ["editorial", "Editorial (big type, small photo)"],
+  ["board", "Chalkboard (photo | today's dishes)"],
+  ["spotlight", "Spotlight (dark, one lit photo)"],
+  ["poster", "Poster (framed, arched photo)"],
 ] as const;
 
 export type ShowcaseHeroProps = {
@@ -22,6 +27,9 @@ export type ShowcaseHeroProps = {
   secondaryLabel: string;
   secondaryHref: string;
   images: { url: string; alt: string }[];
+  /** "board" layout only: title and lines of the chalkboard. */
+  boardTitle?: string;
+  board?: { name: string; price: string }[];
   tone: Tone;
 };
 
@@ -70,19 +78,124 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
   }
   if (layout === "editorial") {
     return (
-      <section className={`px-6 py-16 sm:py-24 ${t.section}`}>
-        <div className="mx-auto max-w-6xl border-y border-current/30 py-10 sm:py-14">
-          {badge && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{badge}</p>}
-          <h1 className="mt-6 max-w-5xl text-[clamp(2.75rem,8vw,7rem)] leading-[0.95] font-light text-balance">{heading}</h1>
-          <div className="mt-10 grid gap-8 sm:grid-cols-[1fr_minmax(0,22rem)] sm:items-start">
+      <section className={`${t.section}`}>
+        <div className="lg:grid lg:min-h-[88svh] lg:grid-cols-3">
+          {shown[0] && (
+            // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
+            <img src={shown[0].url} alt={shown[0].alt} className="aspect-[4/3] w-full object-cover lg:col-span-2 lg:col-start-2 lg:row-start-1 lg:aspect-auto lg:h-full" />
+          )}
+          <div className="flex flex-col justify-end px-6 py-12 lg:col-start-1 lg:row-start-1 lg:py-20 lg:pr-10 lg:pl-[max(1.5rem,calc((100vw-72rem)/2))]">
+            <div className="border-y border-current/30 py-8">
+              {badge && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{badge}</p>}
+              <h1 className="mt-6 text-[clamp(2.75rem,5.5vw,5.5rem)] leading-[0.95] font-light text-balance break-words">{heading}</h1>
+            </div>
+            {subheading && <p className={`mt-8 max-w-md text-lg text-pretty ${t.muted}`}>{subheading}</p>}
+            <Ctas p={props} />
+          </div>
+        </div>
+      </section>
+    );
+  }
+  if (layout === "board") {
+    const lines = (props.board ?? []).filter((l) => l.name);
+    return (
+      <section className={`px-4 py-10 sm:px-6 sm:py-16 ${t.section}`}>
+        <div className="mx-auto grid max-w-6xl gap-4 sm:gap-6 lg:grid-cols-[1fr_1.15fr]">
+          {shown[0] && (
+            <div className="motion-media overflow-hidden rounded-[var(--radius)]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+              <img src={shown[0].url} alt={shown[0].alt} className="aspect-[4/3] size-full object-cover lg:aspect-auto lg:min-h-[34rem]" />
+            </div>
+          )}
+          <div className="flex flex-col gap-8 rounded-[var(--radius)] bg-foreground p-7 text-background sm:p-12">
             <div>
-              {subheading && <p className={`max-w-md text-lg text-pretty ${t.muted}`}>{subheading}</p>}
+              {badge && <p className="text-xs font-semibold tracking-[0.3em] uppercase">{badge}</p>}
+              <h1 className="mt-4 text-4xl leading-[1.02] text-balance break-words sm:text-6xl">{heading}</h1>
+              {subheading && <p className="mt-5 max-w-lg text-lg text-pretty">{subheading}</p>}
+            </div>
+            {lines.length > 0 && (
+              <div className="border-t border-dashed border-background/40 pt-6">
+                {props.boardTitle && <p className="site-heading text-2xl italic">{props.boardTitle}</p>}
+                <ul className="mt-3">
+                  {lines.map((l, i) => (
+                    <li key={i} className="flex items-baseline gap-3 py-1.5">
+                      <span className="site-heading min-w-0 break-words text-lg">{l.name}</span>
+                      <span aria-hidden className="min-w-4 flex-1 translate-y-[-0.25em] border-b border-dotted border-background/40" />
+                      {l.price && <span className="shrink-0 font-mono tabular-nums">{l.price}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="mt-auto">
               <Ctas p={props} />
             </div>
-            {shown[0] && (
-              // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
-              <img src={shown[0].url} alt={shown[0].alt} className="aspect-[3/4] w-full rounded-[var(--radius)] object-cover sm:-mb-24" />
+          </div>
+        </div>
+      </section>
+    );
+  }
+  if (layout === "spotlight") {
+    const [lit, ...dim] = shown;
+    return (
+      <section className="flex min-h-[85svh] items-center overflow-hidden bg-black px-6 pt-24 pb-16 text-white sm:pt-28">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 sm:grid-cols-[auto_1fr] sm:items-center lg:gap-16">
+          <h1 className="site-heading text-5xl leading-none break-words sm:max-h-[70svh] sm:text-7xl sm:[writing-mode:vertical-rl] lg:text-8xl">{heading}</h1>
+          <div className="grid gap-10 lg:grid-cols-[1fr_minmax(0,22rem)] lg:items-end">
+            {lit && (
+              <div className="lg:order-2">
+                <div className="motion-media overflow-hidden rounded-[var(--radius)] shadow-[0_0_90px_10px_rgb(255_255_255/0.10)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                  <img src={lit.url} alt={lit.alt} className="aspect-[4/5] w-full object-cover" />
+                </div>
+                {dim.length > 0 && (
+                  <div className="mt-4 flex gap-3">
+                    {dim.slice(0, 3).map((img, i) => (
+                      // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
+                      <img key={i} src={img.url} alt={img.alt} className="aspect-[3/4] w-16 object-cover opacity-55 sm:w-20" />
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
+            <div>
+              {badge && <p className="text-xs font-semibold tracking-[0.3em] text-white/80 uppercase">{badge}</p>}
+              {subheading && <p className="mt-4 max-w-md text-lg text-pretty text-white/85">{subheading}</p>}
+              <Ctas p={props} />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+  if (layout === "poster") {
+    // Fan ornaments: conic-gradient rays on --primary, decorative only.
+    const fan = "[background:repeating-conic-gradient(from_90deg_at_0_0,var(--primary)_0deg_2deg,transparent_2deg_9deg)]";
+    return (
+      <section className={`relative isolate overflow-hidden px-4 py-10 sm:px-6 sm:py-16 ${t.section}`}>
+        <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[180%] max-w-[120rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.10] [background:repeating-conic-gradient(var(--primary)_0deg_0.6deg,transparent_0.6deg_10deg)]" />
+        <div className="relative mx-auto max-w-3xl border-4 border-double border-primary p-2 sm:p-3">
+          <div aria-hidden className={`absolute top-2 left-2 size-14 sm:size-20 ${fan}`} />
+          <div aria-hidden className={`absolute top-2 right-2 size-14 -scale-x-100 sm:size-20 ${fan}`} />
+          <div className="border border-primary/60 px-5 py-10 text-center sm:px-12 sm:py-14">
+            {badge && (
+              <p className="flex items-center justify-center gap-3 text-xs font-semibold tracking-[0.35em] uppercase">
+                <span aria-hidden className="h-px w-8 bg-primary" />
+                {badge}
+                <span aria-hidden className="h-px w-8 bg-primary" />
+              </p>
+            )}
+            <h1 className="mt-6 text-[clamp(2.4rem,8vw,5.25rem)] leading-[0.95] tracking-wide text-balance break-words uppercase">{heading}</h1>
+            {shown[0] && (
+              <div className="mx-auto mt-10 w-full max-w-xs rounded-t-full border border-primary/60 p-2">
+                <div className="motion-media overflow-hidden rounded-t-full">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                  <img src={shown[0].url} alt={shown[0].alt} className="aspect-[3/4] w-full rounded-t-full object-cover" />
+                </div>
+              </div>
+            )}
+            {subheading && <p className={`mx-auto mt-8 max-w-lg text-lg text-pretty ${t.muted}`}>{subheading}</p>}
+            <Ctas p={props} center />
           </div>
         </div>
       </section>
@@ -169,6 +282,13 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       label: "Images (1 = wide banner, 2+ = gallery)",
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
+    },
+    boardTitle: { type: "text", label: "Chalkboard title (chalkboard layout)" },
+    board: {
+      type: "array",
+      label: "Chalkboard lines (chalkboard layout)",
+      arrayFields: { name: { type: "text", label: "Dish" }, price: { type: "text", label: "Price" } },
+      getItemSummary: (item) => item.name || "Line",
     },
     tone: toneField,
   },
