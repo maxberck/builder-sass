@@ -13,6 +13,10 @@ import { ManifestoConfig, type ManifestoProps } from "@/components/puck-blocks/M
 import { CoursesConfig, type CoursesProps } from "@/components/puck-blocks/Courses";
 import { SplitSceneConfig, type SplitSceneProps } from "@/components/puck-blocks/SplitScene";
 import { BentoConfig, type BentoProps } from "@/components/puck-blocks/Bento";
+import { ArrivalsConfig, type ArrivalsProps } from "@/components/puck-blocks/Arrivals";
+import { WineListConfig, type WineListProps } from "@/components/puck-blocks/WineList";
+import { SpreadConfig, type SpreadProps } from "@/components/puck-blocks/Spread";
+import { SaucesConfig, type SaucesProps } from "@/components/puck-blocks/Sauces";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -33,6 +37,10 @@ export type Components = {
   Courses: CoursesProps;
   SplitScene: SplitSceneProps;
   Bento: BentoProps;
+  Arrivals: ArrivalsProps;
+  WineList: WineListProps;
+  Spread: SpreadProps;
+  Sauces: SaucesProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -43,10 +51,10 @@ export const puckConfig: Config<Components, RootProps> = {
   categories: {
     Navigation: { components: ["Navbar"] },
     Hero: { components: ["Hero", "ShowcaseHero", "Manifesto"] },
-    Features: { components: ["Features", "Story", "SplitScene", "Bento"] },
+    Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -90,6 +98,10 @@ export const puckConfig: Config<Components, RootProps> = {
     Courses: CoursesConfig,
     SplitScene: SplitSceneConfig,
     Bento: BentoConfig,
+    Arrivals: ArrivalsConfig,
+    WineList: WineListConfig,
+    Spread: SpreadConfig,
+    Sauces: SaucesConfig,
   },
 };
 

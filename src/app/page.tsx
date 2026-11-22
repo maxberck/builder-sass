@@ -69,7 +69,7 @@ const LANDING_CONTENT: LandingContent = {
   },
   slogan: "Leur domaine. Vos blocs.",
   templates: {
-    heading: "Cinq restaurants, cinq structures",
+    heading: "Dix restaurants, dix structures",
     tail: "même bibliothèque.",
     body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Chaque démo s’ouvre en lecture seule, avec ses quatre pages.",
     cta: "voir la démo",
@@ -364,14 +364,16 @@ export default function Home() {
           <ul className="mt-12 grid gap-px border border-foreground bg-foreground md:grid-cols-2 lg:grid-cols-3">
             {RESTAURANTS.map((r, i) => {
               const t = THEMES[r.theme] as Record<string, string>;
+              // First card is wide; the last one too when the 3-col grid would otherwise end on an empty cell.
+              const wide = i === 0 || (i === RESTAURANTS.length - 1 && RESTAURANTS.length % 3 === 1);
               return (
-                <RevealItem key={r.id} className={cn("flex flex-col bg-background", i === 0 && "md:col-span-2 md:flex-row")}>
+                <RevealItem key={r.id} className={cn("flex flex-col bg-background", wide && "md:col-span-2 md:flex-row")}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- Unsplash, next/image hosts not configured */}
                   <img
                     src={r.showcase.heroImage}
                     alt=""
                     loading="lazy"
-                    className={cn("aspect-[4/3] w-full object-cover", i === 0 && "md:aspect-auto md:w-1/2")}
+                    className={cn("aspect-[4/3] w-full object-cover", wide && "md:aspect-auto md:w-1/2")}
                   />
                   <div className="flex flex-1 flex-col gap-3 p-6">
                     <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{r.showcase.style}</p>

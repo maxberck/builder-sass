@@ -9,7 +9,9 @@ export type MenuProps = {
   eyebrow: string;
   heading: string;
   intro: string;
-  layout: "list" | "columns" | "cards" | "ticket";
+  layout: "list" | "columns" | "cards" | "ticket" | "accordion";
+  /** Injected by Puck at render time (not a field). */
+  puck?: { isEditing?: boolean };
   items: MenuItem[];
   footnote: string;
   tone: Tone;
@@ -50,21 +52,41 @@ function Row({ item, muted }: { item: MenuItem; muted: string }) {
   );
 }
 
-export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone }: MenuProps) {
+export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, puck }: MenuProps) {
   const t = TONES[tone] ?? TONES.default;
   const groups = groupMenu(items.filter((i) => i.name));
   const sectionTitle = "text-xs font-semibold uppercase tracking-[0.25em]";
   return (
     <section className={`px-6 py-20 ${t.section}`}>
       {(eyebrow || heading || intro) && (
-        <header className={`mx-auto mb-12 ${layout === "list" || layout === "ticket" ? "max-w-2xl text-center" : "max-w-6xl"}`}>
+        <header className={`mx-auto mb-12 ${layout === "list" || layout === "ticket" ? "max-w-2xl text-center" : layout === "accordion" ? "max-w-3xl" : "max-w-6xl"}`}>
           {eyebrow && <p className={`${sectionTitle} ${t.muted}`}>{eyebrow}</p>}
           {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</h2>}
           {intro && <p className={`mt-4 max-w-2xl text-pretty ${layout === "list" || layout === "ticket" ? "mx-auto" : ""} ${t.muted}`}>{intro}</p>}
         </header>
       )}
 
-      {layout === "ticket" ? (
+      {layout === "accordion" ? (
+        // Index you open (Le Petit Bleu): native <details>, no JS. Every section is open in the editor so edits stay visible.
+        groups.length > 0 && (
+          <div className="mx-auto max-w-3xl border-t border-current/25">
+            {groups.map((g, gi) => (
+              <details key={gi} open={gi === 0 || !!puck?.isEditing} className="group border-b border-current/25">
+                <summary className="flex cursor-pointer list-none items-baseline gap-4 py-5 font-mono text-base tracking-[0.12em] uppercase sm:text-lg [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 flex-1 break-words">{g.title || "La carte"}</span>
+                  <span className={`text-xs tabular-nums ${t.muted}`}>{String(g.items.length).padStart(2, "0")}</span>
+                  <span aria-hidden className="text-2xl leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>
+                </summary>
+                <ul className="divide-y divide-current/10 pb-6">
+                  {g.items.map((item, i) => (
+                    <Row key={i} item={item} muted={t.muted} />
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        )
+      ) : layout === "ticket" ? (
         groups.length > 0 && (
           // Printed counter sheet: perforated edges come from the .ticket-perforated mask (globals.css);
           // motion-card sits on an unmasked wrapper so hover shadows are not clipped.
@@ -151,6 +173,7 @@ export const MenuConfig: ComponentConfig<MenuProps> = {
         { label: "Two columns", value: "columns" },
         { label: "Cards with photos", value: "cards" },
         { label: "Printed ticket (counter sheet)", value: "ticket" },
+        { label: "Accordion index (sections you open)", value: "accordion" },
       ],
     },
     items: {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, DM_Serif_Display, Fraunces, Instrument_Sans, JetBrains_Mono, Lora, Playfair_Display, Zen_Old_Mincho } from "next/font/google";
+import { Big_Shoulders, Bricolage_Grotesque, Cormorant_Garamond, DM_Serif_Display, EB_Garamond, Fraunces, Gloock, Instrument_Sans, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Zen_Old_Mincho } from "next/font/google";
 import "./globals.css";
 
 const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
@@ -12,7 +12,12 @@ const lora = Lora({ variable: "--font-lora", subsets: ["latin"], preload: false 
 const mincho = Zen_Old_Mincho({ variable: "--font-mincho", subsets: ["latin"], weight: ["400", "700"], preload: false });
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], preload: false });
 const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", subsets: ["latin"], weight: "400", preload: false });
-const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif].map((f) => f.variable);
+const bigShoulders = Big_Shoulders({ variable: "--font-big-shoulders", subsets: ["latin"], preload: false });
+const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin"], weight: ["300", "400", "600"], style: ["normal", "italic"], preload: false });
+const ebGaramond = EB_Garamond({ variable: "--font-eb-garamond", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const gloock = Gloock({ variable: "--font-gloock", subsets: ["latin"], weight: "400", preload: false });
+const shrikhand = Shrikhand({ variable: "--font-shrikhand", subsets: ["latin"], weight: "400", preload: false });
+const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand].map((f) => f.variable);
 
 export const metadata: Metadata = {
   title: { default: "Socle — sites clients sur leur propre domaine", template: "%s · Socle" },

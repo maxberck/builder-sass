@@ -1,0 +1,228 @@
+import { img, NAV_LINKS, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
+
+const ADDRESS = "12 quai Gambetta\n35260 Cancale";
+const MAP = osm("Quai Gambetta, 35260 Cancale");
+const PHONE = "+33 2 99 89 41 07";
+const EMAIL = "quai@maree-basse.example";
+const HOURS = [
+  { days: "Comptoir poissonnerie · Mercredi – Dimanche", time: "08:00 – 13:00" },
+  { days: "Bar à huîtres · Mercredi – Dimanche", time: "11:30 – 22:00" },
+  { days: "Lundi, mardi", time: "Fermé (on est aux parcs)" },
+];
+
+export const maree: RestaurantSeed = {
+  id: "demo-resto-maree",
+  name: "Marée Basse",
+  domain: "maree-basse.localhost",
+  theme: "maree",
+  motion: "calm",
+  signature: "Arrivals",
+  showcase: {
+    style: "Nautical",
+    character: "Le nom en lettres de quai au-dessus d'une bande de grève, les heures de marée, puis le tableau des arrivages comme au port.",
+    heroImage: img(P.oystersIce, 900),
+  },
+  pages: sitePages(
+    "maree",
+    { variant: "ribbon", brand: "Marée Basse", tagline: "Mercredi – dimanche, 11 h 30 – 22 h · huîtres ouvertes à la commande · 02 99 89 41 07", links: NAV_LINKS },
+    { variant: "columns", brand: "Marée Basse", address: ADDRESS, text: "© 2026 Marée Basse · Bar à huîtres et comptoir de poissonnerie · Port de la Houle, Cancale", email: EMAIL },
+    [
+      {
+        slug: "/",
+        title: "Marée Basse — bar à huîtres et poissonnerie, port de la Houle, Cancale",
+        description: "Huîtres creuses et plates des parcs de Cancale ouvertes à la commande, arrivages du matin au comptoir, quai Gambetta.",
+        sections: [
+          ["ShowcaseHero", {
+            layout: "horizon",
+            badge: "Port de la Houle · Cancale",
+            heading: "Marée Basse",
+            subheading: "Bar à huîtres et comptoir de poissonnerie sur le quai. Quand la mer se retire, Yann remonte des parcs avec les creuses du jour ; on les ouvre devant vous, à la douzaine ou à la pièce.",
+            primaryLabel: "Réserver une table",
+            primaryHref: "/contact",
+            secondaryLabel: "Voir la carte",
+            secondaryHref: "/carte",
+            images: [{ url: img(P.tidalFlats, 2400), alt: "Grève découverte à marée basse sous un ciel clair" }],
+            boardTitle: "Marées du jour",
+            board: [
+              { name: "Pleine mer", price: "06 h 12" },
+              { name: "Basse mer", price: "12 h 40" },
+              { name: "Pleine mer", price: "18 h 31" },
+              { name: "Coefficient", price: "92" },
+            ],
+            tone: "default",
+          }],
+          ["Arrivals", {
+            eyebrow: "Ce matin au quai",
+            heading: "Arrivages",
+            intro: "Le tableau se remplit au fil des bateaux. Une ligne barrée, c'est qu'il n'y en a plus avant demain.",
+            rows: [
+              { time: "05 h 40", boat: "Le Goéland", port: "Parcs de la Houle", catch: "Huîtres creuses n° 3", status: "Arrivé" },
+              { time: "06 h 30", boat: "Ar Vag", port: "Saint-Malo", catch: "Bar de ligne", status: "Arrivé" },
+              { time: "07 h 15", boat: "Mor Braz", port: "Granville", catch: "Bulots", status: "Arrivé" },
+              { time: "07 h 50", boat: "Le Goéland", port: "Parcs de Cancale", catch: "Plates « pied de cheval »", status: "Épuisé" },
+              { time: "09 h 10", boat: "Criée", port: "Saint-Quay-Portrieux", catch: "Saint-Jacques en coquille", status: "Arrivé" },
+              { time: "11 h 00", boat: "Bouchots du Vivier", port: "Le Vivier-sur-Mer", catch: "Moules de bouchot", status: "À venir" },
+            ],
+            footnote: "Les heures sont celles du déchargement. Par vent d'ouest au-dessus de 30 nœuds, les bateaux restent au port et le tableau reste court.",
+            tone: "default",
+          }],
+          ["Story", {
+            eyebrow: "Le parc de Yann",
+            heading: "On n'ouvre que ce qui est remonté le matin.",
+            body: "Yann Le Bras élève ses huîtres sur deux hectares de parcs, à vingt minutes de bateau du quai. Trois ans pour une creuse n° 3, quatre pour une plate. Il les retourne à la main, poche par poche, à chaque grande marée.\n\nAu bar, Anaïs les ouvre à la commande, jamais à l'avance. Pas de plateau qui attend sous film : une huître ouverte se boit dans les dix minutes.",
+            signature: "Yann & Anaïs Le Bras",
+            imageUrl: img(P.oystersBoard, 1400),
+            imageAlt: "Huîtres ouvertes sur une planche, quartiers de citron",
+            imageSide: "right",
+            tone: "muted",
+          }],
+          ["Menu", {
+            eyebrow: "Au bar",
+            heading: "À la douzaine, à la pièce",
+            intro: "Servies sur glace pilée avec pain de seigle, beurre demi-sel et vinaigre d'échalote.",
+            layout: "list",
+            items: [
+              { section: "Huîtres de nos parcs", name: "Creuses n° 3", description: "Charnues, iodées, trois ans de parc.", price: "21 € les 12", allergens: "mollusques", pairing: "Muscadet sur lie, cru Clisson" },
+              { section: "Huîtres de nos parcs", name: "Plates « pied de cheval »", description: "Goût de noisette, à la pièce, selon l'arrivage.", price: "5,50 € pièce", allergens: "mollusques", pairing: "" },
+              { section: "Huîtres de nos parcs", name: "Spéciales n° 2", description: "Affinées deux mois en claire, plus douces.", price: "27 € les 12", allergens: "mollusques", pairing: "" },
+              { section: "Du comptoir", name: "Bulots, mayonnaise maison", description: "Cuits au court-bouillon le matin même.", price: "12 €", allergens: "mollusques, œuf, moutarde", pairing: "" },
+            ],
+            footnote: "Prix TTC. Huîtres à emporter au comptoir poissonnerie, ouvertes sur demande (prévoir 15 minutes pour trois douzaines).",
+            tone: "default",
+          }],
+          ["Gallery", {
+            heading: "Du parc au quai",
+            intro: "",
+            layout: "strip",
+            images: [
+              { url: img(P.boatGulls, 1200), caption: "Le Goéland rentre au port" },
+              { url: img(P.oysterShells, 1200), caption: "Les creuses avant le tri" },
+              { url: img(P.fishStall, 1200), caption: "Le comptoir à 8 h" },
+              { url: img(P.oystersPlate, 1200), caption: "Une douzaine, un verre de muscadet" },
+              { url: img(P.harbourBoats, 1200), caption: "Port de la Houle, marée montante" },
+            ],
+            tone: "default",
+          }],
+          ["HoursAndAddress", {
+            heading: "Sur le quai",
+            note: "Terrasse de 30 places face aux parcs, sans réservation. Salle de 24 couverts sur réservation le soir.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: MAP,
+            phone: PHONE,
+            email: EMAIL,
+            tone: "primary",
+          }],
+        ],
+      },
+      {
+        slug: "/carte",
+        title: "La carte — Marée Basse, Cancale",
+        description: "Huîtres de nos parcs, coquillages, poissons de ligne et plateaux : prix et allergènes.",
+        sections: [
+          ["Menu", {
+            eyebrow: "La carte",
+            heading: "Du parc et de la criée",
+            intro: "La carte suit le tableau des arrivages : ce qui est barré le matin ne revient pas le soir.",
+            layout: "columns",
+            items: [
+              { section: "Huîtres", name: "Creuses n° 3", description: "Nos parcs de la Houle, ouvertes à la commande.", price: "21 € les 12 · 11 € les 6", allergens: "mollusques", pairing: "Muscadet sur lie" },
+              { section: "Huîtres", name: "Spéciales n° 2", description: "Affinées en claire, chair ferme et sucrée.", price: "27 € les 12", allergens: "mollusques", pairing: "" },
+              { section: "Huîtres", name: "Plates « pied de cheval »", description: "À la pièce, quand Yann en remonte.", price: "5,50 € pièce", allergens: "mollusques", pairing: "Chablis premier cru" },
+              { section: "Coquillages", name: "Moules de bouchot marinières", description: "Le Vivier-sur-Mer, cidre brut, échalote, persil.", price: "17 €", allergens: "mollusques, lait, sulfites", pairing: "" },
+              { section: "Coquillages", name: "Palourdes au beurre d'algues", description: "Snackées, beurre à la dulse.", price: "16 €", allergens: "mollusques, lait", pairing: "" },
+              { section: "Coquillages", name: "Saint-Jacques en coquille", description: "Juste saisies, beurre noisette, de novembre à mars.", price: "24 €", allergens: "mollusques, lait", pairing: "" },
+              { section: "Poissons de ligne", name: "Bar de ligne grillé", description: "Pièce de 350 g, fenouil, huile de varech.", price: "32 €", allergens: "poisson", pairing: "Menetou-Salon blanc" },
+              { section: "Poissons de ligne", name: "Maquereau mariné", description: "Cru, vinaigre de cidre, pomme verte.", price: "13 €", allergens: "poisson, sulfites", pairing: "" },
+              { section: "Plateaux", name: "Plateau du quai (deux personnes)", description: "12 creuses, 6 spéciales, bulots, crevettes grises, palourdes.", price: "68 €", allergens: "mollusques, crustacés, œuf, moutarde", pairing: "" },
+              { section: "Plateaux", name: "Far breton aux pruneaux", description: "La part, cuit le matin chez la voisine.", price: "6 €", allergens: "gluten, lait, œuf", pairing: "" },
+            ],
+            footnote: "Prix TTC, service compris. Huîtres et coquillages crus déconseillés aux femmes enceintes.",
+            tone: "default",
+          }],
+          ["Gallery", {
+            heading: "Sur la glace",
+            intro: "",
+            layout: "masonry",
+            images: [
+              { url: img(P.oystersIce, 1000), caption: "Creuses n° 3" },
+              { url: img(P.musselsHerbs, 1000), caption: "Moules du Vivier" },
+              { url: img(P.clams, 1000), caption: "Palourdes" },
+              { url: img(P.oystersPlate, 1000), caption: "Au bar, à midi" },
+            ],
+            tone: "muted",
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Notre maison — Marée Basse, Cancale",
+        description: "Trois générations d'ostréiculteurs à Cancale, un bar ouvert sur le quai en 2019.",
+        sections: [
+          ["Story", {
+            layout: "overlap",
+            eyebrow: "Depuis 1961",
+            heading: "Trois générations sur les mêmes parcs.",
+            body: "Le grand-père de Yann a planté ses premières tables en 1961, après l'épizootie qui avait vidé la baie de ses plates. Son père a ajouté les creuses. Yann, lui, a ouvert le bar en 2019, dans l'ancien hangar à poches.\n\nOn y vend ce qu'on élève et ce que les bateaux voisins débarquent le matin. Le reste, on ne le cuisine pas.",
+            signature: "",
+            imageUrl: img(P.calmSea, 2000),
+            imageAlt: "Mer calme sous un ciel pâle",
+            imageSide: "right",
+            tone: "default",
+          }],
+          ["Gallery", {
+            heading: "Le port, la grève, le comptoir",
+            intro: "Cinq images de ce qu'on voit depuis la porte.",
+            layout: "featured",
+            images: [
+              { url: img(P.harbourBoats, 1600), caption: "Port de la Houle" },
+              { url: img(P.tidalFlats, 900), caption: "Les parcs à basse mer" },
+              { url: img(P.boatGulls, 900), caption: "Retour de pêche" },
+              { url: img(P.fishStall, 900), caption: "Le comptoir poissonnerie" },
+              { url: img(P.oysterShells, 900), caption: "Le tri du matin" },
+            ],
+            tone: "muted",
+          }],
+          ["Features", {
+            heading: "Ce qu'on s'interdit",
+            items: [
+              { title: "Pas d'huître ouverte d'avance", description: "Chaque douzaine est ouverte à la commande." },
+              { title: "Pas de poisson d'élevage", description: "Ligne, chalut côtier ou casier, débarqués à moins de 60 km." },
+              { title: "Pas de surgelé", description: "Hors saison des Saint-Jacques, elles disparaissent de la carte." },
+            ],
+          }],
+        ],
+      },
+      {
+        slug: "/contact",
+        title: "Réserver — Marée Basse, Cancale",
+        description: "Réservez une table ou commandez vos huîtres : Marée Basse, 12 quai Gambetta, Cancale.",
+        sections: [
+          ["ContactForm", {
+            anchorId: "reservation",
+            heading: "Réserver une table, commander des huîtres",
+            intro: "La terrasse est sans réservation. Pour la salle du soir ou une commande de bourriches, écrivez-nous.",
+            highlights: [
+              { title: "Bourriches", description: "Prêtes en 2 h, de 3 à 10 douzaines." },
+              { title: "Salle du soir", description: "24 couverts, du mercredi au samedi." },
+              { title: "Groupes", description: "Plateaux pour 8 à 20 personnes, 48 h à l'avance." },
+            ],
+            showPhone: true,
+            submitLabel: "Envoyer",
+            tone: "default",
+          }],
+          ["HoursAndAddress", {
+            heading: "Horaires et accès",
+            note: "Parking du port à 200 m. Les jours de grande marée, venez tôt : la terrasse est pleine à midi.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: MAP,
+            phone: PHONE,
+            email: EMAIL,
+            tone: "muted",
+          }],
+        ],
+      },
+    ],
+  ),
+};

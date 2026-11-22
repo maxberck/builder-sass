@@ -27,13 +27,15 @@ One uniform body text color (`--foreground`) with sufficient contrast. Headings 
 - Borders/UI against background: ≥ 3:1 is not required for decorative hairlines, but focus rings (`--ring`) must hit 3:1.
 
 ## Typography pairing
-- `--site-heading` + `--site-body` from the `next/font` variables in `src/app/layout.tsx` (fraunces, playfair, lora, mincho, bricolage, dm-serif, instrument). Adding a font = a new `next/font` import with `preload: false`.
+- `--site-heading` + `--site-body` from the `next/font` variables in `src/app/layout.tsx` (fraunces, playfair, lora, mincho, bricolage, dm-serif, big-shoulders, cormorant, eb-garamond, gloock, shrikhand, instrument; mono: jetbrains). Adding a font = a new `next/font` import with `preload: false`.
 - One display face with character + one quiet text face. Never two display faces. Never the same pairing as an existing preset.
 - Allowed, from One Page Love (TAB Kitchen, Madie): a heading that mixes the display face's italic/light and heavy caps word by word ("*Les* GRANDES HEURES"), and a mono face for labels, times and prices (tickets, oven times, corner labels). Mono is a utility face, never body copy for more than 2 lines.
+- Also seen live (One Page Love, 2026-11): tracked uppercase sans labels (letter-spacing ~3 px) over an italic serif body (The Devonshire); a **two-tone monochrome** site where one hue carries text, rules and buttons on cream (Le Petit Bleu: teal); outlined (stroke-only) caps section titles with mono counts (Madie); a light-weight display serif used at paragraph size (~30 px) for the intro (Monte). A monochrome preset still needs `--primary` ≠ `--foreground` hue *value* so CTAs stand out (darker or lighter step).
+- Shopify reference palettes that fit venues not yet in the repo: « Ardoise et ivoire » (charcoal + ivory, vintage premium: a cave), « Côtier » (sky blue, warm beige, earthy brown: seaside), « Noir audacieux et or » (black + gold: a night bar), « Automnal » (plum + forest green + warm beige).
 - `--radius` is part of the identity (0 = editorial/severe, 0.25rem = classic, 0.75–1.25rem = warm/craft).
 
 ## 6. Signature surfaces
-Blocks with their own surface still use tokens only, and each pair must reach 4.5:1: `ShowcaseHero:board` (chalkboard = `bg-foreground` / `text-background`), `Menu:ticket` (paper = `bg-card` / `text-card-foreground`), `ShowcaseHero:spotlight` (fixed `bg-black` / white, 21:1), `Bento` inverse tile (`bg-primary` / `text-primary-foreground`). Check them in the PaletteSpec `contrast` list when the site uses them.
+Blocks with their own surface still use tokens only, and each pair must reach 4.5:1: `ShowcaseHero:board` (chalkboard = `bg-foreground` / `text-background`), `Menu:ticket` (paper = `bg-card` / `text-card-foreground`), `ShowcaseHero:spotlight` (fixed `bg-black` / white, 21:1), `Bento` inverse tile (`bg-primary` / `text-primary-foreground`), `Arrivals` board (`bg-foreground` / `text-background`), `Sauces` dabs (each `swatch` is one of the pairs above plus `bg-muted` / `text-foreground`), `ShowcaseHero:pane` status pill (`bg-foreground/85` / `text-background`), `ShowcaseHero:diptych` (white on the 55 % black scrim). Check them in the PaletteSpec `contrast` list when the site uses them.
 
 ## Output — fenced YAML, all keys required
 ```yaml

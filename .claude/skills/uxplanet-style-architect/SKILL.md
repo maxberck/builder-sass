@@ -19,18 +19,23 @@ Use the article's names. Styles that translate well to restaurant sites:
 | Tenebrism (#30) — dramatic light/dark contrast, depth | dark preset, `Navbar overlay` on `ShowcaseHero overlay`, `Gallery strip`, `Footer wordmark` |
 | Neo-Brutalism (#50) — raw honesty, bold blocks, still functional | `Navbar bar`, product/price grid early, `Story overlap`, heavy radius-free or chunky blocks |
 | Art Deco (#17) — symmetry, geometry, glamour | `Navbar centered`, symmetrical centered sections, `Menu list` with leaders, `Footer wordmark` |
-| Light Academia (#43), Wabi Sabi (#44), Mid-Century (#39), Bento Box (#28), Modular Typography (#49), Neoclassical (#1), Art Nouveau (#18) | combine the same variants differently; Bento Box → `Gallery featured` + `ProductGrid` |
+| Nautical (#46) — navy and white, ropes, stencil/condensed type | `Navbar ribbon` (practical facts), `ShowcaseHero horizon`, `Arrivals`, `Gallery strip` |
+| Luxury Typography (#10) — refined serif letterforms carry the brand | `Navbar overlay` on `ShowcaseHero diptych`, `WineList`, `Footer wordmark`, few photos, big italic heads |
+| Light Academia (#43) — creamy neutrals, serif, books, linen | `Navbar centered`, `ShowcaseHero entry`, `Menu accordion`, `Story quote` |
+| Bohemian (#13) — layered, warm, collected | `ShowcaseHero sheet`, `Spread`, `Menu cards`, `Story overlap` |
+| Mid-Century (#39) — retro colors, organic shapes, sign-painter type | `Navbar minimal`, `ShowcaseHero pane`, `Sauces`, `Footer wordmark` |
+| Wabi Sabi (#44), Bento Box (#28), Modular Typography (#49), Neoclassical (#1), Art Nouveau (#18), Bauhaus (#22), Utilitarian (#38) | not used yet: combine the variants differently; Bento Box → `Gallery featured` + `ProductGrid` |
 
 Avoid for restaurants unless the brief demands it: Aurora, Glassmorphism, Synthwave, Vaporwave, Y2K, Cybercore (they read as generic tech/AI aesthetics).
 
 ## 2. Map to block variants (the only structural levers)
 - `Navbar.variant`: `bar` | `minimal` | `centered` | `ribbon` (needs `tagline`) | `overlay` (only directly above `ShowcaseHero` layout `overlay` or `spotlight`)
 - `Footer.variant`: `simple` | `columns` (uses `brand`, `address`) | `wordmark` (uses `brand`)
-- `ShowcaseHero.layout`: `centered` | `overlay` | `split` | `editorial` | `board` (photo + today's chalkboard, `board` lines) | `spotlight` (black field, one small lit photo, vertical name) | `poster` (framed symmetric poster, arched photo, fan ornaments)
-- New blocks: `Manifesto` (Hero: giant stacked words + optional CSS ticker), `Courses` (Restaurant: tasting timeline with producer/origin), `SplitScene` (Features: sticky photo beside scrolling steps), `Bento` (Features: asymmetric tiles, tile 1 = 2×2 anchor)
+- `ShowcaseHero.layout`: `centered` | `overlay` | `split` | `editorial` | `board` (photo + today's chalkboard, `board` lines) | `spotlight` (black field, one small lit photo, vertical name) | `poster` (framed symmetric poster, arched photo, fan ornaments) | `horizon` (huge name, thin panorama, `board` times) | `diptych` (two photos, two doors, name on the seam) | `entry` (dictionary entry, numbered definitions) | `sheet` (statement + `board` fact sheet + photo row off the edge) | `pane` (framed `board` orders + photo with status pill and `note` card)
+- New blocks: `Manifesto` (Hero: giant stacked words + optional CSS ticker), `Courses` (Restaurant: tasting timeline with producer/origin), `SplitScene` (Features: sticky photo beside scrolling steps), `Bento` (Features: asymmetric tiles, tile 1 = 2×2 anchor), `Arrivals` (Restaurant: catch board), `WineList` (Restaurant: by region, 3 prices), `Spread` (Features: overhead photo + numbered pins), `Sauces` (Restaurant: round theme-token dabs + heat)
 - `Story.layout`: `split` (+ `imageSide`) | `overlap` | `quote`
 - `Gallery.layout`: `grid` | `featured` (2, 5, 8… images) | `masonry` | `strip` | `notebook` (kitchen notebook: mixed print sizes, tilts, handwritten `note` slips)
-- `Menu.layout`: `list` | `columns` | `cards` | `ticket` (printed counter sheet, mono, perforated edge); every section block: `tone` `default` | `muted` | `primary`
+- `Menu.layout`: `list` | `columns` | `cards` | `ticket` (printed counter sheet, mono, perforated edge) | `accordion` (index of sections you open); every section block: `tone` `default` | `muted` | `primary`
 
 ## 3. Rhythm rules
 - Alternate tones so two adjacent sections never share the same `tone` unless one is a hero.
@@ -41,9 +46,9 @@ Avoid for restaurants unless the brief demands it: Aurora, Glassmorphism, Synthw
 Sites are compared in `RESTAURANTS` order (`prisma/restaurants/index.ts`). For each site and the one before it, ALL must differ:
 - `Navbar.variant`, home `ShowcaseHero.layout` (or first block type), `Footer.variant`
 - the sequence of the first 3 home block types
-And across all 5 sites: 5 distinct `Navbar.variant`s and 5 distinct styles. `restaurants.test.ts` enforces this.
+Also adjacent: `motion` and the `/carte` main `Menu.layout`. Across all sites: distinct styles, and each `Navbar.variant` / `motion` used at most twice (5 variants for 10 sites). `restaurants.test.ts` enforces this.
 
-## 4b. Opening & signature locks (hard, all 5 sites)
+## 4b. Opening & signature locks (hard, all sites)
 - **Unique opening:** the home block right after the Navbar (`type:layout`) differs across *all* sites, not only adjacent ones. Openings must read differently as a thumbnail: full-bleed photo, oversized type, split photo/menu, framed poster, dark staging are five different silhouettes; two photo-behind-text heroes are one.
 - **One signature centerpiece:** `signature` = a `type` or `type:layout` used by this site only, built from the BriefSpec `localFlavour`. A card grid with a different border is not a signature.
 - **Silhouette pitch first:** write one sentence per site describing what a squinting visitor sees on the first screen and on the signature, before touching the seed.
@@ -56,7 +61,18 @@ And across all 5 sites: 5 distinct `Navbar.variant`s and 5 distinct styles. `res
 | 11 Bar | dark full-bleed room, a row of small portrait frames around the mark, one ghost CTA at the bottom | `spotlight`, `SplitScene` |
 | Nowa | a greeting tied to the hour, a huge faint geometric line ornament filling the background | `poster` fan ornaments, `Bento` hours of the day |
 | Madie | photos stacked as a tilted deck, one bold key phrase inside body copy, italic + heavy caps heading, wavy separator, eyebrow with a leading rule | `notebook` tilts and slips, Story copy |
+| The Devonshire (Soho pub + grill) | **diptych** opening: two full-height photos side by side, one per venue (pub / restaurant), each with its own outlined door label; wordmark centered on the seam; whole page inside a thin colored frame; one narrow centered text column (~250 px) for everything below | a two-venue site opens on two doors, not one hero |
+| Le Petit Bleu (café) | framed left column scrolls past a fixed right photo; the photo carries a live status pill ("open 7–19 h") and an address card in its corner; menu as an **accordion of section names** (typewriter caps + `+`); each section opens with one giant word filling the column width | menu as an index you open, not a wall of dishes |
+| Monte (café-brunch) | intro paragraph set as light display serif (~30 px) beside a **fact sheet** (muted label column, value column, hairline rows: hours, address, phone, email); photo row of mixed widths running off the right edge | hours/address as a ledger, not a card |
+| Madie (menu, revisited) | tab pills per menu family, outlined caps section titles with the **item count in mono at the right edge** ("03", "11"), cut-out product shots breaking out of their cards | counts and edges give a menu rhythm |
+| Nowa (revisited) | the name set phonetically as the H1 ("[no•wuh]") | a name explained like a dictionary entry |
 Shared pacing: story before the full menu, a second CTA before the footer, long single scroll with one strong idea per screen.
+
+## 4d. Staging menus, wine, hours (from the same visits)
+- **Menu:** pick one staging per site and never repeat it next door: dotted list, columns, cards, printed ticket, tasting timeline, accordion index, catalogue with counts. Long menus (> 4 sections) need an index (accordion, tabs, or section counts), never one 30-row list.
+- **Wine:** a cave or bar à vin stages wine as its own object (region → producer → glass/bottle prices in tabular columns), never as `pairing` text inside dishes.
+- **Hours/address:** state them as facts in the first screen when the venue lives on walk-ins (status pill, ribbon tagline, fact sheet); the `HoursAndAddress` block then sits near the end.
+- **Pacing:** one idea per screen; a fixed photo beside scrolling text, or a thin full-width band, counts as one idea. The narrowest text column seen on the best sites was ~250 px: short measures read as luxury, long ones as admin UI.
 
 ## 5. Motion & hover (required)
 Pick the Puck root `motion` preset with the style; it is part of the identity, like the navbar. CSS lives in `src/app/globals.css` (`[data-motion]`), values in `src/components/puck-blocks/motion.ts`.
@@ -69,7 +85,7 @@ Pick the Puck root `motion` preset with the style; it is part of the identity, l
 | `brutal` | Neo-Brutalism, Bento Box | stepped slide, no fade | hard offset shadow `6px 6px 0` |
 | `deco` | Art Deco, Neoclassical | symmetric `scaleX` | CTA rule draws from center, card border → `--primary` |
 
-- The 5 demos use 5 distinct `motion` values (`restaurants.test.ts`); adjacent sites never share one.
+- Adjacent sites never share a `motion`; each value is used at most twice (`restaurants.test.ts`). Count the existing demos before picking: a pitch once put `calm` on three sites.
 - Hover only reaches the hook classes `motion-card`, `motion-media` (an `overflow-hidden` wrapper), `motion-cta`. A new block opts in with those classes, never with its own keyframes.
 - Allowed: `transform`, `opacity`, `filter`, `box-shadow`, `border-color`. Never animate size/margin/letter-spacing (layout shift). Never put `motion-media` on a full-bleed image (scale overflows at 390 px).
 - The first block after the navbar never reveals (above the fold; would load half-faded on short screens). Reduced motion = no motion, and the editor never reveals (`data-editing`): both are handled globally, so don't bypass them with inline styles.

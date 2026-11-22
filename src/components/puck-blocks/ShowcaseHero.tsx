@@ -7,6 +7,10 @@ import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tone
 // "split": copy left, first image right. "editorial": asymmetric, photo bleeds to the right edge over 3/5, light oversized heading left.
 // "board": photo + "ardoise du jour" (the `board` lines) as the opening. "spotlight": black field, one small lit photo, vertical name
 // (extra images = small dim frames, after 11 Bar). "poster": symmetric framed poster, arched photo, faint fan rays behind (Art Deco).
+// Sites 6-10 (One Page Love research, uxplanet-style-architect §4c): "horizon" = huge name over a thin panoramic band + tide times
+// (`board`); "diptych" = two photos, one door each, name on the seam (The Devonshire); "entry" = the name as a dictionary entry
+// (Nowa); "sheet" = statement paragraph + fact sheet (`board`) + photo row running off the edge (Monte); "pane" = framed column of
+// order rows (`board`) beside a tall photo with a status pill (`badge`) and an address card (`note`) (Le Petit Bleu).
 const LAYOUTS = [
   ["centered", "Centered"],
   ["overlay", "Full-bleed photo"],
@@ -15,6 +19,11 @@ const LAYOUTS = [
   ["board", "Chalkboard (photo | today's dishes)"],
   ["spotlight", "Spotlight (dark, one lit photo)"],
   ["poster", "Poster (framed, arched photo)"],
+  ["horizon", "Horizon (big name, thin panorama, times)"],
+  ["diptych", "Diptych (two photos, two doors)"],
+  ["entry", "Dictionary entry"],
+  ["sheet", "Fact sheet (statement + facts + photo row)"],
+  ["pane", "Pane (framed orders | photo with status)"],
 ] as const;
 
 export type ShowcaseHeroProps = {
@@ -30,6 +39,8 @@ export type ShowcaseHeroProps = {
   /** "board" layout only: title and lines of the chalkboard. */
   boardTitle?: string;
   board?: { name: string; price: string }[];
+  /** "pane" layout only: card in the photo's corner (address), line breaks kept. */
+  note?: string;
   tone: Tone;
 };
 
@@ -199,6 +210,182 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
       </section>
     );
   }
+  const lines = (props.board ?? []).filter((l) => l.name);
+  if (layout === "horizon") {
+    return (
+      <section className={`py-10 sm:py-16 ${t.section}`}>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {badge && <p className="text-xs font-semibold tracking-[0.3em] uppercase">{badge}</p>}
+          <h1 className="mt-4 text-[clamp(3.5rem,13vw,10rem)] leading-[0.95] break-words uppercase">{heading}</h1>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+        {shown[0] && <img src={shown[0].url} alt={shown[0].alt} className="mt-6 aspect-[2/1] w-full object-cover sm:mt-8 sm:aspect-[3/1] lg:aspect-[5/1]" />}
+        <div className={`mx-auto mt-8 max-w-6xl gap-10 px-4 sm:px-6 ${lines.length ? "lg:flex lg:items-end lg:justify-between" : ""}`}>
+          <div className="max-w-xl">
+            {subheading && <p className={`text-lg text-pretty ${t.muted}`}>{subheading}</p>}
+            <Ctas p={props} />
+          </div>
+          {lines.length > 0 && (
+            <div className="mt-10 lg:mt-0">
+              {props.boardTitle && <p className={`text-xs tracking-[0.25em] uppercase ${t.muted}`}>{props.boardTitle}</p>}
+              <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-4 border-t border-current/30 pt-4">
+                {lines.map((l, i) => (
+                  <div key={i}>
+                    <dt className={`text-xs tracking-[0.2em] uppercase ${t.muted}`}>{l.name}</dt>
+                    <dd className="font-mono text-2xl tabular-nums sm:text-3xl">{l.price}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+  if (layout === "diptych") {
+    const pair = shown.slice(0, 2);
+    const doors = [[primaryLabel, primaryHref], [secondaryLabel, secondaryHref]];
+    const title = (
+      <>
+        <h1 className="text-[clamp(2.75rem,7vw,5.5rem)] leading-none tracking-wide text-balance break-words uppercase">{heading}</h1>
+        {badge && <p className="site-heading mt-2 text-lg italic sm:text-xl">{badge}</p>}
+        {subheading && <p className="mt-5 max-w-md text-pretty">{subheading}</p>}
+      </>
+    );
+    if (!pair.length) {
+      return (
+        <section className={`px-6 py-20 text-center ${t.section}`}>
+          <div className="mx-auto flex max-w-3xl flex-col items-center">{title}<Ctas p={props} center /></div>
+        </section>
+      );
+    }
+    return (
+      <section className="bg-primary p-2 sm:p-3">
+        <div className="relative text-white">
+          <div className={`grid gap-2 sm:gap-3 ${pair.length === 2 ? "md:grid-cols-2" : ""}`}>
+            {pair.map((img, i) => (
+              <div key={i} className={`motion-media relative isolate flex items-end justify-center overflow-hidden px-4 ${i === 0 ? "min-h-[62svh] pt-64 sm:pt-72 md:pt-0" : "min-h-[44svh]"} pb-10 md:min-h-[88svh] md:pb-16`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                <img src={img.url} alt={img.alt} className="absolute inset-0 -z-20 size-full object-cover" />
+                {/* Same 55% scrim floor as "overlay": white text stays >= 4.7:1 on any photo. */}
+                <div aria-hidden className="absolute inset-0 -z-10 bg-black/55" />
+                {doors[i][0] && (
+                  <a href={doors[i][1]} className="motion-cta border border-white/70 bg-black/40 px-6 py-3 text-sm font-semibold tracking-[0.3em] uppercase hover:bg-black/60">
+                    {doors[i][0]}
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center px-6 pt-24 text-center sm:pt-28">{title}</div>
+        </div>
+      </section>
+    );
+  }
+  if (layout === "entry") {
+    const defs = subheading.split(/\n\s*\n/).map((d) => d.trim()).filter(Boolean);
+    return (
+      <section className={`px-6 py-16 sm:py-24 ${t.section}`}>
+        <div className={`mx-auto max-w-5xl ${shown[0] ? "lg:flex lg:items-start lg:gap-16" : ""}`}>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[clamp(3rem,11vw,7.5rem)] leading-[0.9] break-words">{heading}</h1>
+            {badge && <p className="mt-4 font-mono text-sm sm:text-base">{badge}</p>}
+            {defs.length > 0 && (
+              <ol className="mt-8 max-w-2xl space-y-4 border-t border-current/25 pt-8">
+                {defs.map((d, i) => (
+                  <li key={i} className="flex gap-4 text-lg text-pretty sm:text-xl">
+                    <span className="shrink-0 pt-1 font-mono text-sm">{i + 1}.</span>
+                    <span className="whitespace-pre-line">{d}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <Ctas p={props} />
+          </div>
+          {shown[0] && (
+            <figure className="mt-12 w-44 shrink-0 sm:w-56 lg:mt-2 lg:w-60">
+              <div className="motion-media overflow-hidden border border-current/30 bg-card p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                <img src={shown[0].url} alt={shown[0].alt} className="aspect-[3/4] w-full object-cover" />
+              </div>
+              <figcaption className={`mt-2 font-mono text-xs ${t.muted}`}>{shown[0].alt}</figcaption>
+            </figure>
+          )}
+        </div>
+      </section>
+    );
+  }
+  if (layout === "sheet") {
+    const widths = ["w-[78%] sm:w-[46%]", "w-[52%] sm:w-[24%]", "w-[60%] sm:w-[32%]"];
+    return (
+      <section className={`overflow-hidden pt-14 pb-12 sm:pt-20 ${t.section}`}>
+        <div className={`mx-auto max-w-6xl px-6 ${lines.length ? "lg:flex lg:gap-20" : ""}`}>
+          <div className="min-w-0 lg:flex-[1.4]">
+            {badge && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{badge}</p>}
+            <h1 className="mt-3 text-5xl leading-none break-words sm:text-6xl">{heading}</h1>
+            {subheading && <p className="site-heading mt-6 max-w-2xl text-2xl leading-snug font-light text-pretty sm:text-[2rem]">{subheading}</p>}
+            <Ctas p={props} />
+          </div>
+          {lines.length > 0 && (
+            <dl className="mt-10 border-t border-current/20 lg:mt-2 lg:flex-1">
+              {lines.map((l, i) => (
+                <div key={i} className="flex gap-6 border-b border-current/20 py-3.5">
+                  <dt className={`w-28 shrink-0 text-sm ${t.muted}`}>{l.name}</dt>
+                  <dd className="min-w-0 whitespace-pre-line break-words">{l.price}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        {shown.length > 0 && (
+          <div className="mt-12 flex gap-3 pl-6 lg:pl-[max(1.5rem,calc((100vw-72rem)/2))]">
+            {shown.map((img, i) => (
+              <div key={i} className={`motion-media shrink-0 overflow-hidden rounded-[var(--radius)] ${widths[i % 3]}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                <img src={img.url} alt={img.alt} className="h-56 w-full object-cover sm:h-80" />
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
+  if (layout === "pane") {
+    const pill = badge && <p className="rounded-full bg-foreground/85 px-4 py-1.5 text-sm whitespace-nowrap text-background"><span aria-hidden>● </span>{badge}</p>;
+    const card = props.note && <p className="max-w-[16rem] rounded-[var(--radius)] bg-card px-4 py-3 text-sm whitespace-pre-line text-card-foreground shadow-sm">{props.note}</p>;
+    return (
+      <section className={`p-2 sm:p-3 ${t.section}`}>
+        <div className={`grid gap-2 sm:gap-3 ${shown[0] ? "lg:grid-cols-2" : ""}`}>
+          <div className="rounded-[calc(var(--radius)*1.5)] border border-primary/50 p-1.5">
+            <div className="flex h-full flex-col rounded-[var(--radius)] border border-primary/50 bg-card px-6 py-10 text-card-foreground sm:px-10 sm:py-14">
+              {!shown[0] && (pill || card) && <div className="mb-8 flex flex-wrap items-start gap-3">{pill}{card}</div>}
+              <h1 className="text-5xl leading-[0.95] text-balance break-words sm:text-6xl">{heading}</h1>
+              {subheading && <p className="mt-5 max-w-md text-lg text-pretty">{subheading}</p>}
+              {lines.length > 0 && (
+                <ul className="mt-8 divide-y divide-current/15 border-y border-current/15">
+                  {lines.map((l, i) => (
+                    <li key={i} className="flex items-baseline justify-between gap-4 py-4">
+                      <span className="site-heading min-w-0 text-xl break-words">{l.name}</span>
+                      {l.price && <span className="max-w-[40%] shrink-0 text-right font-mono text-sm tabular-nums">{l.price}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Ctas p={props} />
+            </div>
+          </div>
+          {shown[0] && (
+            <div className="motion-media relative isolate min-h-[60svh] overflow-hidden rounded-[var(--radius)] lg:min-h-[86svh]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+              <img src={shown[0].url} alt={shown[0].alt} className="absolute inset-0 -z-10 size-full object-cover" />
+              {pill && <div className="absolute top-4 left-1/2 -translate-x-1/2">{pill}</div>}
+              {card && <div className="absolute right-3 bottom-3 left-3 flex justify-end">{card}</div>}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
   if (layout === "overlay" && shown[0]) {
     return (
       <section className="relative isolate flex min-h-[85svh] items-end overflow-hidden px-6 py-16 text-white sm:py-24">
@@ -281,14 +468,15 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
     },
-    boardTitle: { type: "text", label: "Chalkboard title (chalkboard layout)" },
+    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon)" },
     board: {
       type: "array",
-      label: "Chalkboard lines (chalkboard layout)",
-      arrayFields: { name: { type: "text", label: "Dish" }, price: { type: "text", label: "Price" } },
+      label: "Lines (chalkboard dishes, horizon times, sheet facts, pane orders)",
+      arrayFields: { name: { type: "text", label: "Dish / label" }, price: { type: "textarea", label: "Price / time / value" } },
       defaultItemProps: { name: "Nouveau plat", price: "" },
       getItemSummary: (item) => item.name || "Line",
     },
+    note: { type: "textarea", label: "Photo corner card (pane layout, e.g. address)" },
     tone: toneField,
   },
   defaultProps: {

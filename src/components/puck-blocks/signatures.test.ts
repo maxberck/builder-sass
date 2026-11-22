@@ -12,6 +12,10 @@ import { Manifesto, ManifestoConfig, type ManifestoProps } from "./Manifesto";
 import { Courses, CoursesConfig, type CoursesProps } from "./Courses";
 import { SplitScene, SplitSceneConfig, type SplitSceneProps } from "./SplitScene";
 import { Bento, BentoConfig, type BentoProps } from "./Bento";
+import { Arrivals, ArrivalsConfig, type ArrivalsProps } from "./Arrivals";
+import { WineList, WineListConfig, type WineListProps } from "./WineList";
+import { Spread, SpreadConfig, clampPct, pinsOverlap, type SpreadProps } from "./Spread";
+import { Sauces, SaucesConfig, sauceSwatch, type SaucesProps } from "./Sauces";
 import { puckConfig } from "../../config/puck.config";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
@@ -132,3 +136,94 @@ assert.match(bentoHtml.split("<li").slice(1)[2], /sm:col-span-2/, "bento: wide t
 const boardField = ShowcaseHeroConfig.fields!.board as { defaultItemProps?: { name?: string } };
 assert.ok(boardField.defaultItemProps?.name, "board: new lines have a default name");
 console.log("review fixes ok");
+
+// --- Sites 6-10 openings: horizon / diptych / entry / sheet / pane ---
+const two = [{ url: "https://x/a.jpg", alt: "A" }, { url: "https://x/b.jpg", alt: "B" }];
+const lines = [{ name: "Pleine mer", price: "06 h 12" }, { name: "Basse mer", price: "12 h 40" }];
+const hz = html(ShowcaseHero, { ...hero, layout: "horizon", images: two, board: lines });
+assert.ok(hz.includes("aspect-[3/1]") && hz.includes("06 h 12") && hz.includes("12 h 40"), "horizon: thin band + tide times");
+const dp = html(ShowcaseHero, { ...hero, layout: "diptych", images: two, primaryLabel: "La Cave", secondaryLabel: "La Table" });
+assert.equal((dp.match(/<img/g) ?? []).length, 2, "diptych: two photos");
+assert.ok(dp.includes("La Cave") && dp.includes("La Table") && dp.includes("bg-black/55"), "diptych: two doors on a scrim");
+const en = html(ShowcaseHero, { ...hero, layout: "entry", subheading: "Petite pièce où l'on lit.\n\nIci : une librairie qui sert à déjeuner." });
+assert.equal((en.split("<ol")[1]?.match(/<li/g) ?? []).length, 2, "entry: one numbered definition per paragraph");
+const sh = html(ShowcaseHero, { ...hero, layout: "sheet", images: two, board: lines });
+assert.ok(sh.includes("<dl") && sh.includes("overflow-hidden") && sh.includes("Basse mer"), "sheet: fact sheet + clipped photo row");
+const pn = html(ShowcaseHero, { ...hero, layout: "pane", badge: "Ouvert jusqu'à 1 h", note: "Place du Marché 12\n4000 Liège", board: lines });
+assert.ok(pn.includes("Ouvert jusqu&#x27;à 1 h") && pn.includes("whitespace-pre-line") && pn.includes("Place du Marché 12"), "pane: status pill + address card");
+for (const layout of ["horizon", "diptych", "entry", "sheet", "pane"] as const) {
+  const bare = html(ShowcaseHero, { ...hero, layout, images: [{ url: "", alt: "" }], board: [] });
+  assert.ok(!bare.includes("<img") && !/grid-cols-2|grid-cols-\[/.test(bare), `${layout}: no photo -> no img, no empty column`);
+  assert.ok(bare.includes(">H</h1>"), `${layout}: heading kept`);
+  html(ShowcaseHero, { ...(ShowcaseHeroConfig.defaultProps as ShowcaseHeroProps), layout });
+}
+console.log("openings 6-10 ok");
+
+// --- Menu: accordion (Le Cabinet) ---
+const acc = html(Menu, { ...menu, layout: "accordion" });
+assert.equal((acc.match(/<details/g) ?? []).length, 2, "accordion: one <details> per section");
+assert.match(acc, /<details[^>]*open=""/, "accordion: first section open");
+assert.equal((acc.match(/open=""/g) ?? []).length, 1, "accordion: only the first is open");
+assert.ok(acc.includes(">02<") && acc.includes(">01<"), "accordion: item count per section");
+assert.ok(!html(Menu, { ...menu, layout: "accordion", items: [] }).includes("<details"), "accordion: empty -> nothing");
+assert.equal((html(Menu, { ...menu, layout: "accordion", puck: { isEditing: true } } as MenuProps).match(/open=""/g) ?? []).length, 2, "accordion: all open in the editor");
+console.log("accordion ok");
+
+// --- Arrivals (Marée Basse) ---
+const arr: ArrivalsProps = { eyebrow: "", heading: "Arrivages", intro: "", footnote: "", tone: "default",
+  rows: [{ time: "05 h 40", boat: "Le Goéland", port: "Cancale", catch: "Huîtres creuses n° 3", status: "Arrivé" },
+         { time: "07 h 15", boat: "Ar Bigouden", port: "Saint-Malo", catch: "Bar de ligne", status: "Épuisé" }] };
+const ah = html(Arrivals, arr);
+assert.equal((ah.match(/<tr/g) ?? []).length - 1, 2, "arrivals: one table row per boat (+ header)");
+assert.ok(ah.includes("bg-foreground") && ah.includes("tabular-nums"), "arrivals: dark board, tabular times");
+assert.equal((ah.match(/line-through/g) ?? []).length, 1, "arrivals: sold-out catch is struck");
+assert.ok(!html(Arrivals, { ...arr, rows: [] }).includes("<table"), "arrivals: empty -> no table");
+html(Arrivals, ArrivalsConfig.defaultProps as ArrivalsProps);
+
+// --- WineList (Vermeil) ---
+const wine = (region: string, name: string) => ({ region, name, producer: "P", village: "V", vintage: "2021", glass: "9 €", bottle: "48 €", takeaway: "29 €" });
+const wl: WineListProps = { eyebrow: "", heading: "La cave", intro: "", footnote: "", tone: "default",
+  wines: [wine("Beaujolais", "Morgon"), wine("Rhône nord", "Saint-Joseph"), wine("Beaujolais", "Fleurie")] };
+const wh = html(WineList, wl);
+assert.equal((wh.match(/<h3/g) ?? []).length, 2, "winelist: one heading per region");
+assert.ok(wh.indexOf("Beaujolais") < wh.indexOf("Rhône nord") && wh.indexOf("Fleurie") < wh.indexOf("Rhône nord"), "winelist: grouped in first-seen order");
+assert.ok(wh.includes("tabular-nums") && wh.includes("48 €"), "winelist: tabular prices");
+assert.ok(!html(WineList, { ...wl, wines: [] }).includes("<h3"), "winelist: empty -> nothing");
+html(WineList, WineListConfig.defaultProps as WineListProps);
+for (const b of ["Arrivals", "WineList"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+console.log("arrivals + winelist ok");
+
+// --- Spread (Sumac): pins bounded 0-100, legible at 390 px ---
+assert.equal(clampPct(-20), 0);
+assert.equal(clampPct(140), 100);
+assert.equal(clampPct("x"), 50, "non-number -> centre");
+assert.equal(clampPct(33.3), 33.3);
+const pin = (x: number, y: number, name: string) => ({ x, y, name, note: "", price: "" });
+const sp: SpreadProps = { eyebrow: "", heading: "La table", intro: "", image: "https://x/t.jpg", imageAlt: "Table", tone: "default",
+  pins: [pin(-20, 140, "Houmous"), pin(40, 30, "Moutabal")] };
+const sph = html(Spread, sp);
+assert.ok(sph.includes("left:0%;top:100%"), "spread: out-of-range pin clamped inside the photo");
+assert.equal((sph.match(/href="#spread-/g) ?? []).length, 2, "spread: one numbered pin per dish");
+assert.equal((sph.split("<ol")[1]?.match(/<li/g) ?? []).length, 2, "spread: legend lists every dish");
+assert.equal(pinsOverlap([pin(10, 10, "a"), pin(11, 10, "b")], 358, 268), true, "pins 1 % apart overlap at 390 px");
+assert.equal(pinsOverlap([pin(10, 10, "a"), pin(40, 10, "b")], 358, 268), false, "pins 30 % apart are clear");
+assert.ok(!html(Spread, { ...sp, image: "" }).includes("<img"), "spread: no image -> no img");
+assert.ok(!html(Spread, { ...sp, pins: [] }).includes("<ol"), "spread: no pins -> no legend");
+const pinFields = (SpreadConfig.fields!.pins as { arrayFields: Record<string, { type: string; min?: number; max?: number }> }).arrayFields;
+for (const k of ["x", "y"]) assert.deepEqual([pinFields[k].type, pinFields[k].min, pinFields[k].max], ["number", 0, 100], `spread: ${k} is a bounded number field`);
+html(Spread, SpreadConfig.defaultProps as SpreadProps);
+
+// --- Sauces (Friterie Pirotte): swatches limited to theme-token pairs ---
+assert.equal(sauceSwatch("primary"), "primary");
+assert.equal(sauceSwatch("#ff00ff"), "primary", "unknown swatch -> first token pair");
+const sauce = (name: string, heat: number, swatch: string) => ({ name, base: "Mayonnaise", heat, swatch, note: "" });
+const sa: SaucesProps = { eyebrow: "", heading: "Les sauces", intro: "", footnote: "", tone: "default",
+  sauces: [sauce("Andalouse", 1, "primary"), sauce("Samouraï", 5, "ink"), sauce("Tartare", 0, "nope")] };
+const sah = html(Sauces, sa);
+assert.ok(sah.includes("Piquant : 3/3") && sah.includes("Piquant : 0/3"), "sauces: heat clamped 0-3, read out");
+assert.ok(sah.includes("bg-foreground text-background") && (sah.match(/bg-primary text-primary-foreground/g) ?? []).length === 2, "sauces: token pairs only, unknown -> primary");
+assert.ok(!/style="[^"]*(background|color)/.test(sah), "sauces: no inline colors");
+assert.ok(!html(Sauces, { ...sa, sauces: [] }).includes("<ul"), "sauces: empty -> nothing");
+html(Sauces, SaucesConfig.defaultProps as SaucesProps);
+assert.ok(puckConfig.categories!.Features.components!.includes("Spread") && puckConfig.categories!.Restaurant.components!.includes("Sauces"), "Spread + Sauces registered");
+console.log("spread + sauces ok");

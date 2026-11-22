@@ -4,12 +4,14 @@ import assert from "node:assert/strict";
 import { puckConfig } from "../../src/config/puck.config";
 import { THEMES } from "../../src/components/puck-blocks/themes";
 import { MOTIONS } from "../../src/components/puck-blocks/motion";
+import { pinsOverlap } from "../../src/components/puck-blocks/Spread";
 import { RESTAURANTS } from "./index";
 
-assert.equal(RESTAURANTS.length, 5);
-assert.equal(new Set(RESTAURANTS.map((r) => r.id)).size, 5, "unique site ids");
-assert.equal(new Set(RESTAURANTS.map((r) => r.domain)).size, 5, "unique domains");
-assert.equal(new Set(RESTAURANTS.map((r) => r.theme)).size, 5, "one distinct theme per restaurant");
+const N = RESTAURANTS.length;
+assert.equal(N, 10);
+assert.equal(new Set(RESTAURANTS.map((r) => r.id)).size, N, "unique site ids");
+assert.equal(new Set(RESTAURANTS.map((r) => r.domain)).size, N, "unique domains");
+assert.equal(new Set(RESTAURANTS.map((r) => r.theme)).size, N, "one distinct theme per restaurant");
 
 const images = new Set<string>();
 const collect = (v: unknown): void => {
@@ -34,6 +36,8 @@ for (const r of RESTAURANTS) {
     for (const b of p.content) {
       // "featured" = first image spans 2 of 3 columns: 2, 5, 8… images fill every row with no orphan.
       if (b.type === "Gallery" && b.props.layout === "featured") assert.equal((b.props.images.length - 2) % 3, 0, `${r.name} ${p.slug}: featured gallery leaves a gap`);
+      // Spread pins must stay apart on a 390 px phone (photo ~358 x 268 px, 28 px pins + 2 px air).
+      if (b.type === "Spread") assert.ok(!pinsOverlap(b.props.pins, 358, 268, 30), `${r.name} ${p.slug}: Spread pins overlap at 390 px`);
     }
     layouts.add(types.join(">"));
     collect(p.content);
@@ -67,24 +71,34 @@ const sig = RESTAURANTS.map((r) => {
     footer: [...foot][0],
     hero: `${first.type}:${"layout" in first.props ? first.props.layout : ""}`,
     opening: home.slice(1, 4).map((b) => b.type).join(">"),
+    motion: r.motion,
+    // menu-staging (anti-slop-ui-auditor): the main menu of /carte is staged differently from the neighbour's.
+    carte: (() => { const m = r.pages[1].content.find((b) => b.type === "Menu"); return m?.type === "Menu" ? m.props.layout : ""; })(),
   };
 });
 for (const s of sig) assert.ok(s.navbar && s.footer, `${s.name}: explicit navbar + footer variant`);
 // Lock 1: no two restaurants open their home page with the same block/layout (all pairs, not only neighbours).
-assert.equal(new Set(sig.map((s) => s.hero)).size, 5, `lock 1: 5 distinct openings (${sig.map((s) => s.hero).join(", ")})`);
+assert.equal(new Set(sig.map((s) => s.hero)).size, N, `lock 1: ${N} distinct openings (${sig.map((s) => s.hero).join(", ")})`);
 
 // Lock 2: one signature centerpiece per site (`type` or `type:layout`), present on that site and on no other.
 const keys = (r: (typeof RESTAURANTS)[number]) =>
   new Set(r.pages.flatMap((p) => p.content.flatMap((b) => [b.type, `${b.type}:${"layout" in b.props ? b.props.layout : ""}`])));
-assert.equal(new Set(RESTAURANTS.map((r) => r.signature)).size, 5, "lock 2: 5 distinct signatures");
+assert.equal(new Set(RESTAURANTS.map((r) => r.signature)).size, N, `lock 2: ${N} distinct signatures`);
 for (const r of RESTAURANTS) {
   assert.ok(keys(r).has(r.signature), `${r.name}: signature ${r.signature} is on the site`);
   for (const o of RESTAURANTS) if (o !== r) assert.ok(!keys(o).has(r.signature), `${o.name} also uses ${r.name}'s signature ${r.signature}`);
 }
-assert.equal(new Set(sig.map((s) => s.navbar)).size, 5, "5 distinct navbar variants");
+// 5 navbar variants and 5 motions for 10 sites (approved 2026-11-22): each used at most twice, never by neighbours.
+const atMostTwice = (k: "navbar" | "motion") => {
+  const count = new Map<string, number>();
+  for (const s of sig) count.set(String(s[k]), (count.get(String(s[k])) ?? 0) + 1);
+  for (const [v, n] of count) assert.ok(n <= 2, `${k} "${v}" used by ${n} sites (max 2)`);
+};
+atMostTwice("navbar");
+atMostTwice("motion");
 for (let i = 1; i < sig.length; i++) {
   const [a, b] = [sig[i - 1], sig[i]];
-  for (const k of ["navbar", "footer", "hero", "opening"] as const) assert.notEqual(a[k], b[k], `no-consecutive-clone: ${a.name} / ${b.name} share ${k} (${b[k]})`);
+  for (const k of ["navbar", "footer", "hero", "opening", "motion", "carte"] as const) assert.notEqual(a[k], b[k], `no-consecutive-clone: ${a.name} / ${b.name} share ${k} (${b[k]})`);
 }
 
 for (const r of RESTAURANTS) {
@@ -95,16 +109,15 @@ for (const r of RESTAURANTS) {
   for (const p of r.pages) {
     const [nav, next] = p.content;
     if (nav.type === "Navbar" && nav.props.variant === "overlay")
-      assert.ok(next.type === "ShowcaseHero" && (next.props.layout === "overlay" || next.props.layout === "spotlight"), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight ShowcaseHero right after it`);
+      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych ShowcaseHero right after it`);
     if (nav.type === "Navbar" && nav.props.variant === "ribbon") assert.ok(nav.props.tagline, `${r.name}: ribbon navbar needs a tagline`);
   }
 }
 
 // Home pages must not share the same block sequence either (distinct rhythm per restaurant).
-assert.equal(new Set(RESTAURANTS.map((r) => r.pages[0].content.map((b) => b.type).join(">"))).size, 5, "5 distinct home compositions");
+assert.equal(new Set(RESTAURANTS.map((r) => r.pages[0].content.map((b) => b.type).join(">"))).size, N, `${N} distinct home compositions`);
 
-// Motion: every demo has one, all 5 distinct (no-consecutive-clone extends to interactions).
-assert.equal(new Set(RESTAURANTS.map((r) => r.motion)).size, 5, "5 distinct motions");
+// Motion: every demo has one (at most twice, never adjacent: checked above with the navbar).
 for (const r of RESTAURANTS) assert.ok(MOTIONS.includes(r.motion) && r.motion !== "none", `${r.name}: motion`);
 
 // Editor usability: every seeded prop (and array item key) is a Puck field, so clients can edit it.

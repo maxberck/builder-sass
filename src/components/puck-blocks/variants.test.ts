@@ -28,7 +28,7 @@ assert.equal(galleryLayout({ layout: "featured" }), "featured");
 const options = (f: unknown) => ((f as { options: { value: string }[] }).options ?? []).map((o) => o.value).sort();
 assert.deepEqual(options(NavbarConfig.fields!.variant), ["bar", "centered", "minimal", "overlay", "ribbon"]);
 assert.deepEqual(options(FooterConfig.fields!.variant), ["columns", "simple", "wordmark"]);
-assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "centered", "editorial", "overlay", "poster", "split", "spotlight"]);
+assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "centered", "diptych", "editorial", "entry", "horizon", "overlay", "pane", "poster", "sheet", "split", "spotlight"]);
 assert.deepEqual(options(StoryConfig.fields!.layout), ["overlap", "quote", "split"]);
 assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "notebook", "strip"]);
 

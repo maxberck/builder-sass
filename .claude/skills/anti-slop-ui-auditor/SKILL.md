@@ -16,7 +16,7 @@ npx tsc --noEmit && npm run lint
 ```
 
 ## Rendered check (Playwright MCP, both viewports)
-Viewports **390×844** and **1440×900**. Pages: `http://localhost:3100/demo/<slug>` + `/carte`, `/histoire`, `/contact` for each site, plus `http://localhost:3100/` (landing `#modeles`). Run in the page:
+Viewports **390×844**, **844×390** (landscape phone) and **1440×900**. Pages: `http://localhost:3100/demo/<slug>` + `/carte`, `/histoire`, `/contact` for each site, plus `http://localhost:3100/` (landing `#modeles`). Run in the page:
 ```js
 () => ({
   overflow: document.documentElement.scrollWidth > innerWidth,
@@ -35,7 +35,7 @@ Ticker (`Manifesto` with `ticker`): under reduced motion the `.site-ticker` trac
 Also at normal motion: at scroll 0 on a landscape phone (844×390) the first section has `opacity: 1`, and after scrolling to the bottom every section has `opacity: 1` (nothing stuck half-revealed).
 
 ## Openings & signatures check (desktop)
-Screenshot the first viewport of the 5 home pages and look at them side by side: no two may share a silhouette (photo-behind-text twice = block). Then scroll to each site's `signature` (seed field) and screenshot it: it must be visibly unlike every other site's sections, and unlike a card grid.
+Screenshot the first viewport of **every** home page (all sites in `RESTAURANTS`) and look at them side by side: no two may share a silhouette (photo-behind-text twice = block). Then scroll to each site's `signature` (seed field) and screenshot it: it must be visibly unlike every other site's sections, and unlike a card grid.
 
 ## Editor check (Playwright, logged in as admin)
 For each site: `http://localhost:3100/editor/demo-resto-<slug>?slug=/carte`. Click one Menu block, change a dish name in the right panel and confirm the preview iframe shows it; select a ShowcaseHero/Story and edit its heading; drag one content block (not Navbar/Footer) one slot and back; confirm `browser_console_messages` has no errors and no Next/Turbopack error overlay. Do not publish. The automated half (every seeded prop is a Puck field) is in `restaurants.test.ts`.
@@ -53,6 +53,7 @@ For each site: `http://localhost:3100/editor/demo-resto-<slug>?slug=/carte`. Cli
 | motion | Hover causes overflow/layout shift, content stuck below `opacity: 1`, any motion under reduced motion, two adjacent sites with the same `motion` |
 | same-opening | Two home first screens read alike side by side, or `restaurants.test.ts` lock 1 fails |
 | no-signature | The `signature` block is missing, generic (uniform cards), or used by another site |
+| menu-staging | Two adjacent sites stage their `/carte` the same way (same `Menu.layout` as the page's main menu), or a menu over 4 sections has no index (accordion, section counts) |
 | editor | Field gate fails (a seeded prop has no Puck field: add the field to the block, never loosen the test), a field can't be typed into, a content block can't be dragged, console/runtime errors in `/editor` |
 
 Non-blocking (`severity: minor`): spacing inconsistencies, one-off weak photo crop, copy that could be sharper.

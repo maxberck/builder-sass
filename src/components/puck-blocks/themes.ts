@@ -49,6 +49,41 @@ export const THEMES = {
     "--border": "#cfc5ab", "--input": "#c2b796", "--ring": "#1f3b2d", "--radius": "0.25rem",
     "--site-heading": "var(--font-dm-serif), Georgia, serif", "--site-body": sans,
   },
+  // Oyster bar, Cancale (Shopify « Côtier »): sail white, navy ink, deep-sea blue, rope beige. Near-square, condensed harbour-sign caps.
+  maree: {
+    "--background": "#f2f1ec", "--foreground": "#14202f", "--card": "#fbfaf6", "--card-foreground": "#14202f",
+    "--primary": "#1f4e79", "--primary-foreground": "#f6f5f0", "--muted": "#e6dfcf", "--muted-foreground": "#4b5563",
+    "--border": "#d3cdbd", "--input": "#c4bdaa", "--ring": "#1f4e79", "--radius": "0.125rem",
+    "--site-heading": "var(--font-big-shoulders), Impact, sans-serif", "--site-body": sans,
+  },
+  // Cave & table, Lyon (« Ardoise et ivoire »): ivory, slate, bordeaux. Square, high-contrast luxury serif.
+  vermeil: {
+    "--background": "#f4f0e7", "--foreground": "#22262a", "--card": "#fbf8f1", "--card-foreground": "#22262a",
+    "--primary": "#6b1f2a", "--primary-foreground": "#f6efe2", "--muted": "#e7e0d2", "--muted-foreground": "#55595d",
+    "--border": "#d5ccbb", "--input": "#c7bca7", "--ring": "#6b1f2a", "--radius": "0rem",
+    "--site-heading": "var(--font-cormorant), Georgia, serif", "--site-body": sans,
+  },
+  // Bookshop tea room, Ixelles (Light Academia): linen, walnut ink, faded ink blue. Book serif + text serif.
+  cabinet: {
+    "--background": "#f3ecdf", "--foreground": "#2b2119", "--card": "#faf5ec", "--card-foreground": "#2b2119",
+    "--primary": "#2c4766", "--primary-foreground": "#f6f0e4", "--muted": "#e7dcc8", "--muted-foreground": "#5f5244",
+    "--border": "#d8cbb4", "--input": "#cbbb9f", "--ring": "#2c4766", "--radius": "0.25rem",
+    "--site-heading": "var(--font-eb-garamond), Georgia, serif", "--site-body": "var(--font-lora), Georgia, serif",
+  },
+  // Lebanese canteen, Marseille (Bohemian): warm sand, ink, za'atar olive. Soft corners, chunky display serif.
+  sumac: {
+    "--background": "#f1e4cf", "--foreground": "#2a1f17", "--card": "#f8eedd", "--card-foreground": "#2a1f17",
+    "--primary": "#4f5a24", "--primary-foreground": "#f8f1e2", "--muted": "#e6d4b6", "--muted-foreground": "#5e4b37",
+    "--border": "#d8c29f", "--input": "#cbb38c", "--ring": "#4f5a24", "--radius": "0.75rem",
+    "--site-heading": "var(--font-gloock), Georgia, serif", "--site-body": sans,
+  },
+  // Friterie, Liège (Mid-Century): cream, ink, diner teal, mustard band. Round corners, sign-painter script.
+  friterie: {
+    "--background": "#f7eedc", "--foreground": "#1f1a14", "--card": "#fff8ea", "--card-foreground": "#1f1a14",
+    "--primary": "#126b66", "--primary-foreground": "#fff8ea", "--muted": "#efd27c", "--muted-foreground": "#5a4a33",
+    "--border": "#e0cfa8", "--input": "#d3bf92", "--ring": "#126b66", "--radius": "1rem",
+    "--site-heading": "var(--font-shrikhand), Georgia, serif", "--site-body": sans,
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -67,5 +102,10 @@ export const themeField = {
     { label: "Izakaya (dark)", value: "izakaya" },
     { label: "Fournil (bakery-bistro)", value: "fournil" },
     { label: "Brasserie", value: "brasserie" },
+    { label: "Marée (oyster bar)", value: "maree" },
+    { label: "Vermeil (wine bar)", value: "vermeil" },
+    { label: "Cabinet (bookshop tea room)", value: "cabinet" },
+    { label: "Sumac (Levantine)", value: "sumac" },
+    { label: "Friterie (mid-century)", value: "friterie" },
   ],
 };
