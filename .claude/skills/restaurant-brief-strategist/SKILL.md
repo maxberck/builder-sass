@@ -16,10 +16,13 @@ A description of the restaurant (real or imagined) or an existing seed file in `
 3. **Menu: authentic and priced like a real French/Belgian restaurant.** Real dish names of that cuisine (no invented fusion unless the brief is fusion), 1-line descriptions naming ingredients/technique, prices in `€` matching the price band (bistro mains 18–28 €, fine dining menus 85–160 €, bakery items 2–6 €). Allergens listed with the 14 EU allergen names in French.
 4. **Page architecture.** The 4 seeded pages are fixed (`/`, `/carte`, `/histoire`, `/contact`); give each a single purpose and the one action a visitor should take there.
 5. **Voice: 3 adjectives + 2 sample sentences** in the house voice (French), written as the owner would say them.
-6. **Anti-slop copy rules.** Copy the banned list below into `bannedPhrases` and add any cliché specific to the cuisine ("comme chez la nonna", "zen"…). Every claim needs a concrete noun: a product, a number, a name, a place.
+6. **Local flavour module (one per site).** A recurring, checkable detail only this place has, which later becomes the site's signature content: market list of the morning, oven-out times, producers and their villages, the hours of the day, counter seats. One Page Love's best food sites all carry one (Madie's weather report, TAB's rooms named one by one).
+7. **Texture, not adjectives.** Name producers (fictional but plausible: first name + village/market), the season, the weight or the hour ("sortie du four à 7 h 10", "le cabillaud arrive le mardi de Boulogne"). Mix sentence lengths; allow one dry joke or house rule per page. A paragraph a guest could not quote back is cut.
+8. **Pacing.** Home tells who cooks before showing the full menu (story → menu), and ends with a second, concrete call to action before the footer (Madie: hero CTA → biography → menu → CTA → footer).
+9. **Anti-slop copy rules.** Copy the banned list below into `bannedPhrases` and add any cliché specific to the cuisine ("comme chez la nonna", "zen"…). Every claim needs a concrete noun: a product, a number, a name, a place.
 
 ## Banned phrases (always, case-insensitive)
-`voyage culinaire`, `symphonie de saveurs`, `expérience unique`, `laissez-vous tenter`, `au cœur de`, `écrin`, `savoureux mélange`, `passion`, `explosion de saveurs`, `fait maison avec amour`, `incontournable`, `sublimer`. This list is mirrored in `prisma/restaurants/restaurants.test.ts` (`BANNED`): change both together.
+`voyage culinaire`, `symphonie de saveurs`, `expérience unique`, `laissez-vous tenter`, `au cœur de`, `écrin`, `savoureux mélange`, `passion`, `explosion de saveurs`, `fait maison avec amour`, `incontournable`, `sublimer`, `niché`, `véritable institution`, `ambiance chaleureuse`, `produits frais et de saison`, `cadre idyllique`, `pour les papilles`, `pépite`. This list is mirrored in `prisma/restaurants/restaurants.test.ts` (`BANNED`): change both together.
 
 ## Output — a fenced YAML block, all keys required
 ```yaml
@@ -34,6 +37,7 @@ BriefSpec:
     - { section: "Yakitori · binchōtan", name: "Negima", price: "6 €", allergens: "soja, gluten" }
   pages:
     - { slug: "/", purpose: "donner envie de venir ce soir", action: "Réserver le comptoir" }
+  localFlavour: "40 sakés notés à la craie, le comptoir de 12 places"   # becomes the signature content
   voice: { adjectives: [direct, nocturne, précis], samples: ["On commande petit, on recommande souvent."] }
   bannedPhrases: [voyage culinaire, symphonie de saveurs, ...]
 ```

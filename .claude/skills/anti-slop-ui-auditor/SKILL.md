@@ -30,7 +30,12 @@ Scroll to the bottom first (images are `loading="lazy"`). Take a screenshot per 
 ```js
 () => [...document.querySelectorAll('.site-theme section')].filter(s => { const c = getComputedStyle(s); return c.opacity !== '1' || c.transform !== 'none'; }).length   // must be 0
 ```
+Ticker (`Manifesto` with `ticker`): under reduced motion the `.site-ticker` track has `animation-name: none` and its `aria-hidden` copy is not displayed.
+
 Also at normal motion: at scroll 0 on a landscape phone (844×390) the first section has `opacity: 1`, and after scrolling to the bottom every section has `opacity: 1` (nothing stuck half-revealed).
+
+## Openings & signatures check (desktop)
+Screenshot the first viewport of the 5 home pages and look at them side by side: no two may share a silhouette (photo-behind-text twice = block). Then scroll to each site's `signature` (seed field) and screenshot it: it must be visibly unlike every other site's sections, and unlike a card grid.
 
 ## Editor check (Playwright, logged in as admin)
 For each site: `http://localhost:3100/editor/demo-resto-<slug>?slug=/carte`. Click one Menu block, change a dish name in the right panel and confirm the preview iframe shows it; select a ShowcaseHero/Story and edit its heading; drag one content block (not Navbar/Footer) one slot and back; confirm `browser_console_messages` has no errors and no Next/Turbopack error overlay. Do not publish. The automated half (every seeded prop is a Puck field) is in `restaurants.test.ts`.
@@ -46,6 +51,8 @@ For each site: `http://localhost:3100/editor/demo-resto-<slug>?slug=/carte`. Cli
 | cookie-cutter | Hero → 3 icon cards → testimonial → CTA template; centered-everything with no style from LayoutSpec; decorative gradients/blobs/glass |
 | broken-flow | Primary CTA missing on home, nav link to a 404, form without labels |
 | motion | Hover causes overflow/layout shift, content stuck below `opacity: 1`, any motion under reduced motion, two adjacent sites with the same `motion` |
+| same-opening | Two home first screens read alike side by side, or `restaurants.test.ts` lock 1 fails |
+| no-signature | The `signature` block is missing, generic (uniform cards), or used by another site |
 | editor | Field gate fails (a seeded prop has no Puck field: add the field to the block, never loosen the test), a field can't be typed into, a content block can't be dragged, console/runtime errors in `/editor` |
 
 Non-blocking (`severity: minor`): spacing inconsistencies, one-off weak photo crop, copy that could be sharper.
@@ -55,7 +62,7 @@ Non-blocking (`severity: minor`): spacing inconsistencies, one-off weak photo cr
 AuditVerdict:
   scope: [l-atelier-nordique, osteria-vecchia, kuro-izakaya, braise-et-levain, maison-marais, landing]
   viewports: [390x844, 1440x900]
-  checks: [gates, rendered, motion, reduced-motion, editor]   # all required
+  checks: [gates, rendered, openings, signatures, motion, reduced-motion, editor]   # all required
   status: pass            # pass | block
   findings:
     - { severity: block, where: "kuro-izakaya /carte 390", rule: overflow, fix: "Menu cards grid → 1 col below sm" }

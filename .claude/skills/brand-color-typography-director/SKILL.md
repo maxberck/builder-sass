@@ -29,7 +29,11 @@ One uniform body text color (`--foreground`) with sufficient contrast. Headings 
 ## Typography pairing
 - `--site-heading` + `--site-body` from the `next/font` variables in `src/app/layout.tsx` (fraunces, playfair, lora, mincho, bricolage, dm-serif, instrument). Adding a font = a new `next/font` import with `preload: false`.
 - One display face with character + one quiet text face. Never two display faces. Never the same pairing as an existing preset.
+- Allowed, from One Page Love (TAB Kitchen, Madie): a heading that mixes the display face's italic/light and heavy caps word by word ("*Les* GRANDES HEURES"), and a mono face for labels, times and prices (tickets, oven times, corner labels). Mono is a utility face, never body copy for more than 2 lines.
 - `--radius` is part of the identity (0 = editorial/severe, 0.25rem = classic, 0.75–1.25rem = warm/craft).
+
+## 6. Signature surfaces
+Blocks with their own surface still use tokens only, and each pair must reach 4.5:1: `ShowcaseHero:board` (chalkboard = `bg-foreground` / `text-background`), `Menu:ticket` (paper = `bg-card` / `text-card-foreground`), `ShowcaseHero:spotlight` (fixed `bg-black` / white, 21:1), `Bento` inverse tile (`bg-primary` / `text-primary-foreground`). Check them in the PaletteSpec `contrast` list when the site uses them.
 
 ## Output — fenced YAML, all keys required
 ```yaml
