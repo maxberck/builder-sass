@@ -79,7 +79,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
   if (layout === "editorial") {
     return (
       <section className={`${t.section}`}>
-        <div className="lg:grid lg:min-h-[88svh] lg:grid-cols-5">
+        <div className={shown[0] ? "lg:grid lg:min-h-[88svh] lg:grid-cols-5" : "mx-auto max-w-3xl"}>
           {shown[0] && (
             // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
             <img src={shown[0].url} alt={shown[0].alt} className="aspect-[16/9] w-full object-cover lg:col-span-3 lg:col-start-3 lg:row-start-1 lg:aspect-auto lg:h-full" />
@@ -100,7 +100,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
     const lines = (props.board ?? []).filter((l) => l.name);
     return (
       <section className={`px-4 py-6 sm:px-6 sm:py-16 ${t.section}`}>
-        <div className="mx-auto grid max-w-6xl gap-4 sm:gap-6 lg:grid-cols-[1fr_1.15fr]">
+        <div className={`mx-auto grid max-w-6xl gap-4 sm:gap-6 ${shown[0] ? "lg:grid-cols-[1fr_1.15fr]" : ""}`}>
           {shown[0] && (
             <div className="motion-media overflow-hidden rounded-[var(--radius)]">
               {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
@@ -286,6 +286,7 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       type: "array",
       label: "Chalkboard lines (chalkboard layout)",
       arrayFields: { name: { type: "text", label: "Dish" }, price: { type: "text", label: "Price" } },
+      defaultItemProps: { name: "Nouveau plat", price: "" },
       getItemSummary: (item) => item.name || "Line",
     },
     tone: toneField,

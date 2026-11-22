@@ -49,10 +49,10 @@ export function Manifesto({ lines, sub, ctaLabel, ctaHref, ticker, tone }: Manif
       {tick.length > 0 && (
         <div className="site-ticker border-y-4 border-current py-3 font-mono text-sm font-bold uppercase">
           <div className="site-ticker-track flex w-max">
-            <div className="flex">
+            <div className="site-ticker-run flex">
               <TickerRun items={tick} />
             </div>
-            <div aria-hidden="true" className="site-ticker-copy flex">
+            <div aria-hidden="true" className="site-ticker-copy site-ticker-run flex">
               <TickerRun items={tick} />
             </div>
           </div>

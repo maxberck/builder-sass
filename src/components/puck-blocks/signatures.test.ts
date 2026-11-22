@@ -110,3 +110,25 @@ assert.ok(!html(Bento, { ...bento, tiles: [] }).includes("<ul"), "bento: empty -
 html(Bento, BentoConfig.defaultProps as BentoProps);
 for (const b of ["SplitScene", "Bento"] as const) assert.ok(puckConfig.categories!.Features.components!.includes(b), `${b} registered in Features`);
 console.log("splitscene + bento ok");
+
+// --- Final review fixes ---
+// Reduced motion: the static ticker run must wrap, or overflow:hidden cuts every item after the first.
+const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+const reduceBlock = css.slice(css.indexOf(".site-ticker-track { width: auto"));
+assert.match(reduceBlock.slice(0, 400), /\.site-ticker-run \{[^}]*flex-wrap: wrap/, "reduced motion: ticker run wraps");
+assert.match(m, /class="site-ticker-run flex"/, "ticker run carries the wrap hook class");
+// Notebook on mobile (2 cols): print 4 spans both columns so no half row is left empty.
+const nbFigs = nb.split("<figure").slice(1);
+assert.match(nbFigs[3], /class="[^"]*(^|\s)col-span-2\s/, "notebook: 4th print full width on mobile");
+// No photo -> no empty half: grid columns only when an image exists.
+assert.ok(!html(SplitScene, { ...scene, image: "" }).includes("lg:grid-cols-2"), "splitscene without image: single column");
+assert.ok(!html(ShowcaseHero, { ...hero, layout: "board", images: [{ url: "", alt: "" }], board: [] }).includes("lg:grid-cols-[1fr_1.15fr]"), "board without image: single column");
+assert.ok(!html(ShowcaseHero, { ...hero, layout: "editorial", images: [] }).includes("lg:grid-cols-5"), "editorial without image: single column");
+// Bento at sm (2 cols): wide tile spans 2 and the grid is dense, so no empty cell.
+const bentoHtml = html(Bento, bento);
+assert.match(bentoHtml, /<ul class="[^"]*grid-flow-dense/, "bento: dense grid");
+assert.match(bentoHtml.split("<li").slice(1)[2], /sm:col-span-2/, "bento: wide tile spans 2 at sm");
+// New chalkboard lines show up immediately in the editor.
+const boardField = ShowcaseHeroConfig.fields!.board as { defaultItemProps?: { name?: string } };
+assert.ok(boardField.defaultItemProps?.name, "board: new lines have a default name");
+console.log("review fixes ok");

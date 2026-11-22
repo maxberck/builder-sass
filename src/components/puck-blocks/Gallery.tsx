@@ -18,7 +18,7 @@ const PRINTS = [
   "col-span-2 lg:col-span-4 lg:row-span-2",
   "lg:col-span-2 lg:row-span-1",
   "lg:col-span-2 lg:row-span-2",
-  "lg:col-span-2 lg:row-span-1",
+  "col-span-2 lg:col-span-2 lg:row-span-1",
   "col-span-2 lg:col-span-2 lg:row-span-1",
 ];
 const TILTS = ["-rotate-1", "rotate-1", "rotate-2", "-rotate-[1.5deg]", "rotate-0"];

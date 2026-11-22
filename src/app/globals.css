@@ -406,6 +406,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .site-ticker-track { width: auto; flex-wrap: wrap; padding-inline: 1rem; }
+  .site-ticker-run { flex-wrap: wrap; row-gap: 0.25rem; }
   .site-ticker-copy { display: none; }
 }
 @keyframes site-ticker { to { transform: translateX(-50%); } }

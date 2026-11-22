@@ -20,7 +20,7 @@ export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ct
   const shown = items.filter((i) => i.title);
   return (
     <section className={t.section}>
-      <div className="lg:grid lg:grid-cols-2">
+      <div className={image ? "lg:grid lg:grid-cols-2" : ""}>
         {image && (
           <div className={`lg:sticky lg:top-0 lg:h-svh lg:self-start ${side === "right" ? "lg:order-2" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}

@@ -3,7 +3,7 @@ import { TONES, toneField, type Tone } from "./tones";
 
 // Asymmetric bento (never four equal boxes). lg grid is 3x3: tile 1 = 2x2 anchor (photo + longest text),
 // tile 2 = tall, tile 3 = wide, tile 4 = text-only inverse. Further tiles repeat the cycle. Mobile: stacked, anchor first.
-const SPANS = ["lg:col-span-2 lg:row-span-2", "lg:row-span-2", "lg:col-span-2", ""];
+const SPANS = ["lg:col-span-2 lg:row-span-2", "lg:row-span-2", "sm:col-span-2 lg:col-span-2", ""];
 
 export type BentoProps = {
   eyebrow: string;
@@ -22,7 +22,7 @@ export function Bento({ eyebrow, heading, tiles, tone }: BentoProps) {
         {heading && <h2 className="mt-4 text-4xl text-balance sm:text-5xl">{heading}</h2>}
       </header>
       {shown.length > 0 && (
-        <ul className="mx-auto mt-12 grid max-w-6xl gap-3 sm:grid-cols-2 lg:auto-rows-[minmax(13rem,auto)] lg:grid-cols-3">
+        <ul className="mx-auto mt-12 grid max-w-6xl grid-flow-dense gap-3 sm:grid-cols-2 lg:auto-rows-[minmax(13rem,auto)] lg:grid-cols-3">
           {shown.map((x, i) => {
             const k = i % SPANS.length;
             const inverse = k === 3;
