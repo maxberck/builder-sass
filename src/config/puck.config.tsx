@@ -11,6 +11,8 @@ import { MenuConfig, type MenuProps } from "@/components/puck-blocks/Menu";
 import { StoryConfig, type StoryProps } from "@/components/puck-blocks/Story";
 import { ManifestoConfig, type ManifestoProps } from "@/components/puck-blocks/Manifesto";
 import { CoursesConfig, type CoursesProps } from "@/components/puck-blocks/Courses";
+import { SplitSceneConfig, type SplitSceneProps } from "@/components/puck-blocks/SplitScene";
+import { BentoConfig, type BentoProps } from "@/components/puck-blocks/Bento";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -29,6 +31,8 @@ export type Components = {
   HoursAndAddress: HoursAndAddressProps;
   Manifesto: ManifestoProps;
   Courses: CoursesProps;
+  SplitScene: SplitSceneProps;
+  Bento: BentoProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -39,7 +43,7 @@ export const puckConfig: Config<Components, RootProps> = {
   categories: {
     Navigation: { components: ["Navbar"] },
     Hero: { components: ["Hero", "ShowcaseHero", "Manifesto"] },
-    Features: { components: ["Features", "Story"] },
+    Features: { components: ["Features", "Story", "SplitScene", "Bento"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
     Restaurant: { components: ["Menu", "Courses", "HoursAndAddress"] },
@@ -84,6 +88,8 @@ export const puckConfig: Config<Components, RootProps> = {
     HoursAndAddress: HoursAndAddressConfig,
     Manifesto: ManifestoConfig,
     Courses: CoursesConfig,
+    SplitScene: SplitSceneConfig,
+    Bento: BentoConfig,
   },
 };
 

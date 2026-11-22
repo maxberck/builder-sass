@@ -10,6 +10,8 @@ import { Gallery, type GalleryProps } from "./Gallery";
 import { Menu, type MenuProps } from "./Menu";
 import { Manifesto, ManifestoConfig, type ManifestoProps } from "./Manifesto";
 import { Courses, CoursesConfig, type CoursesProps } from "./Courses";
+import { SplitScene, SplitSceneConfig, type SplitSceneProps } from "./SplitScene";
+import { Bento, BentoConfig, type BentoProps } from "./Bento";
 import { puckConfig } from "../../config/puck.config";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
@@ -82,3 +84,29 @@ assert.ok(!html(Courses, { ...crs, courses: [] }).includes("<ol"), "courses: emp
 html(Courses, CoursesConfig.defaultProps as CoursesProps);
 assert.ok(puckConfig.categories!.Restaurant.components!.includes("Courses"), "Courses registered in Restaurant");
 console.log("courses ok");
+
+// --- SplitScene ---
+const scene: SplitSceneProps = { heading: "Le comptoir", image: "https://x/bar.jpg", imageAlt: "Comptoir", side: "left", ctaLabel: "", ctaHref: "", tone: "default",
+  items: [{ title: "12 places", body: "B" }, { title: "40 sakés", body: "B" }] };
+const sc = html(SplitScene, scene);
+assert.match(sc, /lg:sticky lg:top-0/, "splitscene: sticky photo at lg");
+assert.ok(!sc.includes("lg:order-2"), "splitscene left: photo first");
+assert.ok(html(SplitScene, { ...scene, side: "right" }).includes("lg:order-2"), "splitscene right: photo second");
+assert.ok(!html(SplitScene, { ...scene, items: [] }).includes("<ol"), "splitscene: empty -> no list");
+assert.ok(!html(SplitScene, { ...scene, image: "" }).includes("<img"), "splitscene: no image -> no img");
+html(SplitScene, SplitSceneConfig.defaultProps as SplitSceneProps);
+
+// --- Bento ---
+const tile = (time: string, image = "") => ({ time, title: `T ${time}`, body: "B", dish: "D", image });
+const bento: BentoProps = { eyebrow: "", heading: "Une journée", tone: "default", tiles: [tile("7 h", "https://x/a.jpg"), tile("12 h"), tile("19 h"), tile("23 h")] };
+const tiles = html(Bento, bento).split("<li").slice(1);
+assert.equal(tiles.length, 4, "bento: 4 tiles");
+assert.match(tiles[0], /lg:col-span-2 lg:row-span-2/, "bento: tile 1 is the 2x2 anchor");
+assert.match(tiles[1], /lg:row-span-2/, "bento: tile 2 tall");
+assert.match(tiles[2], /lg:col-span-2/, "bento: tile 3 wide");
+assert.match(tiles[3], /bg-primary/, "bento: tile 4 inverse");
+assert.match(html(Bento, { ...bento, tiles: [tile("7 h")] }), /lg:col-span-2 lg:row-span-2/, "bento: single tile is still the anchor");
+assert.ok(!html(Bento, { ...bento, tiles: [] }).includes("<ul"), "bento: empty -> no grid");
+html(Bento, BentoConfig.defaultProps as BentoProps);
+for (const b of ["SplitScene", "Bento"] as const) assert.ok(puckConfig.categories!.Features.components!.includes(b), `${b} registered in Features`);
+console.log("splitscene + bento ok");
