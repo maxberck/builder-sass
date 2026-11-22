@@ -4,18 +4,30 @@ import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tone
 // Adapted from Astryx "classic-gallery" (uniform grid) and "mixed-gallery" (featured: first tile spans 2 columns).
 // shortcut: classic-gallery's category filter tabs are omitted, add a client component if clients ask for filtering.
 // "masonry": CSS columns, natural image ratios. "strip": one horizontal scroll-snap row (keyboard-scrollable).
+// "notebook": kitchen notebook — 5-print size cycle (large, small, tall, wide, stamp), slight tilts, `note` paper slips.
 const LAYOUTS = [
   ["grid", "Uniform grid"],
   ["featured", "Featured first image"],
   ["masonry", "Masonry columns"],
   ["strip", "Horizontal strip"],
+  ["notebook", "Kitchen notebook"],
 ] as const;
+
+// lg grid has 6 columns: large(4x2) + small(2x1) + tall(2x2) + wide(3x1) + stamp(1x1) tile 3 rows with no hole.
+const PRINTS = [
+  "col-span-2 lg:col-span-4 lg:row-span-2",
+  "lg:col-span-2 lg:row-span-1",
+  "lg:col-span-2 lg:row-span-2",
+  "col-span-2 lg:col-span-3 lg:row-span-1",
+  "lg:col-span-1 lg:row-span-1",
+];
+const TILTS = ["-rotate-1", "rotate-1", "rotate-2", "-rotate-[1.5deg]", "rotate-0"];
 
 export type GalleryProps = {
   heading: string;
   intro: string;
   layout: (typeof LAYOUTS)[number][0];
-  images: { url: string; caption: string }[];
+  images: { url: string; caption: string; note?: string }[];
   tone: Tone;
 };
 
@@ -27,6 +39,32 @@ export function Gallery(props: GalleryProps) {
   const layout = galleryLayout(props);
   const featured = layout === "featured";
   const shown = images.filter((img) => img.url);
+  if (layout === "notebook") {
+    return (
+      <section className={`overflow-x-clip px-6 py-16 sm:py-24 ${t.section}`}>
+        <div className="mx-auto max-w-6xl">
+          {heading && <h2 className="max-w-2xl text-4xl text-balance sm:text-5xl">{heading}</h2>}
+          {intro && <p className={`mt-4 max-w-xl text-pretty ${t.muted}`}>{intro}</p>}
+          <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-x-4 gap-y-10 lg:auto-rows-[12rem] lg:grid-cols-6 lg:gap-x-8 lg:gap-y-12">
+            {shown.map((img, i) => (
+              <figure key={i} className={`relative flex flex-col ${PRINTS[i % PRINTS.length]} ${TILTS[i % TILTS.length]}`}>
+                <div className="motion-media min-h-0 flex-1 overflow-hidden border-[6px] border-card bg-card shadow-md">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                  <img src={img.url} alt={img.caption} loading="lazy" className="aspect-[4/3] size-full object-cover lg:aspect-auto" />
+                </div>
+                {img.caption && <figcaption className={`mt-2 text-xs ${t.muted}`}>{img.caption}</figcaption>}
+                {img.note && (
+                  <p data-note className="site-heading absolute right-2 -bottom-6 z-10 max-w-[85%] rotate-2 bg-card px-3 py-2 text-sm leading-snug text-card-foreground italic shadow-md sm:text-base">
+                    {img.note}
+                  </p>
+                )}
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
   if (layout === "masonry" || layout === "strip") {
     const strip = layout === "strip";
     return (
@@ -88,7 +126,11 @@ export const GalleryConfig: ComponentConfig<GalleryProps> = {
     images: {
       type: "array",
       label: "Images",
-      arrayFields: { url: { type: "text", label: "Image URL" }, caption: { type: "text", label: "Caption" } },
+      arrayFields: {
+        url: { type: "text", label: "Image URL" },
+        caption: { type: "text", label: "Caption" },
+        note: { type: "textarea", label: "Handwritten note (notebook layout)" },
+      },
       getItemSummary: (item) => item.caption || "Image",
     },
     tone: toneField,

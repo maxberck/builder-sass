@@ -390,3 +390,10 @@
   .site-theme[data-motion="deco"] .motion-card { transition: border-color 300ms ease; }
   .site-theme[data-motion="deco"] .motion-card:hover { border-color: var(--primary); }
 }
+
+/* Menu "ticket" layout: perforated top/bottom edges (punched half-circles), whatever the section background. */
+.ticket-perforated {
+  mask:
+    radial-gradient(circle at 10px 0, transparent 6px, #000 6.5px) 0 0 / 20px 51% repeat-x,
+    radial-gradient(circle at 10px 100%, transparent 6px, #000 6.5px) 0 100% / 20px 51% repeat-x;
+}

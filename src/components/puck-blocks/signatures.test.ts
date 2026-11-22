@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./ShowcaseHero";
+import { Gallery, type GalleryProps } from "./Gallery";
+import { Menu, type MenuProps } from "./Menu";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
 
@@ -26,3 +28,26 @@ for (const layout of ["board", "spotlight", "poster"] as const) html(ShowcaseHer
 const snap = JSON.parse(readFileSync(new URL("./hero.snap.json", import.meta.url), "utf8")) as Record<string, string>;
 for (const layout of ["split", "overlay", "centered"] as const) assert.equal(html(ShowcaseHero, { ...hero, layout }), snap[layout], `${layout}: unchanged markup`);
 console.log("hero signatures ok");
+
+// --- Gallery: notebook ---
+const pic = (n: number, note = "") => ({ url: `https://x/${n}.jpg`, caption: `Photo ${n}`, note });
+const nb = html(Gallery, { heading: "Carnet", intro: "", layout: "notebook", tone: "default", images: [pic(1, "Marché d'Aligre : 4 bottes de cime di rapa"), pic(2), pic(3, "Ragù : 6 h, pas moins"), pic(4), pic(5)] } as GalleryProps);
+const spans = ["lg:col-span-4 lg:row-span-2", "lg:col-span-2 lg:row-span-1", "lg:col-span-2 lg:row-span-2"].filter((c) => nb.includes(c));
+assert.ok(spans.length >= 3, `notebook: >= 3 print sizes (${spans.length})`);
+for (const n of ["Marché d'Aligre", "Ragù : 6 h"]) assert.ok(nb.includes(n.replace("'", "&#x27;")), `notebook note ${n}`);
+assert.equal((nb.match(/data-note/g) ?? []).length, 2, "notebook: one slip per non-empty note");
+assert.match(nb, /rotate-/, "notebook: tilted prints");
+const nbBare = html(Gallery, { heading: "Carnet", intro: "", layout: "notebook", tone: "default", images: [pic(1)] } as GalleryProps);
+assert.ok(!nbBare.includes("data-note"), "notebook: no slip without a note");
+
+// --- Menu: ticket ---
+const dish = (section: string, name: string, price: string) => ({ section, name, description: "", price, allergens: "", pairing: "", image: "" });
+const menu: MenuProps = { eyebrow: "", heading: "Au comptoir", intro: "", layout: "ticket", footnote: "", tone: "default",
+  items: [dish("Sortie du four · 7 h", "Miche de seigle", "6,40 €"), dish("Sortie du four · 7 h", "Baguette", "1,30 €"), dish("Le soir", "Côte de cochon", "24 €")] };
+const ticket = html(Menu, menu);
+assert.ok(ticket.includes("font-mono") && ticket.includes("tabular-nums"), "ticket: mono + tabular prices");
+assert.ok(ticket.indexOf("Sortie du four") < ticket.indexOf("Le soir"), "ticket: sections in first-seen order");
+assert.equal((ticket.match(/Sortie du four/g) ?? []).length, 1, "ticket: one header per section");
+const emptyTicket = html(Menu, { ...menu, items: [] });
+assert.ok(emptyTicket.includes("Au comptoir") && !emptyTicket.includes("<ul"), "ticket: empty list renders header only");
+console.log("notebook + ticket ok");

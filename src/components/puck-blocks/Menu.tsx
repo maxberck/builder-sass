@@ -9,7 +9,7 @@ export type MenuProps = {
   eyebrow: string;
   heading: string;
   intro: string;
-  layout: "list" | "columns" | "cards";
+  layout: "list" | "columns" | "cards" | "ticket";
   items: MenuItem[];
   footnote: string;
   tone: Tone;
@@ -57,14 +57,40 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone }:
   return (
     <section className={`px-6 py-20 ${t.section}`}>
       {(eyebrow || heading || intro) && (
-        <header className={`mx-auto mb-12 ${layout === "list" ? "max-w-2xl text-center" : "max-w-6xl"}`}>
+        <header className={`mx-auto mb-12 ${layout === "list" || layout === "ticket" ? "max-w-2xl text-center" : "max-w-6xl"}`}>
           {eyebrow && <p className={`${sectionTitle} ${t.muted}`}>{eyebrow}</p>}
           {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</h2>}
-          {intro && <p className={`mt-4 max-w-2xl text-pretty ${layout === "list" ? "mx-auto" : ""} ${t.muted}`}>{intro}</p>}
+          {intro && <p className={`mt-4 max-w-2xl text-pretty ${layout === "list" || layout === "ticket" ? "mx-auto" : ""} ${t.muted}`}>{intro}</p>}
         </header>
       )}
 
-      {layout === "cards" ? (
+      {layout === "ticket" ? (
+        groups.length > 0 && (
+          // Printed counter sheet: perforated edges come from the .ticket-perforated mask (globals.css);
+          // motion-card sits on an unmasked wrapper so hover shadows are not clipped.
+          <div className="motion-card mx-auto max-w-xl">
+            <div className="ticket-perforated bg-card px-5 py-10 font-mono text-card-foreground sm:px-10">
+              {groups.map((g, gi) => (
+                <div key={gi} className={gi ? "mt-8" : ""}>
+                  {g.title && <h3 className="border-y-4 border-double border-current py-2 text-center text-xs font-bold tracking-[0.25em] uppercase">{g.title}</h3>}
+                  <ul className="divide-y divide-dashed divide-current/40">
+                    {g.items.map((item, i) => (
+                      <li key={i} className="py-3">
+                        <div className="flex items-baseline justify-between gap-4">
+                          <h4 className="min-w-0 text-sm font-bold break-words uppercase">{item.name}</h4>
+                          {item.price && <span className="shrink-0 text-xl font-bold tabular-nums">{item.price}</span>}
+                        </div>
+                        {item.description && <p className="mt-1 text-xs leading-relaxed">{item.description}</p>}
+                        <Meta item={item} muted="" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      ) : layout === "cards" ? (
         <div className="mx-auto max-w-6xl space-y-14">
           {groups.map((g, gi) => (
             <div key={gi}>
@@ -124,6 +150,7 @@ export const MenuConfig: ComponentConfig<MenuProps> = {
         { label: "Single column (dotted leaders)", value: "list" },
         { label: "Two columns", value: "columns" },
         { label: "Cards with photos", value: "cards" },
+        { label: "Printed ticket (counter sheet)", value: "ticket" },
       ],
     },
     items: {

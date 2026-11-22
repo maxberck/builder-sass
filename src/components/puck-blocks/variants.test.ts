@@ -30,7 +30,7 @@ assert.deepEqual(options(NavbarConfig.fields!.variant), ["bar", "centered", "min
 assert.deepEqual(options(FooterConfig.fields!.variant), ["columns", "simple", "wordmark"]);
 assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "centered", "editorial", "overlay", "poster", "split", "spotlight"]);
 assert.deepEqual(options(StoryConfig.fields!.layout), ["overlap", "quote", "split"]);
-assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "strip"]);
+assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "notebook", "strip"]);
 
 console.log("variants ok");
 
