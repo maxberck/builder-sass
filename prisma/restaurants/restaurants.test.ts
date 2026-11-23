@@ -8,7 +8,7 @@ import { pinsOverlap } from "../../src/components/puck-blocks/Spread";
 import { RESTAURANTS } from "./index";
 
 const N = RESTAURANTS.length;
-assert.equal(N, 15);
+assert.equal(N, 20);
 assert.equal(new Set(RESTAURANTS.map((r) => r.id)).size, N, "unique site ids");
 assert.equal(new Set(RESTAURANTS.map((r) => r.domain)).size, N, "unique domains");
 assert.equal(new Set(RESTAURANTS.map((r) => r.theme)).size, N, "one distinct theme per restaurant");
@@ -38,6 +38,8 @@ for (const r of RESTAURANTS) {
       if (b.type === "Gallery" && b.props.layout === "featured") assert.equal((b.props.images.length - 2) % 3, 0, `${r.name} ${p.slug}: featured gallery leaves a gap`);
       // Spread pins must stay apart on a 390 px phone (photo ~358 x 268 px, 28 px pins + 2 px air).
       if (b.type === "Spread") assert.ok(!pinsOverlap(b.props.pins, 358, 268, 30), `${r.name} ${p.slug}: Spread pins overlap at 390 px`);
+      // FlavourMap: square map ~ 330 px wide at 390 px (inset 14 px), 28 px points + 2 px air.
+      if (b.type === "FlavourMap") assert.ok(!pinsOverlap(b.props.flavours, 330, 330, 30), `${r.name} ${p.slug}: FlavourMap points overlap at 390 px`);
     }
     layouts.add(types.join(">"));
     collect(p.content);
@@ -94,15 +96,15 @@ for (const r of RESTAURANTS) {
   assert.ok(keys(r).has(r.signature), `${r.name}: signature ${r.signature} is on the site`);
   for (const o of RESTAURANTS) if (o !== r) assert.ok(!keys(o).has(r.signature), `${o.name} also uses ${r.name}'s signature ${r.signature}`);
 }
-// 5 navbar variants and 5 motions for 15 sites (approved 2026-11-22): each used at most 3 times, never by neighbours.
+// 5 navbar variants and 5 motions for 20 sites (approved 2026-11-23): each used at most 4 times, never by neighbours.
 // Footers, contact layouts and pre-footer closings: at most twice.
 const capped = (k: "navbar" | "motion" | "footer" | "contact" | "prefooter", max: number) => {
   const count = new Map<string, number>();
   for (const s of sig) count.set(String(s[k]), (count.get(String(s[k])) ?? 0) + 1);
   for (const [v, n] of count) assert.ok(n <= max, `${k} "${v}" used by ${n} sites (max ${max})`);
 };
-capped("navbar", 3);
-capped("motion", 3);
+capped("navbar", 4);
+capped("motion", 4);
 capped("footer", 2);
 capped("contact", 2);
 capped("prefooter", 2);
@@ -130,7 +132,7 @@ for (const r of RESTAURANTS) {
   for (const p of r.pages) {
     const [nav, next] = p.content;
     if (nav.type === "Navbar" && nav.props.variant === "overlay")
-      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych", "fragment"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych/fragment ShowcaseHero right after it`);
+      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych", "fragment", "dots"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych/fragment/dots ShowcaseHero right after it`);
     if (nav.type === "Navbar" && nav.props.variant === "ribbon") assert.ok(nav.props.tagline, `${r.name}: ribbon navbar needs a tagline`);
   }
 }

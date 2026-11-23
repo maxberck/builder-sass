@@ -69,7 +69,7 @@ const LANDING_CONTENT: LandingContent = {
   },
   slogan: "Leur domaine. Vos blocs.",
   templates: {
-    heading: "Quinze restaurants, quinze structures",
+    heading: "Vingt restaurants, vingt structures",
     tail: "même bibliothèque.",
     body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Chaque démo s’ouvre en lecture seule, avec ses quatre pages.",
     cta: "voir la démo",

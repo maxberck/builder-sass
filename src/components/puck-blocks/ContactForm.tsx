@@ -17,6 +17,8 @@ const LAYOUTS = [
   ["index", "Index (Swiss grid, numbered notes)"],
   ["pop", "Pop (outlined pills, offset shadow)"],
   ["ash", "Ash (one quiet column)"],
+  ["tag", "Tag (kraft tag, punched hole, mono captions)"],
+  ["docket", "Docket (numbered order slip, tick list)"],
 ] as const;
 export type ContactFormLayout = (typeof LAYOUTS)[number][0];
 
@@ -321,6 +323,64 @@ export function ContactForm(props: ContactFormProps) {
           </div>
         </div>,
         "py-24",
+      );
+    case "tag":
+      // South West butcher's tag: kraft card with clipped corners and a punched hole, mono captions, hard underlines.
+      return section(
+        <div className="mx-auto max-w-3xl bg-card p-6 pt-14 text-card-foreground [clip-path:polygon(2.5rem_0,calc(100%-2.5rem)_0,100%_2.5rem,100%_100%,0_100%,0_2.5rem)] sm:p-10 sm:pt-16">
+          <span aria-hidden className="mx-auto -mt-8 mb-6 block size-5 rounded-full border-[3px] border-current bg-background" />
+          <h2 className="site-heading text-center text-4xl uppercase text-balance sm:text-5xl">{heading}</h2>
+          {intro && <p className="mx-auto mt-4 max-w-lg text-center text-pretty text-muted-foreground">{intro}</p>}
+          {highlights.length > 0 && (
+            <dl className="mt-8 border-y-4 border-current font-mono text-sm">
+              {highlights.map((h, i) => (
+                <div key={i} className="flex flex-wrap justify-between gap-x-4 border-b border-current/30 py-2 last:border-b-0">
+                  <dt className="uppercase">{h.title}</dt>
+                  <dd className="text-muted-foreground">{h.description}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="mt-10">
+            {fields("w-full border-0 border-b-2 border-current bg-transparent px-0 py-2 font-mono outline-none focus-visible:border-primary", `rounded-none px-8 font-mono uppercase ${btn}`, {
+              formClass: "grid gap-6 sm:grid-cols-2",
+              fieldClass: "grid gap-1",
+              captionClass: "font-mono text-xs uppercase",
+            })}
+          </div>
+        </div>,
+      );
+    case "docket":
+      // Steampunk roasting docket: N° / date cells, tick-list notes, boxed inputs on a brass top bar.
+      return section(
+        <div className="mx-auto max-w-4xl overflow-hidden rounded-[var(--radius)] border border-current/40">
+          <div className="grid grid-cols-[1fr_auto_auto] border-b border-current/40 bg-primary text-primary-foreground">
+            <h2 className="site-heading px-5 py-3 text-xl">{heading}</h2>
+            <p aria-hidden className="border-l border-current/40 px-4 py-3 font-mono text-xs uppercase">N° ____</p>
+            <p aria-hidden className="border-l border-current/40 px-4 py-3 font-mono text-xs uppercase">Date __ / __</p>
+          </div>
+          <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[1fr_1.5fr]">
+            <div>
+              {intro && <p className={`text-pretty ${t.muted}`}>{intro}</p>}
+              {highlights.length > 0 && (
+                <ul className="mt-6 space-y-3 text-sm">
+                  {highlights.map((h, i) => (
+                    <li key={i} className="grid grid-cols-[1.25rem_1fr] gap-2">
+                      {/* A filled mark, not an empty box: an empty square reads as a checkbox visitors would try to tick. */}
+                      <span aria-hidden className="mt-1.5 size-2.5 rotate-45 bg-primary" />
+                      <span><strong className="site-heading">{h.title}</strong> <span className={t.muted}>{h.description}</span></span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            {fields("w-full rounded-[var(--radius)] border border-current/40 bg-transparent px-3 py-2 font-mono text-current outline-none focus-visible:ring-2 focus-visible:ring-ring", `rounded-[var(--radius)] px-8 ${btn}`, {
+              formClass: "grid gap-4 sm:grid-cols-2",
+              fieldClass: "grid gap-1.5",
+              captionClass: "font-mono text-xs uppercase",
+            })}
+          </div>
+        </div>,
       );
     default:
       return section(

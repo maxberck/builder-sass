@@ -119,6 +119,41 @@ export const THEMES = {
     "--border": "#3a352f", "--input": "#4a443c", "--ring": "#d9773a", "--radius": "0.25rem",
     "--site-heading": "var(--font-young-serif), Georgia, serif", "--site-body": sans,
   },
+  // Smokehouse, Anderlecht (South West): kraft paper, soot ink, brick-ember from the pit lining. 0px, heavy slab.
+  fosse: {
+    "--background": "#efe3cf", "--foreground": "#22170f", "--card": "#f7eedd", "--card-foreground": "#22170f",
+    "--primary": "#8f2f14", "--primary-foreground": "#fbf3e6", "--muted": "#e2d1b3", "--muted-foreground": "#5c4630",
+    "--border": "#cdb894", "--input": "#bfa77f", "--ring": "#8f2f14", "--radius": "0rem",
+    "--site-heading": "var(--font-bevan), Rockwell, serif", "--site-body": sans,
+  },
+  // Chocolatier, Sablon (Victorian): laid paper, cacao ink, oxblood from the ballotin ribbon. Near-square, Fell type + Garamond.
+  ghislain: {
+    "--background": "#f3ebdd", "--foreground": "#2a1712", "--card": "#faf4e9", "--card-foreground": "#2a1712",
+    "--primary": "#6e1a2b", "--primary-foreground": "#f8efe2", "--muted": "#e9dcc6", "--muted-foreground": "#5e4636",
+    "--border": "#d8c7aa", "--input": "#c9b591", "--ring": "#6e1a2b", "--radius": "0.125rem",
+    "--site-heading": "var(--font-im-fell), Georgia, serif", "--site-body": "var(--font-eb-garamond), Georgia, serif",
+  },
+  // Coffee roaster, Liège (Steampunk): coal, steam white, brass from the 1931 drum plate (ink text on it). Engraved small caps.
+  batte: {
+    "--background": "#16130f", "--foreground": "#ede3cf", "--card": "#201c16", "--card-foreground": "#ede3cf",
+    "--primary": "#c08a3e", "--primary-foreground": "#16130f", "--muted": "#262119", "--muted-foreground": "#ab9e86",
+    "--border": "#3a3226", "--input": "#4a4031", "--ring": "#c08a3e", "--radius": "0.375rem",
+    "--site-heading": "var(--font-spectral-sc), Georgia, serif", "--site-body": sans,
+  },
+  // Ice-cream counter, Flagey (Pointillism): cream, ink, strawberry, pistachio. Round corners, rounded display.
+  pistil: {
+    "--background": "#fbf5ea", "--foreground": "#1d1a26", "--card": "#fffaf2", "--card-foreground": "#1d1a26",
+    "--primary": "#b3264e", "--primary-foreground": "#fff7f2", "--muted": "#d9ecd5", "--muted-foreground": "#3e4a3c",
+    "--border": "#e6dccb", "--input": "#d6cab5", "--ring": "#b3264e", "--radius": "1.25rem",
+    "--site-heading": "var(--font-fredoka), ui-rounded, sans-serif", "--site-body": sans,
+  },
+  // Beer café under the Bourse (Neoclassical): marble, ink, Pompeian red from the painted ceiling. 0px, Roman capitals.
+  peristyle: {
+    "--background": "#f1eee7", "--foreground": "#1b1d22", "--card": "#faf8f3", "--card-foreground": "#1b1d22",
+    "--primary": "#8c2b1f", "--primary-foreground": "#f7f1e6", "--muted": "#e4dfd3", "--muted-foreground": "#555048",
+    "--border": "#d3cdbf", "--input": "#c2bbaa", "--ring": "#8c2b1f", "--radius": "0rem",
+    "--site-heading": "var(--font-cinzel), 'Trajan Pro', serif", "--site-body": "var(--font-lora), Georgia, serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -147,5 +182,10 @@ export const themeField = {
     { label: "Alpage (swiss cheese cellar)", value: "alpage" },
     { label: "Canal (memphis canteen)", value: "canal" },
     { label: "Cendre (wabi sabi fire room)", value: "cendre" },
+    { label: "Fosse (south west smokehouse)", value: "fosse" },
+    { label: "Ghislain (victorian chocolatier)", value: "ghislain" },
+    { label: "Batte (steampunk roaster, dark)", value: "batte" },
+    { label: "Pistil (pointillist ice cream)", value: "pistil" },
+    { label: "Péristyle (neoclassical beer café)", value: "peristyle" },
   ],
 };

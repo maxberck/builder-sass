@@ -8,12 +8,14 @@ import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tone
 // statement = one huge sentence + CTA, items as small facts               → role statement
 // rules     = numbered house rules beside the heading                     → role rule
 // booking   = one quiet line about how to book, items as small facts      → role plan (monograph rooms)
+// punch     = loyalty card, one punched hole per item, the last one offered → role loyalty
 const LAYOUTS = [
   ["calendar", "Calendar (week strip of lead times)"],
   ["affluence", "Affluence (bars: when it's busy)"],
   ["statement", "Statement (one big sentence + button)"],
   ["rules", "Rules (numbered house rules)"],
   ["booking", "Booking (one quiet line)"],
+  ["punch", "Punch card (loyalty: one hole per item)"],
 ] as const;
 export type CodaLayout = (typeof LAYOUTS)[number][0];
 
@@ -151,6 +153,36 @@ export function Coda(props: CodaProps) {
                 </dl>
               )}
             </div>
+          </div>
+        </section>
+      );
+    case "punch":
+      return (
+        <section className={`px-6 py-20 ${t.section}`}>
+          <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+            <div>
+              {head()}
+              {cta}
+            </div>
+            {items.length > 0 && (
+              <div className="rounded-[var(--radius)] border border-current/40 p-6 sm:p-8">
+                <ol className="flex flex-wrap gap-3">
+                  {items.map((it, i) => {
+                    const last = i === items.length - 1;
+                    return (
+                      <li key={i} className="grid w-14 justify-items-center gap-1 text-center">
+                        <span className={`grid size-12 place-items-center rounded-full border-2 border-dashed font-mono text-sm ${last ? "border-solid border-primary bg-primary text-primary-foreground" : "border-current"}`}>
+                          {it.label}
+                        </span>
+                        {it.value && <span className="text-xs leading-tight whitespace-pre-line">{it.value}</span>}
+                        {last && <span className="sr-only">(offert)</span>}
+                      </li>
+                    );
+                  })}
+                </ol>
+                {items.some((i) => i.note) && <p className={`mt-6 text-sm ${t.muted}`}>{items.filter((i) => i.note).map((i) => i.note).join(" · ")}</p>}
+              </div>
+            )}
           </div>
         </section>
       );

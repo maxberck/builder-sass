@@ -33,6 +33,11 @@ Name the pairing by class, not by mood. The faces loaded in `src/app/layout.tsx`
 | `inter-tight` | tight neo-grotesque, 400–800 | Swiss heads and body in one family (Alpage) |
 | `dela-gothic` | chunky geometric display | Memphis wordmarks and heads (Cantine du Canal) |
 | `young-serif` | soft heavy old-style serif | tactile, handmade heads (Cendre) |
+| `bevan` | heavy slab serif | smokehouse, frontier signage (La Fosse) |
+| `im-fell` | 17th-c. Fell type, irregular old-style | Victorian bills, engraved shop signs (Maison Ghislain) |
+| `spectral-sc` | engraved small-caps serif | brass plates, instruments (Brûlerie de la Batte) |
+| `fredoka` | rounded geometric display | soft, playful counters (Pistil) |
+| `cinzel` | Roman inscriptional capitals | neoclassical façades, carved names (Le Péristyle) |
 | `instrument` (body default) | neo-grotesque sans | quiet body |
 | `jetbrains` (mono) | typewriter mono | labels, times, prices, tickets |
 

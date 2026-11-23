@@ -14,6 +14,8 @@ const VARIANTS = [
   ["grid", "Grid (Swiss index on 12 columns)"],
   ["stamp", "Stamp (round loyalty stamp, pills)"],
   ["ember", "Ember (one quiet line on dark)"],
+  ["brand", "Brand (branding-iron mark, ruled facts)"],
+  ["bill", "Bill (Victorian playbill, stacked lines)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 
@@ -301,6 +303,62 @@ export function Footer(props: FooterProps) {
           </div>
         </footer>
       );
+    case "brand":
+      // South West: the brand burnt as a round branding-iron mark, facts on hard ruled rows.
+      return (
+        <footer className="bg-muted px-6 py-14 text-foreground">
+          <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[auto_1fr]">
+            {brand && (
+              <p className="site-heading mx-auto grid size-40 place-items-center rounded-full border-[6px] border-double border-primary p-4 text-center text-2xl leading-none text-primary uppercase">
+                {brand}
+              </p>
+            )}
+            <div className="min-w-0">
+              {address && <p className="whitespace-pre-line">{address}</p>}
+              {facts.length > 0 && (
+                <dl className="mt-5 border-t-4 border-foreground">
+                  {facts.map((f, i) => (
+                    <div key={i} className="flex flex-wrap justify-between gap-x-6 border-b border-foreground/30 py-2">
+                      <dt className="font-mono text-xs uppercase">{f.label}</dt>
+                      <dd className="text-sm whitespace-pre-line">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {note && <p className="mt-5 font-mono text-sm uppercase">{note}</p>}
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+                {mail}
+                <p>{text}</p>
+              </div>
+            </div>
+          </div>
+        </footer>
+      );
+    case "bill":
+      // Victorian playbill: one centred column, lines in alternating sizes, ornament rules.
+      return (
+        <footer className="bg-card px-6 py-16 text-center text-card-foreground">
+          <div className="mx-auto max-w-xl">
+            <p aria-hidden className="text-primary">✦ ✦ ✦</p>
+            {brand && <p className="site-heading mt-4 text-4xl uppercase sm:text-5xl">{brand}</p>}
+            {address && <p className="site-heading mt-3 text-lg whitespace-pre-line italic">{address}</p>}
+            {facts.length > 0 && (
+              <dl className="mt-6 border-y border-double border-current py-4">
+                {facts.map((f, i) => (
+                  <div key={i} className={i % 2 ? "site-heading text-lg italic" : "text-sm tracking-[0.25em] uppercase"}>
+                    <dt className="inline">{f.label}</dt> <dd className="inline whitespace-pre-line">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {note && <p className="site-heading mt-5 text-xl">{note}</p>}
+            <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
+              {mail}
+              <p>{text}</p>
+            </div>
+          </div>
+        </footer>
+      );
     default:
       return (
         <footer className="border-t border-border bg-muted px-6 py-8 text-center text-sm text-muted-foreground">
@@ -324,7 +382,7 @@ export const FooterConfig: ComponentConfig<FooterProps> = {
       arrayFields: { label: { type: "text" }, value: { type: "textarea" } },
       getItemSummary: (item) => item.label || "Fact",
     },
-    note: { type: "text", label: "House line (colophon, plaque, receipt, frieze, manifest, stamp, ember)" },
+    note: { type: "text", label: "House line (all but simple / columns / wordmark)" },
     text: { type: "text", label: "Text" },
     email: { type: "text", label: "Contact email" },
   },

@@ -23,6 +23,11 @@ import { Specs, SpecsConfig } from "./Specs";
 import { Affinage, AffinageConfig, agePct } from "./Affinage";
 import { Timetable, TimetableConfig } from "./Timetable";
 import { Almanac, AlmanacConfig, ringPos } from "./Almanac";
+import { Pit, PitConfig, hourPct, hhmm } from "./Pit";
+import { Strata, StrataConfig, strataShares } from "./Strata";
+import { RoastCurve, RoastCurveConfig, parsePoints } from "./RoastCurve";
+import { FlavourMap, FlavourMapConfig } from "./FlavourMap";
+import { Glassware, GlasswareConfig, ebcColor, glassShape } from "./Glassware";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
 
@@ -318,4 +323,80 @@ console.log("spread + sauces ok");
   for (const b of ["Vitrine", "Specs", "Affinage", "Timetable", "Almanac"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
   assert.ok(puckConfig.categories!.Features.components!.includes("Coda"), "Coda registered in Features");
   console.log("signatures 11-15 ok");
+}
+
+// --- Sites 16-20: openings plank / cameo / porthole / dots / colonnade ---
+{
+  const SH = ShowcaseHero;
+  const times = [{ name: "Poitrine", price: "11 h 30" }, { name: "Travers", price: "12 h" }];
+  const pl = html(SH, { ...hero, layout: "plank", note: "Fosse allumée\n5 h", board: times });
+  assert.ok(pl.includes("Fosse allumée") && pl.includes("11 h 30") && pl.includes("inset_0_0_70px"), "plank: tag + pit times + burnt edge");
+  assert.ok(html(SH, { ...hero, layout: "cameo", board: times }).includes("rounded-[50%]"), "cameo: oval photo");
+  const ph = html(SH, { ...hero, layout: "porthole", note: "Prochaine torréfaction\n10 h" });
+  assert.equal((ph.match(/data-rivet/g) ?? []).length, 8, "porthole: 8 rivets");
+  assert.ok(ph.includes("conic-gradient") && ph.includes("Prochaine torréfaction"), "porthole: dial + note");
+  assert.ok(html(SH, { ...hero, layout: "dots" }).includes("mask-image:radial-gradient"), "dots: halftone mask");
+  assert.ok(html(SH, { ...hero, layout: "colonnade" }).includes("repeating-linear-gradient(90deg"), "colonnade: column shafts");
+  for (const layout of ["plank", "cameo", "porthole", "dots", "colonnade"] as const) {
+    const bare = html(SH, { ...hero, layout, images: [{ url: "", alt: "" }], board: [] });
+    assert.ok(!bare.includes("<img") && !/grid-cols-2|grid-cols-\[/.test(bare), `${layout}: no photo -> no img, no empty column`);
+    assert.ok(bare.includes(">H</h1>"), `${layout}: heading kept`);
+    html(SH, { ...(ShowcaseHeroConfig.defaultProps as ShowcaseHeroProps), layout });
+  }
+  console.log("openings 16-20 ok");
+}
+
+// --- Coda punch ---
+{
+  type P = Parameters<typeof Coda>[0];
+  const holes = Array.from({ length: 10 }, (_, i) => ({ label: String(i + 1), value: i === 9 ? "offert" : "", note: "" }));
+  const pu = html(Coda, { eyebrow: "", heading: "H", body: "", ctaLabel: "", ctaHref: "", tone: "default", layout: "punch", items: holes } as P);
+  assert.equal((pu.match(/<li/g) ?? []).length, 10, "punch: one hole per item");
+  assert.equal((pu.match(/\(offert\)/g) ?? []).length, 1, "punch: only the last hole is the offered one");
+  assert.ok(!html(Coda, { eyebrow: "", heading: "H", body: "", ctaLabel: "", ctaHref: "", tone: "default", layout: "punch", items: [] } as P).includes("<ol"), "punch: empty -> no card");
+  console.log("punch ok");
+}
+
+// --- Signatures 16-20: Pit / Strata / RoastCurve / FlavourMap / Glassware ---
+{
+  assert.equal(hourPct(30, 4, 16), 100); assert.equal(hourPct("x", 4, 16), 0); assert.equal(hourPct(12, 16, 4), 50, "bad range -> 0-24 h");
+  assert.equal(hhmm(11.5), "11 h 30"); assert.equal(hhmm(5), "5 h");
+  const cut = (name: string, status = "") => ({ name, lit: 5, ready: 11.5, wood: "chêne", price: "7,50 € / 100 g", status });
+  const pit = html(Pit, { eyebrow: "", heading: "H", intro: "", start: 4, end: 16, footnote: "", tone: "default", cuts: [cut("Poitrine", "Épuisé"), cut("Travers")] });
+  assert.equal((pit.match(/line-through/g) ?? []).length, 1, "pit: sold-out cut struck");
+  assert.ok(pit.includes("Au fumoir 5 h") && pit.includes("prêt 11 h 30"), "pit: times written out");
+  assert.ok(!pit.includes("NaN"), "pit: no NaN");
+
+  assert.deepEqual(strataShares([{ mm: 2 }, { mm: 0 }, { mm: 6 }]), [25, 0, 75]);
+  assert.deepEqual(strataShares([{ mm: 0 }, { mm: "x" as never }]), [50, 50], "all zero -> equal shares");
+  assert.deepEqual(strataShares([]), []);
+  const st = html(Strata, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", pralines: [{ name: "Manon", price: "1,90 €", note: "", layers: [{ name: "Coque blanche", mm: 1.5 }, { name: "Crème au beurre", mm: 0 }] }] });
+  assert.ok(st.includes("1,5 mm") && st.includes("rounded-t-full") && !st.includes("NaN"), "strata: dome + mm legend");
+  assert.equal((st.match(/style="height/g) ?? []).length, 1, "strata: zero layer not drawn");
+
+  assert.deepEqual(parsePoints("0:200, 1:95\nabc, 3:"), [{ min: 0, temp: 200 }, { min: 1, temp: 95 }], "roast: junk pairs skipped");
+  assert.deepEqual(parsePoints(undefined), []);
+  const roast = (name: string, points: string) => ({ name, origin: "", points, crack: 8.5, drop: 10 });
+  const rc = html(RoastCurve, { eyebrow: "", heading: "H", intro: "", minutes: 14, maxTemp: 240, footnote: "", tone: "default", roasts: [roast("Sidamo", "0:200, 1:95, 8:192, 10:205"), roast("Huila", "0:200, 9:200"), roast("Seul", "4:150")] });
+  assert.equal((rc.match(/<polyline/g) ?? []).length, 2, "roast: one line per roast with >= 2 points");
+  assert.ok(rc.includes("<table") && rc.includes("8 min 30") && rc.includes("205 °C"), "roast: data table");
+  assert.ok(!rc.includes("NaN"), "roast: no NaN");
+
+  const fm = html(FlavourMap, { ...(FlavourMapConfig.defaultProps as Parameters<typeof FlavourMap>[0]), flavours: [{ name: "Fraise", x: -10, y: 140, note: "", status: "épuisé" }] });
+  assert.ok(fm.includes("left:0%") && fm.includes("top:0%") && fm.includes("line-through"), "flavour map: clamped + sold out");
+
+  assert.match(ebcColor("x"), /^#[0-9a-f]{6}$/);
+  const lumHex = (h: string) => parseInt(h.slice(1, 3), 16) + parseInt(h.slice(3, 5), 16) + parseInt(h.slice(5, 7), 16);
+  assert.ok(lumHex(ebcColor(80)) < lumHex(ebcColor(8)), "ebc: darker beer, darker fill");
+  assert.equal(glassShape("goblet"), "tulip");
+  const gw = html(Glassware, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", glasses: [{ name: "Gueuze", brewery: "Lembeek", style: "", abv: "", glass: "nope" as never, ebc: 14, price: "4,80 €" }] });
+  assert.ok(gw.includes("M14 6C10") && gw.includes("verre tulipe") && gw.includes(">I<"), "glassware: unknown glass -> tulip, roman numbers");
+
+  for (const [C, cfg, key] of [[Pit, PitConfig, "cuts"], [Strata, StrataConfig, "pralines"], [RoastCurve, RoastCurveConfig, "roasts"], [FlavourMap, FlavourMapConfig, "flavours"], [Glassware, GlasswareConfig, "glasses"]] as const) {
+    const empty = html(C as FunctionComponent<object>, { ...(cfg.defaultProps as object), [key]: [] });
+    assert.ok(!/<ol|<svg|<table|<ul/.test(empty), `${key}: empty -> nothing`);
+    html(C as FunctionComponent<object>, cfg.defaultProps as object);
+  }
+  for (const b of ["Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  console.log("signatures 16-20 ok");
 }

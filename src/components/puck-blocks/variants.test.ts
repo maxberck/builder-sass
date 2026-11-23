@@ -39,11 +39,11 @@ assert.equal(galleryLayout({ layout: "featured" }), "featured");
 // Every variant the renderer knows is selectable in the editor (and nothing else).
 const options = (f: unknown) => ((f as { options: { value: string }[] }).options ?? []).map((o) => o.value).sort();
 assert.deepEqual(options(NavbarConfig.fields!.variant), ["bar", "centered", "minimal", "overlay", "ribbon"]);
-assert.deepEqual(options(FooterConfig.fields!.variant), ["colophon", "columns", "ember", "frieze", "grid", "ledger", "manifest", "plaque", "receipt", "simple", "stamp", "wordmark"]);
-assert.deepEqual(options(ContactFormConfig.fields!.layout), ["ash", "index", "letter", "logbook", "plaque", "pop", "slip", "split", "stacked", "vignette", "workorder"]);
+assert.deepEqual(options(FooterConfig.fields!.variant), ["bill", "brand", "colophon", "columns", "ember", "frieze", "grid", "ledger", "manifest", "plaque", "receipt", "simple", "stamp", "wordmark"]);
+assert.deepEqual(options(ContactFormConfig.fields!.layout), ["ash", "docket", "index", "letter", "logbook", "plaque", "pop", "slip", "split", "stacked", "tag", "vignette", "workorder"]);
 assert.deepEqual(options(FeaturesConfig.fields!.layout), ["cards", "chronology", "lead", "numbered", "ruled"]);
 assert.deepEqual(options(HoursAndAddressConfig.fields!.layout), ["board", "card", "ruled"]);
-assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "centered", "collage", "diptych", "editorial", "entry", "fragment", "horizon", "label", "overlay", "pane", "poster", "raster", "sheet", "split", "spotlight", "vitrail"]);
+assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "cameo", "centered", "collage", "colonnade", "diptych", "dots", "editorial", "entry", "fragment", "horizon", "label", "overlay", "pane", "plank", "porthole", "poster", "raster", "sheet", "split", "spotlight", "vitrail"]);
 assert.deepEqual(options(StoryConfig.fields!.layout), ["overlap", "quote", "split"]);
 assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "notebook", "strip"]);
 

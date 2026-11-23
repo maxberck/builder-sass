@@ -1,17 +1,22 @@
 import { alpage } from "./alpage";
+import { batte } from "./batte";
 import { bouillon } from "./bouillon";
 import { braise } from "./braise";
 import { cabinet } from "./cabinet";
 import { canal } from "./canal";
 import { cendre } from "./cendre";
+import { fosse } from "./fosse";
 import { friterie } from "./friterie";
+import { ghislain } from "./ghislain";
 import { kuro } from "./kuro";
 import { lierre } from "./lierre";
 import { marais } from "./marais";
 import { maree } from "./maree";
 import { nordique } from "./nordique";
 import { osteria } from "./osteria";
+import { peristyle } from "./peristyle";
+import { pistil } from "./pistil";
 import { sumac } from "./sumac";
 import { vermeil } from "./vermeil";
 
-export const RESTAURANTS = [nordique, osteria, kuro, braise, marais, maree, vermeil, cabinet, sumac, friterie, lierre, bouillon, alpage, canal, cendre];
+export const RESTAURANTS = [nordique, osteria, kuro, braise, marais, maree, vermeil, cabinet, sumac, friterie, lierre, bouillon, alpage, canal, cendre, fosse, ghislain, batte, pistil, peristyle];

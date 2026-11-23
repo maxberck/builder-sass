@@ -31,6 +31,11 @@ const LAYOUTS = [
   ["raster", "Raster (Swiss grid, flush-left name, index)"],
   ["collage", "Collage (circle photo among shapes, sticker)"],
   ["fragment", "Fragment (torn photo, text in the empty space)"],
+  ["plank", "Plank (branded name over a wide photo, hanging tag)"],
+  ["cameo", "Cameo (oval framed photo, name on a ribbon)"],
+  ["porthole", "Porthole (riveted round photo, brass dial)"],
+  ["dots", "Dots (halftone photo, name in the empty space)"],
+  ["colonnade", "Colonnade (carved name, photo cut into columns)"],
 ] as const;
 export type HeroLayout = (typeof LAYOUTS)[number][0];
 
@@ -460,15 +465,15 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
     },
-    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail)" },
+    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole)" },
     board: {
       type: "array",
-      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage)",
+      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade)",
       arrayFields: { name: { type: "text", label: "Dish / label" }, price: { type: "textarea", label: "Price / time / value" } },
       defaultItemProps: { name: "Nouveau plat", price: "" },
       getItemSummary: (item) => item.name || "Line",
     },
-    note: { type: "textarea", label: "Note (pane address card, collage sticker, label plate n°)" },
+    note: { type: "textarea", label: "Note (pane address card, collage sticker, label plate n°, plank tag, porthole dial)" },
     tone: toneField,
   },
   defaultProps: {

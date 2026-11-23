@@ -3,12 +3,17 @@ import { Ctas } from "./HeroParts";
 import type { TONES } from "./tones";
 import type { HeroLayout, ShowcaseHeroProps } from "./ShowcaseHero";
 
-// ShowcaseHero openings for sites 11-15 (uxplanet-style-architect §1b). Each one collapses to a single column without a photo.
+// ShowcaseHero openings for sites 11-20 (uxplanet-style-architect §1b). Each one collapses to a single column without a photo.
 // vitrail  = Art Nouveau: photo in an asymmetric curved window on a mosaic band, today's case (`board`) under a whiplash rule.
 // label    = Utilitarian: the name on an equipment plate, `board` as coded fields, photo with crop marks, `note` = plate number.
 // raster   = Swiss: visible 12-column guides, flush-left giant name, red rule, `board` as a numbered index, square photo.
 // collage  = Memphis: circle photo among flat shapes (triangle, dots, stripes, squiggle), `note` as a tilted sticker, `board` as pills.
 // fragment = Wabi Sabi: torn-edge photo off-centre on a grained field, a few words in the empty space (overlay navbar above).
+// plank     = South West: slab name over a wide photo plank (burnt inner edge), `note` as a hanging tag, `board` as pit times.
+// cameo     = Victorian: oval photo in a double engraved frame, name on a ribbon, `board` as playbill lines.
+// porthole  = Steampunk: round photo in a riveted brass ring, `note` beside a conic dial, `board` as plate rows.
+// dots      = Pointillism: photo seen only through a dot mask, name in the empty space (overlay navbar above).
+// colonnade = Neoclassical: name carved between double rules, one photo masked into five column shafts.
 
 type Img = { url: string; alt: string };
 type Tone = (typeof TONES)[keyof typeof TONES];
@@ -186,6 +191,178 @@ export function moreHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
                 </div>
               </figure>
             )}
+          </div>
+        </section>
+      );
+    case "plank":
+      return (
+        <section className={`px-4 py-10 sm:px-6 sm:py-14 ${t.section}`}>
+          <div className="mx-auto max-w-6xl">
+            {p.badge && <p className={`font-mono text-xs uppercase ${t.muted}`}>{p.badge}</p>}
+            <h1 className="mt-3 text-[clamp(3.25rem,12vw,9.5rem)] leading-[0.86] uppercase break-words">{p.heading}</h1>
+            {img && (
+              <figure className="relative mt-8">
+                <div className="motion-media relative overflow-hidden">
+                  <img src={img.url} alt={img.alt} className="aspect-[16/10] w-full object-cover sm:aspect-[21/8]" />
+                  <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[inset_0_0_70px_rgb(0_0_0/0.6)]" />
+                </div>
+                {p.note && (
+                  <p className="absolute -top-5 right-4 rotate-3 border-2 border-foreground bg-card px-4 pt-5 pb-3 font-mono text-xs leading-relaxed whitespace-pre-line text-card-foreground uppercase sm:right-10">
+                    <span aria-hidden className="absolute top-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full border-2 border-foreground" />
+                    {p.note}
+                  </p>
+                )}
+              </figure>
+            )}
+            <div className={`mt-8 ${lines.length > 0 ? "grid gap-10 lg:grid-cols-[1.2fr_1fr]" : ""}`}>
+              <div>
+                {p.subheading && <p className={`max-w-xl text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
+                <Ctas p={p} />
+              </div>
+              {lines.length > 0 && (
+                <div>
+                  {p.boardTitle && <p className="font-mono text-xs uppercase">{p.boardTitle}</p>}
+                  <dl className="mt-3 border-t-4 border-current">
+                    {lines.map((l, i) => (
+                      <div key={i} className="flex items-baseline justify-between gap-4 border-b border-current/30 py-2.5">
+                        <dt className="site-heading min-w-0 text-lg uppercase break-words">{l.name}</dt>
+                        <dd className="shrink-0 font-mono text-sm whitespace-pre-line tabular-nums">{l.price}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    case "cameo":
+      return (
+        <section className={`px-6 py-14 text-center sm:py-20 ${t.section}`}>
+          <div className="mx-auto max-w-3xl">
+            {p.badge && <p className="text-xs tracking-[0.3em] uppercase">{p.badge}</p>}
+            {img && (
+              <figure className="mx-auto mt-6 w-56 rounded-[50%] border-[6px] border-double border-primary p-2 sm:w-72">
+                <div className="motion-media overflow-hidden rounded-[50%]">
+                  <img src={img.url} alt={img.alt} className="aspect-[4/5] w-full object-cover" />
+                </div>
+              </figure>
+            )}
+            <div className={`relative mx-auto inline-block max-w-full bg-primary px-8 py-3 text-primary-foreground [clip-path:polygon(0_0,100%_0,95%_50%,100%_100%,0_100%,5%_50%)] sm:px-14 ${img ? "-mt-6" : "mt-6"}`}>
+              <h1 className="text-4xl leading-tight text-balance break-words sm:text-6xl">{p.heading}</h1>
+            </div>
+            <p aria-hidden className="mt-5 text-primary">— ✦ —</p>
+            {p.subheading && <p className={`mx-auto mt-3 max-w-xl text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
+            {lines.length > 0 && (
+              <div className="mx-auto mt-8 max-w-md border-y border-current/40 py-5">
+                {p.boardTitle && <p className="text-xs tracking-[0.3em] uppercase">{p.boardTitle}</p>}
+                <ul className="mt-2 space-y-1">
+                  {lines.map((l, i) => (
+                    <li key={i} className={["site-heading text-2xl uppercase", "site-heading text-xl italic", "text-sm tracking-[0.2em] uppercase"][i % 3]}>
+                      {l.name}{l.price && <span className="tabular-nums"> · {l.price}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <Ctas p={p} center />
+          </div>
+        </section>
+      );
+    case "porthole":
+      return (
+        <section className={`px-6 py-14 sm:py-20 ${t.section}`}>
+          <div className={`mx-auto max-w-6xl ${img ? "grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20" : ""}`}>
+            {img && (
+              <figure className="relative mx-auto w-full max-w-[26rem] rounded-full bg-primary p-4 sm:p-5">
+                {Array.from({ length: 8 }, (_, i) => {
+                  const a = (i / 8) * 2 * Math.PI;
+                  return (
+                    <span key={i} data-rivet aria-hidden className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background/70"
+                      style={{ left: `calc(50% + ${Math.cos(a).toFixed(3)} * (50% - 0.6rem))`, top: `calc(50% + ${Math.sin(a).toFixed(3)} * (50% - 0.6rem))` }} />
+                  );
+                })}
+                <div className="motion-media overflow-hidden rounded-full border-2 border-background/60">
+                  <img src={img.url} alt={img.alt} className="aspect-square w-full object-cover" />
+                </div>
+              </figure>
+            )}
+            <div>
+              {p.badge && <p className={`font-mono text-xs uppercase ${t.muted}`}>{p.badge}</p>}
+              <h1 className="mt-3 text-5xl leading-[0.95] text-balance break-words sm:text-7xl">{p.heading}</h1>
+              {p.subheading && <p className={`mt-6 max-w-lg text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
+              {p.note && (
+                <div className="mt-8 flex items-center gap-4">
+                  <span aria-hidden className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[conic-gradient(var(--primary)_0_70%,var(--muted)_70%_100%)]">
+                    <span className="absolute inset-2 rounded-full bg-background" />
+                    <span className="absolute top-1/2 left-1/2 h-0.5 w-6 origin-left -rotate-[35deg] bg-primary" />
+                  </span>
+                  <p className="font-mono text-sm whitespace-pre-line">{p.note}</p>
+                </div>
+              )}
+              {lines.length > 0 && (
+                <div className="mt-8">
+                  {p.boardTitle && <p className={`font-mono text-xs uppercase ${t.muted}`}>{p.boardTitle}</p>}
+                  <dl className="mt-2 divide-y divide-current/20 rounded-[var(--radius)] border border-current/30">
+                    {lines.map((l, i) => (
+                      <div key={i} className="flex items-baseline justify-between gap-4 px-4 py-2.5">
+                        <dt className="site-heading min-w-0 break-words">{l.name}</dt>
+                        <dd className="shrink-0 font-mono text-sm whitespace-pre-line text-primary tabular-nums">{l.price}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+              <Ctas p={p} />
+            </div>
+          </div>
+        </section>
+      );
+    case "dots":
+      return (
+        <section className={`overflow-hidden px-6 pt-28 pb-16 sm:pt-32 ${t.section}`}>
+          <div className={`mx-auto max-w-6xl ${img ? "lg:grid lg:grid-cols-12 lg:items-center lg:gap-10" : ""}`}>
+            <div className="lg:col-span-5">
+              {p.badge && <p className="inline-block rounded-full bg-muted px-4 py-1 text-sm font-medium text-foreground">{p.badge}</p>}
+              <h1 className="mt-5 text-6xl leading-[0.9] text-balance break-words sm:text-8xl">{p.heading}</h1>
+              {p.subheading && <p className={`mt-6 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
+              <Ctas p={p} />
+            </div>
+            {img && (
+              <figure className="mt-12 lg:col-span-7 lg:mt-0">
+                {/* Pointillism: the photo shows only through a grid of round dots. */}
+                <div className="motion-media overflow-hidden [mask-image:radial-gradient(circle,#000_60%,transparent_64%)] [mask-size:8px_8px]">
+                  <img src={img.url} alt={img.alt} className="aspect-[4/5] w-full object-cover sm:aspect-[5/4]" />
+                </div>
+              </figure>
+            )}
+          </div>
+        </section>
+      );
+    case "colonnade":
+      return (
+        <section className={`px-6 py-12 text-center sm:py-16 ${t.section}`}>
+          <div className="mx-auto max-w-6xl">
+            <div className="border-y-[6px] border-double border-current py-6">
+              {p.badge && <p className="text-xs tracking-[0.35em] uppercase">{p.badge}</p>}
+              <h1 className="mt-2 text-[clamp(2.5rem,8.5vw,7rem)] leading-none tracking-[0.1em] uppercase break-words">{p.heading}</h1>
+            </div>
+            {img && (
+              <figure className="mt-6">
+                {/* One photo seen through five column shafts (5 × 17.6 % + 4 × 3 % gaps = 100 %). */}
+                <img src={img.url} alt={img.alt} className="aspect-[4/3] w-full object-cover [mask-image:repeating-linear-gradient(90deg,#000_0_17.6%,transparent_17.6%_20.6%)] sm:aspect-[21/9]" />
+                <span aria-hidden className="block h-3 border-y border-current" />
+              </figure>
+            )}
+            {p.subheading && <p className={`mx-auto mt-8 max-w-2xl text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
+            {lines.length > 0 && (
+              <ul className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm tracking-[0.2em] uppercase">
+                {lines.map((l, i) => (
+                  <li key={i}><strong className="font-semibold">{l.name}</strong>{l.price && <span className={`whitespace-pre-line ${t.muted}`}> {l.price}</span>}</li>
+                ))}
+              </ul>
+            )}
+            <Ctas p={p} center />
           </div>
         </section>
       );

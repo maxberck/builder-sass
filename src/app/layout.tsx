@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Big_Shoulders, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
+import { Bevan, Big_Shoulders, Cinzel, Fredoka, IM_Fell_English, Spectral_SC, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
 import "./globals.css";
 
 const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
@@ -22,7 +22,12 @@ const stardos = Stardos_Stencil({ variable: "--font-stardos", subsets: ["latin"]
 const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], weight: ["400", "700", "800"], preload: false });
 const delaGothic = Dela_Gothic_One({ variable: "--font-dela-gothic", subsets: ["latin"], weight: "400", preload: false });
 const youngSerif = Young_Serif({ variable: "--font-young-serif", subsets: ["latin"], weight: "400", preload: false });
-const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif].map((f) => f.variable);
+const bevan = Bevan({ variable: "--font-bevan", subsets: ["latin"], weight: "400", preload: false });
+const imFell = IM_Fell_English({ variable: "--font-im-fell", subsets: ["latin"], weight: "400", style: ["normal", "italic"], preload: false });
+const spectralSc = Spectral_SC({ variable: "--font-spectral-sc", subsets: ["latin"], weight: ["400", "600"], preload: false });
+const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], preload: false });
+const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], preload: false });
+const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif, bevan, imFell, spectralSc, fredoka, cinzel].map((f) => f.variable);
 
 export const metadata: Metadata = {
   title: { default: "Socle — sites clients sur leur propre domaine", template: "%s · Socle" },

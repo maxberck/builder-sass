@@ -23,6 +23,11 @@ import { SpecsConfig, type SpecsProps } from "@/components/puck-blocks/Specs";
 import { AffinageConfig, type AffinageProps } from "@/components/puck-blocks/Affinage";
 import { TimetableConfig, type TimetableProps } from "@/components/puck-blocks/Timetable";
 import { AlmanacConfig, type AlmanacProps } from "@/components/puck-blocks/Almanac";
+import { PitConfig, type PitProps } from "@/components/puck-blocks/Pit";
+import { StrataConfig, type StrataProps } from "@/components/puck-blocks/Strata";
+import { RoastCurveConfig, type RoastCurveProps } from "@/components/puck-blocks/RoastCurve";
+import { FlavourMapConfig, type FlavourMapProps } from "@/components/puck-blocks/FlavourMap";
+import { GlasswareConfig, type GlasswareProps } from "@/components/puck-blocks/Glassware";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -53,6 +58,11 @@ export type Components = {
   Affinage: AffinageProps;
   Timetable: TimetableProps;
   Almanac: AlmanacProps;
+  Pit: PitProps;
+  Strata: StrataProps;
+  RoastCurve: RoastCurveProps;
+  FlavourMap: FlavourMapProps;
+  Glassware: GlasswareProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -66,7 +76,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -120,6 +130,11 @@ export const puckConfig: Config<Components, RootProps> = {
     Affinage: AffinageConfig,
     Timetable: TimetableConfig,
     Almanac: AlmanacConfig,
+    Pit: PitConfig,
+    Strata: StrataConfig,
+    RoastCurve: RoastCurveConfig,
+    FlavourMap: FlavourMapConfig,
+    Glassware: GlasswareConfig,
   },
 };
 
