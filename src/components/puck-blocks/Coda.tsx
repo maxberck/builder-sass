@@ -9,6 +9,7 @@ import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tone
 // rules     = numbered house rules beside the heading                     → role rule
 // booking   = one quiet line about how to book, items as small facts      → role plan (monograph rooms)
 // punch     = loyalty card, one punched hole per item, the last one offered → role loyalty
+// setlist   = tonight's numbered song list: `value` = song, `label` = time, `note` = who sings → role when
 const LAYOUTS = [
   ["calendar", "Calendar (week strip of lead times)"],
   ["affluence", "Affluence (bars: when it's busy)"],
@@ -16,6 +17,7 @@ const LAYOUTS = [
   ["rules", "Rules (numbered house rules)"],
   ["booking", "Booking (one quiet line)"],
   ["punch", "Punch card (loyalty: one hole per item)"],
+  ["setlist", "Setlist (numbered songs with times)"],
 ] as const;
 export type CodaLayout = (typeof LAYOUTS)[number][0];
 
@@ -182,6 +184,31 @@ export function Coda(props: CodaProps) {
                 </ol>
                 {items.some((i) => i.note) && <p className={`mt-6 text-sm ${t.muted}`}>{items.filter((i) => i.note).map((i) => i.note).join(" · ")}</p>}
               </div>
+            )}
+          </div>
+        </section>
+      );
+    case "setlist":
+      return (
+        <section className={`px-6 py-20 ${t.section}`}>
+          <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1fr_1.4fr]">
+            <div>
+              {head()}
+              {cta}
+            </div>
+            {items.length > 0 && (
+              <ol className="border-t-2 border-current">
+                {items.map((it, i) => (
+                  <li key={i} className="grid grid-cols-[2.75rem_1fr_auto] items-baseline gap-3 border-b border-dashed border-current/40 py-3">
+                    <span className="site-heading text-2xl text-primary tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0">
+                      <span className="site-heading block text-lg whitespace-pre-line">{it.value}</span>
+                      {it.note && <span className={`block text-sm ${t.muted}`}>{it.note}</span>}
+                    </span>
+                    <span className="text-sm tabular-nums">{it.label}</span>
+                  </li>
+                ))}
+              </ol>
             )}
           </div>
         </section>

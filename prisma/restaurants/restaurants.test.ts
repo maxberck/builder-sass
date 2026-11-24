@@ -8,7 +8,7 @@ import { pinsOverlap } from "../../src/components/puck-blocks/Spread";
 import { RESTAURANTS } from "./index";
 
 const N = RESTAURANTS.length;
-assert.equal(N, 20);
+assert.equal(N, 25);
 assert.equal(new Set(RESTAURANTS.map((r) => r.id)).size, N, "unique site ids");
 assert.equal(new Set(RESTAURANTS.map((r) => r.domain)).size, N, "unique domains");
 assert.equal(new Set(RESTAURANTS.map((r) => r.theme)).size, N, "one distinct theme per restaurant");
@@ -96,15 +96,15 @@ for (const r of RESTAURANTS) {
   assert.ok(keys(r).has(r.signature), `${r.name}: signature ${r.signature} is on the site`);
   for (const o of RESTAURANTS) if (o !== r) assert.ok(!keys(o).has(r.signature), `${o.name} also uses ${r.name}'s signature ${r.signature}`);
 }
-// 5 navbar variants and 5 motions for 20 sites (approved 2026-11-23): each used at most 4 times, never by neighbours.
+// 5 navbar variants and 5 motions for 25 sites (approved 2026-11-24): each used at most 5 times, never by neighbours.
 // Footers, contact layouts and pre-footer closings: at most twice.
 const capped = (k: "navbar" | "motion" | "footer" | "contact" | "prefooter", max: number) => {
   const count = new Map<string, number>();
   for (const s of sig) count.set(String(s[k]), (count.get(String(s[k])) ?? 0) + 1);
   for (const [v, n] of count) assert.ok(n <= max, `${k} "${v}" used by ${n} sites (max ${max})`);
 };
-capped("navbar", 4);
-capped("motion", 4);
+capped("navbar", 5);
+capped("motion", 5);
 capped("footer", 2);
 capped("contact", 2);
 capped("prefooter", 2);
@@ -132,7 +132,7 @@ for (const r of RESTAURANTS) {
   for (const p of r.pages) {
     const [nav, next] = p.content;
     if (nav.type === "Navbar" && nav.props.variant === "overlay")
-      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych", "fragment", "dots"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych/fragment/dots ShowcaseHero right after it`);
+      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych", "fragment", "dots", "pasted"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych/fragment/dots/pasted ShowcaseHero right after it`);
     if (nav.type === "Navbar" && nav.props.variant === "ribbon") assert.ok(nav.props.tagline, `${r.name}: ribbon navbar needs a tagline`);
   }
 }

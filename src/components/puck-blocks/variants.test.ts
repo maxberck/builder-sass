@@ -1,6 +1,7 @@
 // Run: npx tsx src/components/puck-blocks/variants.test.ts
 // Pages saved before the structural variants existed have no variant/layout prop: they must keep the old render.
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Navbar, NavbarConfig, navbarVariant } from "./Navbar";
@@ -39,11 +40,11 @@ assert.equal(galleryLayout({ layout: "featured" }), "featured");
 // Every variant the renderer knows is selectable in the editor (and nothing else).
 const options = (f: unknown) => ((f as { options: { value: string }[] }).options ?? []).map((o) => o.value).sort();
 assert.deepEqual(options(NavbarConfig.fields!.variant), ["bar", "centered", "minimal", "overlay", "ribbon"]);
-assert.deepEqual(options(FooterConfig.fields!.variant), ["bill", "brand", "colophon", "columns", "ember", "frieze", "grid", "ledger", "manifest", "plaque", "receipt", "simple", "stamp", "wordmark"]);
-assert.deepEqual(options(ContactFormConfig.fields!.layout), ["ash", "docket", "index", "letter", "logbook", "plaque", "pop", "slip", "split", "stacked", "tag", "vignette", "workorder"]);
+assert.deepEqual(options(FooterConfig.fields!.variant), ["bill", "brand", "colophon", "columns", "construct", "ember", "frieze", "grid", "lace", "ledger", "manifest", "margin", "plaque", "postcard", "poster", "receipt", "simple", "stamp", "wordmark"]);
+assert.deepEqual(options(ContactFormConfig.fields!.layout), ["ash", "blocks", "docket", "draft", "index", "letter", "logbook", "lot", "plaque", "pop", "postcard", "poster", "slip", "split", "stacked", "tag", "vignette", "workorder"]);
 assert.deepEqual(options(FeaturesConfig.fields!.layout), ["cards", "chronology", "lead", "numbered", "ruled"]);
 assert.deepEqual(options(HoursAndAddressConfig.fields!.layout), ["board", "card", "ruled"]);
-assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "cameo", "centered", "collage", "colonnade", "diptych", "dots", "editorial", "entry", "fragment", "horizon", "label", "overlay", "pane", "plank", "porthole", "poster", "raster", "sheet", "split", "spotlight", "vitrail"]);
+assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "cameo", "centered", "collage", "colonnade", "diptych", "dots", "editorial", "entry", "fragment", "horizon", "label", "lace", "overlay", "pane", "pasted", "plank", "porthole", "poster", "raster", "sheet", "sketch", "souvenir", "split", "spotlight", "vitrail", "construct"].sort());
 assert.deepEqual(options(StoryConfig.fields!.layout), ["overlap", "quote", "split"]);
 assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "notebook", "strip"]);
 
@@ -62,6 +63,7 @@ const ha = HoursAndAddressConfig.defaultProps as HoursAndAddressProps;
 const oldHours = { ...ha, layout: undefined };
 assert.match(el(HoursAndAddress, oldHours), /rounded-\[var\(--radius\)\] border px-6/, "old HoursAndAddress keeps its card");
 for (const l of options(HoursAndAddressConfig.fields!.layout)) el(HoursAndAddress, { ...ha, layout: l });
+for (const v of ["margin", "postcard", "construct", "poster", "lace"]) assert.ok(el(Footer, { variant: v, text: "T", email: "", brand: "B", address: "Rue 1\n1000 Bxl", note: "N", facts: [{ label: "Lundi", value: "Fermé" }] }).includes("Fermé"), `${v} shows facts`);
 assert.ok(el(Footer, { variant: "receipt", text: "T", email: "", facts: [{ label: "Lundi", value: "Fermé" }] }).includes("Fermé"), "receipt shows facts");
 console.log("variants ok");
 
@@ -83,3 +85,27 @@ assert.ok(root({ motion: "calm" }).includes('data-motion="calm"'));
 assert.ok(!root({ motion: "calm" }).includes("data-editing"), "live site: no editor flag");
 assert.ok(root({ motion: "calm", puck: { isEditing: true } }).includes("data-editing"), "editor flag set");
 console.log("motion ok");
+
+// --- Anti-slop hover/motion gate: no scale lifts, float-ups, blurred shadow glows or gimmick loops ---
+{
+  const dir = new URL("./", import.meta.url);
+  const SLOP = /\b(?:group-)?hover:(?:scale-|-translate-y-|shadow-(?:sm|md|lg|xl|2xl)|drop-shadow|blur)|\banimate-(?:bounce|pulse|ping|spin)\b|\btransition-all\b/;
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".tsx"))) {
+    const src = readFileSync(new URL(f, dir), "utf8");
+    assert.ok(!SLOP.test(src), `${f}: banned hover/animation class ${src.match(SLOP)?.[0]}`);
+  }
+  const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+  const start = css.indexOf("@keyframes site-reveal-calm");
+  const presets = css.slice(start, css.indexOf('/* Menu "ticket" layout', start));
+  assert.ok(start > 0 && presets.includes('data-motion="brutal"'), "motion preset CSS found");
+  assert.ok(!/\bscale\(|\bscale:/.test(presets), "motion presets: no scale() on sections, cards or images");
+  assert.ok(!/translateY\(-|translate\(-?\d+px,\s*-/.test(presets.replace(/translate\(-3px, -3px\)/, "")), "motion presets: no float-up lift (brutal's offset excepted)");
+  for (const [, value] of presets.matchAll(/box-shadow:\s*([^;]+);/g)) {
+    for (const shadow of value.split(/,(?![^(]*\))/)) {
+      const lengths = shadow.trim().replace(/^inset\s+/, "").split(/\s+/);
+      assert.ok(lengths.length < 3 || /^0(px)?$/.test(lengths[2]) || !/^\d/.test(lengths[2]), `motion presets: blurred shadow "${shadow.trim()}"`);
+    }
+  }
+  assert.ok(!/\bblur\(|drop-shadow\(/.test(presets), "motion presets: no blur/glow filters");
+  console.log("anti-slop motion gate ok");
+}

@@ -1,6 +1,6 @@
 // Run: npx tsx src/lib/auth.test.ts
 import assert from "node:assert/strict";
-import { canAccessSite, isSessionCurrent, credentialsError, decodeSession, encodeSession, hashPassword, safeNext, verifyPassword } from "./auth";
+import { authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, encodeSession, hashPassword, safeNext, verifyPassword } from "./auth";
 
 const h = hashPassword("password");
 assert.ok(verifyPassword("password", h));
@@ -47,3 +47,10 @@ assert.ok(!isSessionCurrent(s0, null), "deleted user");
 const legacy = { uid: "u1", role: "ADMIN", mcp: false, exp: 9e9 } as unknown as typeof s0; // cookie issued before `sv` existed
 assert.ok(!isSessionCurrent(legacy, { sessionVersion: 0 }), "pre-sv cookies are rejected");
 console.log("auth tests passed");
+
+// Production refuses missing, short or placeholder secrets.
+assert.ok(authSecretProblem(undefined));
+assert.ok(authSecretProblem("short"));
+assert.ok(authSecretProblem("change-me-32-random-bytes-xxxxxxxxxx"), ".env.example placeholder rejected");
+assert.ok(authSecretProblem("dev-only-insecure-auth-secret-padding"));
+assert.equal(authSecretProblem("q3Zr9f0kL2xV8bN1mC4tY7uP6sA5dE0hJ+wR/iO="), null);

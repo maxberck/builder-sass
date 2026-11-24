@@ -1,6 +1,6 @@
 // Run: npx tsx src/lib/demo.test.ts
 import assert from "node:assert/strict";
-import { demoData, demoSiteKey, findDemoPage, prefixDemoLinks, wideCard } from "./demo";
+import { FEATURED_DEMO_IDS, demoData, demoSiteKey, featuredDemos, findDemoPage, otherDemos, prefixDemoLinks, wideCard } from "./demo";
 import { RESTAURANTS } from "../../prisma/restaurants";
 
 const base = "/demo/kuro-izakaya";
@@ -46,5 +46,13 @@ const holes = (n: number, cols: 2 | 3) => {
   return gaps + (col ? cols - col : 0);
 };
 for (let n = 2; n <= 30; n++) for (const cols of [2, 3] as const) assert.equal(holes(n, cols), 0, `${n} cards, ${cols} columns: no empty cell`);
-assert.equal(holes(RESTAURANTS.length, 3), 0);
+assert.equal(holes(featuredDemos.length, 3), 0);
+assert.equal(holes(featuredDemos.length, 2), 0);
+
+// Curated showcase: 6-9 real demos, one style each, every motion preset, the rest still listed.
+assert.equal(featuredDemos.length, FEATURED_DEMO_IDS.length, "every featured id is a seeded demo");
+assert.ok(featuredDemos.length >= 6 && featuredDemos.length <= 9, "6 to 9 featured demos");
+assert.equal(new Set(featuredDemos.map((r) => r.showcase.style)).size, featuredDemos.length, "featured: distinct styles");
+assert.deepEqual([...new Set(featuredDemos.map((r) => r.motion))].sort(), ["brutal", "calm", "deco", "dramatic", "warm"], "featured: all motions");
+assert.equal(featuredDemos.length + otherDemos.length, RESTAURANTS.length, "no demo dropped");
 console.log("landing grid ok");

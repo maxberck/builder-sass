@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import { lateFooter } from "./FooterLate";
 import { pickVariant, variantOptions } from "./tones";
 
 const VARIANTS = [
@@ -16,6 +17,11 @@ const VARIANTS = [
   ["ember", "Ember (one quiet line on dark)"],
   ["brand", "Brand (branding-iron mark, ruled facts)"],
   ["bill", "Bill (Victorian playbill, stacked lines)"],
+  ["margin", "Margin (dashed margin column, pencil annotations)"],
+  ["postcard", "Postcard (message | stamp + ruled address)"],
+  ["construct", "Construct (Bauhaus grid, shape-marked facts)"],
+  ["poster", "Poster (torn pasted brand, ticket facts)"],
+  ["lace", "Lace (scalloped edge, dotted columns)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 
@@ -38,6 +44,8 @@ export function Footer(props: FooterProps) {
   const { brand, address, text, email, note } = props;
   const facts = props.facts ?? [];
   const mail = email && <a href={`mailto:${email}`} className="underline-offset-4 hover:text-primary hover:underline">{email}</a>;
+  const late = lateFooter(footerVariant(props), props, mail);
+  if (late) return late;
   switch (footerVariant(props)) {
     case "columns":
       return (

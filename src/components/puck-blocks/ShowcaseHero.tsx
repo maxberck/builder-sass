@@ -36,6 +36,11 @@ const LAYOUTS = [
   ["porthole", "Porthole (riveted round photo, brass dial)"],
   ["dots", "Dots (halftone photo, name in the empty space)"],
   ["colonnade", "Colonnade (carved name, photo cut into columns)"],
+  ["sketch", "Sketch (photo overdrawn with pencil construction lines)"],
+  ["souvenir", "Souvenir (postcard photo, stamp, postmark)"],
+  ["construct", "Construct (Bauhaus grid, primary shapes, numbered rows)"],
+  ["pasted", "Pasted (name on paper strips, photocopied photo)"],
+  ["lace", "Lace (round photo in a doily, today's card)"],
 ] as const;
 export type HeroLayout = (typeof LAYOUTS)[number][0];
 
@@ -52,7 +57,8 @@ export type ShowcaseHeroProps = {
   /** "board" layout only: title and lines of the chalkboard. */
   boardTitle?: string;
   board?: { name: string; price: string }[];
-  /** "pane": card in the photo's corner (address); "collage": the sticker; "label": the plate number. Line breaks kept. */
+  /** "pane": card in the photo's corner (address); "collage": the sticker; "label": the plate number; "sketch": the dimension
+   *  line; "souvenir": the stamp; "construct": the yellow square; "pasted": the poster ticket. Line breaks kept. */
   note?: string;
   tone: Tone;
 };
@@ -465,15 +471,15 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
     },
-    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole)" },
+    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card)" },
     board: {
       type: "array",
-      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade)",
+      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card)",
       arrayFields: { name: { type: "text", label: "Dish / label" }, price: { type: "textarea", label: "Price / time / value" } },
       defaultItemProps: { name: "Nouveau plat", price: "" },
       getItemSummary: (item) => item.name || "Line",
     },
-    note: { type: "textarea", label: "Note (pane address card, collage sticker, label plate n°, plank tag, porthole dial)" },
+    note: { type: "textarea", label: "Note (pane address, collage sticker, plate n°, plank tag, porthole dial, sketch dimension, souvenir stamp, construct square, pasted ticket)" },
     tone: toneField,
   },
   defaultProps: {

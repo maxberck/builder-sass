@@ -12,8 +12,8 @@ export const motionField = {
   label: "Motion",
   options: variantOptions([
     ["none", "None"],
-    ["calm", "Calm (fade)"],
-    ["warm", "Warm (lift)"],
+    ["calm", "Calm (fade, underline)"],
+    ["warm", "Warm (tint)"],
     ["dramatic", "Dramatic (light)"],
     ["brutal", "Brutal (hard shadow)"],
     ["deco", "Deco (symmetric)"],

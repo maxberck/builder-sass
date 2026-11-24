@@ -44,7 +44,7 @@ Screenshot, for all sites, the **footer**, the **pre-footer zone** (the home blo
 Read each hit: a hit is fine only when the LayoutSpec `cards` entry names it as the style's card treatment.
 
 ## 5. `motion` + `reduced-motion`
-Desktop: hover one `.motion-card` / `.motion-media` / `.motion-cta` per site, re-run §2 (`overflow` stays false). Landscape phone at scroll 0: first section `opacity: 1`; after scrolling to the bottom, every section `opacity: 1`. Under `reducedMotion: "reduce"`:
+Gate first: `npx tsx src/components/puck-blocks/variants.test.ts` (anti-slop motion gate: no `hover:scale-*`, `hover:-translate-y-*`, `hover:shadow-md+`, `animate-bounce/pulse/ping/spin`, `transition-all` in blocks; no `scale()`, float-up translate, blurred box-shadow or blur filter in the site presets). Desktop: hover one `.motion-card` / `.motion-media` / `.motion-cta` per site, check the computed `transform` stays `none` (except `brutal`) and every `box-shadow` blur is 0, then re-run §2 (`overflow` stays false). Landscape phone at scroll 0: first section `opacity: 1`; after scrolling to the bottom, every section `opacity: 1`. Under `reducedMotion: "reduce"`:
 ```js
 () => [...document.querySelectorAll('.site-theme section')].filter(s => { const c = getComputedStyle(s); return c.opacity !== '1' || c.transform !== 'none'; }).length   // 0
 ```
@@ -65,7 +65,7 @@ Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo
 | overflow | `overflow: true`, clipped text, nav unreachable at 390 px |
 | cookie-cutter | hero → 3 icon cards → testimonial → CTA; centered-everything; gradients/blobs/glass |
 | broken-flow | no primary CTA on home, nav link to a 404, form field without a label |
-| motion | hover overflow/shift, content stuck below `opacity: 1`, any motion under reduce |
+| motion | hover overflow/shift, content stuck below `opacity: 1`, any motion under reduce; a hover that scales, floats up, glows or casts a blurred shadow (only `brutal` keeps a 0-blur offset); a hover cue that does not match the LayoutSpec `hover:` |
 | no-signature | signature missing, a uniform card grid, or used by another site |
 | editor | a seeded prop with no Puck field (fix the block, never the test), a field that can't be typed, a block that can't be dragged, console errors |
 

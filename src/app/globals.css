@@ -347,28 +347,43 @@
     .site-theme[data-motion="deco"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-deco; }
   }
 }
+/* Entrances stay small: no section ever scales or squashes (text would distort). */
 @keyframes site-reveal-calm { from { opacity: 0; } }
-@keyframes site-reveal-warm { from { opacity: 0; transform: translateY(24px); } }
-@keyframes site-reveal-dramatic { from { opacity: 0; transform: scale(0.97); } }
+@keyframes site-reveal-warm { from { opacity: 0; transform: translateY(12px); } }
+@keyframes site-reveal-dramatic { from { opacity: 0; filter: brightness(0.4); } }
 @keyframes site-reveal-brutal { from { transform: translateX(-24px); } }
-@keyframes site-reveal-deco { from { opacity: 0; transform: scaleX(0.94); } }
+@keyframes site-reveal-deco { from { opacity: 0; clip-path: inset(0 8% 0 8%); } }
 
+/* Hover follows the style layer: ink, border, underline or light. Never scale, never a float-up lift, never a blurred
+   shadow or glow; the only offset shadow is brutal's, at 0 blur (signatures.test.ts bans the rest). */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  /* calm (Japandi): slow, barely-there image drift */
-  .site-theme[data-motion="calm"] .motion-media img { transition: transform 700ms ease-out; }
-  .site-theme[data-motion="calm"] .motion-media:hover img { transform: scale(1.03); }
-  /* warm (Cottagecore): cards lift off the table */
-  .site-theme[data-motion="warm"] :is(.motion-card, .motion-cta) { transition: transform 250ms ease, box-shadow 250ms ease; }
-  .site-theme[data-motion="warm"] :is(.motion-card, .motion-cta):hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 28px -14px color-mix(in oklab, var(--foreground) 45%, transparent);
+  /* calm (Japandi, Swiss, Steampunk): a hairline darkens, the CTA gains an underline. Images stay still. */
+  .site-theme[data-motion="calm"] .motion-card { transition: border-color 400ms ease; }
+  .site-theme[data-motion="calm"] .motion-card:hover { border-color: color-mix(in oklab, var(--foreground) 45%, transparent); }
+  .site-theme[data-motion="calm"] .motion-cta {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 400ms ease;
   }
-  /* dramatic (Tenebrism): images come out of the dark, CTAs glow like a lantern */
-  .site-theme[data-motion="dramatic"] .motion-media img { filter: brightness(0.78); transition: filter 450ms ease, transform 450ms ease; }
-  .site-theme[data-motion="dramatic"] .motion-media:hover img { filter: brightness(1); transform: scale(1.02); }
-  .site-theme[data-motion="dramatic"] .motion-cta { transition: box-shadow 300ms ease; }
-  .site-theme[data-motion="dramatic"] .motion-cta:hover { box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 40%, transparent), 0 0 28px var(--primary); }
-  /* brutal (Neo-Brutalism): hard offset shadow, instant */
+  .site-theme[data-motion="calm"] .motion-cta:hover { text-decoration-color: currentColor; }
+  /* warm (Cottagecore, Bohemian, Memphis): the card takes a tint of the primary ink, the CTA darkens. */
+  .site-theme[data-motion="warm"] .motion-card { transition: background-color 250ms ease, border-color 250ms ease; }
+  .site-theme[data-motion="warm"] .motion-card:hover {
+    background-color: color-mix(in oklab, var(--card) 92%, var(--primary));
+    border-color: var(--primary);
+  }
+  .site-theme[data-motion="warm"] .motion-cta { transition: background-color 250ms ease; }
+  .site-theme[data-motion="warm"] .motion-cta:hover { background-color: color-mix(in oklab, var(--primary) 82%, var(--foreground)); }
+  /* dramatic (Tenebrism): images come out of the dark, the CTA gets a thin lit ring. */
+  .site-theme[data-motion="dramatic"] .motion-media img { filter: brightness(0.78); transition: filter 450ms ease; }
+  .site-theme[data-motion="dramatic"] .motion-media:hover img { filter: brightness(1); }
+  .site-theme[data-motion="dramatic"] .motion-card { transition: border-color 450ms ease; }
+  .site-theme[data-motion="dramatic"] .motion-card:hover { border-color: var(--primary); }
+  .site-theme[data-motion="dramatic"] .motion-cta { outline: 1px solid transparent; outline-offset: 4px; transition: outline-color 300ms ease; }
+  .site-theme[data-motion="dramatic"] .motion-cta:hover { outline-color: var(--primary); }
+  /* brutal (Neo-Brutalism, Utilitarian): hard 0-blur offset shadow, instant. Structural: the style is drawn in offsets. */
   .site-theme[data-motion="brutal"] :is(.motion-card, .motion-cta) { transition: transform 90ms linear, box-shadow 90ms linear; }
   .site-theme[data-motion="brutal"] :is(.motion-card, .motion-cta):hover {
     transform: translate(-3px, -3px);
@@ -389,6 +404,13 @@
   .site-theme[data-motion="deco"] .motion-cta:hover::after { transform: scaleX(1); }
   .site-theme[data-motion="deco"] .motion-card { transition: border-color 300ms ease; }
   .site-theme[data-motion="deco"] .motion-card:hover { border-color: var(--primary); }
+}
+
+/* Postage-stamp edge (souvenir hero, postcard footer/form): holes punched along all four sides, interior solid. */
+.site-perforated {
+  mask:
+    radial-gradient(circle, transparent 4px, #000 4.5px) -8px -8px / 16px 16px,
+    linear-gradient(#000 0 0) 8px 8px / calc(100% - 16px) calc(100% - 16px) no-repeat;
 }
 
 /* Menu "ticket" layout: perforated top/bottom edges (punched half-circles), whatever the section background. */

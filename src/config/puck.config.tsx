@@ -28,6 +28,11 @@ import { StrataConfig, type StrataProps } from "@/components/puck-blocks/Strata"
 import { RoastCurveConfig, type RoastCurveProps } from "@/components/puck-blocks/RoastCurve";
 import { FlavourMapConfig, type FlavourMapProps } from "@/components/puck-blocks/FlavourMap";
 import { GlasswareConfig, type GlasswareProps } from "@/components/puck-blocks/Glassware";
+import { PlatingConfig, type PlatingProps } from "@/components/puck-blocks/Plating";
+import { JukeboxConfig, type JukeboxProps } from "@/components/puck-blocks/Jukebox";
+import { TegliaConfig, type TegliaProps } from "@/components/puck-blocks/Teglia";
+import { RouteConfig, type RouteProps } from "@/components/puck-blocks/Route";
+import { LotsConfig, type LotsProps } from "@/components/puck-blocks/Lots";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -63,6 +68,11 @@ export type Components = {
   RoastCurve: RoastCurveProps;
   FlavourMap: FlavourMapProps;
   Glassware: GlasswareProps;
+  Plating: PlatingProps;
+  Jukebox: JukeboxProps;
+  Teglia: TegliaProps;
+  Route: RouteProps;
+  Lots: LotsProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -76,7 +86,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -135,6 +145,11 @@ export const puckConfig: Config<Components, RootProps> = {
     RoastCurve: RoastCurveConfig,
     FlavourMap: FlavourMapConfig,
     Glassware: GlasswareConfig,
+    Plating: PlatingConfig,
+    Jukebox: JukeboxConfig,
+    Teglia: TegliaConfig,
+    Route: RouteConfig,
+    Lots: LotsConfig,
   },
 };
 

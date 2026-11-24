@@ -9,13 +9,26 @@ const SESSION_TTL_S = 60 * 60 * 24 * 7;
 // sv = User.sessionVersion at issue time; bumping it in the DB revokes every older cookie.
 export type Session = { uid: string; role: "ADMIN" | "CLIENT"; mcp: boolean; sv: number; exp: number };
 
+// Placeholders that must never sign production cookies (.env.example value, dev fallback, obvious words).
+const WEAK_SECRET = /change-me|dev-only|^(secret|password|changeme)$/i;
+
+/** Error message when `s` is not a usable production secret (unset, < 32 chars, placeholder), else null. */
+export function authSecretProblem(s: string | undefined): string | null {
+  if (!s) return "AUTH_SECRET is not set";
+  if (s.length < 32) return "AUTH_SECRET must be at least 32 characters (openssl rand -base64 32)";
+  if (WEAK_SECRET.test(s)) return "AUTH_SECRET is a placeholder value";
+  return null;
+}
+
 // Lazy so `next build` (NODE_ENV=production) doesn't need the secret at import time.
 function secret() {
   const s = process.env.AUTH_SECRET;
-  if (s) return s;
-  if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET is not set");
-  // shortcut: fixed dev-only secret when .env lacks AUTH_SECRET; production refuses to start without one.
-  return "dev-only-insecure-auth-secret";
+  if (process.env.NODE_ENV === "production") {
+    const problem = authSecretProblem(s);
+    if (problem) throw new Error(problem);
+  }
+  // shortcut: fixed dev-only secret when .env lacks AUTH_SECRET; production refuses weak or missing ones.
+  return s || "dev-only-insecure-auth-secret";
 }
 
 // ---- Passwords: scrypt with a per-user random salt ----

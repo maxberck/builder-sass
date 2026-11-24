@@ -28,6 +28,11 @@ import { Strata, StrataConfig, strataShares } from "./Strata";
 import { RoastCurve, RoastCurveConfig, parsePoints } from "./RoastCurve";
 import { FlavourMap, FlavourMapConfig } from "./FlavourMap";
 import { Glassware, GlasswareConfig, ebcColor, glassShape } from "./Glassware";
+import { Plating, PlatingConfig, platePoint } from "./Plating";
+import { Jukebox, JukeboxConfig } from "./Jukebox";
+import { Teglia, TegliaConfig, trayCells } from "./Teglia";
+import { Route, RouteConfig } from "./Route";
+import { Lots, LotsConfig } from "./Lots";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
 
@@ -399,4 +404,73 @@ console.log("spread + sauces ok");
   }
   for (const b of ["Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
   console.log("signatures 16-20 ok");
+}
+
+// --- Sites 21-25: openings sketch / souvenir / construct / pasted / lace + Coda setlist ---
+{
+  const SH = ShowcaseHero;
+  const lines = [{ name: "Betterave", price: "1er service" }, { name: "Turbot", price: "4e service" }];
+  const sk = html(SH, { ...hero, layout: "sketch", note: "Ø 27 cm", board: lines });
+  assert.ok(sk.includes("<circle") && sk.includes("Ø 27 cm") && sk.includes("border-dashed"), "sketch: construction lines + dimension + callouts");
+  const sv = html(SH, { ...hero, layout: "souvenir", badge: "Souvenir de Saint-Gilles", note: "Karaoké\nsamedi", board: lines });
+  assert.ok(sv.includes("site-perforated") && sv.includes("Souvenir de Saint-Gilles") && sv.includes("rounded-full border-2 border-dashed"), "souvenir: postcard, banner, postmark");
+  const co = html(SH, { ...hero, layout: "construct", note: "Au poids", board: lines });
+  assert.ok(co.includes("bg-ring") && co.includes(">01<") && co.includes("Au poids"), "construct: shapes, numbered rows, yellow square");
+  const pa = html(SH, { ...hero, layout: "pasted", heading: "Chez Liboké", board: lines });
+  assert.equal((pa.match(/clip-path:polygon/g) ?? []).length, 2, "pasted: one torn strip per word");
+  assert.ok(pa.includes('aria-label="Chez Liboké"'), "pasted: heading readable as one label");
+  assert.ok(html(SH, { ...hero, layout: "lace", board: lines }).includes("radial-gradient(circle,var(--border)"), "lace: doily ring");
+  for (const layout of ["sketch", "souvenir", "construct", "pasted", "lace"] as const) {
+    const bare = html(SH, { ...hero, layout, images: [{ url: "", alt: "" }], board: [] });
+    assert.ok(!bare.includes("<img") && !/grid-cols-2|grid-cols-\[|grid-cols-12/.test(bare), `${layout}: no photo -> no img, no empty column`);
+    assert.ok(bare.includes(">H</h1>") || bare.includes('aria-label="H"'), `${layout}: heading kept`);
+    html(SH, { ...(ShowcaseHeroConfig.defaultProps as ShowcaseHeroProps), layout });
+  }
+  type P = Parameters<typeof Coda>[0];
+  const songs = [{ label: "21 h 10", value: "Je te survivrai — Jean-Pierre François", note: "Table 4" }, { label: "21 h 20", value: "Bruxelles — Dick Annegarn", note: "" }];
+  const sl = html(Coda, { eyebrow: "", heading: "H", body: "", ctaLabel: "", ctaHref: "", tone: "default", layout: "setlist", items: songs } as P);
+  assert.ok(sl.includes(">01<") && sl.includes(">02<") && sl.includes("21 h 20") && sl.includes("Table 4"), "setlist: numbered songs, times, singer");
+  assert.ok(!html(Coda, { eyebrow: "", heading: "H", body: "", ctaLabel: "", ctaHref: "", tone: "default", layout: "setlist", items: [] } as P).includes("<ol"), "setlist: empty -> no list");
+  console.log("openings 21-25 ok");
+}
+
+// --- Signatures 21-25: Plating / Jukebox / Teglia / Route / Lots ---
+{
+  assert.deepEqual(platePoint(0, 0), { x: 100, y: 100 }, "plate: centre");
+  assert.deepEqual(platePoint(90, 100), { x: 170, y: 100 }, "plate: 90° = right, ring 100 = well edge");
+  assert.deepEqual(platePoint(-90, 200), { x: 30, y: 100 }, "plate: negative angle wraps, ring clamped");
+  assert.deepEqual(platePoint("x", "y"), { x: 100, y: 100 }, "plate: junk -> centre");
+  const pl = html(Plating, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", plates: [{ course: "Premier service", name: "Betterave", note: "", price: "", parts: [{ label: "Betterave", angle: 0, ring: 0 }, { label: "Babeurre", angle: 120, ring: 60 }, { label: "", angle: 0, ring: 0 }] }] });
+  assert.equal((pl.match(/<line/g) ?? []).length, 2, "plating: one leader per named component");
+  assert.ok(pl.includes("group-hover:[stroke-dasharray:none]") && !pl.includes("NaN"), "plating: leaders go solid on hover, no NaN");
+
+  const jb = html(Jukebox, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", strips: [{ code: "A1", title: "Croque", subtitle: "salade", price: "9 €" }, { code: "A2", title: "", subtitle: "", price: "" }] });
+  assert.equal((jb.match(/<li/g) ?? []).length, 1, "jukebox: untitled strips skipped");
+  assert.ok(jb.includes(">A1<") && jb.includes("motion-card"), "jukebox: code + hover hook");
+
+  assert.deepEqual(trayCells(12, 5), { cut: 12, left: 5 });
+  assert.deepEqual(trayCells(40, -3), { cut: 24, left: 0 }, "tray: clamped");
+  assert.deepEqual(trayCells("x", undefined), { cut: 12, left: 12 }, "tray: defaults");
+  assert.deepEqual(trayCells(6, 9), { cut: 6, left: 6 }, "tray: left <= cut");
+  const tg = html(Teglia, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", trays: [{ name: "Rossa", toppings: "", price: "2,40 € / 100 g", cut: 12, left: 5 }, { name: "Patate", toppings: "", price: "", cut: 8, left: 0 }] });
+  assert.equal((tg.match(/data-slice="left"/g) ?? []).length, 5, "teglia: 5 slices left drawn");
+  assert.equal((tg.match(/data-slice="sold"/g) ?? []).length, 15, "teglia: sold slices hatched");
+  assert.ok(tg.includes("reste 5 parts sur 12") && tg.includes("plaque vendue"), "teglia: count written out");
+
+  const rt = html(Route, { eyebrow: "", heading: "H", intro: "", line: "Ligne 1", footnote: "", tone: "default", stops: [{ city: "Kinshasa", dish: "Liboké", note: "", price: "" }, { city: "Lubumbashi", dish: "Poulet mayo", note: "", price: "" }] });
+  assert.equal((rt.match(/<li/g) ?? []).length, 2, "route: one station per stop");
+  assert.equal((rt.match(/border-primary lg:static lg:mx-auto lg:mt-0 lg:block bg-primary/g) ?? []).length, 1, "route: only the terminus is filled");
+  assert.ok(rt.includes("--n:2"), "route: line spans first to last station");
+
+  const lt = html(Lots, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", lots: [{ name: "Cake citron", provenance: "Assiette Boch", note: "", price: "4 €", image: "", status: "épuisé à 15 h" }, { name: "Carrot cake", provenance: "", note: "", price: "4,50 €", image: "https://x/c.jpg", status: "" }] });
+  assert.ok(lt.includes("Lot n° 01") && lt.includes("Lot n° 02") && lt.includes("Épuisé"), "lots: numbered, sold out read out");
+  assert.equal((lt.match(/line-through/g) ?? []).length, 1, "lots: sold out struck");
+
+  for (const [C, cfg, key] of [[Plating, PlatingConfig, "plates"], [Jukebox, JukeboxConfig, "strips"], [Teglia, TegliaConfig, "trays"], [Route, RouteConfig, "stops"], [Lots, LotsConfig, "lots"]] as const) {
+    const empty = html(C as FunctionComponent<object>, { ...(cfg.defaultProps as object), [key]: [] });
+    assert.ok(!/<ol|<svg|<table|<ul/.test(empty), `${key}: empty -> nothing`);
+    html(C as FunctionComponent<object>, cfg.defaultProps as object);
+  }
+  for (const b of ["Plating", "Jukebox", "Teglia", "Route", "Lots"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  console.log("signatures 21-25 ok");
 }

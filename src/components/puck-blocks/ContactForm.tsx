@@ -1,6 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import type { ReactNode } from "react";
 import { ContactFormFields, type FieldsLook } from "./ContactFormFields";
+import { lateContact } from "./ContactLate";
 import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tones";
 
 // Adapted from Astryx "contact-form": intro + highlights + form, one submit.
@@ -19,6 +20,11 @@ const LAYOUTS = [
   ["ash", "Ash (one quiet column)"],
   ["tag", "Tag (kraft tag, punched hole, mono captions)"],
   ["docket", "Docket (numbered order slip, tick list)"],
+  ["draft", "Draft (graph paper, circled notes)"],
+  ["postcard", "Postcard (message | stamp + dotted fields)"],
+  ["blocks", "Blocks (Bauhaus frame, shape-marked notes)"],
+  ["poster", "Poster (torn pasted heading, ticket notes)"],
+  ["lot", "Lot (auction order slip, numbered articles)"],
 ] as const;
 export type ContactFormLayout = (typeof LAYOUTS)[number][0];
 
@@ -54,6 +60,8 @@ export function ContactForm(props: ContactFormProps) {
     <section id={anchorId || undefined} className={`px-6 ${pad} ${t.section}`}>{inner}</section>
   );
 
+  const late = lateContact(contactLayout(props), { p: props, t, btn, fields, section });
+  if (late) return late;
   switch (contactLayout(props)) {
     case "split":
       return section(

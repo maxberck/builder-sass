@@ -154,6 +154,41 @@ export const THEMES = {
     "--border": "#d3cdbf", "--input": "#c2bbaa", "--ring": "#8c2b1f", "--radius": "0rem",
     "--site-heading": "var(--font-cinzel), 'Trajan Pro', serif", "--site-body": "var(--font-lora), Georgia, serif",
   },
+  // Chef's table in Ghent (Conceptual Sketch): drawing paper, graphite, red pencil (sanguine). 0px, hand-lettered heads.
+  plomb: {
+    "--background": "#f4f1ea", "--foreground": "#26262a", "--card": "#fbf9f4", "--card-foreground": "#26262a",
+    "--primary": "#a23f26", "--primary-foreground": "#fbf9f4", "--muted": "#e7e2d6", "--muted-foreground": "#55534d",
+    "--border": "#d8d2c4", "--input": "#c9c2b2", "--ring": "#a23f26", "--radius": "0rem",
+    "--site-heading": "var(--font-kalam), 'Comic Neue', cursive", "--site-body": "var(--font-newsreader), Georgia, serif",
+  },
+  // Karaoke tavern in Saint-Gilles (Kitsch): souvenir pink, plum ink, plastic-flower fuchsia. Soft round corners, souvenir script.
+  bibelot: {
+    "--background": "#fdf0f3", "--foreground": "#2a1630", "--card": "#fffafb", "--card-foreground": "#2a1630",
+    "--primary": "#c2006a", "--primary-foreground": "#fffafb", "--muted": "#f8dbe6", "--muted-foreground": "#6a3a5c",
+    "--border": "#eec7d6", "--input": "#dfa9bf", "--ring": "#c2006a", "--radius": "1rem",
+    "--site-heading": "var(--font-lobster-two), 'Brush Script MT', cursive", "--site-body": "var(--font-nunito), ui-rounded, sans-serif",
+  },
+  // Roman pizza by weight in Antwerp (Bauhaus): primary triad. Red = primary, yellow = muted, blue = ring (Teglia blocks use it). 0px.
+  teglia: {
+    "--background": "#f3efe4", "--foreground": "#141414", "--card": "#fbf8f0", "--card-foreground": "#141414",
+    "--primary": "#c8261b", "--primary-foreground": "#fbf8f0", "--muted": "#f2c230", "--muted-foreground": "#3d3a33",
+    "--border": "#d6cfbd", "--input": "#141414", "--ring": "#1d4f9c", "--radius": "0rem",
+    "--site-heading": "var(--font-josefin), 'Futura', sans-serif", "--site-body": "var(--font-work-sans), ui-sans-serif, sans-serif",
+  },
+  // Congolese maquis in Matonge (Mixed Media): night wall, poster paper, palm-oil yellow (ink text on it), banana-leaf green. Condensed poster type.
+  liboke: {
+    "--background": "#16130e", "--foreground": "#f3ead8", "--card": "#221d15", "--card-foreground": "#f3ead8",
+    "--primary": "#e3a72f", "--primary-foreground": "#16130e", "--muted": "#233a26", "--muted-foreground": "#c9c0ad",
+    "--border": "#3a3226", "--input": "#4a4033", "--ring": "#e3a72f", "--radius": "0.125rem",
+    "--site-heading": "var(--font-anton), Impact, sans-serif", "--site-body": "var(--font-atkinson), ui-sans-serif, sans-serif",
+  },
+  // Tea room over the flea market (Shabby Chic): chipped white, faded rose, duck-egg blue. Soft corners, high-contrast display serif.
+  gueridon: {
+    "--background": "#f7f2ec", "--foreground": "#3a3034", "--card": "#fffdf9", "--card-foreground": "#3a3034",
+    "--primary": "#85505f", "--primary-foreground": "#fffdf9", "--muted": "#dfe9e4", "--muted-foreground": "#4e5a55",
+    "--border": "#e4d8cc", "--input": "#d3c5b6", "--ring": "#85505f", "--radius": "0.5rem",
+    "--site-heading": "var(--font-gilda), Didot, serif", "--site-body": "var(--font-crimson), Georgia, serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -187,5 +222,10 @@ export const themeField = {
     { label: "Batte (steampunk roaster, dark)", value: "batte" },
     { label: "Pistil (pointillist ice cream)", value: "pistil" },
     { label: "Péristyle (neoclassical beer café)", value: "peristyle" },
+    { label: "Plomb (pencil-sketch chef's table)", value: "plomb" },
+    { label: "Bibelot (kitsch karaoke tavern)", value: "bibelot" },
+    { label: "Teglia (Bauhaus pizza by weight)", value: "teglia" },
+    { label: "Liboké (mixed-media Congolese maquis)", value: "liboke" },
+    { label: "Guéridon (shabby-chic tea room)", value: "gueridon" },
   ],
 };

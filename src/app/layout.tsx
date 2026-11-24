@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bevan, Big_Shoulders, Cinzel, Fredoka, IM_Fell_English, Spectral_SC, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
+import { Anton, Atkinson_Hyperlegible, Crimson_Pro, Gilda_Display, Josefin_Sans, Kalam, Lobster_Two, Newsreader, Nunito, Work_Sans, Bevan, Big_Shoulders, Cinzel, Fredoka, IM_Fell_English, Spectral_SC, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
 import "./globals.css";
 
 const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
@@ -27,7 +27,17 @@ const imFell = IM_Fell_English({ variable: "--font-im-fell", subsets: ["latin"],
 const spectralSc = Spectral_SC({ variable: "--font-spectral-sc", subsets: ["latin"], weight: ["400", "600"], preload: false });
 const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], preload: false });
 const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], preload: false });
-const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif, bevan, imFell, spectralSc, fredoka, cinzel].map((f) => f.variable);
+const kalam = Kalam({ variable: "--font-kalam", subsets: ["latin"], weight: ["300", "400", "700"], preload: false });
+const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const lobsterTwo = Lobster_Two({ variable: "--font-lobster-two", subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], preload: false });
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], preload: false });
+const josefin = Josefin_Sans({ variable: "--font-josefin", subsets: ["latin"], preload: false });
+const workSans = Work_Sans({ variable: "--font-work-sans", subsets: ["latin"], preload: false });
+const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400", preload: false });
+const atkinson = Atkinson_Hyperlegible({ variable: "--font-atkinson", subsets: ["latin"], weight: ["400", "700"], preload: false });
+const gilda = Gilda_Display({ variable: "--font-gilda", subsets: ["latin"], weight: "400", preload: false });
+const crimson = Crimson_Pro({ variable: "--font-crimson", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif, bevan, imFell, spectralSc, fredoka, cinzel, kalam, newsreader, lobsterTwo, nunito, josefin, workSans, anton, atkinson, gilda, crimson].map((f) => f.variable);
 
 export const metadata: Metadata = {
   title: { default: "Socle — sites clients sur leur propre domaine", template: "%s · Socle" },

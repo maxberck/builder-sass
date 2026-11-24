@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrivingFooter, PixelDisplayText, Raster, Reveal, RevealItem, ScrollRail, StickyHeader } from "@/components/landing/motion";
 import { cn } from "@/lib/utils";
-import { demoHref, wideCard } from "@/lib/demo";
+import { demoHref, featuredDemos, otherDemos, wideCard } from "@/lib/demo";
 import { THEMES } from "@/components/puck-blocks/themes";
-import { RESTAURANTS } from "../../prisma/restaurants";
 
 /* ------------------------------------------------------------------------------------------------
  * LANDING_CONTENT: every piece of temporary business info lives here.
@@ -28,7 +27,7 @@ type LandingContent = {
     items: { kicker: string; title: string; body: string; cta: Cta; diagram: DiagramRow[] }[];
   };
   // Cards themselves come from the seed files (RESTAURANTS[].showcase), so they always match the live demos.
-  templates: { heading: string; tail: string; body: string; cta: string; pages: string };
+  templates: { heading: string; tail: string; body: string; cta: string; pages: string; others: string };
   steps: { heading: string; tail: string; items: { title: string; body: string }[] };
   offers: {
     heading: string;
@@ -69,9 +68,10 @@ const LANDING_CONTENT: LandingContent = {
   },
   slogan: "Leur domaine. Vos blocs.",
   templates: {
-    heading: "Vingt restaurants, vingt structures",
+    heading: "Vingt-cinq restaurants, vingt-cinq structures",
     tail: "même bibliothèque.",
-    body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Chaque démo s’ouvre en lecture seule, avec ses quatre pages.",
+    body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Neuf d’entre eux ci-dessous, chacun en lecture seule avec ses quatre pages.",
+    others: "Les autres démos :",
     cta: "voir la démo",
     pages: "accueil · carte · maison · réserver",
   },
@@ -356,16 +356,16 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Template showcase: one card per seeded restaurant demo */}
+        {/* Template showcase: curated demos (featuredDemos), the others linked in one line below */}
         <section id="modeles" aria-labelledby="modeles-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 sm:px-6 md:pb-32">
           <SectionTitle id="modeles-title" heading={C.templates.heading} tail={C.templates.tail} />
           <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{C.templates.body}</p>
           <Reveal stagger={0.08}>
           <ul className="mt-12 grid gap-px border border-foreground bg-foreground md:grid-cols-2 lg:grid-cols-3">
-            {RESTAURANTS.map((r, i) => {
+            {featuredDemos.map((r, i) => {
               const t = THEMES[r.theme] as Record<string, string>;
               // Wide cards per breakpoint so neither the 2- nor the 3-column grid leaves an empty cell (wideCard, demo.test.ts).
-              const w = wideCard(i, RESTAURANTS.length);
+              const w = wideCard(i, featuredDemos.length);
               return (
                 <RevealItem key={r.id} className={cn("flex flex-col bg-background", w.md && "md:col-span-2 md:flex-row", w.md && !w.lg && "lg:col-span-1 lg:flex-col", w.lg && !w.md && "lg:col-span-2 lg:flex-row")}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- Unsplash, next/image hosts not configured */}
@@ -397,6 +397,15 @@ export default function Home() {
             })}
           </ul>
           </Reveal>
+          <p className="mt-8 max-w-4xl font-mono text-xs leading-loose text-muted-foreground">
+            {C.templates.others}{" "}
+            {otherDemos.map((r, i) => (
+              <span key={r.id}>
+                {i > 0 && " · "}
+                <Link href={demoHref(r)} className={`underline underline-offset-4 hover:text-foreground ${focus}`}>{r.name}</Link>
+              </span>
+            ))}
+          </p>
         </section>
 
         {/* Steps */}

@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import { Ctas } from "./HeroParts";
+import { lateHero } from "./HeroLayoutsLate";
 import type { TONES } from "./tones";
 import type { HeroLayout, ShowcaseHeroProps } from "./ShowcaseHero";
 
@@ -367,6 +368,6 @@ export function moreHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
         </section>
       );
     default:
-      return null;
+      return lateHero(layout, p, shown, t);
   }
 }
