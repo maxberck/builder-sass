@@ -15,6 +15,9 @@ export const marais: RestaurantSeed = {
   signature: "Bento",
   showcase: {
     style: "Art déco",
+    city: "Paris 3e",
+    concept: "Brasserie et fruits de mer",
+    layers: ["axe symétrique", "double cadre, arche", "didone contrastée, capitales centrées"],
     character: "Affiche encadrée de doubles filets, photo en arche, puis la journée de la brasserie en tuiles inégales.",
     heroImage: img(P.brasserieFloor, 900),
   },

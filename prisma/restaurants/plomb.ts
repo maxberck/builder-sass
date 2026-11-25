@@ -18,6 +18,9 @@ export const plomb: RestaurantSeed = {
   signature: "Plating",
   showcase: {
     style: "Conceptual Sketch",
+    city: "Gand",
+    concept: "Table d'auteur au comptoir",
+    layers: ["feuille de dessin aérée", "traits de construction, papier millimétré", "lettrage à la main, numéros cerclés"],
     character: "La photo du dressage surchargée de traits de construction au crayon, une cote sous l'image ; puis chaque service dessiné vu d'en haut, avec des renvois numérotés vers ce qu'il y a dans l'assiette.",
     heroImage: img(P.chefTweezersGreen, 900),
   },

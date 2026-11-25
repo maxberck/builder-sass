@@ -17,7 +17,8 @@ paths:
 - `*.localhost` resolves to 127.0.0.1 in Chrome/Playwright with no hosts file: open `http://kuro-izakaya.localhost:3000/`.
 - Published pages are cached (`cacheLife("max")`) until the editor publishes them: restart `next dev` after re-seeding.
 - `prisma/restaurants/restaurants.test.ts` checks the structure; `CHECK_IMAGES=1` also HEAD-checks every Unsplash URL.
-- Landing `#modeles`: cards for the curated `featuredDemos` only (`FEATURED_DEMO_IDS` in `src/lib/demo.ts`: 6–9 demos, distinct styles, all five motions, test-enforced in `demo.test.ts`), then one line of text links to `otherDemos`; `wideCard(i, n)` (`src/lib/demo.ts`, simulated in `demo.test.ts` for 2–30 cards) picks the wide cards per breakpoint so neither the 2- nor the 3-column grid leaves an empty cell.
+- Landing `#modeles`: exactly 5 cards for `featuredDemos` (`FEATURED_DEMO_IDS` in `src/lib/demo.ts`: distinct styles, each motion once, test-enforced in `demo.test.ts`), then a "Voir les 25 démos" button; no text-link list. The landing "modèles" nav link goes to `/demos`.
+- `/demos` (`src/app/demos/page.tsx`): all 25 `RESTAURANTS` as `DemoCard detailed` (cover photo, name, `showcase.concept` · `showcase.city`, the four style layers = `showcase.style` + `showcase.layers` [grid, surface, type]). `DemoCard`, the `wipe` chip/button classes, `Fill`, `SectionTitle` and `BRAND` live in `src/components/landing/ui.tsx`, shared with the landing. `wideCard(i, n)` (`src/lib/demo.ts`, simulated in `demo.test.ts` for 2–30 cards) picks the wide cards per breakpoint so neither the 2- nor the 3-column grid leaves an empty cell.
 - Site pages set `title: { absolute }` so client sites never inherit the SaaS `%s · Socle` title template.
 
 ## Template Previews (`/demo/[site]/[[...slug]]`)

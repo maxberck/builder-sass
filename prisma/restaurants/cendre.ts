@@ -19,6 +19,9 @@ export const cendre: RestaurantSeed = {
   signature: "Almanac",
   showcase: {
     style: "Wabi Sabi",
+    city: "Uccle, Bruxelles",
+    concept: "Table autour du foyer",
+    layers: ["épars, irrégulier", "cadrages déchirés, grain", "serif lourd et doux, phrases simples"],
     character: "Un champ couleur de cendre, une photo aux bords déchirés posée de travers, deux mots dans le vide ; puis l'année en cercle ouvert, un légume par mois.",
     heroImage: img(P.leeks, 900),
   },

@@ -19,6 +19,9 @@ export const batte: RestaurantSeed = {
   signature: "RoastCurve",
   showcase: {
     style: "Steampunk",
+    city: "Liège",
+    concept: "Torréfaction de café",
+    layers: ["plaques boulonnées", "laiton, rivets, cadrans", "petites capitales gravées, températures mono"],
     character: "Une photo ronde dans un anneau de laiton riveté, un cadran qui annonce la prochaine torréfaction ; puis les courbes de la semaine, la température du grain minute par minute.",
     heroImage: img(P.roasterBowl, 900),
   },

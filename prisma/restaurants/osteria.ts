@@ -17,6 +17,9 @@ export const osteria: RestaurantSeed = {
   signature: "Gallery:notebook",
   showcase: {
     style: "Farmhouse / Cottagecore",
+    city: "Paris 11e",
+    concept: "Osteria italienne",
+    layers: ["carnet de cuisine", "papier, rayon doux, photos inclinées", "serif romantique, surtitres italiques"],
     character: "L'ardoise du jour dès l'ouverture, puis un carnet de cuisine : tirages de travers, liste du marché, recettes de Lina.",
     heroImage: img(P.cacioPepe, 900),
   },

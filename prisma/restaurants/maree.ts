@@ -19,6 +19,9 @@ export const maree: RestaurantSeed = {
   signature: "Arrivals",
   showcase: {
     style: "Nautical",
+    city: "Cancale",
+    concept: "Bar à huîtres",
+    layers: ["bandes d'horizon", "filets fins", "display condensé, horaires tabulaires"],
     character: "Le nom en lettres de quai au-dessus d'une bande de grève, les heures de marée, puis le tableau des arrivages comme au port.",
     heroImage: img(P.oystersIce, 900),
   },

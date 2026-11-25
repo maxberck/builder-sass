@@ -1,3 +1,4 @@
+import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
 import { isBot, parseContact } from "@/lib/contact";
 import { cleanHost } from "@/lib/hosts";
 import { prisma } from "@/lib/prisma";

@@ -1,6 +1,7 @@
 // Run: npx tsx src/lib/demo.test.ts
 import assert from "node:assert/strict";
-import { FEATURED_DEMO_IDS, demoData, demoSiteKey, featuredDemos, findDemoPage, otherDemos, prefixDemoLinks, wideCard } from "./demo";
+import { readFileSync } from "node:fs";
+import { FEATURED_DEMO_IDS, demoData, demoSiteKey, featuredDemos, findDemoPage, prefixDemoLinks, wideCard } from "./demo";
 import { RESTAURANTS } from "../../prisma/restaurants";
 
 const base = "/demo/kuro-izakaya";
@@ -49,10 +50,23 @@ for (let n = 2; n <= 30; n++) for (const cols of [2, 3] as const) assert.equal(h
 assert.equal(holes(featuredDemos.length, 3), 0);
 assert.equal(holes(featuredDemos.length, 2), 0);
 
-// Curated showcase: 6-9 real demos, one style each, every motion preset, the rest still listed.
+// Curated showcase: exactly 5 real demos, one style each, every motion preset once.
 assert.equal(featuredDemos.length, FEATURED_DEMO_IDS.length, "every featured id is a seeded demo");
-assert.ok(featuredDemos.length >= 6 && featuredDemos.length <= 9, "6 to 9 featured demos");
+assert.equal(featuredDemos.length, 5, "exactly 5 featured demos");
 assert.equal(new Set(featuredDemos.map((r) => r.showcase.style)).size, featuredDemos.length, "featured: distinct styles");
-assert.deepEqual([...new Set(featuredDemos.map((r) => r.motion))].sort(), ["brutal", "calm", "deco", "dramatic", "warm"], "featured: all motions");
-assert.equal(featuredDemos.length + otherDemos.length, RESTAURANTS.length, "no demo dropped");
+assert.deepEqual(featuredDemos.map((r) => r.motion).sort(), ["brutal", "calm", "deco", "dramatic", "warm"], "featured: each motion once");
+
+// Landing: cards only, no text-link dump; "modèles" and the CTA go to /demos, which renders every demo as a card.
+const landing = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+assert.doesNotMatch(landing, /RESTAURANTS\.map|otherDemos|import { RESTAURANTS/, "landing lists only featuredDemos");
+assert.match(landing, /featuredDemos\.map\(\(r, i\) => <DemoCard /, "featured demos render as cards");
+assert.match(landing, /\{ label: "modèles", href: "\/demos" \}/, "navbar modèles -> /demos");
+assert.match(landing, /all: \{ label: "[^"]+", href: "\/demos" \}/, "CTA -> /demos");
+const demos = readFileSync(new URL("../app/demos/page.tsx", import.meta.url), "utf8");
+assert.match(demos, /RESTAURANTS\.map\(\(r, i\) => <DemoCard [^>]*detailed/, "/demos renders all demos as detailed cards");
+assert.equal(RESTAURANTS.length, 25);
+for (const r of RESTAURANTS) {
+  assert.ok(r.showcase.city && r.showcase.concept, `${r.name}: city + concept`);
+  assert.equal(r.showcase.layers.filter(Boolean).length, 3, `${r.name}: layers 2-4 named`);
+}
 console.log("landing grid ok");

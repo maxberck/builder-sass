@@ -18,6 +18,9 @@ export const fosse: RestaurantSeed = {
   signature: "Pit",
   showcase: {
     style: "South West / Wild West",
+    city: "Anderlecht, Bruxelles",
+    concept: "Barbecue fumé au poids",
+    layers: ["planches denses", "kraft, filets brûlés, étiquettes", "slab capitale, poids et horaires mono"],
     character: "Le nom marqué au fer sur une longue planche photo, une étiquette de boucher qui pend ; puis le tableau de la fosse, chaque pièce en barre de l'heure du fumoir à l'heure où elle est prête.",
     heroImage: img(P.brisketPink, 900),
   },

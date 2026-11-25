@@ -19,6 +19,9 @@ export const gueridon: RestaurantSeed = {
   signature: "Lots",
   showcase: {
     style: "Shabby Chic",
+    city: "Marolles, Bruxelles",
+    concept: "Salon de thé chiné",
+    layers: ["dépareillé, doux", "points de dentelle, bords festonnés", "serif contrasté, libellés italiques"],
     character: "Une photo ronde posée dans un napperon de dentelle pointillée, la carte du matin écrite de travers ; puis les gâteaux en lots de catalogue de vente, chacun avec l'assiette chinée qui le porte.",
     heroImage: img(P.floralCups, 900),
   },

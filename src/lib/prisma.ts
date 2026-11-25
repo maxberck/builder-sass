@@ -1,3 +1,4 @@
+import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 

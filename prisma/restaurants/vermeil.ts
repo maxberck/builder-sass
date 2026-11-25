@@ -22,6 +22,9 @@ export const vermeil: RestaurantSeed = {
   signature: "WineList",
   showcase: {
     style: "Luxury Typography",
+    city: "Lyon 2e",
+    concept: "Cave à vins et table",
+    layers: ["colonne monographie", "presque aucun cadre", "Cormorant léger, italique"],
     character: "Deux portes dès l'ouverture, la cave et la table, le nom gravé sur la couture ; puis la carte des vins rangée par coteau.",
     heroImage: img(P.cellarDark, 900),
   },

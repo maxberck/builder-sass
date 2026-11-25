@@ -16,7 +16,8 @@ export type RestaurantSeed = {
   motion: SiteMotion;
   /** Signature centerpiece (`type` or `type:layout`), used by this site only (uxplanet-style-architect §4b, restaurants.test.ts lock 2). */
   signature: string;
-  showcase: { style: string; character: string; heroImage: string };
+  /** `style` = layer 1 (movement); `layers` = layers 2-4: grid, surface, type (uxplanet-style-architect §1). */
+  showcase: { style: string; city: string; concept: string; layers: [grid: string, surface: string, type: string]; character: string; heroImage: string };
   pages: DemoPage[];
 };
 

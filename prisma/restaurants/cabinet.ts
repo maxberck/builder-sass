@@ -35,6 +35,9 @@ export const cabinet: RestaurantSeed = {
   signature: "Menu:accordion",
   showcase: {
     style: "Light Academia",
+    city: "Ixelles, Bruxelles",
+    concept: "Librairie et salon de thé",
+    layers: ["index réglé", "filets, marges de livre", "serif elzévirien, petites capitales"],
     character: "Le nom défini comme dans un dictionnaire, une petite photo en ex-libris, puis une carte des thés qu'on ouvre rubrique par rubrique.",
     heroImage: img(P.bookRoom, 900),
   },

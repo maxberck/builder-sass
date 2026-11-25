@@ -20,6 +20,9 @@ export const alpage: RestaurantSeed = {
   signature: "Affinage",
   showcase: {
     style: "Swiss International",
+    city: "Ixelles, Bruxelles",
+    concept: "Fromagerie et bar à raclette",
+    layers: ["grille 12 colonnes visible", "filets, un seul rouge", "une grotesque, fer à gauche"],
     character: "Le nom aligné à gauche sur une grille de douze colonnes, un trait rouge, un index numéroté, puis les fromages placés sur une ligne d'affinage de 0 à 36 mois.",
     heroImage: img(P.cheeseShelves, 900),
   },

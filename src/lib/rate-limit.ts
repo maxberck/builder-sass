@@ -1,3 +1,4 @@
+import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 

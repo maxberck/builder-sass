@@ -17,6 +17,11 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 - `src/lib/auth.ts` holds Prisma-free helpers only (crypto, cookie encode/decode, validation) because `src/proxy.ts` imports it. The proxy redirect is a fast cookie-only check; the real gate is server-side.
 - DB-backed guards in `src/lib/authorization.ts`: `getCurrentSession()` (cookie + `User.sessionVersion` match, `role` / `mustChangePassword` re-read from the DB, deduped per request with React `cache`), `requireUser()` (redirects to `/login`, or `/change-password` while `mustChangePassword`), `requireAdmin()` (CLIENT -> `/dashboard`), `requireSiteAccess()` (see `architecture.md`). Pages, server actions and `/api` routes must use these, never `getSession()` directly.
 
+## Server/Client Boundary
+- `src/lib/{auth,authorization,prisma,rate-limit,contact-messages}.ts` start with `import "server-only"`: `next build` fails if a client component imports them. Scripts that import them run with `tsx --conditions=react-server` (the `server-only` package throws under the default condition): `auth.test.ts`, `rate-limit.test.ts`, `contact-messages.test.ts`, `prisma/seed.ts` (via `prisma.config.ts`).
+- `src/lib/boundaries.test.ts` walks the import graph from every `"use client"` file (stops at `"use server"` action modules) and fails on a server-only module, `@prisma/*` / generated client, `next/headers`, `node:*`, or any `process.env` other than `NEXT_PUBLIC_*` / `NODE_ENV`. It also checks the `.gitignore` secret patterns and that no secret file is tracked.
+- Only `NEXT_PUBLIC_APP_DOMAIN` is public; `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `DNS_A_RECORD_IP` are server-only.
+
 ## Session Revocation
 - The cookie payload carries `sv` = `User.sessionVersion` at issue time. `getCurrentSession()` rejects any cookie whose `sv` differs (also rejects deleted users and legacy cookies without `sv`).
 - `changePasswordAction` increments `sessionVersion` and re-issues the current tab's cookie: every other session for that user dies immediately. To revoke a user's access, increment their `sessionVersion`.

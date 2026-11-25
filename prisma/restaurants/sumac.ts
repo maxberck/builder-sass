@@ -20,6 +20,9 @@ export const sumac: RestaurantSeed = {
   signature: "Spread",
   showcase: {
     style: "Bohemian",
+    city: "Marseille",
+    concept: "Mezze et grillades au charbon",
+    layers: ["largeurs mêlées, hors grille", "rayon artisanal, couches", "serif display et sans, tailles mêlées"],
     character: "Une phrase posée comme une lettre, une fiche pratique à côté, puis la table de mezze vue d'en haut, chaque plat numéroté.",
     heroImage: img(P.mezzeOverhead, 900),
   },

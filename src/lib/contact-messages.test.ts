@@ -1,4 +1,4 @@
-// Run: npx tsx --env-file=.env src/lib/contact-messages.test.ts  (hits the real database, temporary sites + domains)
+// Run: npx tsx --conditions=react-server --env-file=.env src/lib/contact-messages.test.ts  (hits the real database, temporary sites + domains)
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./prisma";

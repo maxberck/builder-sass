@@ -16,6 +16,9 @@ export const braise: RestaurantSeed = {
   signature: "Menu:ticket",
   showcase: {
     style: "Néo-brutalisme",
+    city: "Paris 10e",
+    concept: "Boulangerie au levain et bistrot",
+    layers: ["grille dense", "filets 2 px, ombre décalée", "grotesque capitale, chiffres géants"],
     character: "Trois mots géants, un bandeau des fournées qui défile, la carte du matin imprimée comme un ticket de comptoir.",
     heroImage: img(P.sourdoughBoule, 900),
   },

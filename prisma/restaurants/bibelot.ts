@@ -20,6 +20,9 @@ export const bibelot: RestaurantSeed = {
   signature: "Jukebox",
   showcase: {
     style: "Kitsch",
+    city: "Saint-Gilles, Bruxelles",
+    concept: "Café-taverne et karaoké",
+    layers: ["foisonnant", "bords perforés, cachet postal", "script souvenir, sans arrondie"],
     character: "Une carte postale dentelée avec un bandeau « Souvenir de Saint-Gilles », un timbre pour le karaoké et les horaires dans le cachet de la poste ; puis la carte en titres de juke-box, A1 à B5.",
     heroImage: img(P.jukeboxRed, 900),
   },

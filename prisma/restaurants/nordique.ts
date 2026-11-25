@@ -11,6 +11,9 @@ export const nordique: RestaurantSeed = {
   signature: "Courses",
   showcase: {
     style: "Japandi",
+    city: "Ixelles, Bruxelles",
+    concept: "Menu dégustation nordique",
+    layers: ["split asymétrique", "filets 1 px, sans cadre", "serif léger, capitales espacées"],
     character: "Photo à fond perdu sur deux tiers, une ligne de titre suspendue dans le blanc, le menu en frise de sept services avec leurs producteurs.",
     heroImage: img(P.chefTweezers, 900),
   },

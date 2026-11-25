@@ -1,0 +1,79 @@
+// Run: npx tsx src/lib/boundaries.test.ts
+// Static server/client boundary audit: walks the import graph from every "use client" file and fails if it reaches a
+// server-only module, the Prisma client, next/headers, or reads a non-public env var. `import "server-only"` makes
+// next build fail on the same mistake; this test catches it without a build, plus the .gitignore secret patterns.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+
+const ROOT = resolve(import.meta.dirname, "../..");
+const SRC = join(ROOT, "src");
+const files = (dir: string): string[] =>
+  readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    if (p === join(SRC, "generated")) return [];
+    return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) ? [p] : [];
+  });
+const directive = (src: string, d: string) => new RegExp(`^(\\s*//.*\\n|\\s*/\\*[\\s\\S]*?\\*/\\s*)*\\s*["']${d}["']`).test(src);
+const SERVER_ONLY = /^import ["']server-only["']/m;
+
+// Value imports only (`import type` / `export type` are erased and never bundled).
+const importsOf = (src: string) =>
+  [...src.matchAll(/^\s*(?:import|export)\s+(?!type\s)(?:[^"';]*?\sfrom\s+)?["']([^"']+)["']/gm)].map((m) => m[1]);
+function resolveImport(from: string, spec: string): string | null {
+  const base = spec.startsWith("@/") ? join(SRC, spec.slice(2)) : spec.startsWith(".") ? resolve(dirname(from), spec) : null;
+  if (!base) return null;
+  for (const p of [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")])
+    if (existsSync(p) && statSync(p).isFile()) return p;
+  return null;
+}
+
+const ENV_OK = /^(NEXT_PUBLIC_\w+|NODE_ENV)$/;
+const clientRoots = files(SRC).filter((f) => directive(readFileSync(f, "utf8"), "use client"));
+assert.ok(clientRoots.length >= 5, "found the client components");
+const seen = new Set<string>();
+const stack = clientRoots.map((f) => [f, relative(ROOT, f)] as const);
+while (stack.length) {
+  const [file, chain] = stack.pop()!;
+  if (seen.has(file)) continue;
+  seen.add(file);
+  const src = readFileSync(file, "utf8");
+  // A "use server" module reaches the client as a server-action reference, never as code.
+  if (directive(src, "use server")) continue;
+  assert.ok(!SERVER_ONLY.test(src), `server-only module bundled into the client: ${chain}`);
+  for (const m of src.matchAll(/process\.env(?:\.(\w+)|\[["'](\w+)["']\])?/g)) {
+    const name = m[1] ?? m[2];
+    assert.ok(name && ENV_OK.test(name), `client-reachable ${relative(ROOT, file)} reads process.env.${name ?? "[dynamic]"} (${chain})`);
+  }
+  for (const spec of importsOf(src)) {
+    assert.ok(!/(^|\/)generated\/prisma|^@prisma\/|^next\/headers$|^server-only$|^node:/.test(spec), `client-reachable import "${spec}": ${chain}`);
+    const next = resolveImport(file, spec);
+    if (next) stack.push([next, `${chain} -> ${relative(ROOT, next)}`]);
+  }
+}
+
+// Sensitive modules carry the marker, so next build refuses them in a client bundle.
+for (const f of ["auth", "authorization", "prisma", "rate-limit", "contact-messages"])
+  assert.match(readFileSync(join(SRC, "lib", `${f}.ts`), "utf8"), SERVER_ONLY, `src/lib/${f}.ts imports "server-only"`);
+// Every server action file is a "use server" module.
+for (const f of files(join(SRC, "app")).filter((f) => /\/actions\.ts$/.test(f)))
+  assert.ok(directive(readFileSync(f, "utf8"), "use server"), `${relative(ROOT, f)} starts with "use server"`);
+console.log(`boundaries ok (${clientRoots.length} client roots, ${seen.size} reachable files)`);
+
+// .gitignore: secret and local files are ignored, the example env file is not, and no secret file is tracked.
+const ignored = (p: string) => {
+  try {
+    execFileSync("git", ["check-ignore", "-q", "--no-index", p], { cwd: ROOT });
+    return true;
+  } catch {
+    return false;
+  }
+};
+for (const p of [".env", ".env.local", ".env.production", ".env.bak", "a.pem", "a.key", "a.p12", "a.pfx", "a.sqlite", "a.db", "a.dump", ".vercel/x", "playwright-report/x", "test-results/x", "src/x/test-results/y"])
+  assert.ok(ignored(p), `.gitignore covers ${p}`);
+assert.ok(!ignored(".env.example"), ".env.example stays committable");
+const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).split("\n");
+assert.deepEqual(tracked.filter((f) => /(^|\/)\.env(?!\.example$)|\.(pem|key|p12|pfx|sqlite|db|dump)$/.test(f)), [], "no secret file tracked");
+assert.ok(!/^NEXT_PUBLIC_(?!APP_DOMAIN=)/m.test(readFileSync(join(ROOT, ".env.example"), "utf8")), ".env.example: NEXT_PUBLIC_APP_DOMAIN is the only public var");
+console.log("gitignore ok");

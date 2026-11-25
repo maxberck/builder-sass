@@ -1,3 +1,4 @@
+import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { canAccessSite, getSession, isSessionCurrent, type Session } from "@/lib/auth";

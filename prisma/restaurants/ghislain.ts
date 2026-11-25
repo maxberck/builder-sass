@@ -19,6 +19,9 @@ export const ghislain: RestaurantSeed = {
   signature: "Strata",
   showcase: {
     style: "Victorian",
+    city: "Sablon, Bruxelles",
+    concept: "Chocolatier",
+    layers: ["axe centré", "doubles filets gravés, camée ovale", "Fell et Garamond, petites capitales"],
     character: "Un portrait ovale dans un cadre gravé, le nom sur un ruban, une affiche aux tailles de lettres mêlées ; puis chaque praline coupée en deux, couche par couche, au millimètre.",
     heroImage: img(P.chocCase, 900),
   },

@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrivingFooter, PixelDisplayText, Raster, Reveal, RevealItem, ScrollRail, StickyHeader } from "@/components/landing/motion";
+import { BRAND, btnDark, btnLine, chip, chipInverse, chipOnDark, DemoCard, Fill, focus, link, SectionTitle } from "@/components/landing/ui";
 import { cn } from "@/lib/utils";
-import { demoHref, featuredDemos, otherDemos, wideCard } from "@/lib/demo";
-import { THEMES } from "@/components/puck-blocks/themes";
+import { featuredDemos } from "@/lib/demo";
 
 /* ------------------------------------------------------------------------------------------------
  * LANDING_CONTENT: every piece of temporary business info lives here.
@@ -27,7 +26,7 @@ type LandingContent = {
     items: { kicker: string; title: string; body: string; cta: Cta; diagram: DiagramRow[] }[];
   };
   // Cards themselves come from the seed files (RESTAURANTS[].showcase), so they always match the live demos.
-  templates: { heading: string; tail: string; body: string; cta: string; pages: string; others: string };
+  templates: { heading: string; tail: string; body: string; all: Cta };
   steps: { heading: string; tail: string; items: { title: string; body: string }[] };
   offers: {
     heading: string;
@@ -42,10 +41,10 @@ type LandingContent = {
 };
 
 const LANDING_CONTENT: LandingContent = {
-  brand: { name: "Socle", tagline: "Studio de sites B2B" }, // PLACEHOLDER brand name
+  brand: BRAND, // PLACEHOLDER brand name, in src/components/landing/ui.tsx (shared with /demos)
   nav: [
     { label: "produit", href: "#produit" },
-    { label: "modèles", href: "#modeles" },
+    { label: "modèles", href: "/demos" },
     { label: "méthode", href: "#methode" },
     { label: "offres", href: "#offres" },
     { label: "faq", href: "#faq" },
@@ -70,10 +69,8 @@ const LANDING_CONTENT: LandingContent = {
   templates: {
     heading: "Vingt-cinq restaurants, vingt-cinq structures",
     tail: "même bibliothèque.",
-    body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Neuf d’entre eux ci-dessous, chacun en lecture seule avec ses quatre pages.",
-    others: "Les autres démos :",
-    cta: "voir la démo",
-    pages: "accueil · carte · maison · réserver",
+    body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Cinq d’entre eux ci-dessous, chacun en lecture seule avec ses quatre pages.",
+    all: { label: "Voir les 25 démos", href: "/demos" },
   },
   pillars: {
     heading: "Ce que fait la plateforme",
@@ -199,37 +196,6 @@ const RAIL = [
   { id: "faq-title", label: C.faq.heading },
   { id: "contact-title", label: `${C.contact.heading} ${C.contact.tail}` },
 ];
-const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
-// `wipe` (globals.css): left-to-right inverted fill on hover/focus, 2px press inset. Wrap the label in <Fill>.
-// `--wipe` sets the fill colour, `--wipe-ink` the text on it (defaults: foreground / background).
-const chip = `wipe inline-flex items-center gap-1.5 min-h-7 border border-current px-2 py-0.5 font-mono text-xs lowercase ${focus}`;
-const chipOnDark = "[--wipe:var(--background)] [--wipe-ink:var(--foreground)]";
-const chipInverse = cn(chip, "bg-foreground text-background", chipOnDark);
-const btnDark = `wipe inline-flex h-12 items-center justify-center border border-foreground bg-foreground px-6 font-medium text-background [--wipe:var(--background)] [--wipe-ink:var(--foreground)] ${focus}`;
-const btnLine = `wipe inline-flex h-12 items-center justify-center border border-foreground px-6 font-medium ${focus}`;
-const link = `draw inline-block w-fit py-1 ${focus}`;
-
-/** Label of a `wipe` control, plus its inverted twin that the fill reveals. */
-function Fill({ children }: { children: ReactNode }) {
-  return (
-    <>
-      {children}
-      <span aria-hidden className="wipe-fill">{children}</span>
-    </>
-  );
-}
-
-function SectionTitle({ id, heading, tail, invert }: { id: string; heading: string; tail: string; invert?: boolean }) {
-  return (
-    <h2 id={id} className="text-3xl font-bold tracking-tight text-cobalt sm:text-4xl">
-      {heading}{" "}
-      <span className={`font-mono text-sm font-normal uppercase tracking-wider ${invert ? "text-background/75" : "text-muted-foreground"}`}>
-        {tail}
-      </span>
-    </h2>
-  );
-}
-
 function Diagram({ rows }: { rows: DiagramRow[] }) {
   return (
     <div aria-hidden className="border border-foreground font-mono text-xs sm:text-sm">
@@ -270,12 +236,12 @@ export default function Home() {
           <ul className="hidden items-center gap-2 md:flex">
             {C.nav.map((n) => (
               <li key={n.href}>
-                <a href={n.href} className={chip}>
+                <Link href={n.href} className={chip}>
                   <Fill>
                     <span aria-hidden className="text-cobalt">/</span>
                     {n.label}
                   </Fill>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -356,56 +322,16 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Template showcase: curated demos (featuredDemos), the others linked in one line below */}
+        {/* Template showcase: 5 curated demos (featuredDemos); all 25 on /demos */}
         <section id="modeles" aria-labelledby="modeles-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 sm:px-6 md:pb-32">
           <SectionTitle id="modeles-title" heading={C.templates.heading} tail={C.templates.tail} />
           <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{C.templates.body}</p>
           <Reveal stagger={0.08}>
           <ul className="mt-12 grid gap-px border border-foreground bg-foreground md:grid-cols-2 lg:grid-cols-3">
-            {featuredDemos.map((r, i) => {
-              const t = THEMES[r.theme] as Record<string, string>;
-              // Wide cards per breakpoint so neither the 2- nor the 3-column grid leaves an empty cell (wideCard, demo.test.ts).
-              const w = wideCard(i, featuredDemos.length);
-              return (
-                <RevealItem key={r.id} className={cn("flex flex-col bg-background", w.md && "md:col-span-2 md:flex-row", w.md && !w.lg && "lg:col-span-1 lg:flex-col", w.lg && !w.md && "lg:col-span-2 lg:flex-row")}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- Unsplash, next/image hosts not configured */}
-                  <img
-                    src={r.showcase.heroImage}
-                    alt=""
-                    loading="lazy"
-                    className={cn("aspect-[4/3] w-full object-cover", w.md && "md:aspect-auto md:w-1/2", w.md && !w.lg && "lg:aspect-[4/3] lg:w-full", w.lg && !w.md && "lg:aspect-auto lg:w-1/2")}
-                  />
-                  <div className="flex flex-1 flex-col gap-3 p-6">
-                    <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{r.showcase.style}</p>
-                    <h3 className="text-xl font-bold tracking-tight">{r.name}</h3>
-                    <p className="leading-relaxed text-muted-foreground">{r.showcase.character}</p>
-                    <div aria-hidden className="flex border border-foreground">
-                      {(["--background", "--foreground", "--primary", "--muted"] as const).map((v) => (
-                        <span key={v} className="h-6 flex-1" style={{ background: t[v] }} />
-                      ))}
-                    </div>
-                    <p className="font-mono text-xs text-muted-foreground">{C.templates.pages}</p>
-                    <Link href={demoHref(r)} className={`${chip} mt-auto self-start`} aria-label={`${C.templates.cta} : ${r.name}`}>
-                      <Fill>
-                        <span aria-hidden className="text-cobalt">/</span>
-                        {C.templates.cta}
-                      </Fill>
-                    </Link>
-                  </div>
-                </RevealItem>
-              );
-            })}
+            {featuredDemos.map((r, i) => <DemoCard key={r.id} r={r} i={i} n={featuredDemos.length} />)}
           </ul>
           </Reveal>
-          <p className="mt-8 max-w-4xl font-mono text-xs leading-loose text-muted-foreground">
-            {C.templates.others}{" "}
-            {otherDemos.map((r, i) => (
-              <span key={r.id}>
-                {i > 0 && " · "}
-                <Link href={demoHref(r)} className={`underline underline-offset-4 hover:text-foreground ${focus}`}>{r.name}</Link>
-              </span>
-            ))}
-          </p>
+          <Link href={C.templates.all.href} className={`${btnLine} mt-8`}><Fill>{C.templates.all.label}</Fill></Link>
         </section>
 
         {/* Steps */}

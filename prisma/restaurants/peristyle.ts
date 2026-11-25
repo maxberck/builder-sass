@@ -19,6 +19,9 @@ export const peristyle: RestaurantSeed = {
   signature: "Glassware",
   showcase: {
     style: "Neoclassical",
+    city: "Bruxelles",
+    concept: "Café à bières",
+    layers: ["axe à colonnes", "entablement, fûts, marbre", "capitales romaines, chiffres romains"],
     character: "Le nom gravé en capitales romaines entre deux doubles filets, une photo découpée en cinq fûts de colonne ; puis la planche des verres, chaque bière dessinée dans le sien, numérotée en chiffres romains.",
     heroImage: img(P.beerTapsRow, 900),
   },

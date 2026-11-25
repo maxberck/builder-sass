@@ -20,6 +20,9 @@ export const bouillon: RestaurantSeed = {
   signature: "Specs",
   showcase: {
     style: "Utilitarian",
+    city: "Saint-Gilles, Bruxelles",
+    concept: "Comptoir à phở",
+    layers: ["index étiqueté dense", "cadres 2 px, traits de coupe", "capitales pochoir, codes mono"],
     character: "Le nom frappé sur une plaque d'équipement avec les horaires de nuit, la photo cadrée de repères de coupe, puis les bols en fiche technique, noms sur ruban embossé.",
     heroImage: img(P.phoBeef, 900),
   },

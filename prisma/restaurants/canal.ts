@@ -19,6 +19,9 @@ export const canal: RestaurantSeed = {
   signature: "Timetable",
   showcase: {
     style: "Memphis",
+    city: "Molenbeek, Bruxelles",
+    concept: "Cantine de midi",
+    layers: ["collage de formes", "contours épais, motifs à plat", "display trapu, prix tabulaires"],
     character: "L'assiette du jour cerclée de noir au milieu de triangles, de pois et de zigzags, une pastille « plat du jour », puis la semaine entière en grille, du lundi au vendredi.",
     heroImage: img(P.stewPot, 900),
   },

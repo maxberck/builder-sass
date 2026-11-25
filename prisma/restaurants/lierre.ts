@@ -20,6 +20,9 @@ export const lierre: RestaurantSeed = {
   signature: "Vitrine",
   showcase: {
     style: "Art Nouveau",
+    city: "Saint-Gilles, Bruxelles",
+    concept: "Pâtisserie et salon de thé",
+    layers: ["axe ornemental", "cadres courbes, bande de mosaïque", "serif ornemental et Garamond"],
     character: "Une photo dans une fenêtre courbe posée sur une frise de mosaïque, puis la vitrine du matin : étagères de verre et étiquettes au bout d'un fil.",
     heroImage: img(P.pastryCase, 900),
   },

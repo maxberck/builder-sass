@@ -19,6 +19,9 @@ export const teglia: RestaurantSeed = {
   signature: "Teglia",
   showcase: {
     style: "Bauhaus",
+    city: "Anvers",
+    concept: "Pizza romaine en plaques",
+    layers: ["grille stricte", "cadres 2 px, cercle, carré, triangle", "sans géométrique capitale, rangs numérotés"],
     character: "Le nom en capitales dans un cadre noir de 2 px, un cercle rouge, un carré jaune, un triangle bleu ; puis chaque plaque dessinée en rectangle, coupée en parts, les parts vendues hachurées.",
     heroImage: img(P.squareSlices, 900),
   },

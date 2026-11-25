@@ -51,20 +51,15 @@ export function wideCard(i: number, n: number): { md: boolean; lg: boolean } {
 }
 
 /**
- * Landing #modeles shows a curated set, not every demo: the widest range of styles, light and dark fields,
- * and all five motion presets. Every other demo stays routable at /demo/<site> and is linked in one line below the grid.
+ * Landing #modeles shows 5 curated demos, one per motion preset, distinct styles, light and dark fields.
+ * All 25 are on /demos (src/app/demos/page.tsx).
  */
 export const FEATURED_DEMO_IDS = [
   "demo-resto-nordique", // Japandi, bone paper, calm
   "demo-resto-kuro", // Tenebrism, black field, dramatic
   "demo-resto-braise", // Neo-Brutalism, brutal
   "demo-resto-marais", // Art Deco, deco
-  "demo-resto-lierre", // Art Nouveau, deco
-  "demo-resto-alpage", // Swiss International, calm
   "demo-resto-canal", // Memphis, warm
-  "demo-resto-fosse", // South West, brutal
-  "demo-resto-pistil", // Pointillism, warm
 ] as const;
 const featured = new Set<string>(FEATURED_DEMO_IDS);
 export const featuredDemos = RESTAURANTS.filter((r) => featured.has(r.id));
-export const otherDemos = RESTAURANTS.filter((r) => !featured.has(r.id));

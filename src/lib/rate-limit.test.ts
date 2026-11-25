@@ -1,4 +1,4 @@
-// Run: npx tsx --env-file=.env src/lib/rate-limit.test.ts  (hits the real database, random keys)
+// Run: npx tsx --conditions=react-server --env-file=.env src/lib/rate-limit.test.ts  (hits the real database, random keys)
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./prisma";

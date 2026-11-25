@@ -12,8 +12,8 @@
 
 # testing
 /coverage
-/test-results
-/playwright-report
+test-results/
+playwright-report/
 /blob-report
 /playwright/.cache
 
@@ -26,7 +26,19 @@
 
 # misc
 .DS_Store
+
+# secrets, keys, local databases and dumps (never commit)
 *.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+/secrets
 
 # debug
 npm-debug.log*

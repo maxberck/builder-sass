@@ -16,6 +16,9 @@ export const kuro: RestaurantSeed = {
   signature: "SplitScene",
   showcase: {
     style: "Tenebrism",
+    city: "Saint-Gilles, Bruxelles",
+    concept: "Izakaya de nuit",
+    layers: ["split collant", "sans bordure, tableau inversé", "Mincho, capitales mono"],
     character: "Noir presque total, une seule photo éclairée, le nom à la verticale ; la photo du comptoir reste en place pendant qu'on lit la soirée.",
     heroImage: img(P.lanternAlley, 900),
   },

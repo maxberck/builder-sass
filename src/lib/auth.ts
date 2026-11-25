@@ -1,3 +1,4 @@
+import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";

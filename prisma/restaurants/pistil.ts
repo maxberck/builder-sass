@@ -19,6 +19,9 @@ export const pistil: RestaurantSeed = {
   signature: "FlavourMap",
   showcase: {
     style: "Pointillism",
+    city: "Ixelles, Bruxelles",
+    concept: "Glacier artisanal",
+    layers: ["champ ouvert", "trames de points, pilules", "display arrondi, sans simple"],
     character: "Une photo qui n'apparaît qu'à travers une trame de points, le nom en grosses lettres rondes dans le vide ; puis les douze parfums du jour placés sur deux axes, de l'acidulé au crémeux.",
     heroImage: img(P.strawberryCones, 900),
   },

@@ -20,6 +20,9 @@ export const liboke: RestaurantSeed = {
   signature: "Route",
   showcase: {
     style: "Mixed Media",
+    city: "Ixelles, Bruxelles",
+    concept: "Cuisine congolaise",
+    layers: ["mur en couches", "bandes déchirées, ruban adhésif", "capitales d'affiche, tickets mono"],
     character: "Le nom collé mot par mot sur des bandes de papier déchirées, une photo photocopiée tenue par un ruban adhésif ; puis la carte en ligne de métro, de Matadi à Lubumbashi, un plat par arrêt.",
     heroImage: img(P.grilledFishRed, 900),
   },

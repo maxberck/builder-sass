@@ -1,4 +1,4 @@
-// Run: npx tsx src/lib/auth.test.ts
+// Run: npx tsx --conditions=react-server src/lib/auth.test.ts
 import assert from "node:assert/strict";
 import { authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, encodeSession, hashPassword, safeNext, verifyPassword } from "./auth";
 
