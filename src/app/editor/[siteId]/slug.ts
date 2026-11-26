@@ -21,14 +21,15 @@ export const BLANK_PAGE: Block[] = [
 
 /** Section order is locked: a save must keep the same blocks (type + id) in the same order, with no nested zones. */
 export function sameStructure(before: Block[], after: unknown, zones?: unknown) {
-  const key = (b: unknown) => {
+  // Exact strings: a server-action payload can carry arrays (["Hero"] stringifies to "Hero") or shift a ":" between type and id.
+  const same = (b: unknown, s: Block) => {
     const x = b as Partial<Block> | null;
-    return `${x?.type}:${x?.props?.id}`;
+    return typeof s.props?.id === "string" && x?.type === s.type && x?.props?.id === s.props.id;
   };
   return (
     Array.isArray(after) &&
     after.length === before.length &&
-    after.every((b, i) => key(b) === key(before[i])) &&
+    after.every((b, i) => same(b, before[i])) &&
     (zones === undefined || (typeof zones === "object" && zones !== null && Object.keys(zones).length === 0))
   );
 }

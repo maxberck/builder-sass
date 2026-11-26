@@ -41,3 +41,10 @@ assert.ok(!sameStructure(page, "nope"), "not an array");
 assert.ok(!sameStructure(page, [null, null, null]), "junk items");
 assert.ok(sameStructure(BLANK_PAGE, BLANK_PAGE.map((b) => ({ ...b, props: { ...b.props, brand: "x" } }))), "blank page");
 console.log("locked structure ok");
+// Crafted server-action payloads: type/id must be the exact stored strings, not values that stringify like them.
+assert.ok(!sameStructure(page, page.map((b) => ({ ...b, type: [b.type] }))), "array type");
+assert.ok(!sameStructure(page, page.map((b) => ({ ...b, props: { ...b.props, id: [b.props.id] } }))), "array id");
+assert.ok(!sameStructure([{ type: "Hero", props: { id: "a:b" } }], [{ type: "Hero:a", props: { id: "b" } }]), "colon shift");
+assert.ok(!sameStructure(page, page.map((b) => ({ type: b.type }))), "missing props");
+assert.ok(!sameStructure([{ type: "Hero", props: {} }] as never, [{ type: "Hero", props: {} }]), "stored block without id");
+console.log("crafted payloads ok");
