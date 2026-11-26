@@ -76,9 +76,22 @@ function footerBody(props: FooterProps) {
     case "columns":
       return (
         <footer className="border-t border-border bg-card px-6 py-12 text-sm text-card-foreground">
-          <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-3">
-            <p className="site-heading text-2xl">{brand}</p>
+          <div className={`mx-auto grid max-w-6xl gap-8 ${facts.length ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
+            <div>
+              <p className="site-heading text-2xl">{brand}</p>
+              {note && <p className="site-heading mt-3 max-w-xs text-base whitespace-pre-line text-muted-foreground italic">{note}</p>}
+            </div>
             {address && <p className="whitespace-pre-line text-muted-foreground">{address}</p>}
+            {facts.length > 0 && (
+              <dl className="space-y-3">
+                {facts.map((f, i) => (
+                  <div key={i} className="border-b border-dashed border-border pb-3 last:border-0">
+                    <dt className="site-heading text-base italic">{f.label}</dt>
+                    <dd className="mt-1 whitespace-pre-line text-muted-foreground">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <div className="space-y-2 text-muted-foreground sm:text-right">
               {mail && <p>{mail}</p>}
               <p>{text}</p>

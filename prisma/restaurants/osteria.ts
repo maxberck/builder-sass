@@ -25,8 +25,19 @@ export const osteria: RestaurantSeed = {
   },
   pages: sitePages(
     "osteria",
-    { variant: "ribbon", brand: "Osteria Vecchia", tagline: "Midi et soir sauf le lundi · pâtes tirées chaque matin · 01 43 57 21 08", links: NAV_LINKS },
-    { variant: "columns", brand: "Osteria Vecchia", address: "41 rue de la Folie-Méricourt\n75011 Paris", text: "© 2026 Osteria Vecchia · 41 rue de la Folie-Méricourt, Paris 11e · Pâtes fraîches tous les matins", email: "ciao@osteria-vecchia.example" },
+    { variant: "ribbon", brand: "Osteria Vecchia", tagline: "Midi et soir sauf le lundi · pâtes tirées chaque matin · 01 43 55 27 18", links: NAV_LINKS },
+    {
+      variant: "columns",
+      brand: "Osteria Vecchia",
+      note: "Pâtes tirées au rouleau avant 10 h.\nQuand l'ardoise est vide, la cuisine ferme.",
+      address: `${ADDRESS}\n\nMétro Oberkampf (5, 9)\nou Parmentier (3)`,
+      facts: [
+        { label: "À table", value: "Mar – ven · 12 h – 14 h 30, 19 h – 23 h\nSamedi · 12 h – 15 h, 19 h – 23 h 30\nDimanche · 12 h – 15 h 30\nLundi · fermé" },
+        { label: "Réserver", value: "01 43 55 27 18\nQuatre tables gardées le midi sans réservation" },
+      ],
+      text: "© 2026 Osteria Vecchia · Prix nets, service compris · Allergènes sur demande en salle",
+      email: "ciao@osteria-vecchia.example",
+    },
     [
       {
         slug: "/",
