@@ -1,5 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tones";
 
 // Pre-footer zone (uxplanet-style-architect §4e): the last section before the Footer, staged by its role.
@@ -31,7 +32,9 @@ export type CodaProps = {
   ctaLabel: string;
   ctaHref: string;
   tone: Tone;
-};
+} & Editable;
+
+const blankItem: CodaItem = { label: "Nouveau", value: "", note: "" };
 
 export const codaLayout = (p: Pick<CodaProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 /** Bar height in %, clamped; non-numbers -> 0 (an empty slot, never a bar outside the chart). */
@@ -39,7 +42,14 @@ export const codaLevel = (v: unknown) => (typeof v === "number" && Number.isFini
 const closed = (v: string) => /fermé/i.test(v);
 
 export function Coda(props: CodaProps) {
-  const { eyebrow, heading, body, ctaLabel, ctaHref, tone } = props;
+  const { eyebrow, heading, body, ctaLabel, ctaHref, tone, puck, id } = props;
+  // Items feed screen-reader text and joins, so they are edited in the sidebar; this editor-only strip adds/removes them.
+  const bar = puck?.isEditing && id && (
+    <div className="mx-auto mt-8 flex max-w-6xl flex-wrap gap-x-2">
+      {(props.items ?? []).map((it, i) => <ItemActions key={i} id={id} prop="items" index={i} removeLabel={`Supprimer « ${it.label || it.value || i + 1} »`} />)}
+      <ItemActions id={id} prop="items" blank={blankItem} addLabel="+ Ajouter" />
+    </div>
+  );
   const t = TONES[tone] ?? TONES.default;
   const items = (props.items ?? []).filter((i) => i.label || i.value);
   const btn = tone === "primary" ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground";
@@ -80,6 +90,7 @@ export function Coda(props: CodaProps) {
             )}
           </div>
           {items.some((i) => i.note) && <p className={`mx-auto mt-12 max-w-6xl text-sm ${t.muted}`}>{items.filter((i) => i.note).map((i) => `${i.label} : ${i.note}`).join(" · ")}</p>}
+          {bar}
         </section>
       );
     case "statement":
@@ -106,6 +117,7 @@ export function Coda(props: CodaProps) {
               )}
             </div>
           </div>
+          {bar}
         </section>
       );
     case "rules":
@@ -128,6 +140,7 @@ export function Coda(props: CodaProps) {
               </ol>
             )}
           </div>
+          {bar}
         </section>
       );
     case "booking":
@@ -156,6 +169,7 @@ export function Coda(props: CodaProps) {
               )}
             </div>
           </div>
+          {bar}
         </section>
       );
     case "punch":
@@ -186,6 +200,7 @@ export function Coda(props: CodaProps) {
               </div>
             )}
           </div>
+          {bar}
         </section>
       );
     case "setlist":
@@ -211,6 +226,7 @@ export function Coda(props: CodaProps) {
               </ol>
             )}
           </div>
+          {bar}
         </section>
       );
     default:
@@ -234,6 +250,7 @@ export function Coda(props: CodaProps) {
             )}
             {cta && <div className="text-center">{cta}</div>}
           </div>
+          {bar}
         </section>
       );
   }
@@ -242,9 +259,9 @@ export function Coda(props: CodaProps) {
 export const CodaConfig: ComponentConfig<CodaProps> = {
   fields: {
     layout: { type: "select", label: "Layout", options: variantOptions(LAYOUTS) },
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "textarea", label: "Heading" },
-    body: { type: "textarea", label: "Text" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "textarea", label: "Heading", contentEditable: true },
+    body: { type: "textarea", label: "Text", contentEditable: true },
     items: {
       type: "array",
       label: "Items (days, time slots, rules, facts)",
@@ -254,10 +271,10 @@ export const CodaConfig: ComponentConfig<CodaProps> = {
         note: { type: "text", label: "Note" },
         level: { type: "number", label: "Level 0-100 (affluence bars)", min: 0, max: 100 },
       },
-      defaultItemProps: { label: "Nouveau", value: "", note: "" },
+      defaultItemProps: blankItem,
       getItemSummary: (item) => item.label || "Item",
     },
-    ctaLabel: { type: "text", label: "Button label" },
+    ctaLabel: { type: "text", label: "Button label", contentEditable: true },
     ctaHref: { type: "text", label: "Button link" },
     tone: toneField,
   },

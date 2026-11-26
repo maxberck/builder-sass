@@ -1,5 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Asymmetric bento (never four equal boxes). lg grid is 3x3: tile 1 = 2x2 anchor (photo + longest text),
 // tile 2 = tall, tile 3 = wide, tile 4 = text-only inverse. Further tiles repeat the cycle. Mobile: stacked, anchor first.
@@ -10,11 +11,14 @@ export type BentoProps = {
   heading: string;
   tiles: { time: string; title: string; body: string; dish: string; image: string }[];
   tone: Tone;
-};
+} & Editable;
 
-export function Bento({ eyebrow, heading, tiles, tone }: BentoProps) {
+const blankTile = { time: "", title: "Nouvelle tuile", body: "", dish: "", image: "" };
+
+export function Bento({ eyebrow, heading, tiles, tone, puck, id }: BentoProps) {
   const t = TONES[tone] ?? TONES.default;
   const shown = tiles.filter((x) => x.title || x.time);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-4 py-20 sm:px-6 ${t.section}`}>
       <header className="mx-auto max-w-6xl text-center">
@@ -44,7 +48,7 @@ export function Bento({ eyebrow, heading, tiles, tone }: BentoProps) {
                     {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
                     <img
                       src={x.image}
-                      alt={x.title}
+                      alt={typeof x.title === "string" ? x.title : ""}
                       loading="lazy"
                       className={`w-full object-cover ${anchor || wide ? "aspect-[16/9] lg:aspect-auto lg:h-full" : "aspect-[16/9] lg:aspect-[4/5]"}`}
                     />
@@ -60,31 +64,33 @@ export function Bento({ eyebrow, heading, tiles, tone }: BentoProps) {
                   <h3 className={`mt-3 text-balance ${anchor ? "text-2xl sm:text-3xl" : "text-xl"}`}>{x.title}</h3>
                   {x.body && <p className={`mt-2 text-pretty ${inverse ? "" : t.muted}`}>{x.body}</p>}
                   {x.dish && <p className="mt-auto pt-4 text-sm italic">{x.dish}</p>}
+                  {editing && <ItemActions id={id} prop="tiles" index={tiles.indexOf(x)} />}
                 </div>
               </li>
             );
           })}
         </ul>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="tiles" blank={blankTile} addLabel="+ Ajouter une tuile" /></div>}
     </section>
   );
 }
 
 export const BentoConfig: ComponentConfig<BentoProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
     tiles: {
       type: "array",
       label: "Tiles (1st = large, 2nd = tall, 3rd = wide, 4th = colored)",
       arrayFields: {
-        time: { type: "text", label: "Time / label (e.g. 7 h)" },
-        title: { type: "text", label: "Title" },
-        body: { type: "textarea", label: "Text" },
-        dish: { type: "text", label: "Dish of the moment" },
+        time: { type: "text", label: "Time / label (e.g. 7 h)", contentEditable: true },
+        title: { type: "text", label: "Title", contentEditable: true },
+        body: { type: "textarea", label: "Text", contentEditable: true },
+        dish: { type: "text", label: "Dish of the moment", contentEditable: true },
         image: { type: "text", label: "Image URL (not shown on the 4th tile)" },
       },
-      defaultItemProps: { time: "", title: "Nouvelle tuile", body: "", dish: "", image: "" },
+      defaultItemProps: blankTile,
       getItemSummary: (item) => [item.time, item.title].filter(Boolean).join(" · ") || "Tuile",
     },
     tone: toneField,

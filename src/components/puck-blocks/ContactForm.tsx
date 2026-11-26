@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ContactFormFields, type FieldsLook } from "./ContactFormFields";
 import { lateContact } from "./ContactLate";
 import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Adapted from Astryx "contact-form": intro + highlights + form, one submit.
 // Submissions go to POST /api/contact and land in the site owner's dashboard inbox (ContactMessage).
@@ -39,7 +40,7 @@ export type ContactFormProps = {
   tone: Tone;
   /** Set by the /demo preview route only (not an editor field): the form shows but can't submit. */
   preview?: boolean;
-};
+} & Editable;
 
 export const contactLayout = (p: Pick<ContactFormProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 
@@ -49,6 +50,26 @@ const underline = "w-full border-0 border-b border-current/40 bg-transparent px-
 const hard = "w-full rounded-[var(--radius)] border-2 border-current bg-background px-3 py-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 export function ContactForm(props: ContactFormProps) {
+  const { puck, id } = props;
+  // Highlights render in 18 layouts, so their editor-only add/remove strip sits after the section (a fragment: no public markup).
+  return (
+    <>
+      {contactBody(props)}
+      {puck?.isEditing && id && (
+        <div className="flex flex-wrap gap-x-2 px-6 pb-4">
+          {(props.highlights ?? []).map((h, i) => (
+            <ItemActions key={i} id={id} prop="highlights" index={i} removeLabel={`Supprimer la note ${i + 1}`} />
+          ))}
+          <ItemActions id={id} prop="highlights" blank={blankHighlight} addLabel="+ Ajouter une note" />
+        </div>
+      )}
+    </>
+  );
+}
+
+const blankHighlight = { title: "Nouvelle note", description: "" };
+
+function contactBody(props: ContactFormProps) {
   const { anchorId, heading, intro, highlights = [], showPhone, submitLabel, tone, preview } = props;
   const t = TONES[tone] ?? TONES.default;
   // On the brand band a bg-primary button would vanish into the section: invert it.
@@ -417,12 +438,13 @@ export const ContactFormConfig: ComponentConfig<ContactFormProps> = {
   fields: {
     layout: { type: "select", label: "Layout", options: variantOptions(LAYOUTS) },
     anchorId: { type: "text", label: "Anchor id (for #links)" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     highlights: {
       type: "array",
       label: "Highlights",
-      arrayFields: { title: { type: "text" }, description: { type: "textarea" } },
+      arrayFields: { title: { type: "text", contentEditable: true }, description: { type: "textarea", contentEditable: true } },
+      defaultItemProps: blankHighlight,
       getItemSummary: (item) => item.title || "Highlight",
     },
     showPhone: {
@@ -433,7 +455,7 @@ export const ContactFormConfig: ComponentConfig<ContactFormProps> = {
         { label: "Hide", value: false },
       ],
     },
-    submitLabel: { type: "text", label: "Submit label" },
+    submitLabel: { type: "text", label: "Submit label", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

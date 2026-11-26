@@ -1,14 +1,18 @@
 import type { ComponentConfig } from "@measured/puck";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // Utilitarian spec sheet (Bouillon Midi signature): one ruled row per bowl, a stencil code, the name on embossed label tape,
 // components as a mono line, and the specs (weight, time, price) in a tabular column. No boxes: rows and rules only.
 export type Spec = { code: string; name: string; components: string; weight: string; time: string; price: string; allergens: string };
-export type SpecsProps = { eyebrow: string; heading: string; intro: string; specs: Spec[]; footnote: string; tone: Tone };
+export type SpecsProps = { eyebrow: string; heading: string; intro: string; specs: Spec[]; footnote: string; tone: Tone } & Editable;
 
-export function Specs({ eyebrow, heading, intro, specs, footnote, tone }: SpecsProps) {
+const blankSpec: Spec = { code: "", name: "Nouveau plat", components: "", weight: "", time: "", price: "", allergens: "" };
+
+export function Specs({ eyebrow, heading, intro, specs, footnote, tone, puck, id }: SpecsProps) {
   const t = TONES[tone] ?? TONES.default;
   const rows = (specs ?? []).filter((s) => s.name);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-4 py-20 sm:px-6 ${t.section}`}>
       <header className="mx-auto max-w-6xl">
@@ -28,6 +32,7 @@ export function Specs({ eyebrow, heading, intro, specs, footnote, tone }: SpecsP
                 </h3>
                 {s.components && <p className="mt-3 font-mono text-sm text-pretty">{s.components}</p>}
                 {s.allergens && <p className={`mt-2 text-xs uppercase ${t.muted}`}>Allergènes : {s.allergens}</p>}
+                {editing && <ItemActions id={id} prop="specs" index={specs.indexOf(s)} />}
               </div>
               <dl className="grid grid-cols-3 gap-2 font-mono text-sm tabular-nums sm:col-start-2 lg:col-start-auto lg:grid-cols-1 lg:gap-1">
                 {[["Poids", s.weight], ["Temps", s.time], ["Prix", s.price]].filter(([, v]) => v).map(([k, v]) => (
@@ -41,6 +46,7 @@ export function Specs({ eyebrow, heading, intro, specs, footnote, tone }: SpecsP
           ))}
         </ol>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="specs" blank={blankSpec} addLabel="+ Ajouter un plat" /></div>}
       {footnote && <p className={`mx-auto mt-6 max-w-6xl font-mono text-xs ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -48,25 +54,25 @@ export function Specs({ eyebrow, heading, intro, specs, footnote, tone }: SpecsP
 
 export const SpecsConfig: ComponentConfig<SpecsProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     specs: {
       type: "array",
       label: "Specs (one row per dish)",
       arrayFields: {
         code: { type: "text", label: "Code (B·07)" },
-        name: { type: "text", label: "Name (label tape)" },
-        components: { type: "textarea", label: "Components" },
-        weight: { type: "text", label: "Weight / volume" },
-        time: { type: "text", label: "Time" },
-        price: { type: "text", label: "Price" },
-        allergens: { type: "text", label: "Allergens" },
+        name: { type: "text", label: "Name (label tape)", contentEditable: true },
+        components: { type: "textarea", label: "Components", contentEditable: true },
+        weight: { type: "text", label: "Weight / volume", contentEditable: true },
+        time: { type: "text", label: "Time", contentEditable: true },
+        price: { type: "text", label: "Price", contentEditable: true },
+        allergens: { type: "text", label: "Allergens", contentEditable: true },
       },
-      defaultItemProps: { code: "", name: "Nouveau plat", components: "", weight: "", time: "", price: "", allergens: "" },
+      defaultItemProps: blankSpec,
       getItemSummary: (item) => [item.code, item.name].filter(Boolean).join(" · ") || "Plat",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

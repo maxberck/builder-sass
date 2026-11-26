@@ -1,12 +1,14 @@
 import type { ComponentConfig } from "@measured/puck";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Week menu as a timetable (Cantine du Canal signature): days are columns at lg (a real <table>, ruled, no boxes),
 // each topped by a Memphis pattern strip; below lg each day is a ruled block. Row labels are editable.
 export type TimetableDay = { day: string; soup: string; main: string; veggie: string; dessert: string; note: string };
 export type TimetableLabels = { soup: string; main: string; veggie: string; dessert: string };
-export type TimetableProps = { eyebrow: string; heading: string; intro: string; labels: TimetableLabels; days: TimetableDay[]; footnote: string; tone: Tone };
+export type TimetableProps = { eyebrow: string; heading: string; intro: string; labels: TimetableLabels; days: TimetableDay[]; footnote: string; tone: Tone } & Editable;
 
+const blankDay: TimetableDay = { day: "Jour", soup: "", main: "", veggie: "", dessert: "", note: "" };
 const ROWS = ["soup", "main", "veggie", "dessert"] as const;
 const DEFAULT_LABELS: TimetableLabels = { soup: "Soupe", main: "Plat", veggie: "Végé", dessert: "Dessert" };
 // Decorative strips only (text never sits on them): dots, stripes, zigzag, solid.
@@ -18,10 +20,11 @@ const STRIPS = [
   "bg-primary",
 ];
 
-export function Timetable({ eyebrow, heading, intro, labels, days, footnote, tone }: TimetableProps) {
+export function Timetable({ eyebrow, heading, intro, labels, days, footnote, tone, puck, id }: TimetableProps) {
   const t = TONES[tone] ?? TONES.default;
   const L = { ...DEFAULT_LABELS, ...(labels ?? {}) };
   const cols = (days ?? []).filter((d) => d.day);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-6xl">
@@ -39,6 +42,7 @@ export function Timetable({ eyebrow, heading, intro, labels, days, footnote, ton
                   <th key={i} scope="col" className="px-3 pb-3 text-left align-bottom">
                     <span aria-hidden className={`mb-3 block h-5 rounded-full border-[3px] border-current ${STRIPS[i % STRIPS.length]}`} />
                     <span className="site-heading text-2xl">{d.day}</span>
+                    {editing && <ItemActions id={id} prop="days" index={days.indexOf(d)} />}
                   </th>
                 ))}
               </tr>
@@ -76,11 +80,13 @@ export function Timetable({ eyebrow, heading, intro, labels, days, footnote, ton
                   ))}
                 </dl>
                 {d.note && <p className={`mt-2 text-xs ${t.muted}`}>{d.note}</p>}
+                {editing && <ItemActions id={id} prop="days" index={days.indexOf(d)} />}
               </li>
             ))}
           </ol>
         </>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="days" blank={blankDay} addLabel="+ Ajouter un jour" /></div>}
       {footnote && <p className={`mx-auto mt-8 max-w-6xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -88,9 +94,9 @@ export function Timetable({ eyebrow, heading, intro, labels, days, footnote, ton
 
 export const TimetableConfig: ComponentConfig<TimetableProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     labels: {
       type: "object",
       label: "Row labels",
@@ -100,17 +106,17 @@ export const TimetableConfig: ComponentConfig<TimetableProps> = {
       type: "array",
       label: "Days (one column each)",
       arrayFields: {
-        day: { type: "text", label: "Day" },
-        soup: { type: "textarea", label: "Row 1 (soup)" },
-        main: { type: "textarea", label: "Row 2 (main)" },
-        veggie: { type: "textarea", label: "Row 3 (veggie)" },
-        dessert: { type: "textarea", label: "Row 4 (dessert)" },
-        note: { type: "text", label: "Note" },
+        day: { type: "text", label: "Day", contentEditable: true },
+        soup: { type: "textarea", label: "Row 1 (soup)", contentEditable: true },
+        main: { type: "textarea", label: "Row 2 (main)", contentEditable: true },
+        veggie: { type: "textarea", label: "Row 3 (veggie)", contentEditable: true },
+        dessert: { type: "textarea", label: "Row 4 (dessert)", contentEditable: true },
+        note: { type: "text", label: "Note", contentEditable: true },
       },
-      defaultItemProps: { day: "Jour", soup: "", main: "", veggie: "", dessert: "", note: "" },
+      defaultItemProps: blankDay,
       getItemSummary: (item) => item.day || "Jour",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

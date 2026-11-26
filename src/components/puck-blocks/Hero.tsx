@@ -22,9 +22,9 @@ export function Hero({ title, subtitle, ctaLabel, ctaHref, imageUrl }: HeroProps
 
 export const HeroConfig: ComponentConfig<HeroProps> = {
   fields: {
-    title: { type: "text", label: "Title" },
-    subtitle: { type: "textarea", label: "Subtitle" },
-    ctaLabel: { type: "text", label: "Button label" },
+    title: { type: "text", label: "Title", contentEditable: true },
+    subtitle: { type: "textarea", label: "Subtitle", contentEditable: true },
+    ctaLabel: { type: "text", label: "Button label", contentEditable: true },
     ctaHref: { type: "text", label: "Button link" },
     imageUrl: { type: "text", label: "Image URL" },
   },

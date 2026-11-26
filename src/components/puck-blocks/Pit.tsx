@@ -1,12 +1,14 @@
 import type { CSSProperties } from "react";
 import type { ComponentConfig } from "@measured/puck";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // The pit board (La Fosse signature): each cut is a bar from the hour it went into the smoke to the hour it is ready,
 // on one day axis from `start` to `end`. The times are also written out, so the bars are never the only carrier.
 export type PitCut = { name: string; lit: number; ready: number; wood: string; price: string; status: string };
-export type PitProps = { eyebrow: string; heading: string; intro: string; start: number; end: number; cuts: PitCut[]; footnote: string; tone: Tone };
+export type PitProps = { eyebrow: string; heading: string; intro: string; start: number; end: number; cuts: PitCut[]; footnote: string; tone: Tone } & Editable;
 
+const blankCut: PitCut = { name: "Nouvelle pièce", lit: 6, ready: 12, wood: "", price: "", status: "" };
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 /** Hour -> position on the day axis in %, clamped; non-numbers -> 0; a bad range falls back to 0-24 h. */
@@ -22,10 +24,11 @@ export const hhmm = (h: number) => {
   return min ? `${hour} h ${String(min).padStart(2, "0")}` : `${hour} h`;
 };
 
-export function Pit({ eyebrow, heading, intro, start, end, cuts, footnote, tone }: PitProps) {
+export function Pit({ eyebrow, heading, intro, start, end, cuts, footnote, tone, puck, id }: PitProps) {
   const t = TONES[tone] ?? TONES.default;
   const [s, e] = num(start) && num(end) && end > start ? [start, end] : [0, 24];
   const list = (cuts ?? []).filter((c) => c.name);
+  const editing = puck?.isEditing && id;
   const step = e - s > 12 ? 4 : 2;
   const ticks = Array.from({ length: Math.floor((e - s) / step) + 1 }, (_, i) => s + i * step);
   return (
@@ -54,6 +57,7 @@ export function Pit({ eyebrow, heading, intro, start, end, cuts, footnote, tone 
                   <div>
                     <p className={`site-heading text-xl uppercase ${out ? "line-through opacity-60" : ""}`}>{c.name}</p>
                     <p className={`font-mono text-xs ${t.muted}`}>{[c.wood, c.price].filter(Boolean).join(" · ")}</p>
+                    {editing && <ItemActions id={id} prop="cuts" index={cuts.indexOf(c)} />}
                   </div>
                   <div>
                     <div className="relative h-7 bg-current/10">
@@ -70,6 +74,7 @@ export function Pit({ eyebrow, heading, intro, start, end, cuts, footnote, tone 
           </ol>
         </div>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="cuts" blank={blankCut} addLabel="+ Ajouter une pièce" /></div>}
       {footnote && <p className={`mx-auto mt-6 max-w-6xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -77,26 +82,26 @@ export function Pit({ eyebrow, heading, intro, start, end, cuts, footnote, tone 
 
 export const PitConfig: ComponentConfig<PitProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     start: { type: "number", label: "Axis start (hour)", min: 0, max: 23 },
     end: { type: "number", label: "Axis end (hour)", min: 1, max: 24 },
     cuts: {
       type: "array",
       label: "Cuts (bar from smoke to ready)",
       arrayFields: {
-        name: { type: "text", label: "Cut" },
+        name: { type: "text", label: "Cut", contentEditable: true },
         lit: { type: "number", label: "Into the smoke (hour, 5.5 = 5 h 30)", min: 0, max: 24 },
         ready: { type: "number", label: "Ready (hour)", min: 0, max: 24 },
         wood: { type: "text", label: "Wood / weight" },
         price: { type: "text", label: "Price" },
         status: { type: "text", label: "Status (« épuisé » strikes it)" },
       },
-      defaultItemProps: { name: "Nouvelle pièce", lit: 6, ready: 12, wood: "", price: "", status: "" },
+      defaultItemProps: blankCut,
       getItemSummary: (item) => item.name || "Pièce",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

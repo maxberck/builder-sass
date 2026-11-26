@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // Today's catch as a harbour arrivals board (Marée Basse signature): dark board, mono, tabular times.
@@ -10,13 +11,15 @@ export type ArrivalsProps = {
   rows: { time: string; boat: string; port: string; catch: string; status: string }[];
   footnote: string;
   tone: Tone;
-};
+} & Editable;
 
+const blankRow = { time: "", boat: "", port: "", catch: "Nouvel arrivage", status: "" };
 const soldOut = (status: string) => /épuis/i.test(status);
 
-export function Arrivals({ eyebrow, heading, intro, rows, footnote, tone }: ArrivalsProps) {
+export function Arrivals({ eyebrow, heading, intro, rows, footnote, tone, puck, id }: ArrivalsProps) {
   const t = TONES[tone] ?? TONES.default;
   const shown = rows.filter((r) => r.catch || r.boat);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-4 py-20 sm:px-6 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-5xl">
@@ -47,6 +50,7 @@ export function Arrivals({ eyebrow, heading, intro, rows, footnote, tone }: Arri
                   <td className="py-3 pr-3 sm:py-4 sm:pr-6">
                     <span className={soldOut(r.status) ? "line-through" : ""}>{r.catch}</span>
                     {(r.boat || r.port) && <span className="mt-1 block text-xs sm:hidden">{[r.boat, r.port].filter(Boolean).join(" · ")}</span>}
+                    {editing && <ItemActions id={id} prop="rows" index={rows.indexOf(r)} />}
                   </td>
                   <td className="py-3 text-right text-xs tracking-[0.15em] uppercase sm:py-4">{r.status}</td>
                 </tr>
@@ -55,6 +59,7 @@ export function Arrivals({ eyebrow, heading, intro, rows, footnote, tone }: Arri
           </table>
         </div>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-5xl"><ItemActions id={id} prop="rows" blank={blankRow} addLabel="+ Ajouter un arrivage" /></div>}
       {footnote && <p className={`mx-auto mt-6 max-w-5xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -62,23 +67,23 @@ export function Arrivals({ eyebrow, heading, intro, rows, footnote, tone }: Arri
 
 export const ArrivalsConfig: ComponentConfig<ArrivalsProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     rows: {
       type: "array",
       label: "Arrivals (in order of the day)",
       arrayFields: {
-        time: { type: "text", label: "Time" },
+        time: { type: "text", label: "Time", contentEditable: true },
         boat: { type: "text", label: "Boat / supplier" },
         port: { type: "text", label: "Port / origin" },
-        catch: { type: "text", label: "Catch" },
+        catch: { type: "text", label: "Catch", contentEditable: true },
         status: { type: "text", label: "Status (« Épuisé » strikes the catch)" },
       },
-      defaultItemProps: { time: "", boat: "", port: "", catch: "Nouvel arrivage", status: "" },
+      defaultItemProps: blankRow,
       getItemSummary: (item) => [item.time, item.catch].filter(Boolean).join(" · ") || "Arrivage",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

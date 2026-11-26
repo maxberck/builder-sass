@@ -1,5 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // The plating plan (Mine de Plomb signature): each course drawn from above as a pencil construction drawing.
 // Components sit at an angle (clockwise from 12 o'clock) and a ring (0 = centre, 100 = rim); a dashed leader runs from each
@@ -7,8 +8,9 @@ import { TONES, toneField, type Tone } from "./tones";
 // Hover (calm preset + this block): the plate's leaders turn from pencil dashes to solid lines.
 export type PlatePart = { label: string; angle: number; ring: number };
 export type Plate = { course: string; name: string; note: string; price: string; parts: PlatePart[] };
-export type PlatingProps = { eyebrow: string; heading: string; intro: string; plates: Plate[]; footnote: string; tone: Tone };
+export type PlatingProps = { eyebrow: string; heading: string; intro: string; plates: Plate[]; footnote: string; tone: Tone } & Editable;
 
+const blankPlate: Plate = { course: "", name: "Nouvelle assiette", note: "", price: "", parts: [{ label: "Élément", angle: 0, ring: 0 }] };
 const num = (v: unknown, fallback: number) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
 /** Point on a 200 x 200 plate: angle in degrees clockwise from 12 o'clock, ring 0-100 % of the well (radius 70), clamped. */
 export function platePoint(angle: unknown, ring: unknown, radius = 70) {
@@ -18,9 +20,10 @@ export function platePoint(angle: unknown, ring: unknown, radius = 70) {
   return { x: +(100 + r * Math.sin(rad)).toFixed(2), y: +(100 - r * Math.cos(rad)).toFixed(2) };
 }
 
-export function Plating({ eyebrow, heading, intro, plates, footnote, tone }: PlatingProps) {
+export function Plating({ eyebrow, heading, intro, plates, footnote, tone, puck, id }: PlatingProps) {
   const t = TONES[tone] ?? TONES.default;
   const list = (plates ?? []).filter((p) => p.name);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-6xl">
@@ -68,12 +71,14 @@ export function Plating({ eyebrow, heading, intro, plates, footnote, tone }: Pla
                     </ol>
                   )}
                   {plate.price && <p className="mt-4 tabular-nums">{plate.price}</p>}
+                  {editing && <ItemActions id={id} prop="plates" index={plates.indexOf(plate)} />}
                 </div>
               </li>
             );
           })}
         </ol>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="plates" blank={blankPlate} addLabel="+ Ajouter une assiette" /></div>}
       {footnote && <p className={`mx-auto mt-12 max-w-6xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -81,17 +86,17 @@ export function Plating({ eyebrow, heading, intro, plates, footnote, tone }: Pla
 
 export const PlatingConfig: ComponentConfig<PlatingProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     plates: {
       type: "array",
       label: "Plates (drawn from above)",
       arrayFields: {
-        course: { type: "text", label: "Course (Premier service…)" },
-        name: { type: "text", label: "Dish" },
-        note: { type: "textarea", label: "Note" },
-        price: { type: "text", label: "Price / supplement" },
+        course: { type: "text", label: "Course (Premier service…)", contentEditable: true },
+        name: { type: "text", label: "Dish", contentEditable: true },
+        note: { type: "textarea", label: "Note", contentEditable: true },
+        price: { type: "text", label: "Price / supplement", contentEditable: true },
         parts: {
           type: "array",
           label: "Components on the plate",
@@ -104,10 +109,10 @@ export const PlatingConfig: ComponentConfig<PlatingProps> = {
           getItemSummary: (item) => item.label || "Élément",
         },
       },
-      defaultItemProps: { course: "", name: "Nouvelle assiette", note: "", price: "", parts: [{ label: "Élément", angle: 0, ring: 0 }] },
+      defaultItemProps: blankPlate,
       getItemSummary: (item) => item.name || "Assiette",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

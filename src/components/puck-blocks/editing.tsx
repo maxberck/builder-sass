@@ -8,7 +8,10 @@
 import { registerOverlayPortal, useGetPuck, type PuckApi } from "@measured/puck";
 import { useEffect, useRef } from "react";
 
-export const addItem = <T,>(list: T[], item: T, at = list.length): T[] => [...list.slice(0, at), item, ...list.slice(at)];
+/** Props Puck injects into `render` (not fields): add to a block's props type to opt into ItemActions. */
+export type Editable = { puck?: { isEditing?: boolean }; id?: string };
+
+export const addItem =<T,>(list: T[], item: T, at = list.length): T[] => [...list.slice(0, at), item, ...list.slice(at)];
 export const removeItem = <T,>(list: T[], at: number): T[] => list.filter((_, i) => i !== at);
 
 // Rewrites one array prop of block `id` from the store's raw data (render props may hold inline-edit nodes):
@@ -41,12 +44,14 @@ type Props = {
   /** New item to insert after `index` (or at the end) (shows the add button). */
   blank?: object;
   addLabel?: string;
+  /** Names the item when the buttons sit away from it (a control strip under the section). */
+  removeLabel?: string;
 };
 
 const btn =
   "rounded border border-dashed border-current/50 bg-background/90 px-2 py-0.5 font-sans text-xs font-normal normal-case tracking-normal text-foreground hover:border-solid";
 
-export function ItemActions({ id, prop, index, blank, addLabel = "+ Ajouter" }: Props) {
+export function ItemActions({ id, prop, index, blank, addLabel = "+ Ajouter", removeLabel = "Supprimer" }: Props) {
   const getPuck = useGetPuck();
   const set = (change: (list: unknown[]) => unknown[]) => updateList(getPuck(), id, prop, change);
   // Puck disables pointer events inside blocks and covers them with its drag overlay; a portal stays clickable, never drags.
@@ -61,7 +66,7 @@ export function ItemActions({ id, prop, index, blank, addLabel = "+ Ajouter" }: 
       )}
       {index !== undefined && (
         <button type="button" className={btn} onClick={() => set((l) => removeItem(l, index))}>
-          Supprimer
+          {removeLabel}
         </button>
       )}
     </span>

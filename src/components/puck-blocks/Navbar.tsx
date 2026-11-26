@@ -88,12 +88,12 @@ export const NavbarConfig: ComponentConfig<NavbarProps> = {
   permissions: { delete: false, drag: false, duplicate: false },
   fields: {
     variant: { type: "select", label: "Style", options: variantOptions(VARIANTS) },
-    brand: { type: "text", label: "Brand" },
-    tagline: { type: "text", label: "Tagline (centered / ribbon)" },
+    brand: { type: "text", label: "Brand", contentEditable: true },
+    tagline: { type: "text", label: "Tagline (centered / ribbon)", contentEditable: true },
     links: {
       type: "array",
       label: "Links",
-      arrayFields: { label: { type: "text" }, href: { type: "text" } },
+      arrayFields: { label: { type: "text", contentEditable: true }, href: { type: "text" } },
       getItemSummary: (item) => item.label || "Link",
     },
   },

@@ -1,11 +1,13 @@
 import type { ComponentConfig } from "@measured/puck";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Pâtisserie display case (Lierre signature): pastries stand on glass shelves (grouped by `shelf`, first-seen order),
 // each with a price tag hanging under the shelf. A status containing « épuis » turns the tag into « Épuisé » and strikes the name.
 export type VitrineItem = { shelf: string; name: string; price: string; note: string; image: string; status: string };
-export type VitrineProps = { eyebrow: string; heading: string; intro: string; items: VitrineItem[]; footnote: string; tone: Tone };
+export type VitrineProps = { eyebrow: string; heading: string; intro: string; items: VitrineItem[]; footnote: string; tone: Tone } & Editable;
 
+const blankPastry: VitrineItem = { shelf: "Ce matin", name: "Nouvelle pâtisserie", price: "", note: "", image: "", status: "" };
 const soldOut = (s: string) => /épuis/i.test(s);
 
 export function shelves(items: VitrineItem[]) {
@@ -14,9 +16,10 @@ export function shelves(items: VitrineItem[]) {
   return [...map];
 }
 
-export function Vitrine({ eyebrow, heading, intro, items, footnote, tone }: VitrineProps) {
+export function Vitrine({ eyebrow, heading, intro, items, footnote, tone, puck, id }: VitrineProps) {
   const t = TONES[tone] ?? TONES.default;
   const groups = shelves(items ?? []);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-5xl text-center">
@@ -49,11 +52,13 @@ export function Vitrine({ eyebrow, heading, intro, items, footnote, tone }: Vitr
                           <span className={`site-heading block text-sm leading-tight ${out ? "line-through" : ""}`}>{it.name}</span>
                           <span className="block text-xs tabular-nums">{out ? "Épuisé" : it.price}</span>
                         </p>
+                        {editing && <ItemActions id={id} prop="items" index={items.indexOf(it)} />}
                       </div>
                     </li>
                   );
                 })}
               </ul>
+              {editing && <div className="mt-24 text-center"><ItemActions id={id} prop="items" blank={{ ...blankPastry, shelf }} addLabel="+ Ajouter une pâtisserie" /></div>}
               {row.some((it) => it.note) && (
                 <p className={`mx-auto mt-24 max-w-3xl text-center text-sm ${t.muted}`}>
                   {row.filter((it) => it.note).map((it) => `${it.name} : ${it.note}`).join(" · ")}
@@ -70,24 +75,24 @@ export function Vitrine({ eyebrow, heading, intro, items, footnote, tone }: Vitr
 
 export const VitrineConfig: ComponentConfig<VitrineProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     items: {
       type: "array",
       label: "Pastries (grouped by shelf)",
       arrayFields: {
         shelf: { type: "text", label: "Shelf" },
         name: { type: "text", label: "Name" },
-        price: { type: "text", label: "Price" },
+        price: { type: "text", label: "Price", contentEditable: true },
         note: { type: "text", label: "Note (shown under the shelf)" },
         image: { type: "text", label: "Image URL" },
         status: { type: "text", label: "Status (« Épuisé » turns the tag)" },
       },
-      defaultItemProps: { shelf: "Ce matin", name: "Nouvelle pâtisserie", price: "", note: "", image: "", status: "" },
+      defaultItemProps: blankPastry,
       getItemSummary: (item) => [item.shelf, item.name].filter(Boolean).join(" · ") || "Pâtisserie",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

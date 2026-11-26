@@ -86,10 +86,10 @@ export function Story(props: StoryProps) {
 export const StoryConfig: ComponentConfig<StoryProps> = {
   fields: {
     layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
     body: { type: "textarea", label: "Text (blank line = new paragraph)" },
-    signature: { type: "text", label: "Signature" },
+    signature: { type: "text", label: "Signature", contentEditable: true },
     imageUrl: { type: "text", label: "Image URL" },
     imageAlt: { type: "text", label: "Image description (alt)" },
     imageSide: {

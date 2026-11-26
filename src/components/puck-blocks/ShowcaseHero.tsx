@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Ctas } from "./HeroParts";
 import { moreHero } from "./HeroLayouts";
 import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Adapted from Astryx "centered-hero" (1 image, wide 16:9) and "gallery-hero" (2+ images, 4:5 grid).
 // "overlay": first image full-bleed behind the text, dark scrim, copy bottom-left (ambiance photo).
@@ -61,11 +62,31 @@ export type ShowcaseHeroProps = {
    *  line; "souvenir": the stamp; "construct": the yellow square; "pasted": the poster ticket. Line breaks kept. */
   note?: string;
   tone: Tone;
-};
+} & Editable;
 
 export const heroLayout = (p: Pick<ShowcaseHeroProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 
 export function ShowcaseHero(props: ShowcaseHeroProps) {
+  const { puck, id } = props;
+  // Board lines render in 17 layouts, so their editor-only add/remove strip sits after the hero (a fragment: no public markup).
+  return (
+    <>
+      {heroBody(props)}
+      {puck?.isEditing && id && (
+        <div className="flex flex-wrap gap-x-2 bg-background px-6 pb-4">
+          {(props.board ?? []).map((b, i) => (
+            <ItemActions key={i} id={id} prop="board" index={i} removeLabel={`Supprimer la ligne ${i + 1}`} />
+          ))}
+          <ItemActions id={id} prop="board" blank={blankLine} addLabel="+ Ajouter une ligne" />
+        </div>
+      )}
+    </>
+  );
+}
+
+const blankLine = { name: "Nouveau plat", price: "" };
+
+function heroBody(props: ShowcaseHeroProps) {
   const { badge, heading, subheading, primaryLabel, primaryHref, secondaryLabel, secondaryHref, images, tone } = props;
   const t = TONES[tone] ?? TONES.default;
   const shown = images.filter((img) => img.url);
@@ -286,7 +307,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
     );
   }
   if (layout === "entry") {
-    const defs = subheading.split(/\n\s*\n/).map((d) => d.trim()).filter(Boolean);
+    const defs = typeof subheading === "string" ? subheading.split(/\n\s*\n/).map((d) => d.trim()).filter(Boolean) : [subheading];
     return (
       <section className={`px-6 py-16 sm:py-24 ${t.section}`}>
         <div className={`mx-auto max-w-5xl ${shown[0] ? "lg:flex lg:items-start lg:gap-16" : ""}`}>
@@ -458,12 +479,12 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
 export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
   fields: {
     layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
-    badge: { type: "text", label: "Badge" },
-    heading: { type: "text", label: "Heading" },
-    subheading: { type: "textarea", label: "Subheading" },
-    primaryLabel: { type: "text", label: "Primary button label" },
+    badge: { type: "text", label: "Badge", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    subheading: { type: "textarea", label: "Subheading", contentEditable: true },
+    primaryLabel: { type: "text", label: "Primary button label", contentEditable: true },
     primaryHref: { type: "text", label: "Primary button link" },
-    secondaryLabel: { type: "text", label: "Secondary button label" },
+    secondaryLabel: { type: "text", label: "Secondary button label", contentEditable: true },
     secondaryHref: { type: "text", label: "Secondary button link" },
     images: {
       type: "array",
@@ -471,15 +492,15 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
     },
-    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card)" },
+    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card)", contentEditable: true },
     board: {
       type: "array",
       label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card)",
-      arrayFields: { name: { type: "text", label: "Dish / label" }, price: { type: "textarea", label: "Price / time / value" } },
-      defaultItemProps: { name: "Nouveau plat", price: "" },
+      arrayFields: { name: { type: "text", label: "Dish / label", contentEditable: true }, price: { type: "textarea", label: "Price / time / value", contentEditable: true } },
+      defaultItemProps: blankLine,
       getItemSummary: (item) => item.name || "Line",
     },
-    note: { type: "textarea", label: "Note (pane address, collage sticker, plate n°, plank tag, porthole dial, sketch dimension, souvenir stamp, construct square, pasted ticket)" },
+    note: { type: "textarea", label: "Note (pane address, collage sticker, plate n°, plank tag, porthole dial, sketch dimension, souvenir stamp, construct square, pasted ticket)", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

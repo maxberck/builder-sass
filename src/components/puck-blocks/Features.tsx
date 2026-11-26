@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import { ItemActions, type Editable } from "./editing";
 import { pickVariant, variantOptions } from "./tones";
 
 const LAYOUTS = [
@@ -10,13 +11,18 @@ const LAYOUTS = [
 ] as const;
 export type FeaturesLayout = (typeof LAYOUTS)[number][0];
 
-export type FeaturesProps = { layout?: FeaturesLayout; heading: string; items: { title: string; description: string }[] };
+export type FeaturesProps = { layout?: FeaturesLayout; heading: string; items: { title: string; description: string }[] } & Editable;
+
+const blankFeature = { title: "Nouveau point", description: "" };
 
 export const featuresLayout = (p: Pick<FeaturesProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 
 export function Features(props: FeaturesProps) {
-  const { heading } = props;
+  const { heading, puck, id } = props;
   const items = props.items ?? [];
+  const editing = puck?.isEditing && id;
+  const edit = (i: number) => editing && <ItemActions id={id} prop="items" index={i} />;
+  const add = editing && <div className="mt-4"><ItemActions id={id} prop="items" blank={blankFeature} addLabel="+ Ajouter un point" /></div>;
   const wrap = "bg-background px-6 text-foreground";
   switch (featuresLayout(props)) {
     case "ruled":
@@ -28,9 +34,10 @@ export function Features(props: FeaturesProps) {
               {items.map((f, i) => (
                 <div key={i} className="grid gap-1 border-b border-foreground/25 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
                   <dt className="text-xs font-medium uppercase tracking-[0.18em]">{f.title}</dt>
-                  <dd className="text-muted-foreground text-pretty">{f.description}</dd>
+                  <dd className="text-muted-foreground text-pretty">{f.description}{edit(i)}</dd>
                 </div>
               ))}
+              {add}
             </dl>
           </div>
         </section>
@@ -47,10 +54,12 @@ export function Features(props: FeaturesProps) {
                   <div className="self-center">
                     <h3 className="text-xl font-semibold uppercase sm:text-2xl">{f.title}</h3>
                     <p className="mt-1 max-w-xl text-muted-foreground text-pretty">{f.description}</p>
+                    {edit(i)}
                   </div>
                 </li>
               ))}
             </ol>
+            {add}
           </div>
         </section>
       );
@@ -67,9 +76,11 @@ export function Features(props: FeaturesProps) {
                   <span aria-hidden className="absolute top-2 -left-[1.8rem] size-2.5 rotate-45 bg-primary lg:top-[-0.35rem] lg:left-1/2 lg:-translate-x-1/2" />
                   <h3 className="site-heading text-5xl leading-none tabular-nums sm:text-6xl">{f.title}</h3>
                   <p className="mt-3 text-muted-foreground text-pretty lg:mx-auto lg:max-w-xs">{f.description}</p>
+                  {edit(i)}
                 </li>
               ))}
             </ol>
+            {add}
           </div>
         </section>
       );
@@ -84,6 +95,7 @@ export function Features(props: FeaturesProps) {
                 <div>
                   <h3 className="text-4xl text-balance sm:text-5xl">{first.title}</h3>
                   <p className="mt-4 max-w-xl text-lg text-pretty">{first.description}</p>
+                  {edit(0)}
                 </div>
               )}
               <ul className="self-end border-t border-foreground/25">
@@ -91,10 +103,12 @@ export function Features(props: FeaturesProps) {
                   <li key={i} className="border-b border-foreground/25 py-4">
                     <h3 className="font-semibold">{f.title}</h3>
                     <p className="mt-1 text-sm text-muted-foreground text-pretty">{f.description}</p>
+                    {edit(i + 1)}
                   </li>
                 ))}
               </ul>
             </div>
+            {add}
           </div>
         </section>
       );
@@ -108,9 +122,11 @@ export function Features(props: FeaturesProps) {
               <div key={i} className="motion-card rounded-xl border border-border bg-card p-6 text-card-foreground">
                 <h3 className="font-medium">{f.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{f.description}</p>
+                {edit(i)}
               </div>
             ))}
           </div>
+          {add && <div className="mx-auto max-w-5xl">{add}</div>}
         </section>
       );
   }
@@ -119,11 +135,12 @@ export function Features(props: FeaturesProps) {
 export const FeaturesConfig: ComponentConfig<FeaturesProps> = {
   fields: {
     layout: { type: "select", label: "Layout", options: variantOptions(LAYOUTS) },
-    heading: { type: "text", label: "Heading" },
+    heading: { type: "text", label: "Heading", contentEditable: true },
     items: {
       type: "array",
       label: "Features",
-      arrayFields: { title: { type: "text" }, description: { type: "textarea" } },
+      arrayFields: { title: { type: "text", contentEditable: true }, description: { type: "textarea", contentEditable: true } },
+      defaultItemProps: blankFeature,
       getItemSummary: (item) => item.title || "Feature",
     },
   },

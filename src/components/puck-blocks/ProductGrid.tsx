@@ -1,6 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Adapted from Astryx "product-gallery": split intro header + card grid with media, title, line, price.
 export type ProductGridProps = {
@@ -10,10 +11,13 @@ export type ProductGridProps = {
   ctaHref: string;
   items: { name: string; description: string; price: string; imageUrl: string }[];
   tone: Tone;
-};
+} & Editable;
 
-export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone }: ProductGridProps) {
+const blankProduct = { name: "Nouvelle offre", description: "", price: "", imageUrl: "" };
+
+export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone, puck, id }: ProductGridProps) {
   const t = TONES[tone] ?? TONES.default;
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-16 ${t.section}`}>
       <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
@@ -34,34 +38,37 @@ export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone }: 
             <div className={`motion-card motion-media aspect-square overflow-hidden rounded-xl border ${t.card}`}>
               {item.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
-                <img src={item.imageUrl} alt={item.name} className="size-full object-cover" />
+                <img src={item.imageUrl} alt={typeof item.name === "string" ? item.name : ""} className="size-full object-cover" />
               )}
             </div>
             <h3 className="text-lg font-medium">{item.name}</h3>
             {item.description && <p className={`line-clamp-2 text-sm ${t.muted}`}>{item.description}</p>}
             {item.price && <p className="text-lg font-bold">{item.price}</p>}
+            {editing && <ItemActions id={id} prop="items" index={i} />}
           </article>
         ))}
       </div>
+      {editing && <div className="mx-auto mt-6 max-w-6xl"><ItemActions id={id} prop="items" blank={blankProduct} addLabel="+ Ajouter une offre" /></div>}
     </section>
   );
 }
 
 export const ProductGridConfig: ComponentConfig<ProductGridProps> = {
   fields: {
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
-    ctaLabel: { type: "text", label: "Button label" },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
+    ctaLabel: { type: "text", label: "Button label", contentEditable: true },
     ctaHref: { type: "text", label: "Button link" },
     items: {
       type: "array",
       label: "Products / offers",
       arrayFields: {
-        name: { type: "text", label: "Name" },
-        description: { type: "textarea", label: "Description" },
-        price: { type: "text", label: "Price (e.g. 75 €)" },
+        name: { type: "text", label: "Name", contentEditable: true },
+        description: { type: "textarea", label: "Description", contentEditable: true },
+        price: { type: "text", label: "Price (e.g. 75 €)", contentEditable: true },
         imageUrl: { type: "text", label: "Image URL" },
       },
+      defaultItemProps: blankProduct,
       getItemSummary: (item) => item.name || "Product",
     },
     tone: toneField,

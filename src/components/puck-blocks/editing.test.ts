@@ -11,7 +11,7 @@ import { puckConfig } from "../../config/puck.config";
 import { LOCKED_LAYOUT, puckPermissions } from "../../app/editor/[siteId]/slug";
 import { RESTAURANTS } from "../../../prisma/restaurants";
 
-const CONTROL = /data-editor-control|Supprimer|Ajouter un plat/;
+const CONTROL = /data-editor-control|Supprimer|\+ Ajouter/;
 
 // --- Pure list helpers never mutate the saved array ---
 const list = ["a", "b", "c"];
@@ -74,3 +74,73 @@ for (const site of RESTAURANTS) {
 }
 assert.ok(pages >= 25);
 console.log(`public demo renders ok (${pages} pages)`);
+
+// --- Inline editing: which fields, and every block renders them as nodes ---
+type AnyField = { type: string; contentEditable?: boolean; arrayFields?: Record<string, AnyField>; options?: { value: unknown }[] };
+type AnyConfig = { fields?: Record<string, AnyField>; defaultProps?: Record<string, unknown>; render: (p: never) => unknown };
+const configs = Object.entries(puckConfig.components) as unknown as [string, AnyConfig][];
+// Structural / URL / enum / matched-as-string fields never go inline (they'd break links, layouts or « épuisé » checks).
+const NEVER_INLINE = /href|url|image|alt$|anchor|layout|variant|frame|status|region|section|shelf|month|highlight|unit|points|email|phone/i;
+let inline = 0;
+for (const [name, c] of configs) {
+  const walk = (fields: Record<string, AnyField>, at: string) => {
+    for (const [k, f] of Object.entries(fields)) {
+      if (f.contentEditable) {
+        assert.ok(f.type === "text" || f.type === "textarea", `${at}${k}: inline only on text/textarea`);
+        assert.doesNotMatch(k, NEVER_INLINE, `${at}${k} must stay a sidebar field`);
+        inline++;
+      }
+      if (f.arrayFields) walk(f.arrayFields, `${at}${k}[].`);
+    }
+  };
+  walk(c.fields ?? {}, `${name}.`);
+}
+assert.ok(inline >= 150, `inline fields rolled out (${inline})`);
+console.log(`inline field policy ok (${inline} fields)`);
+
+// Puck's editor turns every contentEditable value into a React element (InlineTextField). Mirror that: a block that
+// still used such a prop as a string would crash or print "[object Object]".
+const node = (v: unknown) => createElement("span", { "data-inline": "" }, (v as string) ?? "");
+function asEditor(c: AnyConfig, props: Record<string, unknown>) {
+  const out: Record<string, unknown> = { ...props };
+  for (const [k, f] of Object.entries(c.fields ?? {})) {
+    if (f.contentEditable) out[k] = node(props[k]);
+    else if (f.arrayFields && Array.isArray(props[k])) {
+      const af = f.arrayFields;
+      out[k] = (props[k] as Record<string, unknown>[]).map((item) => {
+        const copy = { ...item };
+        for (const [ik, sub] of Object.entries(af)) if (sub.contentEditable) copy[ik] = node(item[ik]);
+        return copy;
+      });
+    }
+  }
+  return out;
+}
+const draw = (c: AnyConfig, props: Record<string, unknown>) => renderToStaticMarkup(createElement(c.render as never, props as never));
+const samples: [string, AnyConfig, Record<string, unknown>][] = [];
+for (const [name, c] of configs) {
+  samples.push([name, c, c.defaultProps ?? {}]);
+  for (const key of ["layout", "variant"]) for (const o of c.fields?.[key]?.options ?? []) samples.push([`${name}:${o.value}`, c, { ...c.defaultProps, [key]: o.value }]);
+}
+for (const site of RESTAURANTS)
+  for (const page of site.pages)
+    for (const b of page.content as { type: string; props: Record<string, unknown> }[]) {
+      const c = (puckConfig.components as unknown as Record<string, AnyConfig>)[b.type];
+      samples.push([`${site.id}${page.slug} ${b.type}`, c, b.props]);
+    }
+for (const [label, c, props] of samples) {
+  // No `id`: inline nodes only (ItemActions needs a live <Puck> store, checked below and in Playwright).
+  const html = draw(c, { ...asEditor(c, props), id: undefined, puck: { isEditing: true } });
+  assert.doesNotMatch(html, /\[object Object\]/, `${label}: an inline field is used as a string`);
+}
+console.log(`editor inline render ok (${samples.length} block renders)`);
+
+// --- Item controls: every block with a repeating list reaches ItemActions while editing (it needs <Puck>, so it throws here) ---
+const NO_LIST_CONTROLS = new Set(["Hero", "Story", "Navbar"]); // no list, or links that map the site's pages (labels inline only)
+for (const [name, c] of configs) {
+  const props = { ...asEditor(c, c.defaultProps ?? {}), puck: { isEditing: true }, id: "b1" };
+  if (NO_LIST_CONTROLS.has(name)) assert.doesNotThrow(() => draw(c, props), name);
+  else assert.throws(() => draw(c, props), /inside <Puck>/, `${name}: no item controls while editing`);
+  assert.doesNotMatch(draw(c, { ...c.defaultProps, puck: { isEditing: false }, id: "b1" }), CONTROL, `${name}: public render has no controls`);
+}
+console.log("item controls wired ok");

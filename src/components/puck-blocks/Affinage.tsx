@@ -1,12 +1,14 @@
 import type { CSSProperties } from "react";
 import type { ComponentConfig } from "@measured/puck";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Maturity axis (Alpage signature): cheeses placed on a measured line from 0 to `max` months, sorted by age.
 // lg: one horizontal axis, labels alternate above/below on 2 heights so neighbours never collide.
 // Below lg: the same list as a vertical rail (no horizontal scroll at 390 px).
 export type Cheese = { name: string; months: number; milk: string; origin: string; note: string };
-export type AffinageProps = { eyebrow: string; heading: string; intro: string; max: number; unit: string; cheeses: Cheese[]; footnote: string; tone: Tone };
+const blankCheese: Cheese = { name: "Nouveau fromage", months: 6, milk: "", origin: "", note: "" };
+export type AffinageProps = { eyebrow: string; heading: string; intro: string; max: number; unit: string; cheeses: Cheese[]; footnote: string; tone: Tone } & Editable;
 
 /** Position on the axis in %, clamped to [0, 100]; bad numbers sit at 0. */
 export const agePct = (months: unknown, max: unknown) => {
@@ -15,10 +17,11 @@ export const agePct = (months: unknown, max: unknown) => {
   return Math.min(100, Math.max(0, (m / x) * 100));
 };
 
-export function Affinage({ eyebrow, heading, intro, max, unit, cheeses, footnote, tone }: AffinageProps) {
+export function Affinage({ eyebrow, heading, intro, max, unit, cheeses, footnote, tone, puck, id }: AffinageProps) {
   const t = TONES[tone] ?? TONES.default;
   const top = typeof max === "number" && max > 0 ? max : 36;
   const list = (cheeses ?? []).filter((c) => c.name).sort((a, b) => agePct(a.months, top) - agePct(b.months, top));
+  const editing = puck?.isEditing && id;
   const ticks = Array.from({ length: 7 }, (_, i) => Math.round((top / 6) * i));
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
@@ -49,12 +52,14 @@ export function Affinage({ eyebrow, heading, intro, max, unit, cheeses, footnote
                   <p className="text-lg leading-tight font-bold">{c.name}</p>
                   <p className={`text-sm ${t.muted}`}>{[c.milk, c.origin].filter(Boolean).join(" · ")}</p>
                   {c.note && <p className="mt-1 text-sm lg:hidden">{c.note}</p>}
+                  {editing && <ItemActions id={id} prop="cheeses" index={cheeses.indexOf(c)} />}
                 </li>
               );
             })}
           </ol>
         </div>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="cheeses" blank={blankCheese} addLabel="+ Ajouter un fromage" /></div>}
       {list.some((c) => c.note) && (
         <dl className="mx-auto mt-6 hidden max-w-6xl gap-x-8 gap-y-2 text-sm lg:grid lg:grid-cols-3">
           {list.filter((c) => c.note).map((c, i) => (
@@ -69,25 +74,25 @@ export function Affinage({ eyebrow, heading, intro, max, unit, cheeses, footnote
 
 export const AffinageConfig: ComponentConfig<AffinageProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     max: { type: "number", label: "Axis end (months)", min: 1 },
     unit: { type: "text", label: "Unit (mois)" },
     cheeses: {
       type: "array",
       label: "Cheeses (placed by age)",
       arrayFields: {
-        name: { type: "text", label: "Name" },
+        name: { type: "text", label: "Name", contentEditable: true },
         months: { type: "number", label: "Age", min: 0 },
         milk: { type: "text", label: "Milk" },
         origin: { type: "text", label: "Origin / maker" },
-        note: { type: "text", label: "Note" },
+        note: { type: "text", label: "Note", contentEditable: true },
       },
-      defaultItemProps: { name: "Nouveau fromage", months: 6, milk: "", origin: "", note: "" },
+      defaultItemProps: blankCheese,
       getItemSummary: (item) => item.name || "Fromage",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

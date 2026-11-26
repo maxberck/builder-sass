@@ -1,5 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { MapPin, Phone, Mail } from "lucide-react";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tones";
 
 const LAYOUTS = [
@@ -21,10 +22,13 @@ export type HoursAndAddressProps = {
   mapUrl: string;
   note: string;
   tone: Tone;
-};
+} & Editable;
+
+const blankHours = { days: "Jours", time: "" };
 
 export function HoursAndAddress(props: HoursAndAddressProps) {
-  const { heading, hours, address, phone, email, mapUrl, note, tone } = props;
+  const { heading, hours, address, phone, email, mapUrl, note, tone, puck, id } = props;
+  const editing = puck?.isEditing && id;
   const t = TONES[tone] ?? TONES.default;
   const layout = hoursLayout(props);
   const table = {
@@ -68,8 +72,10 @@ export function HoursAndAddress(props: HoursAndAddressProps) {
             <div key={i} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-4">
               <dt className={table.dt}>{h.days}</dt>
               <dd className={table.dd}>{h.time}</dd>
+              {editing && <ItemActions id={id} prop="hours" index={i} />}
             </div>
           ))}
+          {editing && <div className="py-4"><ItemActions id={id} prop="hours" blank={blankHours} addLabel="+ Ajouter une ligne" /></div>}
         </dl>
       </div>
     </section>
@@ -79,15 +85,16 @@ export function HoursAndAddress(props: HoursAndAddressProps) {
 export const HoursAndAddressConfig: ComponentConfig<HoursAndAddressProps> = {
   fields: {
     layout: { type: "select", label: "Hours style", options: variantOptions(LAYOUTS) },
-    heading: { type: "text", label: "Heading" },
-    note: { type: "textarea", label: "Note (e.g. booking policy)" },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    note: { type: "textarea", label: "Note (e.g. booking policy)", contentEditable: true },
     hours: {
       type: "array",
       label: "Opening hours",
-      arrayFields: { days: { type: "text", label: "Days" }, time: { type: "text", label: "Hours" } },
+      arrayFields: { days: { type: "text", label: "Days", contentEditable: true }, time: { type: "text", label: "Hours", contentEditable: true } },
+      defaultItemProps: blankHours,
       getItemSummary: (item) => item.days || "Jours",
     },
-    address: { type: "textarea", label: "Address" },
+    address: { type: "textarea", label: "Address", contentEditable: true },
     mapUrl: { type: "text", label: "Map link" },
     phone: { type: "text", label: "Phone" },
     email: { type: "text", label: "Email" },

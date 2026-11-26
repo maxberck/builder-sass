@@ -1,16 +1,19 @@
 import type { ComponentConfig } from "@measured/puck";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // A cave's wine list as its own object (Vermeil signature): region -> wine, producer, village, three price columns.
 // Flat list tagged with a region (easy to edit in Puck), grouped in first-seen order like Menu.
 export type Wine = { region: string; name: string; producer: string; village: string; vintage: string; glass: string; bottle: string; takeaway: string };
-export type WineListProps = { eyebrow: string; heading: string; intro: string; wines: Wine[]; footnote: string; tone: Tone };
+export type WineListProps = { eyebrow: string; heading: string; intro: string; wines: Wine[]; footnote: string; tone: Tone } & Editable;
 
+const blankWine: Wine = { region: "", name: "Nouveau vin", producer: "", village: "", vintage: "", glass: "", bottle: "", takeaway: "" };
 const COLS = "sm:grid-cols-[1fr_4.5rem_5rem_6rem]";
 const PRICES = [["glass", "Verre"], ["bottle", "Bouteille"], ["takeaway", "À emporter"]] as const;
 
-export function WineList({ eyebrow, heading, intro, wines, footnote, tone }: WineListProps) {
+export function WineList({ eyebrow, heading, intro, wines, footnote, tone, puck, id }: WineListProps) {
   const t = TONES[tone] ?? TONES.default;
+  const editing = puck?.isEditing && id;
   const regions: { title: string; wines: Wine[] }[] = [];
   for (const w of wines.filter((x) => x.name)) {
     const title = w.region.trim();
@@ -44,6 +47,7 @@ export function WineList({ eyebrow, heading, intro, wines, footnote, tone }: Win
                         {w.vintage && <span className="tabular-nums"> {w.vintage}</span>}
                       </p>
                       {(w.producer || w.village) && <p className={`text-sm ${t.muted}`}>{[w.producer, w.village].filter(Boolean).join(" · ")}</p>}
+                      {editing && <ItemActions id={id} prop="wines" index={wines.indexOf(w)} />}
                     </div>
                     <dl className="mt-2 flex gap-5 text-sm sm:contents">
                       {PRICES.map(([k, label]) => (
@@ -56,6 +60,7 @@ export function WineList({ eyebrow, heading, intro, wines, footnote, tone }: Win
                   </li>
                 ))}
               </ul>
+              {editing && <ItemActions id={id} prop="wines" blank={{ ...blankWine, region: r.title }} addLabel="+ Ajouter un vin" />}
             </div>
           ))}
         </div>
@@ -67,26 +72,26 @@ export function WineList({ eyebrow, heading, intro, wines, footnote, tone }: Win
 
 export const WineListConfig: ComponentConfig<WineListProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     wines: {
       type: "array",
       label: "Wines (grouped by region)",
       arrayFields: {
         region: { type: "text", label: "Region" },
-        name: { type: "text", label: "Wine / cuvée" },
+        name: { type: "text", label: "Wine / cuvée", contentEditable: true },
         producer: { type: "text", label: "Producer" },
         village: { type: "text", label: "Village" },
-        vintage: { type: "text", label: "Vintage" },
-        glass: { type: "text", label: "Glass price" },
-        bottle: { type: "text", label: "Bottle price" },
-        takeaway: { type: "text", label: "Take-away price" },
+        vintage: { type: "text", label: "Vintage", contentEditable: true },
+        glass: { type: "text", label: "Glass price", contentEditable: true },
+        bottle: { type: "text", label: "Bottle price", contentEditable: true },
+        takeaway: { type: "text", label: "Take-away price", contentEditable: true },
       },
-      defaultItemProps: { region: "", name: "Nouveau vin", producer: "", village: "", vintage: "", glass: "", bottle: "", takeaway: "" },
+      defaultItemProps: blankWine,
       getItemSummary: (item) => [item.region, item.name].filter(Boolean).join(" · ") || "Vin",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

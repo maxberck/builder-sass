@@ -1,15 +1,19 @@
 import type { ComponentConfig } from "@measured/puck";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // The jukebox (Le Bibelot signature): each dish on a jukebox title strip — selection code on the left,
 // A side (the dish) over B side (what comes with it), split by a dashed rule, price on the right.
 // The uniform strip grid is the style's card treatment (LayoutSpec), not a fallback. Hover: warm tint (motion-card).
 export type JukeboxStrip = { code: string; title: string; subtitle: string; price: string };
-export type JukeboxProps = { eyebrow: string; heading: string; intro: string; strips: JukeboxStrip[]; footnote: string; tone: Tone };
+export type JukeboxProps = { eyebrow: string; heading: string; intro: string; strips: JukeboxStrip[]; footnote: string; tone: Tone } & Editable;
 
-export function Jukebox({ eyebrow, heading, intro, strips, footnote, tone }: JukeboxProps) {
+const blankStrip: JukeboxStrip = { code: "", title: "Nouveau titre", subtitle: "", price: "" };
+
+export function Jukebox({ eyebrow, heading, intro, strips, footnote, tone, puck, id }: JukeboxProps) {
   const t = TONES[tone] ?? TONES.default;
   const list = (strips ?? []).filter((s) => s.title);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-6xl text-center">
@@ -25,12 +29,14 @@ export function Jukebox({ eyebrow, heading, intro, strips, footnote, tone }: Juk
               <div className="min-w-0 flex-1 px-4 py-3">
                 <p className="site-heading text-xl leading-tight">{s.title}</p>
                 <p className="mt-2 border-t border-dashed border-primary/50 pt-2 text-sm text-muted-foreground">{s.subtitle}</p>
+                {editing && <ItemActions id={id} prop="strips" index={strips.indexOf(s)} />}
               </div>
               {s.price && <span className="shrink-0 self-center pr-4 font-bold tabular-nums">{s.price}</span>}
             </li>
           ))}
         </ul>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="strips" blank={blankStrip} addLabel="+ Ajouter un titre" /></div>}
       {footnote && <p className={`mx-auto mt-8 max-w-2xl text-center text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -38,22 +44,22 @@ export function Jukebox({ eyebrow, heading, intro, strips, footnote, tone }: Juk
 
 export const JukeboxConfig: ComponentConfig<JukeboxProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     strips: {
       type: "array",
       label: "Title strips",
       arrayFields: {
-        code: { type: "text", label: "Code (A1)" },
-        title: { type: "text", label: "A side (dish)" },
-        subtitle: { type: "text", label: "B side (served with)" },
-        price: { type: "text", label: "Price" },
+        code: { type: "text", label: "Code (A1)", contentEditable: true },
+        title: { type: "text", label: "A side (dish)", contentEditable: true },
+        subtitle: { type: "text", label: "B side (served with)", contentEditable: true },
+        price: { type: "text", label: "Price", contentEditable: true },
       },
-      defaultItemProps: { code: "", title: "Nouveau titre", subtitle: "", price: "" },
+      defaultItemProps: blankStrip,
       getItemSummary: (item) => [item.code, item.title].filter(Boolean).join(" · ") || "Titre",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

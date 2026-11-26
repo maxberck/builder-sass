@@ -179,7 +179,7 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
 
 export const MenuConfig: ComponentConfig<MenuProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },
     intro: { type: "textarea", label: "Intro", contentEditable: true },
     layout: {
@@ -201,8 +201,8 @@ export const MenuConfig: ComponentConfig<MenuProps> = {
         name: { type: "text", label: "Dish", contentEditable: true },
         description: { type: "textarea", label: "Description", contentEditable: true },
         price: { type: "text", label: "Price (e.g. 24 €)", contentEditable: true },
-        allergens: { type: "text", label: "Allergens" },
-        pairing: { type: "text", label: "Wine / drink pairing" },
+        allergens: { type: "text", label: "Allergens", contentEditable: true },
+        pairing: { type: "text", label: "Wine / drink pairing", contentEditable: true },
         image: { type: "text", label: "Image URL (cards layout)" },
       },
       defaultItemProps: blankDish,

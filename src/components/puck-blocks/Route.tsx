@@ -1,15 +1,19 @@
 import type { ComponentConfig } from "@measured/puck";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // The route (Liboké signature): the menu as one metro-style line from city to city, one dish per stop.
 // Vertical line below lg; at lg a horizontal line with the city names set at an angle above each station (metro-map labels)
 // and the dish under it. The last stop is the terminus (filled station). Stops are evenly spaced: order, not distance.
 export type RouteStop = { city: string; dish: string; note: string; price: string };
-export type RouteProps = { eyebrow: string; heading: string; intro: string; line: string; stops: RouteStop[]; footnote: string; tone: Tone };
+export type RouteProps = { eyebrow: string; heading: string; intro: string; line: string; stops: RouteStop[]; footnote: string; tone: Tone } & Editable;
 
-export function Route({ eyebrow, heading, intro, line, stops, footnote, tone }: RouteProps) {
+const blankStop: RouteStop = { city: "Nouvel arrêt", dish: "", note: "", price: "" };
+
+export function Route({ eyebrow, heading, intro, line, stops, footnote, tone, puck, id }: RouteProps) {
   const t = TONES[tone] ?? TONES.default;
   const list = (stops ?? []).filter((s) => s.city || s.dish);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`overflow-hidden px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-6xl">
@@ -33,12 +37,14 @@ export function Route({ eyebrow, heading, intro, line, stops, footnote, tone }: 
                   <p className="font-bold">{s.dish}</p>
                   {s.note && <p className={`mt-1 text-sm text-pretty ${t.muted}`}>{s.note}</p>}
                   {s.price && <p className="mt-1 font-mono text-sm text-primary">{s.price}</p>}
+                  {editing && <ItemActions id={id} prop="stops" index={stops.indexOf(s)} />}
                 </div>
               </li>
             );
           })}
         </ol>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="stops" blank={blankStop} addLabel="+ Ajouter un arrêt" /></div>}
       {footnote && <p className={`mx-auto mt-10 max-w-6xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -46,23 +52,23 @@ export function Route({ eyebrow, heading, intro, line, stops, footnote, tone }: 
 
 export const RouteConfig: ComponentConfig<RouteProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
-    line: { type: "text", label: "Line sign (Ligne 1 · A → B)" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
+    line: { type: "text", label: "Line sign (Ligne 1 · A → B)", contentEditable: true },
     stops: {
       type: "array",
       label: "Stops (in order)",
       arrayFields: {
-        city: { type: "text", label: "City / stop" },
-        dish: { type: "text", label: "Dish" },
-        note: { type: "textarea", label: "Note" },
-        price: { type: "text", label: "Price" },
+        city: { type: "text", label: "City / stop", contentEditable: true },
+        dish: { type: "text", label: "Dish", contentEditable: true },
+        note: { type: "textarea", label: "Note", contentEditable: true },
+        price: { type: "text", label: "Price", contentEditable: true },
       },
-      defaultItemProps: { city: "Nouvel arrêt", dish: "", note: "", price: "" },
+      defaultItemProps: blankStop,
       getItemSummary: (item) => item.city || item.dish || "Arrêt",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

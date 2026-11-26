@@ -1,17 +1,21 @@
 import type { ComponentConfig } from "@measured/puck";
 import { clampPct } from "./Spread";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // Today's flavours on two axes (Pistil signature): x = `xLow` → `xHigh`, y = `yLow` (bottom) → `yHigh` (top), on a
 // pointillist field. Points use Spread's inset box (a point at 0 or 100 stays whole) and link to a numbered legend.
 export type Flavour = { name: string; x: number; y: number; note: string; status: string };
-export type FlavourMapProps = { eyebrow: string; heading: string; intro: string; xLow: string; xHigh: string; yLow: string; yHigh: string; flavours: Flavour[]; footnote: string; tone: Tone };
+export type FlavourMapProps = { eyebrow: string; heading: string; intro: string; xLow: string; xHigh: string; yLow: string; yHigh: string; flavours: Flavour[]; footnote: string; tone: Tone } & Editable;
 
-export function FlavourMap({ eyebrow, heading, intro, xLow, xHigh, yLow, yHigh, flavours, footnote, tone }: FlavourMapProps) {
+const blankFlavour: Flavour = { name: "Nouveau parfum", x: 50, y: 50, note: "", status: "" };
+
+export function FlavourMap({ eyebrow, heading, intro, xLow, xHigh, yLow, yHigh, flavours, footnote, tone, puck, id }: FlavourMapProps) {
   const t = TONES[tone] ?? TONES.default;
   const list = (flavours ?? []).filter((f) => f.name);
+  const editing = puck?.isEditing && id;
   // shortcut: anchors are parfum-1..n, so two FlavourMaps on one page share ids; prefix per block if that ever happens.
-  const id = (i: number) => `parfum-${i + 1}`;
+  const anchor = (i: number) => `parfum-${i + 1}`;
   const out = (f: Flavour) => /épuis/i.test(f.status);
   return (
     <section className={`px-4 py-20 sm:px-6 sm:py-24 ${t.section}`}>
@@ -29,7 +33,7 @@ export function FlavourMap({ eyebrow, heading, intro, xLow, xHigh, yLow, yHigh, 
               <span aria-hidden className="absolute inset-y-0 left-1/2 border-l border-dashed border-current/40" />
               <div className="absolute inset-[14px]">
                 {list.map((f, i) => (
-                  <a key={i} href={`#${id(i)}`} aria-label={f.name}
+                  <a key={i} href={`#${anchor(i)}`} aria-label={typeof f.name === "string" ? f.name : undefined}
                     className={`motion-card absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-sm font-bold outline-offset-4 ring-2 ring-primary/40 ring-offset-2 ring-offset-background ${out(f) ? "bg-muted text-foreground" : "bg-primary text-primary-foreground"}`}
                     style={{ left: `${clampPct(f.x)}%`, top: `${100 - clampPct(f.y)}%` }}>
                     {i + 1}
@@ -42,18 +46,20 @@ export function FlavourMap({ eyebrow, heading, intro, xLow, xHigh, yLow, yHigh, 
           </figure>
           <ol className="divide-y divide-current/15">
             {list.map((f, i) => (
-              <li key={i} id={id(i)} className="grid scroll-mt-24 grid-cols-[2rem_1fr] gap-3 py-3">
+              <li key={i} id={anchor(i)} className="grid scroll-mt-24 grid-cols-[2rem_1fr] gap-3 py-3">
                 <span className="site-heading text-xl text-primary tabular-nums">{i + 1}</span>
                 <span>
                   <strong className={`site-heading text-lg font-normal ${out(f) ? "line-through opacity-60" : ""}`}>{f.name}</strong>
                   {f.status && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs text-foreground">{f.status}</span>}
                   {f.note && <span className={`block text-sm ${t.muted}`}>{f.note}</span>}
+                  {editing && <ItemActions id={id} prop="flavours" index={flavours.indexOf(f)} />}
                 </span>
               </li>
             ))}
           </ol>
         </div>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="flavours" blank={blankFlavour} addLabel="+ Ajouter un parfum" /></div>}
       {footnote && <p className={`mx-auto mt-8 max-w-6xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -61,27 +67,27 @@ export function FlavourMap({ eyebrow, heading, intro, xLow, xHigh, yLow, yHigh, 
 
 export const FlavourMapConfig: ComponentConfig<FlavourMapProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
-    xLow: { type: "text", label: "Horizontal axis, left" },
-    xHigh: { type: "text", label: "Horizontal axis, right" },
-    yLow: { type: "text", label: "Vertical axis, bottom" },
-    yHigh: { type: "text", label: "Vertical axis, top" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
+    xLow: { type: "text", label: "Horizontal axis, left", contentEditable: true },
+    xHigh: { type: "text", label: "Horizontal axis, right", contentEditable: true },
+    yLow: { type: "text", label: "Vertical axis, bottom", contentEditable: true },
+    yHigh: { type: "text", label: "Vertical axis, top", contentEditable: true },
     flavours: {
       type: "array",
       label: "Flavours (placed on the two axes)",
       arrayFields: {
-        name: { type: "text", label: "Flavour" },
+        name: { type: "text", label: "Flavour", contentEditable: true },
         x: { type: "number", label: "Left → right (0-100)", min: 0, max: 100 },
         y: { type: "number", label: "Bottom → top (0-100)", min: 0, max: 100 },
-        note: { type: "text", label: "Note" },
+        note: { type: "text", label: "Note", contentEditable: true },
         status: { type: "text", label: "Status (« épuisé » strikes it)" },
       },
-      defaultItemProps: { name: "Nouveau parfum", x: 50, y: 50, note: "", status: "" },
+      defaultItemProps: blankFlavour,
       getItemSummary: (item) => item.name || "Parfum",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // Tasting menu as a timeline: numbered courses on one hairline rail. Mobile: rail on the left;
@@ -10,11 +11,14 @@ export type CoursesProps = {
   courses: { name: string; note: string; producer: string; origin: string }[];
   footnote: string;
   tone: Tone;
-};
+} & Editable;
 
-export function Courses({ eyebrow, heading, intro, courses, footnote, tone }: CoursesProps) {
+const blankCourse = { name: "Nouveau service", note: "", producer: "", origin: "" };
+
+export function Courses({ eyebrow, heading, intro, courses, footnote, tone, puck, id }: CoursesProps) {
   const t = TONES[tone] ?? TONES.default;
   const shown = courses.filter((c) => c.name);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-28 ${t.section}`}>
       <header className="mx-auto max-w-2xl">
@@ -36,11 +40,13 @@ export function Courses({ eyebrow, heading, intro, courses, footnote, tone }: Co
                 <h3 className="pt-1 text-xl text-balance sm:text-2xl">{c.name}</h3>
                 {c.note && <p className={`mt-2 text-pretty ${t.muted}`}>{c.note}</p>}
                 {from && <p className="mt-3 font-mono text-xs tracking-wide uppercase">{from}</p>}
+                {editing && <ItemActions id={id} prop="courses" index={courses.indexOf(c)} />}
               </li>
             );
           })}
         </ol>
       )}
+      {editing && <div className="mx-auto max-w-2xl"><ItemActions id={id} prop="courses" blank={blankCourse} addLabel="+ Ajouter un service" /></div>}
       {footnote && <p className={`mx-auto mt-4 max-w-2xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -48,22 +54,22 @@ export function Courses({ eyebrow, heading, intro, courses, footnote, tone }: Co
 
 export const CoursesConfig: ComponentConfig<CoursesProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     courses: {
       type: "array",
       label: "Courses (in serving order)",
       arrayFields: {
-        name: { type: "text", label: "Course" },
-        note: { type: "textarea", label: "Tasting note" },
+        name: { type: "text", label: "Course", contentEditable: true },
+        note: { type: "textarea", label: "Tasting note", contentEditable: true },
         producer: { type: "text", label: "Producer" },
         origin: { type: "text", label: "Origin (village, market)" },
       },
-      defaultItemProps: { name: "Nouveau service", note: "", producer: "", origin: "" },
+      defaultItemProps: blankCourse,
       getItemSummary: (item) => item.name || "Service",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

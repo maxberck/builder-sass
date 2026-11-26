@@ -1,11 +1,12 @@
 import type { ComponentConfig } from "@measured/puck";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Praline cross-sections (Maison Ghislain signature): each praline drawn as a dome cut in half, its layers stacked
 // top (shell) to bottom, heights proportional to their thickness in mm. The legend repeats every layer as text.
 export type StrataLayer = { name: string; mm: number };
 export type Praline = { name: string; price: string; note: string; layers: StrataLayer[] };
-export type StrataProps = { eyebrow: string; heading: string; intro: string; pralines: Praline[]; footnote: string; tone: Tone };
+export type StrataProps = { eyebrow: string; heading: string; intro: string; pralines: Praline[]; footnote: string; tone: Tone } & Editable;
 
 /** Layer heights in % of the dome; non-positive or non-numbers -> 0; all zero -> equal shares. */
 export const strataShares = (layers: Pick<StrataLayer, "mm">[]) => {
@@ -15,12 +16,14 @@ export const strataShares = (layers: Pick<StrataLayer, "mm">[]) => {
 };
 
 // Theme-token fills only, cycled from the shell down.
+const blankPraline: Praline = { name: "Nouvelle praline", price: "", note: "", layers: [{ name: "Coque", mm: 1.5 }, { name: "Ganache", mm: 6 }] };
 const FILLS = ["bg-foreground", "bg-primary", "bg-muted", "bg-card", "bg-muted-foreground"];
 const mmText = (mm: number) => `${String(mm).replace(".", ",")} mm`;
 
-export function Strata({ eyebrow, heading, intro, pralines, footnote, tone }: StrataProps) {
+export function Strata({ eyebrow, heading, intro, pralines, footnote, tone, puck, id }: StrataProps) {
   const t = TONES[tone] ?? TONES.default;
   const list = (pralines ?? []).filter((p) => p.name);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-3xl text-center">
@@ -56,12 +59,14 @@ export function Strata({ eyebrow, heading, intro, pralines, footnote, tone }: St
                     </ul>
                   )}
                   {p.note && <p className={`site-heading mt-3 italic ${t.muted}`}>{p.note}</p>}
+                  {editing && <ItemActions id={id} prop="pralines" index={pralines.indexOf(p)} />}
                 </div>
               </li>
             );
           })}
         </ol>
       )}
+      {editing && <div className="mx-auto mt-6 max-w-5xl"><ItemActions id={id} prop="pralines" blank={blankPraline} addLabel="+ Ajouter une praline" /></div>}
       {footnote && <p className={`mx-auto mt-12 max-w-3xl text-center text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -69,16 +74,16 @@ export function Strata({ eyebrow, heading, intro, pralines, footnote, tone }: St
 
 export const StrataConfig: ComponentConfig<StrataProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     pralines: {
       type: "array",
       label: "Pralines (cross-sections)",
       arrayFields: {
-        name: { type: "text", label: "Name" },
-        price: { type: "text", label: "Price" },
-        note: { type: "text", label: "Note" },
+        name: { type: "text", label: "Name", contentEditable: true },
+        price: { type: "text", label: "Price", contentEditable: true },
+        note: { type: "text", label: "Note", contentEditable: true },
         layers: {
           type: "array",
           label: "Layers, shell first",
@@ -87,10 +92,10 @@ export const StrataConfig: ComponentConfig<StrataProps> = {
           getItemSummary: (item) => item.name || "Couche",
         },
       },
-      defaultItemProps: { name: "Nouvelle praline", price: "", note: "", layers: [{ name: "Coque", mm: 1.5 }, { name: "Ganache", mm: 6 }] },
+      defaultItemProps: blankPraline,
       getItemSummary: (item) => item.name || "Praline",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

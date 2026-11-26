@@ -1,5 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { GalleryReel } from "./GalleryReel";
+import { ItemActions, type Editable } from "./editing";
 import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
 
 // Adapted from Astryx "classic-gallery" (uniform grid) and "mixed-gallery" (featured: first tile spans 2 columns).
@@ -51,7 +52,7 @@ export type GalleryProps = {
   /** Missing on pages saved before 2026-11-25: `plain`. */
   frame?: GalleryFrame;
   tone: Tone;
-};
+} & Editable;
 
 export const galleryLayout = (p: Pick<GalleryProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 export const galleryFrame = (p: Pick<GalleryProps, "frame">) => pickVariant(p.frame, FRAMES.map((f) => f[0]));
@@ -69,11 +70,16 @@ function Caption({ i, text, muted }: { i: number; text: string; muted: string })
 }
 
 export function Gallery(props: GalleryProps) {
-  const { heading, intro, images, tone } = props;
+  const { heading, intro, images, tone, puck, id } = props;
   const t = TONES[tone] ?? TONES.default;
   const layout = galleryLayout(props);
   const featured = layout === "featured";
   const shown = images.filter((img) => img.url);
+  const editing = puck?.isEditing && id;
+  const alt = (img: { caption: unknown }) => (typeof img.caption === "string" ? img.caption : "");
+  const edit = (img: GalleryProps["images"][number]) => editing && <ItemActions id={id} prop="images" index={images.indexOf(img)} />;
+  // The new photo reuses the last one as a placeholder (a photo without URL is not shown); the client swaps the URL in the sidebar.
+  const add = editing && <div className="mx-auto mt-6 max-w-6xl px-6"><ItemActions id={id} prop="images" blank={{ url: shown.at(-1)?.url ?? "", caption: "", note: "" }} addLabel="+ Ajouter une photo" /></div>;
   if (layout === "notebook") {
     return (
       <section className={`overflow-x-clip px-6 py-16 sm:py-24 ${t.section}`}>
@@ -85,7 +91,7 @@ export function Gallery(props: GalleryProps) {
               <figure key={i} className={`relative flex flex-col ${PRINTS[i % PRINTS.length]} ${TILTS[i % TILTS.length]}`}>
                 <div className="motion-media min-h-0 flex-1 overflow-hidden border-[6px] border-card bg-card shadow-md">
                   {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
-                  <img src={img.url} alt={img.caption} loading="lazy" className="aspect-[4/3] size-full object-cover lg:aspect-auto" />
+                  <img src={img.url} alt={alt(img)} loading="lazy" className="aspect-[4/3] size-full object-cover lg:aspect-auto" />
                 </div>
                 {img.caption && <figcaption className={`mt-2 text-xs ${t.muted}`}>{img.caption}</figcaption>}
                 {img.note && (
@@ -93,10 +99,12 @@ export function Gallery(props: GalleryProps) {
                     {img.note}
                   </p>
                 )}
+                {edit(img)}
               </figure>
             ))}
           </div>
         </div>
+        {add}
       </section>
     );
   }
@@ -110,20 +118,22 @@ export function Gallery(props: GalleryProps) {
   const photo = (img: GalleryProps["images"][number], ratio: string, lazy = true) => (
     <div className={`motion-media overflow-hidden ${FRAME_CLASS[frame]}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
-      <img src={img.url} alt={img.caption} loading={lazy ? "lazy" : undefined} className={`w-full object-cover ${ratio} ${IMG_CLASS[frame]}`} />
+      <img src={img.url} alt={alt(img)} loading={lazy ? "lazy" : undefined} className={`w-full object-cover ${ratio} ${IMG_CLASS[frame]}`} />
     </div>
   );
   if (layout === "strip") {
     return (
       <section className={`py-16 sm:py-20 ${t.section}`}>
-        <GalleryReel label={heading || "Galerie"} count={shown.length} header={header}>
+        <GalleryReel label={(typeof heading === "string" && heading) || "Galerie"} count={shown.length} header={header}>
           {shown.map((img, i) => (
             <figure key={i} className="w-[78vw] max-w-md shrink-0 snap-start" aria-label={`${pad(i + 1)} / ${pad(shown.length)}`}>
               {photo(img, "aspect-[4/5]")}
               <Caption i={i} text={img.caption} muted={t.muted} />
+              {edit(img)}
             </figure>
           ))}
         </GalleryReel>
+        {add}
       </section>
     );
   }
@@ -137,10 +147,12 @@ export function Gallery(props: GalleryProps) {
               <figure key={i} className="mb-8 break-inside-avoid">
                 {photo(img, "")}
                 <Caption i={i} text={img.caption} muted={t.muted} />
+                {edit(img)}
               </figure>
             ))}
           </div>
         </div>
+        {add}
       </section>
     );
   }
@@ -155,19 +167,21 @@ export function Gallery(props: GalleryProps) {
               <figure key={i} className={hero ? "sm:col-span-2" : ""}>
                 {photo(img, hero ? "aspect-[3/2] lg:aspect-[3/1]" : "aspect-[3/2]", false)}
                 <Caption i={i} text={img.caption} muted={t.muted} />
+                {edit(img)}
               </figure>
             );
           })}
         </div>
       </div>
+      {add}
     </section>
   );
 }
 
 export const GalleryConfig: ComponentConfig<GalleryProps> = {
   fields: {
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
     frame: { type: "radio", label: "Photo frame (all but notebook)", options: variantOptions(FRAMES) },
     images: {
@@ -175,9 +189,10 @@ export const GalleryConfig: ComponentConfig<GalleryProps> = {
       label: "Images",
       arrayFields: {
         url: { type: "text", label: "Image URL" },
-        caption: { type: "text", label: "Caption" },
-        note: { type: "textarea", label: "Handwritten note (notebook layout)" },
+        caption: { type: "text", label: "Caption", contentEditable: true },
+        note: { type: "textarea", label: "Handwritten note (notebook layout)", contentEditable: true },
       },
+      defaultItemProps: { url: "", caption: "", note: "" },
       getItemSummary: (item) => item.caption || "Image",
     },
     tone: toneField,

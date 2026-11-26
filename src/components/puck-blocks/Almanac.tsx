@@ -1,21 +1,25 @@
 import type { CSSProperties } from "react";
 import type { ComponentConfig } from "@measured/puck";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // The year as a ring (Cendre signature): one vegetable per month placed around an open brush circle (ensō) at lg,
 // a plain ruled list below lg. The first entry starts at 12 o'clock; `highlight` marks the month served now.
 export type AlmanacMonth = { month: string; vegetable: string; producer: string; note: string };
-export type AlmanacProps = { eyebrow: string; heading: string; intro: string; highlight: string; months: AlmanacMonth[]; footnote: string; tone: Tone };
+export type AlmanacProps = { eyebrow: string; heading: string; intro: string; highlight: string; months: AlmanacMonth[]; footnote: string; tone: Tone } & Editable;
 
 /** Position of item i of n on a ring of radius r (% of the box), starting at 12 o'clock, clockwise. */
+const blankMonth: AlmanacMonth = { month: "Mois", vegetable: "Légume", producer: "", note: "" };
+
 export function ringPos(i: number, n: number, r = 44) {
   const a = (-90 + (360 / Math.max(1, n)) * i) * (Math.PI / 180);
   return { x: +(50 + r * Math.cos(a)).toFixed(2), y: +(50 + r * Math.sin(a)).toFixed(2) };
 }
 
-export function Almanac({ eyebrow, heading, intro, highlight, months, footnote, tone }: AlmanacProps) {
+export function Almanac({ eyebrow, heading, intro, highlight, months, footnote, tone, puck, id }: AlmanacProps) {
   const t = TONES[tone] ?? TONES.default;
   const list = (months ?? []).filter((m) => m.month || m.vegetable);
+  const editing = puck?.isEditing && id;
   const now = (m: AlmanacMonth) => !!highlight && m.month.toLowerCase() === highlight.toLowerCase();
   return (
     <section className={`site-grain px-6 py-24 sm:py-28 ${t.section}`}>
@@ -41,6 +45,7 @@ export function Almanac({ eyebrow, heading, intro, highlight, months, footnote, 
                       <span className="site-heading block text-lg leading-tight lg:text-xl">{m.vegetable}</span>
                       {m.producer && <span className={`block text-xs ${t.muted}`}>{m.producer}</span>}
                       {m.note && <span className={`mt-1 block text-sm lg:hidden ${t.muted}`}>{m.note}</span>}
+                      {editing && <ItemActions id={id} prop="months" index={months.indexOf(m)} />}
                     </span>
                   </li>
                 );
@@ -49,6 +54,7 @@ export function Almanac({ eyebrow, heading, intro, highlight, months, footnote, 
           </div>
         )}
       </div>
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="months" blank={blankMonth} addLabel="+ Ajouter un mois" /></div>}
       {footnote && <p className={`mx-auto mt-12 max-w-6xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -56,23 +62,23 @@ export function Almanac({ eyebrow, heading, intro, highlight, months, footnote, 
 
 export const AlmanacConfig: ComponentConfig<AlmanacProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     highlight: { type: "text", label: "Month served now (same spelling as below)" },
     months: {
       type: "array",
       label: "Months (clockwise from the top)",
       arrayFields: {
         month: { type: "text", label: "Month" },
-        vegetable: { type: "text", label: "Vegetable" },
-        producer: { type: "text", label: "Grower" },
-        note: { type: "text", label: "Note (shown on mobile)" },
+        vegetable: { type: "text", label: "Vegetable", contentEditable: true },
+        producer: { type: "text", label: "Grower", contentEditable: true },
+        note: { type: "text", label: "Note (shown on mobile)", contentEditable: true },
       },
-      defaultItemProps: { month: "Mois", vegetable: "Légume", producer: "", note: "" },
+      defaultItemProps: blankMonth,
       getItemSummary: (item) => [item.month, item.vegetable].filter(Boolean).join(" · ") || "Mois",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

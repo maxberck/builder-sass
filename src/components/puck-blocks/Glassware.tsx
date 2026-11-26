@@ -1,5 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // The glass plate (Le Péristyle signature): each beer drawn in the glass it is served in, filled with its colour,
 // numbered in Roman figures like an engraved plate, with a legend that carries every fact as text.
@@ -13,11 +14,12 @@ const GLASSES = [
 ] as const;
 export type GlassShape = (typeof GLASSES)[number][0];
 export type BeerGlass = { name: string; brewery: string; style: string; abv: string; glass: GlassShape; ebc: number; price: string };
-export type GlasswareProps = { eyebrow: string; heading: string; intro: string; glasses: BeerGlass[]; footnote: string; tone: Tone };
+export type GlasswareProps = { eyebrow: string; heading: string; intro: string; glasses: BeerGlass[]; footnote: string; tone: Tone } & Editable;
 
 export const glassShape = (v: unknown) => pickVariant(v, GLASSES.map((g) => g[0]));
 
 // viewBox 0 0 60 120; `bowl` = y where the drinkable part ends (the stem is never filled).
+const blankGlass: BeerGlass = { name: "Nouvelle bière", brewery: "", style: "", abv: "", glass: "tulip", ebc: 12, price: "" };
 const SHAPES: Record<GlassShape, { d: string; bowl: number }> = {
   tulip: { d: "M14 6C10 30 8 48 18 62C22 68 26 70 27 74L27 104L16 112L44 112L33 104L33 74C34 70 38 68 42 62C52 48 50 30 46 6Z", bowl: 70 },
   chalice: { d: "M8 6C8 40 20 54 27 56L27 102L14 112L46 112L33 102L33 56C40 54 52 40 52 6Z", bowl: 55 },
@@ -38,9 +40,10 @@ const ROMAN: [number, string][] = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1
 const roman = (n: number) => { let s = ""; for (const [v, r] of ROMAN) while (n >= v) { s += r; n -= v; } return s; };
 const label = (g: GlassShape) => GLASSES.find((x) => x[0] === g)![1];
 
-export function Glassware({ eyebrow, heading, intro, glasses, footnote, tone }: GlasswareProps) {
+export function Glassware({ eyebrow, heading, intro, glasses, footnote, tone, puck, id }: GlasswareProps) {
   const t = TONES[tone] ?? TONES.default;
   const list = (glasses ?? []).filter((g) => g.name);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-4xl border-b-[6px] border-double border-current pb-6 text-center">
@@ -76,6 +79,7 @@ export function Glassware({ eyebrow, heading, intro, glasses, footnote, tone }: 
                 <span className="min-w-0">
                   <strong className="site-heading font-normal">{g.name}</strong>
                   <span className={`block text-sm ${t.muted}`}>{[g.brewery, g.style, g.abv, `verre ${label(glassShape(g.glass)).toLowerCase()}`].filter(Boolean).join(" · ")}</span>
+                  {editing && <ItemActions id={id} prop="glasses" index={glasses.indexOf(g)} />}
                 </span>
                 {g.price && <span className="tabular-nums">{g.price}</span>}
               </li>
@@ -83,6 +87,7 @@ export function Glassware({ eyebrow, heading, intro, glasses, footnote, tone }: 
           </ol>
         </>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-5xl"><ItemActions id={id} prop="glasses" blank={blankGlass} addLabel="+ Ajouter une bière" /></div>}
       {footnote && <p className={`mx-auto mt-8 max-w-5xl text-center text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -90,25 +95,25 @@ export function Glassware({ eyebrow, heading, intro, glasses, footnote, tone }: 
 
 export const GlasswareConfig: ComponentConfig<GlasswareProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     glasses: {
       type: "array",
       label: "Beers (drawn in their glass)",
       arrayFields: {
-        name: { type: "text", label: "Beer" },
+        name: { type: "text", label: "Beer", contentEditable: true },
         brewery: { type: "text", label: "Brewery" },
         style: { type: "text", label: "Style" },
         abv: { type: "text", label: "Alcohol (7 %)" },
         glass: { type: "select", label: "Glass", options: variantOptions(GLASSES) },
         ebc: { type: "number", label: "Colour (EBC: 6 = pale, 30 = amber, 80 = black)", min: 0, max: 150 },
-        price: { type: "text", label: "Price" },
+        price: { type: "text", label: "Price", contentEditable: true },
       },
-      defaultItemProps: { name: "Nouvelle bière", brewery: "", style: "", abv: "", glass: "tulip", ebc: 12, price: "" },
+      defaultItemProps: blankGlass,
       getItemSummary: (item) => item.name || "Bière",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

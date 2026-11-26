@@ -1,6 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { TONES, toneField, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // Split screen: at lg the atmosphere photo stays (sticky, full height) while the steps scroll beside it.
 // Mobile: photo first, then the steps. No motion-media: the photo is full-bleed (design-pipeline motion rule).
@@ -13,11 +14,14 @@ export type SplitSceneProps = {
   ctaLabel: string;
   ctaHref: string;
   tone: Tone;
-};
+} & Editable;
 
-export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ctaHref, tone }: SplitSceneProps) {
+const blankStep = { title: "Nouvelle étape", body: "" };
+
+export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ctaHref, tone, puck, id }: SplitSceneProps) {
   const t = TONES[tone] ?? TONES.default;
   const shown = items.filter((i) => i.title);
+  const editing = puck?.isEditing && id;
   return (
     <section className={t.section}>
       <div className={image ? "lg:grid lg:grid-cols-2" : ""}>
@@ -36,10 +40,12 @@ export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ct
                   <span className={`font-mono text-xs ${t.muted}`}>{String(i + 1).padStart(2, "0")}</span>
                   <h3 className="mt-3 text-2xl text-balance sm:text-3xl">{it.title}</h3>
                   {it.body && <p className={`mt-4 max-w-md text-pretty whitespace-pre-line ${t.muted}`}>{it.body}</p>}
+                  {editing && <ItemActions id={id} prop="items" index={items.indexOf(it)} />}
                 </li>
               ))}
             </ol>
           )}
+          {editing && <div className="mb-6"><ItemActions id={id} prop="items" blank={blankStep} addLabel="+ Ajouter une étape" /></div>}
           {ctaLabel && (
             <a href={ctaHref} className="motion-cta mt-4 inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
               {ctaLabel}
@@ -54,18 +60,18 @@ export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ct
 
 export const SplitSceneConfig: ComponentConfig<SplitSceneProps> = {
   fields: {
-    heading: { type: "text", label: "Heading" },
+    heading: { type: "text", label: "Heading", contentEditable: true },
     image: { type: "text", label: "Photo URL (stays in view while scrolling)" },
     imageAlt: { type: "text", label: "Photo description (alt)" },
     side: { type: "radio", label: "Photo side", options: [{ label: "Left", value: "left" }, { label: "Right", value: "right" }] },
     items: {
       type: "array",
       label: "Steps",
-      arrayFields: { title: { type: "text", label: "Title" }, body: { type: "textarea", label: "Text" } },
-      defaultItemProps: { title: "Nouvelle étape", body: "" },
+      arrayFields: { title: { type: "text", label: "Title", contentEditable: true }, body: { type: "textarea", label: "Text", contentEditable: true } },
+      defaultItemProps: blankStep,
       getItemSummary: (item) => item.title || "Étape",
     },
-    ctaLabel: { type: "text", label: "Button label" },
+    ctaLabel: { type: "text", label: "Button label", contentEditable: true },
     ctaHref: { type: "text", label: "Button link" },
     tone: toneField,
   },

@@ -1,12 +1,14 @@
 import type { ComponentConfig } from "@measured/puck";
+import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // The trays (Teglia signature): each Roman pizza drawn as its rectangular tray, cut into `cut` slices on two rows;
 // the first `left` slices are still on the counter (filled in red / yellow / blue by tray), the sold ones hatched.
 // The legend writes the count out ("reste 5 parts sur 12"); the tray drawing is decorative.
 export type Tray = { name: string; toppings: string; price: string; cut: number; left: number };
-export type TegliaProps = { eyebrow: string; heading: string; intro: string; trays: Tray[]; footnote: string; tone: Tone };
+export type TegliaProps = { eyebrow: string; heading: string; intro: string; trays: Tray[]; footnote: string; tone: Tone } & Editable;
 
+const blankTray: Tray = { name: "Nouvelle plaque", toppings: "", price: "", cut: 12, left: 12 };
 const FILLS = ["bg-primary", "bg-muted", "bg-ring"];
 const int = (v: unknown, fallback: number) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : fallback);
 /** Slices per tray clamped to 1-24 (default 12); slices left clamped to 0-cut (default: all). */
@@ -15,9 +17,10 @@ export function trayCells(cut: unknown, left: unknown) {
   return { cut: c, left: Math.min(c, Math.max(0, int(left, c))) };
 }
 
-export function Teglia({ eyebrow, heading, intro, trays, footnote, tone }: TegliaProps) {
+export function Teglia({ eyebrow, heading, intro, trays, footnote, tone, puck, id }: TegliaProps) {
   const t = TONES[tone] ?? TONES.default;
   const list = (trays ?? []).filter((x) => x.name);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-6xl border-b-2 border-current pb-6">
@@ -43,12 +46,14 @@ export function Teglia({ eyebrow, heading, intro, trays, footnote, tone }: Tegli
                     {tray.price && <span>{tray.price}</span>}
                     <span>{left === 0 ? "plaque vendue" : `reste ${left} part${left > 1 ? "s" : ""} sur ${cut}`}</span>
                   </p>
+                  {editing && <ItemActions id={id} prop="trays" index={trays.indexOf(tray)} />}
                 </div>
               </li>
             );
           })}
         </ul>
       )}
+      {editing && <div className="mx-auto mt-4 max-w-6xl"><ItemActions id={id} prop="trays" blank={blankTray} addLabel="+ Ajouter une plaque" /></div>}
       {footnote && <p className={`mx-auto mt-8 max-w-6xl text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -56,23 +61,23 @@ export function Teglia({ eyebrow, heading, intro, trays, footnote, tone }: Tegli
 
 export const TegliaConfig: ComponentConfig<TegliaProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     trays: {
       type: "array",
       label: "Trays on the counter",
       arrayFields: {
-        name: { type: "text", label: "Pizza" },
-        toppings: { type: "textarea", label: "Toppings" },
-        price: { type: "text", label: "Price (per 100 g)" },
+        name: { type: "text", label: "Pizza", contentEditable: true },
+        toppings: { type: "textarea", label: "Toppings", contentEditable: true },
+        price: { type: "text", label: "Price (per 100 g)", contentEditable: true },
         cut: { type: "number", label: "Slices in the tray (1-24)", min: 1, max: 24 },
         left: { type: "number", label: "Slices left", min: 0, max: 24 },
       },
-      defaultItemProps: { name: "Nouvelle plaque", toppings: "", price: "", cut: 12, left: 12 },
+      defaultItemProps: blankTray,
       getItemSummary: (item) => item.name || "Plaque",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

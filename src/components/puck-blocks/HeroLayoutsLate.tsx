@@ -169,7 +169,7 @@ export function lateHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
         </section>
       );
     case "pasted": {
-      const words = p.heading.split(/\s+/).filter(Boolean);
+      const words = typeof p.heading === "string" ? p.heading.split(/\s+/).filter(Boolean) : [p.heading];
       return (
         <section className={`site-grain overflow-hidden px-6 pt-28 pb-16 sm:pt-32 ${t.section}`}>
           <div className={`mx-auto max-w-6xl ${img ? "grid items-center gap-12 lg:grid-cols-12" : ""}`}>
@@ -186,7 +186,7 @@ export function lateHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
             )}
             <div className="lg:col-span-5">
               {p.badge && <p className="inline-block bg-foreground px-2 py-1 font-mono text-xs text-background uppercase">{p.badge}</p>}
-              <h1 className="mt-5 text-6xl leading-none uppercase sm:text-7xl" aria-label={p.heading}>
+              <h1 className="mt-5 text-6xl leading-none uppercase sm:text-7xl" aria-label={typeof p.heading === "string" ? p.heading : undefined}>
                 {words.map((w, i) => (
                   <span key={i} aria-hidden className={`mr-2 mb-2 inline-block bg-foreground px-3 pt-2 pb-1 text-background ${TORN} ${i % 2 ? "rotate-1" : "-rotate-1"}`}>{w}</span>
                 ))}

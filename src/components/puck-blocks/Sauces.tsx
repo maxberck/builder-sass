@@ -1,5 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
+import { ItemActions, type Editable } from "./editing";
 
 // The sauce chart (Friterie Pirotte signature): round dabs with a Ben-Day dot texture and a 0-3 heat scale.
 // Dab colors are theme token pairs only (each pair is contrast-checked by themes.test.ts), never free colors.
@@ -27,11 +28,14 @@ export type SaucesProps = {
   sauces: { name: string; base: string; heat: number; swatch: string; note: string }[];
   footnote: string;
   tone: Tone;
-};
+} & Editable;
 
-export function Sauces({ eyebrow, heading, intro, sauces, footnote, tone }: SaucesProps) {
+const blankSauce = { name: "Nouvelle sauce", base: "", heat: 0, swatch: "primary", note: "" };
+
+export function Sauces({ eyebrow, heading, intro, sauces, footnote, tone, puck, id }: SaucesProps) {
   const t = TONES[tone] ?? TONES.default;
   const shown = sauces.filter((s) => s.name);
+  const editing = puck?.isEditing && id;
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-5xl text-center">
@@ -57,11 +61,13 @@ export function Sauces({ eyebrow, heading, intro, sauces, footnote, tone }: Sauc
                   ))}
                 </p>
                 {s.note && <p className={`mx-auto mt-2 max-w-[14rem] text-sm text-pretty ${t.muted}`}>{s.note}</p>}
+                {editing && <ItemActions id={id} prop="sauces" index={sauces.indexOf(s)} />}
               </li>
             );
           })}
         </ul>
       )}
+      {editing && <div className="mx-auto mt-6 max-w-5xl text-center"><ItemActions id={id} prop="sauces" blank={blankSauce} addLabel="+ Ajouter une sauce" /></div>}
       {footnote && <p className={`mx-auto mt-12 max-w-2xl text-center text-sm ${t.muted}`}>{footnote}</p>}
     </section>
   );
@@ -69,23 +75,23 @@ export function Sauces({ eyebrow, heading, intro, sauces, footnote, tone }: Sauc
 
 export const SaucesConfig: ComponentConfig<SaucesProps> = {
   fields: {
-    eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     sauces: {
       type: "array",
       label: "Sauces",
       arrayFields: {
-        name: { type: "text", label: "Sauce" },
-        base: { type: "text", label: "Base (what's in it)" },
+        name: { type: "text", label: "Sauce", contentEditable: true },
+        base: { type: "text", label: "Base (what's in it)", contentEditable: true },
         heat: { type: "number", label: "Heat (0–3)", min: 0, max: 3, step: 1 },
         swatch: { type: "select", label: "Dab color (theme)", options: variantOptions(SWATCHES) },
-        note: { type: "textarea", label: "Note" },
+        note: { type: "textarea", label: "Note", contentEditable: true },
       },
-      defaultItemProps: { name: "Nouvelle sauce", base: "", heat: 0, swatch: "primary", note: "" },
+      defaultItemProps: blankSauce,
       getItemSummary: (item) => item.name || "Sauce",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

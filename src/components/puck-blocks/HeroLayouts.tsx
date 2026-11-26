@@ -78,7 +78,7 @@ export function moreHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
                   <dl className="mt-8 grid border-t-2 border-current sm:grid-cols-2">
                     {lines.map((l, i) => (
                       <div key={i} className="border-b border-current/40 py-3 sm:odd:pr-4">
-                        <dt className={`font-mono text-xs uppercase ${t.muted}`}>{`${String(i + 1).padStart(2, "0")} · ${l.name}`}</dt>
+                        <dt className={`font-mono text-xs uppercase ${t.muted}`}>{typeof l.name === "string" ? `${String(i + 1).padStart(2, "0")} · ${l.name}` : <>{String(i + 1).padStart(2, "0")} · {l.name}</>}</dt>
                         <dd className="mt-1 text-lg whitespace-pre-line tabular-nums">{l.price}</dd>
                       </div>
                     ))}

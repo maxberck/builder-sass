@@ -1,5 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { lateFooter } from "./FooterLate";
+import { ItemActions, type Editable } from "./editing";
 import { pickVariant, variantOptions } from "./tones";
 
 const VARIANTS = [
@@ -43,11 +44,29 @@ export type FooterProps = {
   note?: string;
   text: string;
   email: string;
-};
+} & Editable;
 
 export const footerVariant = (p: Pick<FooterProps, "variant">) => pickVariant(p.variant, VARIANTS.map((v) => v[0]));
 
 export function Footer(props: FooterProps) {
+  const { puck, id } = props;
+  // Facts render in 20+ variants, so their editor-only add/remove strip sits after the footer (a fragment: no public markup).
+  return (
+    <>
+      {footerBody(props)}
+      {puck?.isEditing && id && (
+        <div className="flex flex-wrap gap-x-2 bg-background px-6 pb-4">
+          {(props.facts ?? []).map((f, i) => <ItemActions key={i} id={id} prop="facts" index={i} removeLabel={`Supprimer « ${f.label || i + 1} »`} />)}
+          <ItemActions id={id} prop="facts" blank={blankFact} addLabel="+ Ajouter une info" />
+        </div>
+      )}
+    </>
+  );
+}
+
+const blankFact: FooterFact = { label: "Info", value: "" };
+
+function footerBody(props: FooterProps) {
   const { brand, address, text, email, note } = props;
   const facts = props.facts ?? [];
   const mail = email && <a href={`mailto:${email}`} className="underline-offset-4 hover:text-primary hover:underline">{email}</a>;
@@ -389,16 +408,17 @@ export const FooterConfig: ComponentConfig<FooterProps> = {
   permissions: { delete: false, drag: false, duplicate: false },
   fields: {
     variant: { type: "select", label: "Style", options: variantOptions(VARIANTS) },
-    brand: { type: "text", label: "Brand (all but simple)" },
+    brand: { type: "text", label: "Brand (all but simple)", contentEditable: true },
     address: { type: "textarea", label: "Address" },
     facts: {
       type: "array",
       label: "Facts (all but simple / columns / wordmark)",
-      arrayFields: { label: { type: "text" }, value: { type: "textarea" } },
+      arrayFields: { label: { type: "text" }, value: { type: "textarea", contentEditable: true } },
+      defaultItemProps: blankFact,
       getItemSummary: (item) => item.label || "Fact",
     },
-    note: { type: "text", label: "House line (all but simple / columns / wordmark)" },
-    text: { type: "text", label: "Text" },
+    note: { type: "text", label: "House line (all but simple / columns / wordmark)", contentEditable: true },
+    text: { type: "text", label: "Text", contentEditable: true },
     email: { type: "text", label: "Contact email" },
   },
   defaultProps: { variant: "simple", text: `© ${new Date().getFullYear()} My Business`, email: "" },
