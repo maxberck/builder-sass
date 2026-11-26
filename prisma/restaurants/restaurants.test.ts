@@ -6,6 +6,8 @@ import { THEMES } from "../../src/components/puck-blocks/themes";
 import { MOTIONS } from "../../src/components/puck-blocks/motion";
 import { pinsOverlap } from "../../src/components/puck-blocks/Spread";
 import { RESTAURANTS } from "./index";
+import { DEMO_TAGS } from "./tags";
+import { normalizeTags } from "../../src/lib/catalog";
 
 const N = RESTAURANTS.length;
 assert.equal(N, 25);
@@ -87,6 +89,13 @@ const sig = RESTAURANTS.map((r) => {
 for (const s of sig) assert.ok(s.navbar && s.footer, `${s.name}: explicit navbar + footer variant`);
 // Lock 1: no two restaurants open their home page with the same block/layout (all pairs, not only neighbours).
 assert.equal(new Set(sig.map((s) => s.hero)).size, N, `lock 1: ${N} distinct openings (${sig.map((s) => s.hero).join(", ")})`);
+
+// Admin catalog: every demo has 2+ tags, already normalized, and no tag list for an unknown site.
+assert.deepEqual(Object.keys(DEMO_TAGS).sort(), RESTAURANTS.map((r) => r.id).sort(), "DEMO_TAGS covers exactly the demos");
+for (const [id, tags] of Object.entries(DEMO_TAGS)) {
+  assert.ok(tags.length >= 2, `${id}: at least 2 tags`);
+  assert.deepEqual(normalizeTags(tags), tags, `${id}: tags normalized`);
+}
 
 // Lock 2: one signature centerpiece per site (`type` or `type:layout`), present on that site and on no other.
 const keys = (r: (typeof RESTAURANTS)[number]) =>

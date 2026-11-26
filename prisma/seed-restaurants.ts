@@ -5,6 +5,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { RESTAURANTS } from "./restaurants";
+import { DEMO_TAGS } from "./restaurants/tags";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -18,9 +19,11 @@ async function main() {
     await prisma.$transaction(async (tx) => {
       await tx.site.upsert({
         where: { id: r.id },
-        update: { name: r.name },
-        create: { id: r.id, name: r.name, ownerId: admin.id },
+        update: { name: r.name, isTemplate: true },
+        create: { id: r.id, name: r.name, ownerId: admin.id, isTemplate: true, tags: DEMO_TAGS[r.id] },
       });
+      // Tags only fill an empty list: admin re-tagging in /admin/sites survives re-seeding.
+      await tx.site.updateMany({ where: { id: r.id, tags: { isEmpty: true } }, data: { tags: DEMO_TAGS[r.id] } });
       const domain = await tx.customDomain.findUnique({ where: { domain: r.domain }, select: { siteId: true } });
       if (domain && domain.siteId !== r.id) throw new Error(`${r.domain} already belongs to site ${domain.siteId}`);
       if (!domain) await tx.customDomain.create({ data: { domain: r.domain, siteId: r.id } });

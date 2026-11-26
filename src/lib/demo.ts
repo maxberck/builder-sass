@@ -29,11 +29,14 @@ export function prefixDemoLinks<T>(value: T, base: string): T {
   ) as T;
 }
 
+/** Read-only copy of Puck blocks served under `base` (/demo/<site>, /preview/<token>): links moved under it, form submit off. */
+export function previewContent<T extends { type: string; props: object }>(content: T[], base: string): T[] {
+  return prefixDemoLinks(content, base).map((b) => (b.type === "ContactForm" ? { ...b, props: { ...b.props, preview: true } } : b));
+}
+
 /** Puck data for one demo page, shaped like prisma/seed-restaurants.ts writes it, with links and form made preview-safe. */
 export function demoData({ restaurant, page }: { restaurant: RestaurantSeed; page: DemoPage }): PuckData {
-  const content = prefixDemoLinks(page.content, `/demo/${demoSiteKey(restaurant)}`).map((b) =>
-    b.type === "ContactForm" ? { ...b, props: { ...b.props, preview: true } } : b,
-  );
+  const content = previewContent(page.content, `/demo/${demoSiteKey(restaurant)}`);
   return { root: { props: { title: page.title, description: page.description, theme: restaurant.theme, motion: restaurant.motion } }, content } as PuckData;
 }
 

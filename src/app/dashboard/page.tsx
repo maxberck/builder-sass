@@ -25,6 +25,7 @@ export default async function DashboardPage() {
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Tableau de bord</h1>
         <div className="flex items-center gap-4 text-sm">
+          {isAdmin && <Link href="/admin/sites" className={link}>Catalogue</Link>}
           {isAdmin && <Link href="/admin/clients" className={link}>Clients</Link>}
           {isAdmin && <Link href="/admin/scraper" className={link}>Prospection B2B</Link>}
           <Link href="/change-password" className={link}>Mot de passe</Link>

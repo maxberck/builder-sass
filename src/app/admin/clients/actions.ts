@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { credentialsError, hashPassword } from "@/lib/auth";
 import { requireAdmin } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
+import { assignableOwner } from "@/lib/site-admin";
 
 type CreateClientState = { error: string | null; ok?: string };
 
@@ -24,8 +25,10 @@ export async function createClientAction(_: CreateClientState, formData: FormDat
 /** ownerId "" unassigns the site (admin-only from then on). */
 export async function assignSiteOwnerAction(siteId: string, ownerId: string) {
   await requireAdmin();
-  if (ownerId && !(await prisma.user.findUnique({ where: { id: ownerId }, select: { id: true } }))) throw new Error("Unknown user");
+  // Unknown user, or a client on a template (would let them edit the demo every clone starts from).
+  if (!(await assignableOwner(siteId, ownerId || null))) throw new Error("Owner not allowed for this site");
   await prisma.site.update({ where: { id: siteId }, data: { ownerId: ownerId || null } });
   revalidatePath("/admin/clients");
+  revalidatePath("/admin/sites");
   revalidatePath("/dashboard");
 }

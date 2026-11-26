@@ -8,15 +8,22 @@ datasource db {
 }
 
 model Site {
-  id        String           @id @default(cuid())
-  name      String
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
-  domains   CustomDomain[]
-  pages     Page[]
-  messages  ContactMessage[]
-  ownerId   String?
-  owner     User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  id               String           @id @default(cuid())
+  name             String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  domains          CustomDomain[]
+  pages            Page[]
+  messages         ContactMessage[]
+  ownerId          String?
+  owner            User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  tags             String[]         @default([]) // admin catalog filters (cuisine / style), see src/lib/catalog.ts
+  isTemplate       Boolean          @default(false) // seeded demo: cloned for clients, never assigned to one
+  sourceSiteId     String? // site this one was cloned from (lineage only, the source is never written)
+  source           Site?            @relation("SiteClones", fields: [sourceSiteId], references: [id], onDelete: SetNull)
+  clones           Site[]           @relation("SiteClones")
+  previewToken     String?          @unique // random bearer for /preview/<token>; null = no preview link
+  previewExpiresAt DateTime?
 
   @@index([ownerId])
 }
