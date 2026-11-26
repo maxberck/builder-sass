@@ -145,3 +145,26 @@ for (const [name, c] of configs) {
   assert.doesNotMatch(draw(c, { ...c.defaultProps, puck: { isEditing: false }, id: "b1" }), CONTROL, `${name}: public render has no controls`);
 }
 console.log("item controls wired ok");
+
+// --- Hostile save payloads stay inert on the public render (React escapes text and neutralises javascript: URLs) ---
+const evil = "<script>alert(1)</script>";
+const hostile = renderToStaticMarkup(
+  createElement(Render, {
+    config: puckConfig,
+    data: {
+      root: { props: { title: evil } },
+      content: [
+        {
+          type: "ShowcaseHero",
+          props: {
+            id: "x1", layout: "split", heading: evil, subheading: '"><img src=x onerror=alert(1)>',
+            primaryLabel: "Go", primaryHref: " JaVaScRiPt:alert(1)", secondaryLabel: "B", secondaryHref: "javascript:alert(2)",
+            images: [{ url: "javascript:alert(3)", alt: '" onload="alert(4)' }],
+          },
+        },
+      ],
+    } as unknown as Data,
+  }),
+);
+assert.doesNotMatch(hostile, /<script>|<img src=x|onload="alert|href=" ?javascript:alert|src="javascript:alert/i, hostile);
+console.log("hostile payload inert ok");
