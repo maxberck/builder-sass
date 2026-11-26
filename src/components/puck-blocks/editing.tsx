@@ -1,0 +1,69 @@
+"use client";
+
+// Editor-only content editing for repeating items (dishes, hour rows, gallery images…).
+// Opt in per block: `{puck?.isEditing && id && <ItemActions id={id} … />}` next to an item. Render it only while
+// editing (public sites and /demo/* get no markup, and server renders never pass Puck's `puck` object to a client component).
+// Plain-text inline editing is Puck's own `contentEditable: true` on text/textarea fields (plaintext-only paste,
+// keys kept inside the field); a field opted into it must only be rendered as a node, never used as a string.
+import { registerOverlayPortal, useGetPuck, type PuckApi } from "@measured/puck";
+import { useEffect, useRef } from "react";
+
+export const addItem = <T,>(list: T[], item: T, at = list.length): T[] => [...list.slice(0, at), item, ...list.slice(at)];
+export const removeItem = <T,>(list: T[], at: number): T[] => list.filter((_, i) => i !== at);
+
+// Rewrites one array prop of block `id` from the store's raw data (render props may hold inline-edit nodes):
+// a single history entry, so undo/redo and the sidebar stay in sync.
+export function updateList(
+  puck: Pick<PuckApi, "dispatch" | "getItemById" | "getSelectorForId">,
+  id: string,
+  prop: string,
+  change: (list: unknown[]) => unknown[],
+) {
+  const item = puck.getItemById(id);
+  const at = puck.getSelectorForId(id);
+  if (!item || !at) return;
+  const list = Array.isArray(item.props[prop]) ? (item.props[prop] as unknown[]) : [];
+  puck.dispatch({
+    type: "replace",
+    data: { ...item, props: { ...item.props, [prop]: change(list) } },
+    destinationIndex: at.index,
+    destinationZone: at.zone,
+  });
+}
+
+type Props = {
+  /** The block id Puck passes to `render`. */
+  id: string;
+  /** Array prop the item belongs to. */
+  prop: string;
+  /** Index of this item in the array (shows « Supprimer »). */
+  index?: number;
+  /** New item to insert after `index` (or at the end) (shows the add button). */
+  blank?: object;
+  addLabel?: string;
+};
+
+const btn =
+  "rounded border border-dashed border-current/50 bg-background/90 px-2 py-0.5 font-sans text-xs font-normal normal-case tracking-normal text-foreground hover:border-solid";
+
+export function ItemActions({ id, prop, index, blank, addLabel = "+ Ajouter" }: Props) {
+  const getPuck = useGetPuck();
+  const set = (change: (list: unknown[]) => unknown[]) => updateList(getPuck(), id, prop, change);
+  // Puck disables pointer events inside blocks and covers them with its drag overlay; a portal stays clickable, never drags.
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => registerOverlayPortal(ref.current, { disableDrag: true, disableDragOnFocus: false }), []);
+  return (
+    <span ref={ref} data-editor-control="" className="mt-2 inline-flex gap-2">
+      {blank && (
+        <button type="button" className={btn} onClick={() => set((l) => addItem(l, blank, index === undefined ? l.length : index + 1))}>
+          {addLabel}
+        </button>
+      )}
+      {index !== undefined && (
+        <button type="button" className={btn} onClick={() => set((l) => removeItem(l, index))}>
+          Supprimer
+        </button>
+      )}
+    </span>
+  );
+}

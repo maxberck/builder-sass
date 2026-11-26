@@ -5,8 +5,7 @@ import "@measured/puck/puck.css";
 import { useState } from "react";
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
 import { savePageAction } from "./actions";
-
-export type EditorPermissions = { canInsert: boolean; canDelete: boolean; canReorder: boolean };
+import { puckPermissions, type EditorPermissions } from "./slug";
 
 type Props = {
   siteId: string;
@@ -38,12 +37,19 @@ export function EditorClient({ siteId, slug, initialData, permissions, allowedCa
       <Puck
         config={config}
         data={initialData}
-        permissions={{
-          insert: permissions.canInsert,
-          duplicate: permissions.canInsert,
-          delete: permissions.canDelete,
-          drag: permissions.canReorder,
-        }}
+        permissions={puckPermissions(permissions)}
+        // Nothing can be inserted, so the block drawer would only show dead drag handles.
+        overrides={
+          permissions.canInsert
+            ? undefined
+            : {
+                components: () => (
+                  <p className="p-4 text-sm text-muted-foreground">
+                    L&apos;ordre des sections est verrouillé. Cliquez sur un texte de la page ou sur une section pour la modifier.
+                  </p>
+                ),
+              }
+        }
         onPublish={async (data) => {
           setStatus("Saving…");
           try {

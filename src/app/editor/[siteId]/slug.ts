@@ -10,3 +10,37 @@ export function newPageRoot(slug: string, homeRoot: Record<string, unknown> | un
   if (slug === "/") return { title: "Home" };
   return typeof theme === "string" && theme ? { title: "", theme } : { title: "" };
 }
+
+type Block = { type: string; props: { id: string } };
+
+/** A page with no saved blocks starts with these (clients can't insert, so Navbar and Footer are pre-placed). */
+export const BLANK_PAGE: Block[] = [
+  { type: "Navbar", props: { id: "Navbar-initial" } },
+  { type: "Footer", props: { id: "Footer-initial" } },
+];
+
+/** Section order is locked: a save must keep the same blocks (type + id) in the same order, with no nested zones. */
+export function sameStructure(before: Block[], after: unknown, zones?: unknown) {
+  const key = (b: unknown) => {
+    const x = b as Partial<Block> | null;
+    return `${x?.type}:${x?.props?.id}`;
+  };
+  return (
+    Array.isArray(after) &&
+    after.length === before.length &&
+    after.every((b, i) => key(b) === key(before[i])) &&
+    (zones === undefined || (typeof zones === "object" && zones !== null && Object.keys(zones).length === 0))
+  );
+}
+
+export type EditorPermissions = { canInsert: boolean; canDelete: boolean; canReorder: boolean };
+/** Section order locked for every role (content-only editing); savePageAction enforces it too. */
+export const LOCKED_LAYOUT: EditorPermissions = { canInsert: false, canDelete: false, canReorder: false };
+
+/** Puck permissions for a role. Insert and duplicate are drags into a zone, so both follow `canInsert`. */
+export const puckPermissions = (p: EditorPermissions) => ({
+  insert: p.canInsert,
+  duplicate: p.canInsert,
+  delete: p.canDelete,
+  drag: p.canReorder,
+});

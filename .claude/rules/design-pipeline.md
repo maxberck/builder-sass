@@ -7,7 +7,7 @@ Four project skills in `.claude/skills/`, run **in this order**. Each one output
 | 1 | `restaurant-brief-strategist` (`.claude/skills/restaurant-brief-strategist/SKILL.md`) | `BriefSpec` | positioning, service facts, real French menu + prices, page purposes, voice, banned phrases |
 | 2 | `brand-color-typography-director` (`.claude/skills/brand-color-typography-director/SKILL.md`) | `PaletteSpec` | `THEMES` preset tokens, font pairing, radius, WCAG ratios |
 | 3 | `uxplanet-style-architect` (`.claude/skills/uxplanet-style-architect/SKILL.md`) | `LayoutSpec` | named style on 4 layers + 6-dimension matrix (footer, contact, card replacement), block variants, section cadence, root `motion` preset (reveal + hover), no-clone rule, landing `showcase` copy |
-| 4 | `anti-slop-ui-auditor` (`.claude/skills/anti-slop-ui-auditor/SKILL.md`) | `AuditVerdict` | automated gates + Playwright at 390×844 / 1440×900, hover + reduced-motion, template-fatigue side-by-side, editor edit/drag check; `block` stops approval |
+| 4 | `anti-slop-ui-auditor` (`.claude/skills/anti-slop-ui-auditor/SKILL.md`) | `AuditVerdict` | automated gates + Playwright at 390×844 / 1440×900, hover + reduced-motion, template-fatigue side-by-side, editor edit / locked-order check; `block` stops approval |
 
 No client restaurant site is done until all four specs exist and the `AuditVerdict` is `pass` with every `checks` entry run.
 

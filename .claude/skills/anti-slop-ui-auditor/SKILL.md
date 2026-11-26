@@ -51,7 +51,7 @@ Gate first: `npx tsx src/components/puck-blocks/variants.test.ts` (anti-slop mot
 `.site-ticker` has `animation-name: none` and its `aria-hidden` copy is hidden.
 
 ## 6. `editor` — logged in as admin
-Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo-resto-friterie`, listed on `/dashboard`) (and `/carte`): change a field of the ContactForm, Footer and one info block in the right panel and see it in the preview; switch one `layout`/`variant` select and see the render change; drag one content block one slot and back. `browser_console_messages` empty, no Next/Turbopack overlay. Never publish.
+Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo-resto-friterie`, listed on `/dashboard`) (and `/carte`): change a field of the ContactForm, Footer and one info block in the right panel and see it in the preview; switch one `layout`/`variant` select and see the render change; try to drag one content block one slot: the order must not change (section order is locked, `architecture.md`); on a `Menu`, add and remove a dish with the in-canvas buttons and undo both. `browser_console_messages` empty, no Next/Turbopack overlay. Never publish.
 
 ## Blocking findings (any one → `status: block`)
 | Rule | Check |
@@ -67,7 +67,7 @@ Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo
 | broken-flow | no primary CTA on home, nav link to a 404, form field without a label |
 | motion | hover overflow/shift, content stuck below `opacity: 1`, any motion under reduce; a hover that scales, floats up, glows or casts a blurred shadow (nothing moves on hover; `brutal` = 0-blur inset press); any entrance that moves sideways (`translateX`); a hover cue that does not match the LayoutSpec `hover:` |
 | no-signature | signature missing, a uniform card grid, or used by another site |
-| editor | a seeded prop with no Puck field (fix the block, never the test), a field that can't be typed, a block that can't be dragged, console errors |
+| editor | a seeded prop with no Puck field (fix the block, never the test), a field that can't be typed, a block that can be dragged, inserted or deleted, in-canvas item buttons that do nothing, console errors |
 
 Non-blocking (`severity: minor`): spacing drift, one weak crop, copy that could be sharper.
 

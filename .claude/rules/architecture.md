@@ -23,12 +23,11 @@
 - `addDomainAction` refuses the app domain and every subdomain of it (`isReservedDomain(domain, NEXT_PUBLIC_APP_DOMAIN)`), and maps the unique-constraint violation (`P2002`, including concurrent claims) to "already connected".
 - `CustomDomain.verified` is not enforced yet: DNS-TXT ownership verification is deferred, so first-come claims of third-party domains are still possible.
 
-## Client Editor Permissions (Restricted Drag & Drop)
-- Clients do NOT have unrestricted structural control over the page.
-- Locking rules in Puck (`permissions` prop on `<Puck />` and per-component config):
-  - Structural blocks (`Navbar`, `Footer`) have `permissions: { delete: false, drag: false, duplicate: false }` so clients can edit their text/links but never delete or move them out of place.
-  - Content sections (`Hero`, `Features`, `Pricing`, etc.) allow `drag: true`, `delete: true`, `edit: true`, while restricting `insert` strictly to an allowlist of client-approved block categories (hiding internal/admin-only blocks).
-  - Global `permissions` on `<Puck />` enforce role-based capabilities (`canInsert`, `canDelete`, `canReorder`) passed from the server based on the client's plan/role.
+## Client Editor Permissions (Locked Layout, 2026-11-26)
+- Section order is locked for every role: `LOCKED_LAYOUT` in `src/app/editor/[siteId]/slug.ts` turns off Puck `insert` / `duplicate` / `delete` / `drag` (`puckPermissions`); no move up/down controls. The component drawer is replaced by a "locked" notice. No block config may set a structural permission to `true` (`editing.test.ts`).
+- Server gate: `savePageAction` rejects any save whose `content` is not the stored blocks (`type` + `id`) in the same order, or that adds `zones` (`sameStructure`; a page with no saved blocks compares to `BLANK_PAGE`, which the editor page also pre-places).
+- Content stays editable: every sidebar field, Puck's inline `contentEditable: true` on text/textarea fields (plaintext-only paste, keys kept inside the field; such a prop becomes a React node in the editor, so the block must only render it, never use it as a string), and the opt-in item controls in `src/components/puck-blocks/editing.tsx` (`ItemActions`: add/remove an array item through one Puck `replace` dispatch, so undo/redo work; registered with `registerOverlayPortal` so clicks pass Puck's overlay). Render `ItemActions` only when `puck?.isEditing && id` (never pass Puck's `puck` object to it). Opted in so far: `Menu` (dishes, heading, intro, dish name/description/price, footnote).
+- Public renders of the 25 demos contain no editor control or inline-edit markup (`editing.test.ts`).
 
 ## Site Access Control
 - `canAccessSite(session, ownerId)` in `src/lib/auth.ts`: `ADMIN` reaches every site; `CLIENT` only sites where `site.ownerId === session.uid` (unowned sites are admin-only).

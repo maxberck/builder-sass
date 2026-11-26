@@ -1,4 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
+import type { ReactNode } from "react";
+import { ItemActions } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
 // Restaurant menu. Dishes are a flat list tagged with a section (easier to edit in Puck than nested arrays);
@@ -10,12 +12,15 @@ export type MenuProps = {
   heading: string;
   intro: string;
   layout: "list" | "columns" | "cards" | "ticket" | "accordion";
-  /** Injected by Puck at render time (not a field). */
+  /** Injected by Puck at render time (not fields). */
   puck?: { isEditing?: boolean };
+  id?: string;
   items: MenuItem[];
   footnote: string;
   tone: Tone;
 };
+
+const blankDish: MenuItem = { section: "", name: "Nouveau plat", description: "", price: "", allergens: "", pairing: "", image: "" };
 
 export function groupMenu(items: MenuItem[]) {
   const groups: { title: string; items: MenuItem[] }[] = [];
@@ -38,7 +43,7 @@ function Meta({ item, muted }: { item: MenuItem; muted: string }) {
   );
 }
 
-function Row({ item, muted }: { item: MenuItem; muted: string }) {
+function Row({ item, muted, edit }: { item: MenuItem; muted: string; edit: ReactNode }) {
   return (
     <li className="py-4">
       <div className="flex items-baseline gap-3">
@@ -48,13 +53,19 @@ function Row({ item, muted }: { item: MenuItem; muted: string }) {
       </div>
       {item.description && <p className={`mt-1 max-w-prose text-sm ${muted}`}>{item.description}</p>}
       <Meta item={item} muted={muted} />
+      {edit}
     </li>
   );
 }
 
-export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, puck }: MenuProps) {
+export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, puck, id }: MenuProps) {
   const t = TONES[tone] ?? TONES.default;
   const groups = groupMenu(items.filter((i) => i.name));
+  // Editor-only item controls (null on public renders). Indexes match the raw array: render props keep its order.
+  const editing = puck?.isEditing && id;
+  const edit = (item: MenuItem) => editing && <ItemActions id={id} prop="items" index={items.indexOf(item)} />;
+  const add = (g: { title: string }) =>
+    editing && <ItemActions id={id} prop="items" blank={{ ...blankDish, section: g.title }} addLabel="+ Ajouter un plat" />;
   const sectionTitle = "text-xs font-semibold uppercase tracking-[0.25em]";
   return (
     <section className={`px-6 py-20 ${t.section}`}>
@@ -79,9 +90,10 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
                 </summary>
                 <ul className="divide-y divide-current/10 pb-6">
                   {g.items.map((item, i) => (
-                    <Row key={i} item={item} muted={t.muted} />
+                    <Row key={i} item={item} muted={t.muted} edit={edit(item)} />
                   ))}
                 </ul>
+                {add(g)}
               </details>
             ))}
           </div>
@@ -104,9 +116,11 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
                         </div>
                         {item.description && <p className="mt-1 text-xs leading-relaxed">{item.description}</p>}
                         <Meta item={item} muted="" />
+                        {edit(item)}
                       </li>
                     ))}
                   </ul>
+                  {add(g)}
                 </div>
               ))}
             </div>
@@ -122,7 +136,7 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
                   <li key={i} className={`motion-card motion-media flex flex-col overflow-hidden rounded-[var(--radius)] border ${t.card}`}>
                     {item.image && (
                       // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
-                      <img src={item.image} alt={item.name} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                      <img src={item.image} alt={typeof item.name === "string" ? item.name : ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                     )}
                     <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-baseline justify-between gap-4">
@@ -131,10 +145,12 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
                       </div>
                       {item.description && <p className={`mt-2 text-sm ${t.muted}`}>{item.description}</p>}
                       <Meta item={item} muted={t.muted} />
+                      {edit(item)}
                     </div>
                   </li>
                 ))}
               </ul>
+              {add(g)}
             </div>
           ))}
         </div>
@@ -147,9 +163,10 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
               )}
               <ul className="divide-y divide-current/10">
                 {g.items.map((item, i) => (
-                  <Row key={i} item={item} muted={t.muted} />
+                  <Row key={i} item={item} muted={t.muted} edit={edit(item)} />
                 ))}
               </ul>
+              {add(g)}
             </div>
           ))}
         </div>
@@ -163,8 +180,8 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
 export const MenuConfig: ComponentConfig<MenuProps> = {
   fields: {
     eyebrow: { type: "text", label: "Eyebrow" },
-    heading: { type: "text", label: "Heading" },
-    intro: { type: "textarea", label: "Intro" },
+    heading: { type: "text", label: "Heading", contentEditable: true },
+    intro: { type: "textarea", label: "Intro", contentEditable: true },
     layout: {
       type: "radio",
       label: "Layout",
@@ -181,17 +198,17 @@ export const MenuConfig: ComponentConfig<MenuProps> = {
       label: "Dishes",
       arrayFields: {
         section: { type: "text", label: "Section (e.g. Entrées)" },
-        name: { type: "text", label: "Dish" },
-        description: { type: "textarea", label: "Description" },
-        price: { type: "text", label: "Price (e.g. 24 €)" },
+        name: { type: "text", label: "Dish", contentEditable: true },
+        description: { type: "textarea", label: "Description", contentEditable: true },
+        price: { type: "text", label: "Price (e.g. 24 €)", contentEditable: true },
         allergens: { type: "text", label: "Allergens" },
         pairing: { type: "text", label: "Wine / drink pairing" },
         image: { type: "text", label: "Image URL (cards layout)" },
       },
-      defaultItemProps: { section: "", name: "Nouveau plat", description: "", price: "", allergens: "", pairing: "", image: "" },
+      defaultItemProps: blankDish,
       getItemSummary: (item) => [item.section, item.name].filter(Boolean).join(" · ") || "Plat",
     },
-    footnote: { type: "text", label: "Footnote" },
+    footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {
