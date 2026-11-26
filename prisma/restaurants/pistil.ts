@@ -33,7 +33,7 @@ export const pistil: RestaurantSeed = {
       links: [{ label: "Aujourd'hui", href: "/" }, { label: "Les prix", href: "/carte" }, { label: "Le labo", href: "/histoire" }, { label: "Écrire", href: "/contact" }],
     },
     {
-      variant: "stamp",
+      variant: "stipple",
       brand: "Pistil",
       address: "Place Flagey 18 · Ixelles",
       facts: [{ label: "Avril – oct", value: "tous les jours 12 h – 22 h" }, { label: "Nov – mars", value: "ven – dim 13 h – 19 h" }],
@@ -85,6 +85,7 @@ export const pistil: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "plain",
             heading: "Ce matin, au comptoir",
             intro: "",
             layout: "strip",

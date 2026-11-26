@@ -22,6 +22,13 @@ const VARIANTS = [
   ["construct", "Construct (Bauhaus grid, shape-marked facts)"],
   ["poster", "Poster (torn pasted brand, ticket facts)"],
   ["lace", "Lace (scalloped edge, dotted columns)"],
+  ["chart", "Chart (rope rule, compass, tide-table facts)"],
+  ["etiquette", "Étiquette (wine label, spaced caps, hairline columns)"],
+  ["exlibris", "Ex-libris (library catalogue card)"],
+  ["kilim", "Kilim (woven band, loose facts, fringe)"],
+  ["pediment", "Pediment (carved pediment, fluted fact columns)"],
+  ["gauge", "Gauge (riveted brass plate, dial)"],
+  ["stipple", "Stipple (dotted brand over a dot field)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 

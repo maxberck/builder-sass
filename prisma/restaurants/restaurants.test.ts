@@ -97,7 +97,7 @@ for (const r of RESTAURANTS) {
   for (const o of RESTAURANTS) if (o !== r) assert.ok(!keys(o).has(r.signature), `${o.name} also uses ${r.name}'s signature ${r.signature}`);
 }
 // 5 navbar variants and 5 motions for 25 sites (approved 2026-11-24): each used at most 5 times, never by neighbours.
-// Footers, contact layouts and pre-footer closings: at most twice.
+// Contact layouts and pre-footer closings: at most twice. Footers: one site per variant (2026-11-25 audit: pairs read as clones).
 const capped = (k: "navbar" | "motion" | "footer" | "contact" | "prefooter", max: number) => {
   const count = new Map<string, number>();
   for (const s of sig) count.set(String(s[k]), (count.get(String(s[k])) ?? 0) + 1);
@@ -105,7 +105,7 @@ const capped = (k: "navbar" | "motion" | "footer" | "contact" | "prefooter", max
 };
 capped("navbar", 5);
 capped("motion", 5);
-capped("footer", 2);
+capped("footer", 1);
 capped("contact", 2);
 capped("prefooter", 2);
 // No uniform fallbacks in a demo: every info section and contact form names its style's layout.
@@ -113,6 +113,8 @@ for (const r of RESTAURANTS) for (const p of r.pages) for (const b of p.content)
   if (b.type === "Features") assert.ok(b.props.layout && b.props.layout !== "cards", `${r.name} ${p.slug}: Features falls back on a uniform card grid`);
   if (b.type === "ContactForm") assert.ok(b.props.layout && b.props.layout !== "stacked", `${r.name} ${p.slug}: ContactForm uses the generic stacked layout`);
   if (b.type === "HoursAndAddress") assert.ok(b.props.layout, `${r.name} ${p.slug}: HoursAndAddress has no explicit layout`);
+  if (b.type === "Gallery" && b.props.layout !== "notebook") assert.ok(b.props.frame, `${r.name} ${p.slug}: Gallery names no frame (uxplanet-style-architect §2 surface layer)`);
+  if (b.type === "Gallery") for (const im of b.props.images) assert.ok(!/^\d+\s*[·.–-]/.test(im.caption), `${r.name} ${p.slug}: caption "${im.caption}" numbers itself (Gallery numbers captions)`);
 }
 // One contact layout per site (Osteria has two forms).
 for (const r of RESTAURANTS) {

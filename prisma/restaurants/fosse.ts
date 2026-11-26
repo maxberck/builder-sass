@@ -95,6 +95,7 @@ export const fosse: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "hard",
             heading: "Sur le papier",
             intro: "",
             layout: "featured",

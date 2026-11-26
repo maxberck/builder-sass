@@ -82,6 +82,7 @@ export const lierre: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Au salon",
             intro: "Douze places sous la verrière, thé en théière, pas de réservation.",
             layout: "masonry",
@@ -170,6 +171,7 @@ export const lierre: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Avant l'ouverture",
             intro: "",
             layout: "featured",

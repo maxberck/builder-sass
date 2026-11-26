@@ -87,6 +87,7 @@ export const bibelot: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Le mur",
             intro: "412 assiettes, deux Atomium en plastique, un portrait du roi Baudouin et la tour Eiffel que personne n'a jamais rapportée.",
             layout: "strip",
@@ -202,6 +203,7 @@ export const bibelot: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Quelques souvenirs",
             intro: "",
             layout: "grid",

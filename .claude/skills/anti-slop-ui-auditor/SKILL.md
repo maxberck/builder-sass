@@ -65,7 +65,7 @@ Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo
 | overflow | `overflow: true`, clipped text, nav unreachable at 390 px |
 | cookie-cutter | hero → 3 icon cards → testimonial → CTA; centered-everything; gradients/blobs/glass |
 | broken-flow | no primary CTA on home, nav link to a 404, form field without a label |
-| motion | hover overflow/shift, content stuck below `opacity: 1`, any motion under reduce; a hover that scales, floats up, glows or casts a blurred shadow (only `brutal` keeps a 0-blur offset); a hover cue that does not match the LayoutSpec `hover:` |
+| motion | hover overflow/shift, content stuck below `opacity: 1`, any motion under reduce; a hover that scales, floats up, glows or casts a blurred shadow (nothing moves on hover; `brutal` = 0-blur inset press); any entrance that moves sideways (`translateX`); a hover cue that does not match the LayoutSpec `hover:` |
 | no-signature | signature missing, a uniform card grid, or used by another site |
 | editor | a seeded prop with no Puck field (fix the block, never the test), a field that can't be typed, a block that can't be dragged, console errors |
 

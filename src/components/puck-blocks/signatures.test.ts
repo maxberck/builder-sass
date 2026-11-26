@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./ShowcaseHero";
-import { Gallery, type GalleryProps } from "./Gallery";
+import { Gallery, GalleryConfig, galleryFrame, type GalleryProps } from "./Gallery";
+import { reelStep, nearestSlide } from "./GalleryReel";
 import { Menu, type MenuProps } from "./Menu";
 import { Manifesto, ManifestoConfig, type ManifestoProps } from "./Manifesto";
 import { Courses, CoursesConfig, type CoursesProps } from "./Courses";
@@ -64,6 +65,41 @@ assert.equal((nb.match(/data-note/g) ?? []).length, 2, "notebook: one slip per n
 assert.match(nb, /rotate-/, "notebook: tilted prints");
 const nbBare = html(Gallery, { heading: "Carnet", intro: "", layout: "notebook", tone: "default", images: [pic(1)] } as GalleryProps);
 assert.ok(!nbBare.includes("data-note"), "notebook: no slip without a note");
+
+// --- Gallery: strip = editorial reel (2026-11-25 audit: no bare "Google Slides" strip) ---
+const g = (p: Partial<GalleryProps>) => html(Gallery, { heading: "Le mur", intro: "", layout: "strip", tone: "default", images: [1, 2, 3, 4, 5].map((n) => pic(n)), ...p } as GalleryProps);
+const reel = g({ frame: "hard" });
+assert.match(reel, /01<\/span> <span[^>]*>\/ 05/, "reel: tabular counter 01 / 05");
+assert.ok(reel.includes('aria-label="Photo précédente"') && reel.includes('aria-label="Photo suivante"'), "reel: labelled prev/next buttons");
+assert.match(reel, /<button[^>]*disabled=""[^>]*aria-label="Photo précédente"|aria-label="Photo précédente"[^>]*disabled=""/, "reel: prev disabled on the first photo");
+assert.ok(/role="region"/.test(reel) && /tabindex="0"/.test(reel) && /aria-label="Le mur"/.test(reel), "reel: focusable named region (arrow keys)");
+assert.ok(reel.includes("snap-x snap-mandatory") && reel.includes("snap-start"), "reel: scroll-snap");
+assert.ok(reel.includes("pl-[max(1.5rem,calc((100%-72rem)/2+1.5rem))]"), "reel: first photo aligned to the heading column");
+assert.ok(reel.includes("border-2 border-foreground"), "reel: frame applied");
+for (const n of ["01", "05"]) assert.match(reel, new RegExp(`tabular-nums">${n}</span>`), `reel: numbered caption ${n}`);
+assert.ok(!g({ images: [pic(1)] }).includes("Photo suivante"), "reel: no controls for a single photo");
+assert.equal(reelStep(0, "ArrowLeft", 5), 0);
+assert.equal(reelStep(0, "ArrowRight", 5), 1);
+assert.equal(reelStep(4, "ArrowRight", 5), 4, "reel: stops at the last photo");
+assert.equal(reelStep(2, "Home", 5), 0);
+assert.equal(reelStep(2, "End", 5), 4);
+assert.equal(reelStep(2, "a", 5), null, "reel: other keys untouched");
+assert.equal(reelStep(0, "End", 0), 0, "reel: empty strip");
+assert.equal(nearestSlide(0, [0, 300, 600]), 0);
+assert.equal(nearestSlide(290, [0, 300, 600]), 1);
+assert.equal(nearestSlide(10_000, [0, 300, 600]), 2);
+// Frames: every layout but notebook applies one; old pages (no frame) fall back on plain; the editor can pick it.
+assert.equal(galleryFrame({}), "plain");
+assert.equal(galleryFrame({ frame: "nope" as never }), "plain");
+for (const layout of ["grid", "featured", "masonry", "strip"] as const) {
+  const out = g({ layout, frame: "mount" });
+  assert.ok(out.includes("bg-card p-3"), `${layout}: mount frame`);
+  assert.match(out, /tabular-nums">01<\/span>/, `${layout}: numbered captions`);
+  assert.ok(!/text-center/.test(out.slice(0, 400)), `${layout}: heading flush left, not the centered default shell`);
+}
+assert.ok(g({ layout: "grid", frame: undefined }).includes("rounded-[var(--radius)]"), "old pages: plain frame on the theme radius");
+assert.deepEqual(((GalleryConfig.fields!.frame as { options: { value: string }[] }).options).map((o) => o.value), ["plain", "hairline", "mount", "hard", "torn"], "frame is a Puck field");
+console.log("gallery reel ok");
 
 // --- Menu: ticket ---
 const dish = (section: string, name: string, price: string) => ({ section, name, description: "", price, allergens: "", pairing: "", image: "" });

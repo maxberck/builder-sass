@@ -31,7 +31,7 @@ export const vermeil: RestaurantSeed = {
   pages: sitePages(
     "vermeil",
     { variant: "overlay", brand: "Vermeil", links: [...NAV_LINKS.slice(0, 2), { label: "La maison", href: "/histoire" }, { label: "Réserver", href: "/contact" }] },
-    { variant: "wordmark", brand: "Vermeil", text: "© 2026 Vermeil · Cave et table · 8 rue Mercière, Lyon 2e", email: EMAIL },
+    { variant: "etiquette", brand: "Vermeil", address: ADDRESS, note: "Cave et table, rue Mercière", facts: [{ label: "La Cave", value: "mar – sam\n11:00 – 20:00" }, { label: "La Table", value: "mer – sam\n19:30 – 23:00" }, { label: "Dim, lun", value: "fermé" }], text: "© 2026 Vermeil · Cave et table · 8 rue Mercière, Lyon 2e", email: EMAIL },
     [
       {
         slug: "/",
@@ -163,6 +163,7 @@ export const vermeil: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "Côté rue, côté cour",
             intro: "",
             layout: "grid",

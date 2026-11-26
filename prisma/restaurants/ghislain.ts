@@ -92,6 +92,7 @@ export const ghislain: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "La vitrine, ce matin",
             intro: "",
             layout: "strip",
@@ -195,6 +196,7 @@ export const ghislain: RestaurantSeed = {
             ],
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Dans l'atelier",
             intro: "",
             layout: "grid",

@@ -40,7 +40,7 @@ assert.equal(galleryLayout({ layout: "featured" }), "featured");
 // Every variant the renderer knows is selectable in the editor (and nothing else).
 const options = (f: unknown) => ((f as { options: { value: string }[] }).options ?? []).map((o) => o.value).sort();
 assert.deepEqual(options(NavbarConfig.fields!.variant), ["bar", "centered", "minimal", "overlay", "ribbon"]);
-assert.deepEqual(options(FooterConfig.fields!.variant), ["bill", "brand", "colophon", "columns", "construct", "ember", "frieze", "grid", "lace", "ledger", "manifest", "margin", "plaque", "postcard", "poster", "receipt", "simple", "stamp", "wordmark"]);
+assert.deepEqual(options(FooterConfig.fields!.variant), ["bill", "brand", "chart", "colophon", "columns", "construct", "ember", "etiquette", "exlibris", "frieze", "gauge", "grid", "kilim", "lace", "ledger", "manifest", "margin", "pediment", "plaque", "postcard", "poster", "receipt", "simple", "stamp", "stipple", "wordmark"]);
 assert.deepEqual(options(ContactFormConfig.fields!.layout), ["ash", "blocks", "docket", "draft", "index", "letter", "logbook", "lot", "plaque", "pop", "postcard", "poster", "slip", "split", "stacked", "tag", "vignette", "workorder"]);
 assert.deepEqual(options(FeaturesConfig.fields!.layout), ["cards", "chronology", "lead", "numbered", "ruled"]);
 assert.deepEqual(options(HoursAndAddressConfig.fields!.layout), ["board", "card", "ruled"]);
@@ -63,7 +63,7 @@ const ha = HoursAndAddressConfig.defaultProps as HoursAndAddressProps;
 const oldHours = { ...ha, layout: undefined };
 assert.match(el(HoursAndAddress, oldHours), /rounded-\[var\(--radius\)\] border px-6/, "old HoursAndAddress keeps its card");
 for (const l of options(HoursAndAddressConfig.fields!.layout)) el(HoursAndAddress, { ...ha, layout: l });
-for (const v of ["margin", "postcard", "construct", "poster", "lace"]) assert.ok(el(Footer, { variant: v, text: "T", email: "", brand: "B", address: "Rue 1\n1000 Bxl", note: "N", facts: [{ label: "Lundi", value: "Fermé" }] }).includes("Fermé"), `${v} shows facts`);
+for (const v of ["margin", "postcard", "construct", "poster", "lace", "chart", "etiquette", "exlibris", "kilim", "pediment", "gauge", "stipple"]) assert.ok(el(Footer, { variant: v, text: "T", email: "", brand: "B", address: "Rue 1\n1000 Bxl", note: "N", facts: [{ label: "Lundi", value: "Fermé" }] }).includes("Fermé"), `${v} shows facts`);
 assert.ok(el(Footer, { variant: "receipt", text: "T", email: "", facts: [{ label: "Lundi", value: "Fermé" }] }).includes("Fermé"), "receipt shows facts");
 console.log("variants ok");
 
@@ -99,7 +99,13 @@ console.log("motion ok");
   const presets = css.slice(start, css.indexOf('/* Menu "ticket" layout', start));
   assert.ok(start > 0 && presets.includes('data-motion="brutal"'), "motion preset CSS found");
   assert.ok(!/\bscale\(|\bscale:/.test(presets), "motion presets: no scale() on sections, cards or images");
-  assert.ok(!/translateY\(-|translate\(-?\d+px,\s*-/.test(presets.replace(/translate\(-3px, -3px\)/, "")), "motion presets: no float-up lift (brutal's offset excepted)");
+  assert.ok(!/translateY\(-|translate\(-?\d+px,\s*-/.test(presets), "motion presets: no float-up lift");
+  // No sideways drift: entrances and hovers never move along X (a translateX(-24px) reveal slipped through once).
+  assert.ok(!/translateX\(|translate\(\s*-?[1-9]/.test(presets), "motion presets: no horizontal translate");
+  const hovers = [...presets.matchAll(/:hover[^{]*\{([^}]*)\}/g)].map((m) => m[1]).join(";");
+  assert.ok(!/transform:\s*translate/.test(hovers), "motion presets: hover never moves a card, image or CTA");
+  for (const [, body] of presets.matchAll(/@keyframes site-reveal-\w+\s*\{([^}]*\})\s*\}/g)) assert.ok(!/translateX|translate\(/.test(body), `reveal keyframes: no sideways move (${body.trim()})`);
+  assert.match(presets, /@keyframes site-reveal-brutal \{ from \{ clip-path: inset\(0 0 100% 0\); \} \}/, "brutal reveal is the vertical stamp");
   for (const [, value] of presets.matchAll(/box-shadow:\s*([^;]+);/g)) {
     for (const shadow of value.split(/,(?![^(]*\))/)) {
       const lengths = shadow.trim().replace(/^inset\s+/, "").split(/\s+/);

@@ -28,7 +28,7 @@ export const maree: RestaurantSeed = {
   pages: sitePages(
     "maree",
     { variant: "ribbon", brand: "Marée Basse", tagline: "Mercredi – dimanche, 11 h 30 – 22 h · huîtres ouvertes à la commande · 02 99 89 41 07", links: NAV_LINKS },
-    { variant: "columns", brand: "Marée Basse", address: ADDRESS, text: "© 2026 Marée Basse · Bar à huîtres et comptoir de poissonnerie · Port de la Houle, Cancale", email: EMAIL },
+    { variant: "chart", brand: "Marée Basse", address: ADDRESS, note: "48° 40′ N · 1° 51′ O", facts: [{ label: "Comptoir", value: "mer – dim 08:00 – 13:00" }, { label: "Bar à huîtres", value: "mer – dim 11:30 – 22:00" }, { label: "Lun, mar", value: "fermé, on est aux parcs" }], text: "© 2026 Marée Basse · Bar à huîtres et comptoir de poissonnerie · Port de la Houle, Cancale", email: EMAIL },
     [
       {
         slug: "/",
@@ -104,6 +104,7 @@ export const maree: RestaurantSeed = {
             tone: "primary",
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "Du parc au quai",
             intro: "",
             layout: "strip",
@@ -162,6 +163,7 @@ export const maree: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "Sur la glace",
             intro: "",
             layout: "masonry",
@@ -192,6 +194,7 @@ export const maree: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "Le port, la grève, le comptoir",
             intro: "Cinq images de ce qu'on voit depuis la porte.",
             layout: "featured",

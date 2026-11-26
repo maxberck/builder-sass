@@ -147,6 +147,7 @@ export const alpage: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "plain",
             heading: "Ce qui sort de la cave",
             intro: "",
             layout: "grid",

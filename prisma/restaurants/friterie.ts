@@ -84,6 +84,7 @@ export const friterie: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "plain",
             heading: "Au comptoir",
             intro: "",
             layout: "featured",
@@ -151,6 +152,7 @@ export const friterie: RestaurantSeed = {
         description: "Trois générations de Pirotte au même comptoir de la rue Saint-Gilles.",
         sections: [
           ["Gallery", {
+            frame: "plain",
             heading: "Depuis 1958",
             intro: "Trois générations, une seule adresse, et la même enseigne repeinte quatre fois.",
             layout: "strip",

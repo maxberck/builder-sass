@@ -15,7 +15,7 @@ export const motionField = {
     ["calm", "Calm (fade, underline)"],
     ["warm", "Warm (tint)"],
     ["dramatic", "Dramatic (light)"],
-    ["brutal", "Brutal (hard shadow)"],
+    ["brutal", "Brutal (stamp reveal, hard press)"],
     ["deco", "Deco (symmetric)"],
   ]),
 };

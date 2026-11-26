@@ -48,14 +48,15 @@ export const cendre: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "torn",
             heading: "Le poireau, sept fois",
             intro: "",
             layout: "strip",
             images: [
-              { url: img(P.leeksRoots, 1200), caption: "1 · Cru, les racines frites" },
-              { url: img(P.emberGlow, 1200), caption: "2 · Dans la braise, 40 minutes" },
-              { url: img(P.veggiesFlame, 1200), caption: "3 · À la flamme, noirci puis pelé" },
-              { url: img(P.charredLog, 1200), caption: "4 · Fumé au hêtre" },
+              { url: img(P.leeksRoots, 1200), caption: "Cru, les racines frites" },
+              { url: img(P.emberGlow, 1200), caption: "Dans la braise, 40 minutes" },
+              { url: img(P.veggiesFlame, 1200), caption: "À la flamme, noirci puis pelé" },
+              { url: img(P.charredLog, 1200), caption: "Fumé au hêtre" },
               { url: img(P.celeriac, 1200), caption: "Janvier, déjà en cave" },
             ],
             tone: "muted",
@@ -180,6 +181,7 @@ export const cendre: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "torn",
             heading: "Avant le service",
             intro: "",
             layout: "grid",

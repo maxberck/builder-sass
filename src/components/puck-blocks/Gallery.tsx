@@ -1,9 +1,10 @@
 import type { ComponentConfig } from "@measured/puck";
+import { GalleryReel } from "./GalleryReel";
 import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
 
 // Adapted from Astryx "classic-gallery" (uniform grid) and "mixed-gallery" (featured: first tile spans 2 columns).
 // shortcut: classic-gallery's category filter tabs are omitted, add a client component if clients ask for filtering.
-// "masonry": CSS columns, natural image ratios. "strip": one horizontal scroll-snap row (keyboard-scrollable).
+// "masonry": CSS columns, natural image ratios. "strip": editorial reel (GalleryReel: 01 / 05 counter, prev/next, arrow keys, scroll-snap, aligned to the heading column).
 // "notebook": kitchen notebook — 5-print size cycle (large, small, tall, two small), slight tilts, `note` paper slips taped on a top corner.
 const LAYOUTS = [
   ["grid", "Uniform grid"],
@@ -12,6 +13,25 @@ const LAYOUTS = [
   ["strip", "Horizontal strip"],
   ["notebook", "Kitchen notebook"],
 ] as const;
+
+// `frame` = the photo surface, picked from the site's surface layer (uxplanet-style-architect §2). Notebook keeps its prints.
+const FRAMES = [
+  ["plain", "Plain (theme radius)"],
+  ["hairline", "Hairline (1px rule, inset)"],
+  ["mount", "Mount (card passe-partout)"],
+  ["hard", "Hard (2px frame, square)"],
+  ["torn", "Torn (ragged paper edge)"],
+] as const;
+export type GalleryFrame = (typeof FRAMES)[number][0];
+const FRAME_CLASS: Record<GalleryFrame, string> = {
+  plain: "rounded-[var(--radius)]",
+  hairline: "rounded-[var(--radius)] border border-current/30 p-1.5",
+  mount: "rounded-[var(--radius)] border border-current/15 bg-card p-3 sm:p-4",
+  hard: "border-2 border-foreground",
+  torn: "[clip-path:polygon(0_2%,12%_0,27%_2.5%,44%_0.5%,61%_2%,78%_0,92%_2.5%,100%_1%,100%_98%,86%_100%,70%_97.5%,52%_99.5%,35%_97.5%,18%_100%,3%_98%)]",
+};
+// Image inside a frame: the inner radius follows the frame (square for hard/torn).
+const IMG_CLASS: Record<GalleryFrame, string> = { plain: "", hairline: "rounded-[calc(var(--radius)*0.6)]", mount: "rounded-[calc(var(--radius)*0.5)]", hard: "", torn: "" };
 
 // lg grid has 6 columns: large(4x2) + small(2x1) + tall(2x2) + two 2x1 prints tile 3 rows with no hole.
 const PRINTS = [
@@ -28,10 +48,25 @@ export type GalleryProps = {
   intro: string;
   layout: (typeof LAYOUTS)[number][0];
   images: { url: string; caption: string; note?: string }[];
+  /** Missing on pages saved before 2026-11-25: `plain`. */
+  frame?: GalleryFrame;
   tone: Tone;
 };
 
 export const galleryLayout = (p: Pick<GalleryProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
+export const galleryFrame = (p: Pick<GalleryProps, "frame">) => pickVariant(p.frame, FRAMES.map((f) => f[0]));
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Numbered caption: « 01 » in the heading font, tabular, then the caption text. */
+function Caption({ i, text, muted }: { i: number; text: string; muted: string }) {
+  return (
+    <figcaption className="mt-3 flex items-baseline gap-3 text-sm">
+      <span className="site-heading shrink-0 tabular-nums">{pad(i + 1)}</span>
+      {text && <span className={`text-pretty ${muted}`}>{text}</span>}
+    </figcaption>
+  );
+}
 
 export function Gallery(props: GalleryProps) {
   const { heading, intro, images, tone } = props;
@@ -65,54 +100,65 @@ export function Gallery(props: GalleryProps) {
       </section>
     );
   }
-  if (layout === "masonry" || layout === "strip") {
-    const strip = layout === "strip";
+  const frame = galleryFrame(props);
+  const header = (
+    <>
+      {heading && <h2 className="max-w-2xl text-3xl text-balance sm:text-4xl">{heading}</h2>}
+      {intro && <p className={`mt-3 max-w-xl text-pretty ${t.muted}`}>{intro}</p>}
+    </>
+  );
+  const photo = (img: GalleryProps["images"][number], ratio: string, lazy = true) => (
+    <div className={`motion-media overflow-hidden ${FRAME_CLASS[frame]}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+      <img src={img.url} alt={img.caption} loading={lazy ? "lazy" : undefined} className={`w-full object-cover ${ratio} ${IMG_CLASS[frame]}`} />
+    </div>
+  );
+  if (layout === "strip") {
     return (
-      <section className={`py-16 ${t.section}`}>
-        <div className={`mx-auto max-w-6xl px-6 ${strip ? "" : "text-center"}`}>
-          {heading && <h2 className="text-3xl font-semibold text-balance">{heading}</h2>}
-          {intro && <p className={`mt-3 ${t.muted}`}>{intro}</p>}
-        </div>
-        <div
-          {...(strip ? { tabIndex: 0, role: "region", "aria-label": heading || "Galerie" } : {})}
-          className={
-            strip
-              ? "mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 focus-visible:outline-2 focus-visible:outline-ring"
-              : "mx-auto mt-10 max-w-6xl columns-1 gap-4 px-6 sm:columns-2 lg:columns-3"
-          }
-        >
+      <section className={`py-16 sm:py-20 ${t.section}`}>
+        <GalleryReel label={heading || "Galerie"} count={shown.length} header={header}>
           {shown.map((img, i) => (
-            <figure key={i} className={strip ? "w-[78vw] max-w-md shrink-0 snap-start" : "mb-4 break-inside-avoid"}>
-              <div className="motion-media overflow-hidden rounded-[var(--radius)]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
-                <img src={img.url} alt={img.caption} loading="lazy" className={`w-full object-cover ${strip ? "aspect-[4/5]" : ""}`} />
-              </div>
-              {img.caption && <figcaption className={`mt-2 text-sm ${t.muted}`}>{img.caption}</figcaption>}
+            <figure key={i} className="w-[78vw] max-w-md shrink-0 snap-start" aria-label={`${pad(i + 1)} / ${pad(shown.length)}`}>
+              {photo(img, "aspect-[4/5]")}
+              <Caption i={i} text={img.caption} muted={t.muted} />
             </figure>
           ))}
+        </GalleryReel>
+      </section>
+    );
+  }
+  if (layout === "masonry") {
+    return (
+      <section className={`px-6 py-16 sm:py-20 ${t.section}`}>
+        <div className="mx-auto max-w-6xl">
+          {header}
+          <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
+            {shown.map((img, i) => (
+              <figure key={i} className="mb-8 break-inside-avoid">
+                {photo(img, "")}
+                <Caption i={i} text={img.caption} muted={t.muted} />
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
     );
   }
   return (
-    <section className={`px-6 py-16 ${t.section}`}>
-      <div className="mx-auto max-w-2xl text-center">
-        {heading && <h2 className="text-3xl font-semibold text-balance">{heading}</h2>}
-        {intro && <p className={`mt-3 ${t.muted}`}>{intro}</p>}
-      </div>
-      <div className="mx-auto mt-10 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((img, i) => {
-          const hero = featured && i === 0;
-          return (
-            <figure key={i} className={hero ? "sm:col-span-2" : ""}>
-              <div className="motion-media overflow-hidden rounded-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
-                <img src={img.url} alt={img.caption} className={`w-full object-cover ${hero ? "aspect-[3/2] lg:aspect-[3/1]" : "aspect-[3/2]"}`} />
-              </div>
-              {img.caption && <figcaption className={`mt-2 text-sm ${t.muted}`}>{img.caption}</figcaption>}
-            </figure>
-          );
-        })}
+    <section className={`px-6 py-16 sm:py-20 ${t.section}`}>
+      <div className="mx-auto max-w-6xl">
+        {header}
+        <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((img, i) => {
+            const hero = featured && i === 0;
+            return (
+              <figure key={i} className={hero ? "sm:col-span-2" : ""}>
+                {photo(img, hero ? "aspect-[3/2] lg:aspect-[3/1]" : "aspect-[3/2]", false)}
+                <Caption i={i} text={img.caption} muted={t.muted} />
+              </figure>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
@@ -123,6 +169,7 @@ export const GalleryConfig: ComponentConfig<GalleryProps> = {
     heading: { type: "text", label: "Heading" },
     intro: { type: "textarea", label: "Intro" },
     layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
+    frame: { type: "radio", label: "Photo frame (all but notebook)", options: variantOptions(FRAMES) },
     images: {
       type: "array",
       label: "Images",
@@ -139,6 +186,7 @@ export const GalleryConfig: ComponentConfig<GalleryProps> = {
     heading: "Our work",
     intro: "A few highlights from recent projects.",
     layout: "grid",
+    frame: "plain",
     images: [
       { url: "", caption: "Project one" },
       { url: "", caption: "Project two" },

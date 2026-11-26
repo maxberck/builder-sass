@@ -143,6 +143,7 @@ export const braise: RestaurantSeed = {
         description: "Une ancienne boulangerie de 1902 rallumée par Inès et Thomas, avec un four à bois d'origine.",
         sections: [
           ["Gallery", {
+            frame: "hard",
             heading: "Une boulangerie de 1902",
             intro: "Le four à sole en briques est d'origine. Nous l'avons simplement rallumé.",
             layout: "featured",

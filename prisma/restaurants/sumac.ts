@@ -29,7 +29,7 @@ export const sumac: RestaurantSeed = {
   pages: sitePages(
     "sumac",
     { variant: "bar", brand: "Sumac", links: [...NAV_LINKS.slice(0, 3), { label: "Commander", href: "/contact" }] },
-    { variant: "ledger", brand: "Sumac", address: ADDRESS, facts: [{ label: "Midi", value: "Mardi – samedi, 12 h – 15 h" }, { label: "Soir", value: "Jeudi – samedi, 19 h – 22 h 30" }, { label: "À emporter", value: "11 h 30 – 21 h 30, prêt en 10 min" }, { label: "Traiteur", value: "48 h à l'avance, dès 10 personnes" }], text: "© 2026 Sumac · Noailles, Marseille 1er", email: EMAIL },
+    { variant: "kilim", brand: "Sumac", address: ADDRESS, facts: [{ label: "Midi", value: "Mardi – samedi, 12 h – 15 h" }, { label: "Soir", value: "Jeudi – samedi, 19 h – 22 h 30" }, { label: "À emporter", value: "11 h 30 – 21 h 30, prêt en 10 min" }, { label: "Traiteur", value: "48 h à l'avance, dès 10 personnes" }], text: "© 2026 Sumac · Noailles, Marseille 1er", email: EMAIL },
     [
       {
         slug: "/",
@@ -173,6 +173,7 @@ export const sumac: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "torn",
             heading: "Une journée chez Sumac",
             intro: "",
             layout: "strip",

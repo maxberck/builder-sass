@@ -33,7 +33,7 @@ export const batte: RestaurantSeed = {
       links: [{ label: "Le comptoir", href: "/" }, { label: "Les cafés", href: "/carte" }, { label: "Le tambour", href: "/histoire" }, { label: "Commander", href: "/contact" }],
     },
     {
-      variant: "manifest",
+      variant: "gauge",
       brand: "Brûlerie de la Batte",
       address: "Quai de la Batte 31\n4000 Liège",
       facts: [{ label: "Comptoir", value: "mar – sam 8 h – 17 h\ndim 8 h – 14 h" }, { label: "Torréfaction", value: "mardi et vendredi, 10 h" }, { label: "Lundi", value: "fermé" }],
@@ -92,6 +92,7 @@ export const batte: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "hard",
             heading: "Du vert au brun",
             intro: "",
             layout: "strip",

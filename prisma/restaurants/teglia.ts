@@ -89,6 +89,7 @@ export const teglia: RestaurantSeed = {
             ],
           }],
           ["Gallery", {
+            frame: "hard",
             heading: "Au banco",
             intro: "",
             layout: "grid",

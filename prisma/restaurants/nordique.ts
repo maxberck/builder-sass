@@ -67,6 +67,7 @@ export const nordique: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "",
             intro: "",
             layout: "featured",
@@ -160,6 +161,7 @@ export const nordique: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "En cuisine",
             intro: "Quelques assiettes de la saison.",
             layout: "grid",

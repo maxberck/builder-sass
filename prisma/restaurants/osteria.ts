@@ -64,6 +64,7 @@ export const osteria: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Le carnet de cuisine",
             intro: "Ce qu'on note entre deux services : les courses du samedi, les temps de cuisson, les recettes que Lina refusait d'écrire.",
             layout: "notebook",
@@ -113,6 +114,7 @@ export const osteria: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Dalla cucina",
             intro: "",
             layout: "grid",

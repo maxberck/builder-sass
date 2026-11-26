@@ -33,7 +33,7 @@ export const peristyle: RestaurantSeed = {
       links: [{ label: "Le café", href: "/" }, { label: "Les bières", href: "/carte" }, { label: "1903", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
     {
-      variant: "receipt",
+      variant: "pediment",
       brand: "Le Péristyle",
       address: "Rue Henri Maus 7, 1000 Bruxelles",
       facts: [{ label: "Lun – jeu", value: "11 h – 2 h" }, { label: "Ven – sam", value: "11 h – 3 h" }, { label: "Dimanche", value: "14 h – minuit" }, { label: "Fûts", value: "12" }, { label: "Bouteilles", value: "140" }],
@@ -92,6 +92,7 @@ export const peristyle: RestaurantSeed = {
             ],
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "Sous le plafond peint",
             intro: "",
             layout: "masonry",
@@ -191,6 +192,7 @@ export const peristyle: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "Au fil des patrons",
             intro: "",
             layout: "grid",

@@ -207,6 +207,7 @@ export const plomb: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "hairline",
             heading: "Au comptoir",
             intro: "",
             layout: "grid",

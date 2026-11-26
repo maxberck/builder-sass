@@ -168,6 +168,7 @@ export const kuro: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "plain",
             heading: "Le soir, au comptoir",
             intro: "",
             layout: "featured",

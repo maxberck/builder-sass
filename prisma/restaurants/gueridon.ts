@@ -156,6 +156,7 @@ export const gueridon: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Sur les guéridons",
             intro: "",
             layout: "grid",

@@ -82,6 +82,7 @@ export const liboke: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "torn",
             heading: "Ce soir sur la table",
             intro: "",
             layout: "strip",
@@ -196,6 +197,7 @@ export const liboke: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "torn",
             heading: "Le maquis",
             intro: "",
             layout: "grid",

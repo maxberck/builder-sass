@@ -108,6 +108,7 @@ export const marais: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "De la marée au comptoir",
             intro: "",
             layout: "featured",

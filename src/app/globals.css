@@ -351,11 +351,12 @@
 @keyframes site-reveal-calm { from { opacity: 0; } }
 @keyframes site-reveal-warm { from { opacity: 0; transform: translateY(12px); } }
 @keyframes site-reveal-dramatic { from { opacity: 0; filter: brightness(0.4); } }
-@keyframes site-reveal-brutal { from { transform: translateX(-24px); } }
+/* brutal: a stamp coming down in 3 hard steps (vertical clip, never a sideways slide). */
+@keyframes site-reveal-brutal { from { clip-path: inset(0 0 100% 0); } }
 @keyframes site-reveal-deco { from { opacity: 0; clip-path: inset(0 8% 0 8%); } }
 
 /* Hover follows the style layer: ink, border, underline or light. Never scale, never a float-up lift, never a blurred
-   shadow or glow; the only offset shadow is brutal's, at 0 blur (signatures.test.ts bans the rest). */
+   shadow or glow; the only offset shadow is brutal's inset press, at 0 blur (variants.test.ts bans the rest). */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   /* calm (Japandi, Swiss, Steampunk): a hairline darkens, the CTA gains an underline. Images stay still. */
   .site-theme[data-motion="calm"] .motion-card { transition: border-color 400ms ease; }
@@ -383,11 +384,10 @@
   .site-theme[data-motion="dramatic"] .motion-card:hover { border-color: var(--primary); }
   .site-theme[data-motion="dramatic"] .motion-cta { outline: 1px solid transparent; outline-offset: 4px; transition: outline-color 300ms ease; }
   .site-theme[data-motion="dramatic"] .motion-cta:hover { outline-color: var(--primary); }
-  /* brutal (Neo-Brutalism, Utilitarian): hard 0-blur offset shadow, instant. Structural: the style is drawn in offsets. */
-  .site-theme[data-motion="brutal"] :is(.motion-card, .motion-cta) { transition: transform 90ms linear, box-shadow 90ms linear; }
+  /* brutal (Neo-Brutalism, Utilitarian): a crisp press, instant. Hard 0-blur inset edge, nothing moves or lifts. */
+  .site-theme[data-motion="brutal"] :is(.motion-card, .motion-cta) { transition: box-shadow 90ms linear; }
   .site-theme[data-motion="brutal"] :is(.motion-card, .motion-cta):hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 6px 6px 0 var(--foreground);
+    box-shadow: inset 4px 4px 0 color-mix(in oklab, var(--foreground) 35%, transparent);
   }
   /* deco (Art Deco): CTA rule draws from the center, card borders turn brass */
   .site-theme[data-motion="deco"] .motion-cta { position: relative; }

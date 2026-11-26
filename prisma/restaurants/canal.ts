@@ -79,6 +79,7 @@ export const canal: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "hard",
             heading: "Au passe",
             intro: "",
             layout: "masonry",
@@ -164,6 +165,7 @@ export const canal: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "hard",
             heading: "Dix-huit mois en cuisine",
             intro: "",
             layout: "featured",

@@ -44,7 +44,7 @@ export const cabinet: RestaurantSeed = {
   pages: sitePages(
     "cabinet",
     { variant: "centered", brand: "Le Cabinet", links: [...NAV_LINKS.slice(0, 3), { label: "Nous écrire", href: "/contact" }] },
-    { variant: "colophon", brand: "Le Cabinet", address: ADDRESS, facts: [{ label: "Salon", value: "Mardi – samedi, 10 h – 18 h 30" }, { label: "Rachat de livres", value: "Le mardi matin" }], note: "De 15 h à 16 h, la salle du fond ne parle pas.", text: "© 2026 Le Cabinet · Librairie d'occasion & salon de thé", email: EMAIL },
+    { variant: "exlibris", brand: "Le Cabinet", address: ADDRESS, facts: [{ label: "Salon", value: "Mardi – samedi, 10 h – 18 h 30" }, { label: "Rachat de livres", value: "Le mardi matin" }], note: "De 15 h à 16 h, la salle du fond ne parle pas.", text: "© 2026 Le Cabinet · Librairie d'occasion & salon de thé", email: EMAIL },
     [
       {
         slug: "/",
@@ -93,6 +93,7 @@ export const cabinet: RestaurantSeed = {
             tone: "primary",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Entre les rayonnages",
             intro: "",
             layout: "masonry",
@@ -169,6 +170,7 @@ export const cabinet: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "mount",
             heading: "Le fonds",
             intro: "4 000 livres, dont 600 en néerlandais et un rayon entier de Simenon.",
             layout: "grid",

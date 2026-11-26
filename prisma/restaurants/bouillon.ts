@@ -71,6 +71,7 @@ export const bouillon: RestaurantSeed = {
             tone: "muted",
           }],
           ["Gallery", {
+            frame: "hard",
             heading: "Rue de Russie, 1 h 40",
             intro: "",
             layout: "strip",
@@ -161,6 +162,7 @@ export const bouillon: RestaurantSeed = {
             tone: "default",
           }],
           ["Gallery", {
+            frame: "hard",
             heading: "Ce qui sort de la cuisine",
             intro: "",
             layout: "grid",

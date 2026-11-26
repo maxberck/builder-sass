@@ -1,27 +1,25 @@
-# Last audit — 2026-11-24 (sites 21-25: Mine de Plomb, Le Bibelot, Teglia, Liboké, Le Guéridon; hover/motion cleanup on all 25; caps raised to 5 for navbar/motion; landing #modeles curated to 9)
+# Last audit — 2026-11-25 (all 25 sites: sideways motion, hover lift, gallery/carousel quality, footer clones)
 
 ```yaml
 AuditVerdict:
-  scope: [mine-de-plomb, le-bibelot, teglia, liboke, le-gueridon, all-25-motion, landing]
-  viewports: [390x844, 844x390, 1440x900]
-  checks: [gates, rendered, openings, signatures, template-fatigue, pre-footer, motion, reduced-motion, editor]
+  scope: [all-25-motion, all-25-galleries, all-25-footers]
+  viewports: [390x844, 1440x900]
+  checks: [gates, rendered, motion, reduced-motion, gallery, template-fatigue]
   status: pass
   evidence:
-    gates: "all 14 CLAUDE.md checks green (rate-limit + contact-messages on the real DB), CHECK_IMAGES 358 images 200, tsc + lint clean, re-run after the last fixes. restaurants.test.ts: N = 25, navbar/motion cap 5, overlay allowlist + pasted. variants.test.ts: new anti-slop motion gate (bans hover scale / float-up / blurred shadow / bounce-pulse-ping-spin / transition-all in blocks; scale, float-up, blurred box-shadow, blur filter in the presets); checked against the old globals.css, where it fails"
-    rendered: "5 new sites x 4 pages x 3 viewports = 60 renders on /demo (dev server :3000, restarted so the new CSS is served): overflow 0, broken images 0, missing alt 0, exactly one h1 per page, 0 console errors"
-    openings: "sketch (pencil construction lines over the photo, dimension line), souvenir (perforated postcard, stamp, postmark), construct (2px Bauhaus frame, primary shapes, numbered rows), pasted (name on torn paper strips, taped photocopy), lace (round photo in a doily) at 1440 and 390: no shared silhouette with the 20 existing openings; lock 1 green for 25"
-    signatures: "Plating (plan), Jukebox (strips), Teglia (tiling), Route (route), Lots (catalogue); neighbours never share a mechanism, no chart run (Péristyle specimen -> plan -> strips -> tiling -> route -> catalogue); lock 2 green for 25"
-    template-fatigue: "5 new footers (margin, postcard, construct, poster, lace) and 5 new contact layouts (draft, postcard, blocks, poster, lot), each used once; Jukebox strip grid is Kitsch's named card treatment"
-    pre-footer: "Coda:booking (2/2), Coda:setlist (new), Story:quote (2/2), ContactForm:poster, Menu:list (2/2); neighbours differ (test). Plomb Coda, Bibelot setlist and Teglia quote moved to muted so no pre-footer shares its footer's surface"
-    motion: "all 25 homes at 1440: hover on the first motion-cta / motion-card / motion-media -> transform none except brutal (-3px,-3px), every hover-applied box-shadow at 0 blur, images never scale, no overflow. First block opacity 1 at scroll 0 at 844x390; no section left below opacity 1 after scrolling"
-    reduced-motion: "all 25 homes under reduce: 0 sections with opacity != 1 or a transform"
-    editor: "admin at 1440 on the 5 new sites: signature heading edited and shown live; /contact Footer variant switched to ledger, ContactForm layout switched to another new layout, HoursAndAddress note edited, all reflected in the preview; Plating dragged below the Footer and restored with undo on Mine de Plomb. 0 console errors, nothing published"
-    landing: "#modeles shows 9 curated cards (no empty grid cell at 1440) + 16 text links, heading « Vingt-cinq restaurants, vingt-cinq structures »"
+    gates: "all 15 CLAUDE.md checks green (rate-limit + contact-messages on the real DB), tsc + lint clean. variants.test.ts motion gate now also bans translateX / any X translate in presets, any transform on hover, and sideways reveal keyframes (fails on the 2026-11-24 globals.css). signatures.test.ts: reel counter 01 / 05, labelled prev/next, prev disabled at 01, focusable named region, scroll-snap, column-aligned gutter, frames on all four layouts, numbered captions, reelStep / nearestSlide keys + edges, frame Puck field. restaurants.test.ts: footer variant cap 1, every non-notebook Gallery names a frame, no self-numbered captions"
+    rendered: "200 renders (25 sites x 4 pages x 2 viewports) on /demo: horizontal overflow 0, broken images 0, console errors 0, first block after the navbar at opacity 1 everywhere"
+    motion: "before: the 5 brutal sites (Braise, Friterie, Bouillon, La Fosse, Teglia) slid sections -24px sideways on every page and lifted cards/CTAs by (-3,-3). After (current globals.css motion block injected into the 40 brutal pages, see findings): X translate 0, overflow 0, vertical clip-path stamp seen on 39/40 pages (one page too short to reveal), first block never clipped; hover on motion-cta / motion-card moves 0,0 with a 0-blur inset 4px edge. The other 20 sites: X translate 0 on all 160 renders"
+    reduced-motion: "all 25 homes under reduce (and the 5 brutal homes with the new CSS): 0 sections transformed, faded or clipped"
+    gallery: "strip = GalleryReel on 10 sites; Playwright on Batte at 1440 and 390: counter 01/05 -> 02 (next) -> 03 (ArrowRight) -> 05 (End, next disabled) -> 01 (Home) -> 05 (native scroll to end); first photo left edge = heading left edge (168 px / 24 px); frames reviewed on a contact sheet (hard Batte, torn Liboké / Cendre, mount Ghislain)"
+    template-fatigue: "7 footer pairs were the same layout in another font (columns Osteria/Marée, wordmark Kuro/Vermeil, colophon Nordique/Cabinet, ledger Braise/Sumac, receipt Friterie/Péristyle, manifest Bouillon/Batte, stamp Canal/Pistil). The second of each now has its own: chart, etiquette, exlibris, kilim, pediment, gauge, stipple; reviewed side by side at 1440 and 390; each Footer.variant is now on one site"
   findings:
-    - { severity: fixed, where: "globals.css motion presets", rule: motion, fix: "warm 4px lift + blurred shadow, dramatic 28px glow + image zoom, calm image zoom, deco scaleX on whole sections -> ink/border/underline/light cues; brutal keeps its 0-blur offset" }
-    - { severity: fixed, where: "liboke pasted hero", rule: contrast, fix: "torn strips on bg-card vanished into the dark field: light paper (bg-foreground / text-background)" }
-    - { severity: fixed, where: "mine-de-plomb, le-bibelot, teglia homes", rule: pre-footer, fix: "pre-footer on the footer's surface: tone -> muted (Teglia gallery -> default so tones still alternate)" }
-    - { severity: minor, where: "kuro-izakaya spotlight, lierre vitrine", rule: motion, fix: "static blurred shadows (lit-photo halo, pastry shadow on the glass shelf) are style-justified light/physics, not hover effects; left as is" }
-    - { severity: minor, where: "Puck editor", rule: editor, fix: "a content block can be dropped after the locked Footer (Puck behaviour, existing before this change); undo restores it" }
-    - { severity: minor, where: "full-page screenshots", rule: rendered, fix: "scroll-reveal sections stay hidden in one tall capture; reviewed under reduced motion and verified at opacity 1 after scrolling" }
+    - { severity: fixed, where: "globals.css site-reveal-brutal", rule: motion, fix: "translateX(-24px) sideways slide -> vertical clip-path stamp, steps(3)" }
+    - { severity: fixed, where: "globals.css brutal hover", rule: motion, fix: "(-3,-3) lift + 6px offset -> no movement, 0-blur inset press" }
+    - { severity: fixed, where: "Gallery strip / grid / featured / masonry", rule: gallery, fix: "bare strip -> GalleryReel (counter, prev/next, keys, aligned gutter); centered generic shell -> flush-left heading, numbered captions, per-site frame" }
+    - { severity: fixed, where: "7 footer pairs", rule: template-fatigue, fix: "7 new style-matched variants, cap 1 per variant" }
+    - { severity: fixed, where: "Sumac kilim, Péristyle pediment", rule: rendered, fix: "en dash missing in the heading font -> body font for values; odd 5th fact cell at 390 -> spans both columns" }
+    - { severity: fixed, where: "dev server :3000", rule: rendered, fix: "Turbopack kept serving the old globals.css until next dev was restarted. Re-run on the served CSS after the restart, no injection: 40 brutal pages at 1440 + 390, X translate 0, overflow 0, stamp seen on 39/40; hover on the 5 homes moves 0,0 with the inset press" }
+    - { severity: minor, where: "subpages of sites 1-14 (e.g. Nordique /histoire, Marée /carte)", rule: rendered, fix: "no h1 on the page (pre-existing, not touched by this change); open a follow-up" }
+    - { severity: minor, where: "Osteria Vecchia footer", rule: template-fatigue, fix: "columns is now unique but still the plainest footer (no facts); candidate for a Cottagecore footer" }
 ```
