@@ -101,7 +101,7 @@ export const alpage: RestaurantSeed = {
         title: "La carte — Alpage, Ixelles",
         description: "Raclette, fondue, planches de fromages et vins blancs de montagne du bar d'Alpage, du jeudi au samedi.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "Jeudi – samedi, 18 h 30 – 23 h",
             heading: "Le bar",
             intro: "Les prix s'entendent par personne. Les vins sont choisis pour le fromage, pas l'inverse.",
@@ -135,7 +135,7 @@ export const alpage: RestaurantSeed = {
         title: "La cave — Alpage, Ixelles",
         description: "Une cave voûtée sous la rue Lesbroussart, 380 meules et douze fromages affinés sur place.",
         sections: [
-          ["Story", {
+          ["Story", { headingLevel: "h1",
             layout: "overlap",
             eyebrow: "Sous la rue Lesbroussart",
             heading: "Une ancienne cave à charbon.",
@@ -178,7 +178,7 @@ export const alpage: RestaurantSeed = {
         title: "Réserver — Alpage, Ixelles",
         description: "Réserver une table au bar à raclette, commander un plateau de fromages : Alpage, rue Lesbroussart 14 à Ixelles.",
         sections: [
-          ["ContactForm", {
+          ["ContactForm", { headingLevel: "h1",
             layout: "index",
             anchorId: "reserver",
             heading: "Réserver ou commander",

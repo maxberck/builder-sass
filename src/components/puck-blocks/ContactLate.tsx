@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react";
 import type { FieldsLook } from "./ContactFormFields";
 import type { ContactFormLayout, ContactFormProps } from "./ContactForm";
-import type { TONES } from "./tones";
+import { Heading, type TONES } from "./tones";
 
 // ContactForm layouts for sites 21-25 (uxplanet-style-architect §2, column 4). ContactForm.tsx imports this file.
 // draft    = Conceptual Sketch: circled numbered notes, the form on graph paper with dashed underlines.
@@ -30,7 +30,7 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
       return section(
         <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <h2 className="site-heading text-4xl text-balance sm:text-5xl">{heading}</h2>
+            <Heading level={p.headingLevel} className="site-heading text-4xl text-balance sm:text-5xl">{heading}</Heading>
             {intro && <p className={`mt-4 text-pretty ${t.muted}`}>{intro}</p>}
             {highlights.length > 0 && (
               <ol className="mt-8 space-y-4">
@@ -58,7 +58,7 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
       return section(
         <div className="mx-auto grid max-w-5xl gap-10 rounded-[var(--radius)] border border-border bg-card p-6 text-card-foreground sm:p-10 md:grid-cols-2 md:gap-0 md:divide-x md:divide-border">
           <div className="md:pr-10">
-            <h2 className="site-heading text-4xl text-balance sm:text-5xl">{heading}</h2>
+            <Heading level={p.headingLevel} className="site-heading text-4xl text-balance sm:text-5xl">{heading}</Heading>
             {intro && <p className="mt-4 text-pretty text-muted-foreground">{intro}</p>}
             {highlights.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2">
@@ -83,7 +83,7 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
       return section(
         <div className="mx-auto max-w-5xl border-2 border-current">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-current p-5">
-            <h2 className="text-3xl font-bold uppercase sm:text-4xl">{heading}</h2>
+            <Heading level={p.headingLevel} className="text-3xl font-bold uppercase sm:text-4xl">{heading}</Heading>
             <div aria-hidden className="flex gap-2">{SHAPES.map((s) => <span key={s} className={`size-6 ${s}`} />)}</div>
           </div>
           <div className="grid lg:grid-cols-[1fr_1.5fr]">
@@ -113,7 +113,7 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
     case "poster":
       return section(
         <div className="site-grain mx-auto max-w-5xl">
-          <h2 className={`site-heading inline-block -rotate-1 bg-primary px-4 pt-2 text-4xl text-primary-foreground uppercase sm:text-6xl ${TORN}`}>{heading}</h2>
+          <Heading level={p.headingLevel} className={`site-heading inline-block -rotate-1 bg-primary px-4 pt-2 text-4xl text-primary-foreground uppercase sm:text-6xl ${TORN}`}>{heading}</Heading>
           {intro && <p className={`mt-6 max-w-xl text-pretty ${t.muted}`}>{intro}</p>}
           <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.5fr]">
             {highlights.length > 0 ? (
@@ -137,7 +137,7 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
     case "lot":
       return section(
         <div className="mx-auto max-w-3xl rounded-[var(--radius)] border border-border bg-card p-6 text-card-foreground sm:p-10">
-          <h2 className="site-heading text-center text-4xl text-balance sm:text-5xl">{heading}</h2>
+          <Heading level={p.headingLevel} className="site-heading text-center text-4xl text-balance sm:text-5xl">{heading}</Heading>
           <span aria-hidden className="mx-auto mt-4 block h-3 w-32 bg-[radial-gradient(circle,var(--primary)_1.5px,transparent_2px)] bg-[length:10px_10px] opacity-60" />
           {intro && <p className="mx-auto mt-4 max-w-xl text-center text-pretty text-muted-foreground">{intro}</p>}
           {highlights.length > 0 && (

@@ -118,7 +118,7 @@ export const canal: RestaurantSeed = {
         title: "Les prix — Cantine du Canal, Molenbeek",
         description: "Prix du plat du jour, de la soupe, des desserts et des formules de la Cantine du Canal.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "Tous les jours",
             heading: "Les prix",
             intro: "Ce qui change tous les jours est dans la grille de la semaine. Ici, ce qui ne change pas.",
@@ -154,7 +154,7 @@ export const canal: RestaurantSeed = {
         title: "La cantine — Cantine du Canal, Molenbeek",
         description: "Une cantine-école au bord du canal qui forme huit cuisiniers par an depuis 2016.",
         sections: [
-          ["Story", {
+          ["Story", { headingLevel: "h1",
             eyebrow: "Depuis 2016",
             heading: "Une cantine-école au bord de l'eau.",
             body: "La cantine occupe le rez-de-chaussée d'un ancien entrepôt de charbon du quai, d'où le nom de la rue. Elle ouvre en 2016 avec quarante couverts et une seule cuisinière.\n\nAujourd'hui, 31 anciens commis travaillent dans des cuisines de Bruxelles, dont quatre comme chefs de partie.",
@@ -195,7 +195,7 @@ export const canal: RestaurantSeed = {
         title: "Groupes — Cantine du Canal, Molenbeek",
         description: "Groupes, repas d'équipe et commandes de soupe : horaires et adresse de la Cantine du Canal, quai des Charbonnages.",
         sections: [
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { headingLevel: "h1",
             layout: "card",
             heading: "Ouvert à midi",
             note: "Métro Comte de Flandre, sortie quai. Accès de plain-pied, une chaise haute pour enfants.",

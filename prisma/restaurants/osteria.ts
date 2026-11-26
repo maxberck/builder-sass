@@ -93,7 +93,7 @@ export const osteria: RestaurantSeed = {
         title: "La carte — Osteria Vecchia",
         description: "Antipasti, primi, secondi et dolci : la carte de l'Osteria Vecchia, pâtes fraîches maison et pizza au feu de bois.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "La carta",
             heading: "Antipasti, primi, secondi, dolci.",
             intro: "Toutes nos pâtes sont fraîches, faites le matin même. Pizzas uniquement le soir.",
@@ -171,7 +171,7 @@ export const osteria: RestaurantSeed = {
         title: "Réserver — Osteria Vecchia",
         description: "Réservez votre table à l'Osteria Vecchia, 41 rue de la Folie-Méricourt, Paris 11e.",
         sections: [
-          ["HoursAndAddress", { layout: "card",
+          ["HoursAndAddress", { headingLevel: "h1", layout: "card",
             heading: "Vieni a trovarci",
             note: "Métro Oberkampf (lignes 5 et 9) ou Parmentier (ligne 3). Terrasse chauffée d'octobre à mars.",
             hours: HOURS,

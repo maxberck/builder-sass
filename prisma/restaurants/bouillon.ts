@@ -117,7 +117,7 @@ export const bouillon: RestaurantSeed = {
         title: "La carte — Bouillon Midi, gare du Midi",
         description: "Phở, bánh mì, rouleaux, boissons et desserts de Bouillon Midi : prix, temps et allergènes.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "Au comptoir",
             heading: "Tout le reste",
             intro: "Les bols sont sur la fiche de la page d'accueil. Ici : à côté, à boire, et pour finir.",
@@ -151,7 +151,7 @@ export const bouillon: RestaurantSeed = {
         title: "Le comptoir — Bouillon Midi, Saint-Gilles",
         description: "Un comptoir de phở ouvert la nuit depuis 2021, rue de Russie, par la famille Trần.",
         sections: [
-          ["Story", {
+          ["Story", { headingLevel: "h1",
             eyebrow: "Depuis 2021",
             heading: "Un ancien atelier de pneus.",
             body: "Le local de la rue de Russie réparait des pneus de taxi jusqu'en 2019. Minh et Lan Trần y ont gardé le sol en béton, les néons et la porte roulante.\n\nIls ouvrent le soir parce que leurs premiers clients étaient les chauffeurs de nuit de la gare du Midi. Le bouillon, lui, vient de la cuisine de leur mère à Nam Định : des os à moelle, du jarret, de l'anis étoilé et du gingembre brûlé à la flamme.",
@@ -192,7 +192,7 @@ export const bouillon: RestaurantSeed = {
         title: "Groupes et commandes — Bouillon Midi",
         description: "Groupes à partir de 8, commandes de bouillon à emporter : horaires et adresse de Bouillon Midi, rue de Russie.",
         sections: [
-          ["HoursAndAddress", {
+          ["HoursAndAddress", { headingLevel: "h1",
             layout: "board",
             heading: "Horaires de nuit",
             note: "Métro et tram, arrêt Gare du Midi, sortie rue de Russie. Pas de réservation au comptoir.",

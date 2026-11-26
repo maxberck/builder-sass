@@ -114,7 +114,7 @@ export const friterie: RestaurantSeed = {
         title: "La carte — Friterie Pirotte, Liège",
         description: "Frites, snacks, boulets sauce lapin et sauces maison de la Friterie Pirotte : prix et allergènes.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "Au comptoir",
             heading: "La carte",
             intro: "Les temps sont ceux d'un mardi soir. Le vendredi après 23 h, ajoutez la file.",
@@ -151,7 +151,7 @@ export const friterie: RestaurantSeed = {
         title: "Depuis 1958 — Friterie Pirotte, Liège",
         description: "Trois générations de Pirotte au même comptoir de la rue Saint-Gilles.",
         sections: [
-          ["Gallery", {
+          ["Gallery", { headingLevel: "h1",
             frame: "plain",
             heading: "Depuis 1958",
             intro: "Trois générations, une seule adresse, et la même enseigne repeinte quatre fois.",
@@ -189,7 +189,7 @@ export const friterie: RestaurantSeed = {
         title: "Commander — Friterie Pirotte, Liège",
         description: "Commandes de groupe, fêtes et associations : Friterie Pirotte, 18 rue Saint-Gilles, Liège.",
         sections: [
-          ["HoursAndAddress", { layout: "board",
+          ["HoursAndAddress", { headingLevel: "h1", layout: "board",
             heading: "Horaires",
             note: "Bus 1, 4 et 48, arrêt Saint-Gilles. Pas de réservation : au comptoir, on sert dans l'ordre d'arrivée.",
             hours: HOURS,

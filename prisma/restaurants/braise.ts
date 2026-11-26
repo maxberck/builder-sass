@@ -142,7 +142,7 @@ export const braise: RestaurantSeed = {
         title: "Notre maison — Braise & Levain",
         description: "Une ancienne boulangerie de 1902 rallumée par Inès et Thomas, avec un four à bois d'origine.",
         sections: [
-          ["Gallery", {
+          ["Gallery", { headingLevel: "h1",
             frame: "hard",
             heading: "Une boulangerie de 1902",
             intro: "Le four à sole en briques est d'origine. Nous l'avons simplement rallumé.",
@@ -181,7 +181,7 @@ export const braise: RestaurantSeed = {
         title: "Contact & réservation — Braise & Levain",
         description: "Réservez le bistrot ou commandez vos pains : Braise & Levain, 63 rue du Faubourg-Saint-Denis, Paris 10e.",
         sections: [
-          ["HoursAndAddress", { layout: "ruled",
+          ["HoursAndAddress", { headingLevel: "h1", layout: "ruled",
             heading: "Horaires",
             note: "Métro Strasbourg–Saint-Denis (lignes 4, 8 et 9).",
             hours: HOURS,

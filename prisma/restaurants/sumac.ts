@@ -122,7 +122,7 @@ export const sumac: RestaurantSeed = {
         title: "La carte — Sumac, Marseille",
         description: "Mezze, grillades au charbon, saj et pâtisseries de Sumac : prix et allergènes.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "La carte",
             heading: "Mezze et grillades",
             intro: "Comptez trois mezze par personne et un plat pour deux. Le saj est compris.",
@@ -161,7 +161,7 @@ export const sumac: RestaurantSeed = {
         title: "Notre maison — Sumac, Marseille",
         description: "Nour et Karim, de Beyrouth et Tripoli à Noailles : l'histoire de Sumac.",
         sections: [
-          ["Story", {
+          ["Story", { headingLevel: "h1",
             layout: "overlap",
             eyebrow: "Beyrouth, Tripoli, Noailles",
             heading: "Une plaque à saj dans une ancienne droguerie.",
@@ -201,7 +201,7 @@ export const sumac: RestaurantSeed = {
         title: "Commander, réserver — Sumac, Marseille",
         description: "Réservez une table, commandez à emporter ou un traiteur : Sumac, rue Longue-des-Capucins, Marseille 1er.",
         sections: [
-          ["ContactForm", { layout: "logbook",
+          ["ContactForm", { headingLevel: "h1", layout: "logbook",
             anchorId: "commande",
             heading: "Une table, un plateau, un traiteur",
             intro: "Pour une table ou une commande traiteur, écrivez-nous. Pour emporter tout de suite, passez au comptoir : c'est prêt en 10 minutes.",

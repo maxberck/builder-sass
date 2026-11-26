@@ -69,6 +69,7 @@ for (const site of RESTAURANTS) {
     assert.match(html, /<section/, `${site.id}${page.slug} rendered`);
     assert.doesNotMatch(html, CONTROL, `${site.id}${page.slug}`);
     assert.doesNotMatch(html, /contenteditable|data-editing/i, `${site.id}${page.slug}: no inline-edit markup`);
+    assert.equal(html.match(/<h1[\s>]/g)?.length ?? 0, 1, `${site.id}${page.slug}: exactly one h1`);
     pages++;
   }
 }

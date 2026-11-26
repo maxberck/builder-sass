@@ -1,5 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
-import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
+import { pickVariant, TONES, toneField, headingField, Heading, variantOptions, type Tone } from "./tones";
 
 // Split editorial section: image on one side, eyebrow + heading + paragraphs (+ signature) on the other.
 // "overlap": full-width photo, text card overlapping its bottom edge. "quote": first paragraph as a pull-quote, no photo.
@@ -19,6 +19,7 @@ export type StoryProps = {
   imageAlt: string;
   imageSide: "left" | "right";
   tone: Tone;
+  headingLevel?: "h2" | "h1";
 };
 
 export const storyLayout = (p: Pick<StoryProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
@@ -33,7 +34,7 @@ export function Story(props: StoryProps) {
       <section className={`px-6 py-24 sm:py-32 ${t.section}`}>
         <figure className="mx-auto max-w-4xl">
           {eyebrow && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{eyebrow}</p>}
-          {heading && <h2 className="mt-4 text-2xl text-balance">{heading}</h2>}
+          {heading && <Heading level={props.headingLevel} className="mt-4 text-2xl text-balance">{heading}</Heading>}
           {paragraphs[0] && <blockquote className="site-heading mt-8 text-3xl leading-snug font-light text-pretty sm:text-5xl">« {paragraphs[0]} »</blockquote>}
           {paragraphs.slice(1).map((p, i) => (
             <p key={i} className={`mt-6 max-w-2xl text-lg leading-relaxed ${t.muted}`}>{p}</p>
@@ -50,7 +51,7 @@ export function Story(props: StoryProps) {
         <img src={imageUrl} alt={imageAlt} loading="lazy" className="aspect-[4/3] w-full object-cover sm:aspect-[21/9]" />
         <div className={`relative mx-6 -mt-16 max-w-3xl border-2 border-foreground bg-card p-8 text-card-foreground sm:mx-auto sm:-mt-32 sm:p-12`}>
           {eyebrow && <p className="text-xs font-semibold tracking-[0.25em] uppercase">{eyebrow}</p>}
-          {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</h2>}
+          {heading && <Heading level={props.headingLevel} className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</Heading>}
           <div className="mt-6 space-y-4 text-lg leading-relaxed text-pretty">
             {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
           </div>
@@ -70,7 +71,7 @@ export function Story(props: StoryProps) {
         )}
         <div>
           {eyebrow && <p className={`text-xs font-semibold uppercase tracking-[0.25em] ${t.muted}`}>{eyebrow}</p>}
-          {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</h2>}
+          {heading && <Heading level={props.headingLevel} className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</Heading>}
           <div className="mt-6 space-y-4 text-lg leading-relaxed text-pretty">
             {paragraphs.map((p, i) => (
               <p key={i} className={i === 0 ? "" : t.muted}>{p}</p>
@@ -101,6 +102,7 @@ export const StoryConfig: ComponentConfig<StoryProps> = {
       ],
     },
     tone: toneField,
+    headingLevel: headingField,
   },
   defaultProps: {
     layout: "split",

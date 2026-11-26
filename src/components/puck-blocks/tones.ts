@@ -1,3 +1,5 @@
+import { createElement, type ComponentProps } from "react";
+
 // Shared section color variants, mapped to theme tokens so global site theming applies.
 export const TONES = {
   default: { section: "bg-background text-foreground", muted: "text-muted-foreground", card: "bg-card text-card-foreground border-border" },
@@ -23,3 +25,15 @@ export const pickVariant = <T extends string>(value: unknown, allowed: readonly 
 
 /** Puck radio/select options from a [value, label] list. */
 export const variantOptions = (pairs: readonly (readonly [string, string])[]) => pairs.map(([value, label]) => ({ value, label }));
+
+/** Opt-in page title for blocks that can open a subpage (no hero): each page renders exactly one h1. */
+export const headingField = {
+  type: "radio" as const,
+  label: "Titre principal de la page (h1)",
+  options: [
+    { label: "Non", value: "h2" },
+    { label: "Oui", value: "h1" },
+  ],
+};
+/** h1 only when the block opts in (`headingLevel: "h1"`), else the usual h2; same classes either way. */
+export const Heading = ({ level, ...props }: { level: unknown } & ComponentProps<"h2">) => createElement(level === "h1" ? "h1" : "h2", props);

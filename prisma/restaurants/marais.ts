@@ -85,7 +85,7 @@ export const marais: RestaurantSeed = {
         title: "La carte — Maison Marais",
         description: "Banc d'huîtres, plateaux de fruits de mer, entrées, plats et desserts de brasserie.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "La carte",
             heading: "Banc d'huîtres & brasserie",
             intro: "Service tous les jours, midi et soir. Plateaux de fruits de mer sur commande au comptoir.",

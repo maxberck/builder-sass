@@ -1,7 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import { MapPin, Phone, Mail } from "lucide-react";
 import { ItemActions, type Editable } from "./editing";
-import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tones";
+import { TONES, toneField, headingField, Heading, pickVariant, variantOptions, type Tone } from "./tones";
 
 const LAYOUTS = [
   ["card", "Card (boxed hours table)"],
@@ -22,6 +22,7 @@ export type HoursAndAddressProps = {
   mapUrl: string;
   note: string;
   tone: Tone;
+  headingLevel?: "h2" | "h1";
 } & Editable;
 
 const blankHours = { days: "Jours", time: "" };
@@ -42,7 +43,7 @@ export function HoursAndAddress(props: HoursAndAddressProps) {
     <section className={`px-6 py-20 ${t.section}`}>
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          {heading && <h2 className="text-4xl text-balance sm:text-5xl">{heading}</h2>}
+          {heading && <Heading level={props.headingLevel} className="text-4xl text-balance sm:text-5xl">{heading}</Heading>}
           {note && <p className={`mt-4 max-w-md text-pretty ${t.muted}`}>{note}</p>}
           <address className="mt-8 space-y-3 not-italic">
             {address && (
@@ -99,6 +100,7 @@ export const HoursAndAddressConfig: ComponentConfig<HoursAndAddressProps> = {
     phone: { type: "text", label: "Phone" },
     email: { type: "text", label: "Email" },
     tone: toneField,
+    headingLevel: headingField,
   },
   defaultProps: {
     layout: "card",

@@ -1,7 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import { GalleryReel } from "./GalleryReel";
 import { ItemActions, type Editable } from "./editing";
-import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
+import { pickVariant, TONES, toneField, headingField, Heading, variantOptions, type Tone } from "./tones";
 
 // Adapted from Astryx "classic-gallery" (uniform grid) and "mixed-gallery" (featured: first tile spans 2 columns).
 // shortcut: classic-gallery's category filter tabs are omitted, add a client component if clients ask for filtering.
@@ -52,6 +52,7 @@ export type GalleryProps = {
   /** Missing on pages saved before 2026-11-25: `plain`. */
   frame?: GalleryFrame;
   tone: Tone;
+  headingLevel?: "h2" | "h1";
 } & Editable;
 
 export const galleryLayout = (p: Pick<GalleryProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
@@ -84,7 +85,7 @@ export function Gallery(props: GalleryProps) {
     return (
       <section className={`overflow-x-clip px-6 py-16 sm:py-24 ${t.section}`}>
         <div className="mx-auto max-w-6xl">
-          {heading && <h2 className="max-w-2xl text-4xl text-balance sm:text-5xl">{heading}</h2>}
+          {heading && <Heading level={props.headingLevel} className="max-w-2xl text-4xl text-balance sm:text-5xl">{heading}</Heading>}
           {intro && <p className={`mt-4 max-w-xl text-pretty ${t.muted}`}>{intro}</p>}
           <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-x-4 gap-y-10 lg:auto-rows-[12rem] lg:grid-cols-6 lg:gap-x-8 lg:gap-y-12">
             {shown.map((img, i) => (
@@ -111,7 +112,7 @@ export function Gallery(props: GalleryProps) {
   const frame = galleryFrame(props);
   const header = (
     <>
-      {heading && <h2 className="max-w-2xl text-3xl text-balance sm:text-4xl">{heading}</h2>}
+      {heading && <Heading level={props.headingLevel} className="max-w-2xl text-3xl text-balance sm:text-4xl">{heading}</Heading>}
       {intro && <p className={`mt-3 max-w-xl text-pretty ${t.muted}`}>{intro}</p>}
     </>
   );
@@ -196,6 +197,7 @@ export const GalleryConfig: ComponentConfig<GalleryProps> = {
       getItemSummary: (item) => item.caption || "Image",
     },
     tone: toneField,
+    headingLevel: headingField,
   },
   defaultProps: {
     heading: "Our work",

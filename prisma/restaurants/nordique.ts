@@ -139,7 +139,7 @@ export const nordique: RestaurantSeed = {
         title: "Notre maison — L'Atelier Nordique",
         description: "Une ancienne imprimerie d'Ixelles, seize couverts, une cuisine ouverte et des producteurs que nous connaissons par leur prénom.",
         sections: [
-          ["Story", {
+          ["Story", { headingLevel: "h1",
             eyebrow: "La maison",
             heading: "Une ancienne imprimerie, seize couverts.",
             body: "Nous avons ouvert en 2021 dans l'atelier d'un imprimeur de la rue du Page. Les murs de briques sont restés, les presses sont parties, la cuisine s'est installée au milieu de la salle.\n\nSeize couverts, une table d'hôtes en chêne et un comptoir face aux fourneaux : on voit tout, on entend tout, et c'est voulu.",
@@ -179,7 +179,7 @@ export const nordique: RestaurantSeed = {
         title: "Réserver — L'Atelier Nordique",
         description: "Réservez votre table à L'Atelier Nordique, rue du Page à Ixelles. Service unique à 19 h 30.",
         sections: [
-          ["ContactForm", { layout: "split",
+          ["ContactForm", { headingLevel: "h1", layout: "split",
             anchorId: "reservation",
             heading: "Réserver une table",
             intro: "Indiquez la date souhaitée, le nombre de couverts et vos éventuelles allergies. Nous confirmons par e-mail sous 24 heures.",

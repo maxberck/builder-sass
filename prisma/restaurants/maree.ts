@@ -142,7 +142,7 @@ export const maree: RestaurantSeed = {
         title: "La carte — Marée Basse, Cancale",
         description: "Huîtres de nos parcs, coquillages, poissons de ligne et plateaux : prix et allergènes.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "La carte",
             heading: "Du parc et de la criée",
             intro: "La carte suit le tableau des arrivages : ce qui est barré le matin ne revient pas le soir.",
@@ -182,7 +182,7 @@ export const maree: RestaurantSeed = {
         title: "Notre maison — Marée Basse, Cancale",
         description: "Trois générations d'ostréiculteurs à Cancale, un bar ouvert sur le quai en 2019.",
         sections: [
-          ["Story", {
+          ["Story", { headingLevel: "h1",
             layout: "overlap",
             eyebrow: "Depuis 1961",
             heading: "Trois générations sur les mêmes parcs.",
@@ -222,7 +222,7 @@ export const maree: RestaurantSeed = {
         title: "Réserver — Marée Basse, Cancale",
         description: "Réservez une table ou commandez vos huîtres : Marée Basse, 12 quai Gambetta, Cancale.",
         sections: [
-          ["HoursAndAddress", { layout: "ruled",
+          ["HoursAndAddress", { headingLevel: "h1", layout: "ruled",
             heading: "Horaires et accès",
             note: "Parking du port à 200 m. Les jours de grande marée, venez tôt : la terrasse est pleine à midi.",
             hours: HOURS,

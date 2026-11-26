@@ -120,7 +120,7 @@ export const lierre: RestaurantSeed = {
         title: "La carte — Lierre, pâtisserie à Saint-Gilles",
         description: "Viennoiseries, pâtisseries, entremets sur commande et thés du salon de Lierre : prix et allergènes.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "Au comptoir et au salon",
             heading: "La carte",
             intro: "Les prix au salon sont ceux du comptoir. Le thé se sert en théière de 50 cl.",
@@ -159,7 +159,7 @@ export const lierre: RestaurantSeed = {
         title: "La maison de 1903 — Lierre, Saint-Gilles",
         description: "Une ancienne mercerie Art nouveau de la rue Vanderschrick devenue pâtisserie et salon de thé.",
         sections: [
-          ["Story", {
+          ["Story", { headingLevel: "h1",
             layout: "overlap",
             eyebrow: "Rue Vanderschrick",
             heading: "Une mercerie, puis une pâtisserie.",
@@ -201,7 +201,7 @@ export const lierre: RestaurantSeed = {
         title: "Commander — Lierre, pâtisserie à Saint-Gilles",
         description: "Commande d'entremets 48 heures à l'avance, horaires et adresse de Lierre, rue Vanderschrick à Saint-Gilles.",
         sections: [
-          ["ContactForm", {
+          ["ContactForm", { headingLevel: "h1",
             layout: "vignette",
             anchorId: "commande",
             heading: "Un entremets, une table au salon ?",

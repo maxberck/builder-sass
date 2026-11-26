@@ -1,7 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import type { ReactNode } from "react";
 import { ItemActions } from "./editing";
-import { TONES, toneField, type Tone } from "./tones";
+import { TONES, toneField, headingField, Heading, type Tone } from "./tones";
 
 // Restaurant menu. Dishes are a flat list tagged with a section (easier to edit in Puck than nested arrays);
 // the render groups them in first-seen order. Image is only shown by the "cards" layout.
@@ -18,6 +18,7 @@ export type MenuProps = {
   items: MenuItem[];
   footnote: string;
   tone: Tone;
+  headingLevel?: "h2" | "h1";
 };
 
 const blankDish: MenuItem = { section: "", name: "Nouveau plat", description: "", price: "", allergens: "", pairing: "", image: "" };
@@ -58,7 +59,7 @@ function Row({ item, muted, edit }: { item: MenuItem; muted: string; edit: React
   );
 }
 
-export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, puck, id }: MenuProps) {
+export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, puck, id, headingLevel }: MenuProps) {
   const t = TONES[tone] ?? TONES.default;
   const groups = groupMenu(items.filter((i) => i.name));
   // Editor-only item controls (null on public renders). Indexes match the raw array: render props keep its order.
@@ -72,7 +73,7 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
       {(eyebrow || heading || intro) && (
         <header className={`mx-auto mb-12 ${layout === "list" || layout === "ticket" ? "max-w-2xl text-center" : layout === "accordion" ? "max-w-3xl" : "max-w-6xl"}`}>
           {eyebrow && <p className={`${sectionTitle} ${t.muted}`}>{eyebrow}</p>}
-          {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</h2>}
+          {heading && <Heading level={headingLevel} className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</Heading>}
           {intro && <p className={`mt-4 max-w-2xl text-pretty ${layout === "list" || layout === "ticket" ? "mx-auto" : ""} ${t.muted}`}>{intro}</p>}
         </header>
       )}
@@ -210,6 +211,7 @@ export const MenuConfig: ComponentConfig<MenuProps> = {
     },
     footnote: { type: "text", label: "Footnote", contentEditable: true },
     tone: toneField,
+    headingLevel: headingField,
   },
   defaultProps: {
     eyebrow: "La carte",

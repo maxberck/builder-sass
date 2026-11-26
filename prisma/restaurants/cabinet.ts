@@ -128,7 +128,7 @@ export const cabinet: RestaurantSeed = {
         title: "La carte — Le Cabinet, Ixelles",
         description: "22 thés, infusions, déjeuner unique et pâtisseries du Cabinet : prix et allergènes.",
         sections: [
-          ["Menu", {
+          ["Menu", { headingLevel: "h1",
             eyebrow: "La carte complète",
             heading: "Par rubrique",
             intro: "Les temps et températures d'infusion sont sur chaque théière. Demandez une seconde infusion, elle est offerte.",
@@ -159,7 +159,7 @@ export const cabinet: RestaurantSeed = {
         title: "Notre maison — Le Cabinet, Ixelles",
         description: "Le fonds d'un bouquiniste de la rue du Page, repris en 2018 et devenu salon de thé.",
         sections: [
-          ["Story", {
+          ["Story", { headingLevel: "h1",
             eyebrow: "Rue du Page, 1974",
             heading: "Monsieur Wouters classait par couleur.",
             body: "Pendant quarante ans, la bouquinerie Wouters a rangé ses livres par couleur de dos. Les habitués venaient chercher « un rouge pour la plage ».\n\nQuand Odile a repris le fonds, elle a trouvé des lettres glissées dans un livre sur dix. Les plus belles sont encadrées au-dessus de la caisse ; les autres sont restées dans leurs livres, pour les prochains lecteurs.",
@@ -199,7 +199,7 @@ export const cabinet: RestaurantSeed = {
         title: "Nous écrire — Le Cabinet, Ixelles",
         description: "Réservez un fauteuil, un goûter ou une lecture : Le Cabinet, 27 rue du Page, Ixelles.",
         sections: [
-          ["HoursAndAddress", { layout: "ruled",
+          ["HoursAndAddress", { headingLevel: "h1", layout: "ruled",
             heading: "Venir au Cabinet",
             note: "Tram 81 et 8, arrêt Bailli. Le mercredi après-midi, les enfants du quartier lisent dans la salle du fond.",
             hours: HOURS,
