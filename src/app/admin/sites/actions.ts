@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/authorization";
 import { cloneSite, issuePreviewToken, revokePreviewToken, setSiteTags, type CloneOwner, type CloneResult } from "@/lib/site-admin";
 
-// Every export here is a public endpoint: each one starts with requireAdmin() (admin-sites.test.ts checks it).
+// Every export here is a public endpoint: each one starts with requireAdmin() (catalog.test.ts checks it).
 
 const done = () => {
   revalidatePath("/admin/sites");
