@@ -50,7 +50,7 @@ export function EditorClient({ siteId, slug, initialData, permissions, allowedCa
           permissions.canInsert
             ? undefined
             : {
-                components: () => (
+                drawer: () => (
                   <p className="p-4 text-sm text-muted-foreground">
                     L&apos;ordre des sections est verrouillé. Cliquez sur un texte de la page ou sur une section pour la modifier.
                   </p>
