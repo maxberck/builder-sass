@@ -1,15 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decodeSession, SESSION_COOKIE } from "@/lib/auth";
 import { cleanHost } from "@/lib/hosts";
+import { findPreviewPage } from "@/lib/site-admin";
 
 const PROTECTED = /^\/(admin|dashboard|editor)(\/|$)/;
+const PREVIEW = /^\/preview\/([^/]+)(\/.*)?$/;
 
 // Multi-tenancy via independent custom domains only (no subdomains).
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const host = cleanHost(req.headers.get("host"));
   const appDomain = cleanHost(process.env.NEXT_PUBLIC_APP_DOMAIN);
 
-  if (host === "localhost" || host === appDomain) return gate(req);
+  if (host === "localhost" || host === appDomain) {
+    // cacheComponents flushes the page's 200 shell before its notFound() runs, so a dead preview link 404s here.
+    const preview = PREVIEW.exec(req.nextUrl.pathname);
+    if (preview && !(await findPreviewPage(preview[1], preview[2] ?? "/"))) return NextResponse.rewrite(new URL("/preview", req.url));
+    return gate(req);
+  }
 
   // Client sites stay public: rewrite before any auth check.
   const url = req.nextUrl.clone();

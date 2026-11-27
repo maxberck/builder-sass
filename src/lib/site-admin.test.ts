@@ -1,6 +1,8 @@
 // Run: npx tsx --conditions=react-server --env-file=.env src/lib/site-admin.test.ts  (hits the real database, temporary sites + users)
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { NextRequest } from "next/server";
+import { proxy } from "../proxy";
 import { canAccessSite } from "./auth";
 import { prisma } from "./prisma";
 import { assignableOwner, cloneSite, findPreviewPage, issuePreviewToken, revokePreviewToken, setSiteTags } from "./site-admin";
@@ -105,7 +107,18 @@ async function main() {
     assert.notEqual(fresh, sourceToken);
     assert.equal(await findPreviewPage(sourceToken, "/"), null, "regenerating kills the old link");
     assert.ok(await findPreviewPage(fresh, "/"));
+    // The proxy must answer misses itself: under cacheComponents the page flushes a 200 shell before its notFound().
+    const passes = async (path: string) => !(await proxy(new NextRequest(`http://localhost${path}`, { headers: { host: "localhost" } }))).headers.get("x-middleware-rewrite");
+    assert.ok(await passes(`/preview/${fresh}`));
+    assert.ok(await passes(`/preview/${fresh}/carte`));
+    assert.equal(await passes(`/preview/${fresh}/nope`), false, "unknown page");
+    assert.equal(await passes("/preview/invalid-token-does-not-exist"), false, "made-up token");
+    assert.equal(await passes(`/preview/${sourceToken}`), false, "regenerated token");
+    await prisma.site.update({ where: { id: source.id }, data: { previewExpiresAt: new Date(Date.now() - 1000) } });
+    assert.equal(await passes(`/preview/${fresh}`), false, "expired token");
     await revokePreviewToken(source.id);
+    assert.equal(await passes(`/preview/${fresh}`), false, "revoked token");
+    assert.ok(await passes("/demos"), "other routes untouched");
     assert.equal(await findPreviewPage(fresh, "/"), null, "revoked");
   } finally {
     await prisma.site.deleteMany({ where: { OR: [{ id: source.id }, { sourceSiteId: source.id }] } });

@@ -32,7 +32,7 @@
 ## Site Access Control
 - `canAccessSite(session, ownerId)` in `src/lib/auth.ts`: `ADMIN` reaches every site; `CLIENT` only sites where `site.ownerId === session.uid` (unowned sites are admin-only).
 - `requireSiteAccess(siteId)` in `src/lib/authorization.ts`: requires a logged-in user, loads the site, and calls `notFound()` when it is missing or not allowed (never reveals existence). Use it in every `/editor/[siteId]` and `/dashboard/sites/[siteId]/*` page and server action.
-- It lives in `authorization.ts` with the other DB-backed guards (`getCurrentSession`, `requireUser`, `requireAdmin`) so `src/proxy.ts` (which imports `auth.ts`) never bundles Prisma.
+- It lives in `authorization.ts` with the other DB-backed guards (`getCurrentSession`, `requireUser`, `requireAdmin`) so `auth.ts` (imported by `src/proxy.ts`) stays Prisma-free. The proxy's only DB call is the `/preview/*` check (below).
 - Owners are assigned by admins in `/admin/clients` or `/admin/sites` (`assignSiteOwnerAction`). A template (`Site.isTemplate`) only takes an admin owner (`assignableOwner` in `src/lib/site-admin.ts`): a client owner could edit the demo every clone starts from.
 
 ## Admin Site Catalog (`/admin/sites`, 2026-11-27)
@@ -43,5 +43,6 @@
 
 ## Shareable Previews (`/preview/[token]/[[...slug]]`)
 - `Site.previewToken` (32 random bytes base64url, unique) + `previewExpiresAt` (30 days, `PREVIEW_DAYS`). "Partager / Envoyer la preview" in the catalog issues, regenerates (old link dies) or revokes it, copies the link and a French e-mail draft (`previewMessage`: copy button + `mailto:`, login instructions when the owner is a client, never a password). No mail provider: sending stays in the admin's own mailbox.
+- Real HTTP 404 (2026-11-27): under `cacheComponents` the page's prerendered shell flushes a `200` before its `notFound()` runs (`connection()` / `instant = false` don't help), so `src/proxy.ts` runs `findPreviewPage` for `/preview/<token>/<slug>` on the app domain and rewrites a miss (junk, unknown page, expired, regenerated, revoked) to `/preview`, which has no route. The page keeps its own `notFound()` as a fallback (e.g. dotted paths the matcher skips). Tested through `proxy()` in `site-admin.test.ts`.
 - The route renders any page of the site, published or not, read-only via `previewContent()` (shared with `/demo`: links moved under `/preview/<token>`, `ContactForm.preview`). Never cached (`connection()`), so a revoked/expired token 404s on the next request; `noindex`, `referrer: no-referrer`.
 - Deliberate exception to "the app domain never renders client-editable Puck content" (`demo-and-contact.md`): it is the same exposure as the editor canvas, which already renders client JSON for admins on this domain; React escapes text and neutralises `javascript:` URLs (hostile payloads in `editing.test.ts`). Revisit if blocks ever render raw HTML.
