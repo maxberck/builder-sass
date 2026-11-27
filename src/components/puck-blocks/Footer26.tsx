@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from "react";
-import { GlyphIcon, GLYPHS } from "./glyphs";
+import { GlyphIcon, GLYPHS, STEPS } from "./glyphs";
 import type { FooterProps, FooterVariant } from "./Footer";
+import { footer31 } from "./Footer31";
 
 // Footers for sites 26-30 (uxplanet-style-architect §2, column 5). FooterLate.tsx chains here from its default.
 // jali     = Filigree: pierced-lattice band in gold, brand centred between hairlines, facts under arched niches.
@@ -10,7 +11,6 @@ import type { FooterProps, FooterVariant } from "./Footer";
 // explicit = Gothic: manuscript closing, « Explicit » rubric, brand between hairlines, facts as ruled ¶ lines.
 
 const LATTICE = "h-5 bg-[radial-gradient(circle_at_50%_100%,transparent_5px,var(--ring)_5.5px,var(--ring)_6.5px,transparent_7px),radial-gradient(circle,var(--ring)_1.5px,transparent_2px)] bg-[length:18px_14px,18px_14px] bg-[position:0_0,9px_2px] opacity-70";
-const STEPS = "shadow-[0_0_0_4px_var(--foreground),0_0_0_8px_var(--background),0_0_0_12px_var(--primary)]";
 // One flat cloud: four overlapping circles on the sky band.
 const CLOUD = "bg-[radial-gradient(circle_at_30%_60%,var(--card)_22%,transparent_23%),radial-gradient(circle_at_50%_40%,var(--card)_28%,transparent_29%),radial-gradient(circle_at_70%_60%,var(--card)_22%,transparent_23%),radial-gradient(ellipse_at_50%_75%,var(--card)_40%,transparent_41%)]";
 
@@ -171,6 +171,6 @@ export function footer26(variant: FooterVariant, p: FooterProps, mail: ReactNode
         </footer>
       );
     default:
-      return null;
+      return footer31(variant, p, mail);
   }
 }

@@ -31,4 +31,9 @@ export const DEMO_TAGS: Record<string, string[]> = {
   "demo-resto-nuage": ["Gastronomique", "Éditorial", "Surréalisme"],
   "demo-resto-vapeur": ["Asiatique", "Chinois", "Dim sum", "Coloré", "Rebus"],
   "demo-resto-ogive": ["Bar", "Cocktails", "Sombre", "Gothique"],
+  "demo-resto-volute": ["Gastronomique", "Dégustation", "Élégant", "Baroque"],
+  "demo-resto-bulle": ["Sandwichs", "Comptoir", "Coloré", "Pop Art"],
+  "demo-resto-bombe": ["Turc", "Grill", "Bar de nuit", "Sombre", "Graffiti"],
+  "demo-resto-usagi": ["Asiatique", "Japonais", "Boulangerie", "Coloré", "Kawaii"],
+  "demo-resto-album": ["Bar", "Vins nature", "Éditorial", "Scrapbook"],
 };

@@ -19,6 +19,8 @@ export function Tiffin({ eyebrow, heading, intro, tiers, price, orderBy, ready, 
   const t = TONES[tone] ?? TONES.default;
   const list = (tiers ?? []).filter((x) => x.dish);
   const editing = puck?.isEditing && id;
+  // Empty facts are dropped first so the dividers follow the visible cells (no stray border or empty slot).
+  const facts = [["Prix", price], ["Commande", orderBy], ["Prêt", ready]].filter(([, v]) => v);
   return (
     <section className={`px-6 py-20 sm:py-24 ${t.section}`}>
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20">
@@ -26,9 +28,9 @@ export function Tiffin({ eyebrow, heading, intro, tiers, price, orderBy, ready, 
           {eyebrow && <p className="text-xs tracking-[0.25em] uppercase">{eyebrow}</p>}
           {heading && <h2 className="mt-2 text-4xl text-balance sm:text-5xl">{heading}</h2>}
           {intro && <p className={`mt-4 max-w-md text-pretty ${t.muted}`}>{intro}</p>}
-          {(price || orderBy || ready) && (
-            <dl className="mt-8 grid max-w-md grid-cols-3 border-y border-ring/60 text-center">
-              {[["Prix", price], ["Commande", orderBy], ["Prêt", ready]].map(([k, v], i) => v && (
+          {facts.length > 0 && (
+            <dl className="mt-8 grid max-w-md grid-cols-[repeat(auto-fit,minmax(0,1fr))] border-y border-ring/60 text-center">
+              {facts.map(([k, v], i) => (
                 <div key={i} className={`py-4 ${i ? "border-l border-ring/60" : ""}`}>
                   <dt className="text-xs tracking-[0.2em] uppercase">{k}</dt>
                   <dd className="site-heading mt-1 text-2xl tabular-nums">{v}</dd>

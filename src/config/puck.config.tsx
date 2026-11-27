@@ -38,6 +38,11 @@ import { SpritesConfig, type SpritesProps } from "@/components/puck-blocks/Sprit
 import { TrompeConfig, type TrompeProps } from "@/components/puck-blocks/Trompe";
 import { TickSheetConfig, type TickSheetProps } from "@/components/puck-blocks/TickSheet";
 import { OfficesConfig, type OfficesProps } from "@/components/puck-blocks/Offices";
+import { SalonConfig, type SalonProps } from "@/components/puck-blocks/Salon";
+import { PlancheConfig, type PlancheProps } from "@/components/puck-blocks/Planche";
+import { TallyConfig, type TallyProps } from "@/components/puck-blocks/Tally";
+import { StickersConfig, type StickersProps } from "@/components/puck-blocks/Stickers";
+import { AlbumConfig, type AlbumProps } from "@/components/puck-blocks/Album";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -83,6 +88,11 @@ export type Components = {
   Trompe: TrompeProps;
   TickSheet: TickSheetProps;
   Offices: OfficesProps;
+  Salon: SalonProps;
+  Planche: PlancheProps;
+  Tally: TallyProps;
+  Stickers: StickersProps;
+  Album: AlbumProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -96,7 +106,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -165,6 +175,11 @@ export const puckConfig: Config<Components, RootProps> = {
     Trompe: TrompeConfig,
     TickSheet: TickSheetConfig,
     Offices: OfficesConfig,
+    Salon: SalonConfig,
+    Planche: PlancheConfig,
+    Tally: TallyConfig,
+    Stickers: StickersConfig,
+    Album: AlbumConfig,
   },
 };
 

@@ -32,6 +32,8 @@ Screenshot each page/viewport and look at it. Scroll first or screenshot with `l
 ```
 An overflow hit names the culprit with `[...document.querySelectorAll('.site-theme *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1)`; a long single word in a wide display face is fixed in the block (let the heading wrap), never by rewording one seed.
 
+Clipped text inside fixed-height boxes is an `overflow` finding even when the page does not scroll sideways: `[...document.querySelectorAll('.site-theme p, .site-theme h3')].filter(e => e.scrollHeight > e.clientHeight + 1)` (2026-11-27: a fixed-row salon grid crushed one-row frames and cut their names). Counting list items in a test or a probe: match `/<li[ >]/`, since React emits `<link rel="preload">` for every image.
+
 ## 3. `openings` + `signatures` — side by side, 1440
 First viewport of every home page together: no shared silhouette. Each site's `signature` screenshotted: unlike every other site's sections and unlike a card grid.
 
@@ -47,6 +49,9 @@ Screenshot, for all sites, the **footer**, the **pre-footer zone** (the home blo
 ```
 Read each hit: a hit is fine only when the LayoutSpec `cards` entry names it as the style's card treatment.
 
+Read each equal-box hit with its row count (`new Set(children.map(c => Math.round(c.getBoundingClientRect().top))).size`): a hit whose children sit on as many rows as there are children is a vertical list (ruled rows, form fields), not a grid; decorative bars (drips, photo corners) are not cards either. Only same-row box sets need a LayoutSpec `cards` entry.
+Pre-footer vs footer, by text: read the pre-footer's copy against the footer `facts` / `note`. Hours, an event day (« jeudi 19 h ») or a booking rule said in both is a `pre-footer` block (2026-11-27: three of five new sites repeated one; fixed by giving the footer facts the pre-footer does not carry). A dark pre-footer over a footer on the same `bg-background` reads as one band: the footer takes `bg-muted` or a hard top rule.
+
 ## 5. `motion` + `reduced-motion`
 Gate first: `npx tsx src/components/puck-blocks/variants.test.ts` (anti-slop motion gate: no `hover:scale-*`, `hover:-translate-y-*`, `hover:shadow-md+`, `animate-bounce/pulse/ping/spin`, `transition-all` in blocks; no `scale()`, float-up translate, blurred box-shadow or blur filter in the site presets). Desktop: hover one `.motion-card` / `.motion-media` / `.motion-cta` per site, check the computed `transform` stays `none` (except `brutal`) and every `box-shadow` blur is 0, then re-run §2 (`overflow` stays false). Landscape phone at scroll 0: first section `opacity: 1`; after scrolling to the bottom, every section `opacity: 1`. Under `reducedMotion: "reduce"`:
 ```js
@@ -56,6 +61,8 @@ Gate first: `npx tsx src/components/puck-blocks/variants.test.ts` (anti-slop mot
 
 ## 6. `editor` — logged in as admin
 Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo-resto-friterie`, listed on `/dashboard`) (and `/carte`): change a field of the ContactForm, Footer and one info block in the right panel and see it in the preview; switch one `layout`/`variant` select and see the render change; try to drag one content block one slot: the order must not change (section order is locked, `architecture.md`); on a `Menu`, add and remove a dish with the in-canvas buttons and undo both. `browser_console_messages` empty, no Next/Turbopack overlay. Never publish. Logging in needs the admin's current password (changed at first login): ask the user to sign in in the Playwright browser; never forge a session cookie.
+
+Editor driving notes (Puck): field ids are `<blockId>_<type>_<prop>` (`#volute-contact-Footer-3_text_note`, `_select_layout`, `_select_tone`); select option values are JSON (`selectOption('{"value":"balloon"}')`); the outline buttons in the left panel (`getByRole('button', { name: 'ContactForm', exact: true })`) select a block; the canvas is `frameLocator('iframe')` with `[data-puck-component]` wrappers; in-canvas item buttons need `click({ force: true })`.
 
 ## Blocking findings (any one → `status: block`)
 | Rule | Check |

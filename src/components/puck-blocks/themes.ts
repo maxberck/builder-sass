@@ -224,6 +224,41 @@ export const THEMES = {
     "--border": "#3a3340", "--input": "#463e4d", "--ring": "#d9963a", "--radius": "0rem",
     "--site-heading": "var(--font-grenze), 'Times New Roman', serif", "--site-body": "var(--font-alegreya), Georgia, serif",
   },
+  // Baroque tasting room (Volute): damask cream, crimson velvet of the banquettes, antique gold. Square, Caslon display + text.
+  volute: {
+    "--background": "#f4ece0", "--foreground": "#2b1a14", "--card": "#fbf5ea", "--card-foreground": "#2b1a14",
+    "--primary": "#8e1b2c", "--primary-foreground": "#fbf0e0", "--muted": "#e8dbc4", "--muted-foreground": "#5e4637",
+    "--border": "#d8c4a4", "--input": "#c4ab84", "--ring": "#8a6a1f", "--radius": "0rem",
+    "--site-heading": "var(--font-caslon-display), 'Times New Roman', serif", "--site-body": "var(--font-caslon-text), Georgia, serif",
+  },
+  // Comic-page croque counter (Pop Art): newsprint, black ink, the red of the shop's awning, yellow caption boxes, blue ring.
+  bulle: {
+    "--background": "#fbf4e2", "--foreground": "#121212", "--card": "#fffdf6", "--card-foreground": "#121212",
+    "--primary": "#c8231b", "--primary-foreground": "#fffdf6", "--muted": "#ffd84a", "--muted-foreground": "#4a4538",
+    "--border": "#121212", "--input": "#121212", "--ring": "#1f5fcf", "--radius": "0rem",
+    "--site-heading": "var(--font-bangers), Impact, sans-serif", "--site-body": "var(--font-archivo), ui-sans-serif, sans-serif",
+  },
+  // Late-night grill under a graffiti wall (Graffiti): concrete night, acid-green spray (ink text on it), pink ring. Square.
+  bombe: {
+    "--background": "#1b1c1e", "--foreground": "#ecebe6", "--card": "#232528", "--card-foreground": "#ecebe6",
+    "--primary": "#b8f03c", "--primary-foreground": "#141414", "--muted": "#26282b", "--muted-foreground": "#a8a9a3",
+    "--border": "#3b3e42", "--input": "#4a4d52", "--ring": "#ff5aa8", "--radius": "0rem",
+    "--site-heading": "var(--font-sedgwick), 'Comic Sans MS', cursive", "--site-body": "var(--font-barlow), ui-sans-serif, sans-serif",
+  },
+  // Japanese bakery (Kawaii): strawberry-milk paper, plum ink, strawberry pink, mint, matcha ring. Very soft radius.
+  usagi: {
+    "--background": "#fff4f1", "--foreground": "#3a2731", "--card": "#fffaf8", "--card-foreground": "#3a2731",
+    "--primary": "#b8325a", "--primary-foreground": "#fffaf8", "--muted": "#d8f1e4", "--muted-foreground": "#67525c",
+    "--border": "#f0d3d6", "--input": "#e4bcc2", "--ring": "#3d7f57", "--radius": "1.25rem",
+    "--site-heading": "var(--font-mochiy), ui-rounded, sans-serif", "--site-body": "var(--font-mplus-rounded), ui-rounded, sans-serif",
+  },
+  // Natural-wine bar kept like a travel album (Scrapbook): kraft album paper, ballpoint blue, wine-red ring. Typewriter heads.
+  album: {
+    "--background": "#efe5d1", "--foreground": "#2a2420", "--card": "#faf5ea", "--card-foreground": "#2a2420",
+    "--primary": "#2c4a78", "--primary-foreground": "#f8f3e8", "--muted": "#e2d4b8", "--muted-foreground": "#5a4f43",
+    "--border": "#cdbb98", "--input": "#b9a47c", "--ring": "#8a2d38", "--radius": "0.125rem",
+    "--site-heading": "var(--font-special-elite), 'Courier New', monospace", "--site-body": "var(--font-karla), ui-sans-serif, sans-serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -267,5 +302,10 @@ export const themeField = {
     { label: "Nuage (surrealist tasting table)", value: "nuage" },
     { label: "Vapeur (rebus dim sum house)", value: "vapeur" },
     { label: "Ogive (gothic cocktail cellar, dark)", value: "ogive" },
+    { label: "Volute (baroque tasting room)", value: "volute" },
+    { label: "Bulle (pop art croque counter)", value: "bulle" },
+    { label: "Bombe (graffiti night grill, dark)", value: "bombe" },
+    { label: "Usagi (kawaii Japanese bakery)", value: "usagi" },
+    { label: "Album (scrapbook wine bar)", value: "album" },
   ],
 };

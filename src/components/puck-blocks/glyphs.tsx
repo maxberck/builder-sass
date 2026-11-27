@@ -1,6 +1,8 @@
 // Rebus pictograms (Panier Vapeur, Rebus #47): small line glyphs that stand for a word. Stroke = currentColor, so they follow
 // the theme. Decorative by default; pass a `label` when the glyph replaces a word (it gets role="img" + aria-label).
 export const GLYPHS = ["basket", "steam", "dumpling", "bun", "roll", "tart", "rice", "teapot"] as const;
+// Pojang pixel frame (0-blur stepped rings), shared by ShowcaseHero:arcade, Footer:hud and ContactForm:dialog so the three stay in sync.
+export const STEPS = "shadow-[0_0_0_4px_var(--foreground),0_0_0_8px_var(--background),0_0_0_12px_var(--primary)]";
 export type Glyph = (typeof GLYPHS)[number];
 
 export const glyphOf = (v: unknown): Glyph => (GLYPHS.includes(v as Glyph) ? (v as Glyph) : "basket");

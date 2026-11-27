@@ -43,8 +43,15 @@ Name the pairing by class, not by mood. The faces loaded in `src/app/layout.tsx`
 | `bodoni` + `albert` | didone display with italics + quiet geometric sans | deadpan surrealist captions (Pomme Nuage) |
 | `unbounded` + `figtree` | very wide geometric display + friendly sans | pictogram headings, order sheets (Panier Vapeur); its long single words overflow at 390, keep headings short or let the block wrap |
 | `grenze` + `alegreya` | legible blackletter + calligraphic text serif | manuscripts, vaults (Ogive); blackletter only on h1-h2 |
+| `caslon-display` + `caslon-text` | Baroque-era Caslon, display and text cuts of one family | gilt frames, cartels, Roman numerals (Volute) |
+| `bangers` + `archivo` | comic-lettering caps + sturdy grotesque | comic panels, caption boxes (Bulle); Bangers in caps only, never body |
+| `sedgwick` + `barlow` | graffiti tag display + plain grotesque | sprayed names (Bombe); the tag face only on h1-h2 and the brand, ≤ 3 words |
+| `mochiy` + `mplus-rounded` | rounded Japanese pop display + rounded text sans | stickers, soft chips (Usagi) |
+| `special-elite` + `karla` | worn typewriter display + quiet grotesque | album labels, typed captions (Album) |
 | `instrument` (body default) | neo-grotesque sans | quiet body |
 | `jetbrains` (mono) | typewriter mono | labels, times, prices, tickets |
+
+Sites 31-35 presets (2026-11-27): `volute` crimson `#8e1b2c` from the velvet banquettes on damask cream, gold ring `#8a6a1f` (3.3:1 on the dark velvet footer: decorative rules only); `bulle` red `#c8231b` (shop awning) on newsprint, yellow `#ffd84a` caption boxes as `--muted`, blue ring; `bombe` acid-green spray `#b8f03c` with ink text on concrete night `#1b1c1e`, pink ring; `usagi` strawberry `#b8325a` on strawberry-milk paper, mint `--muted`, matcha ring; `album` ballpoint blue `#2c4a78` on kraft album paper, wine-red ring.
 
 Rules: one display face + one quiet text face, never two display faces, never a pairing an existing preset uses. Mono is a utility face (≤ 2 lines of copy). Adding a face = `next/font` import with `preload: false`.
 

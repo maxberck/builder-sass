@@ -35,6 +35,11 @@ const VARIANTS = [
   ["paradox", "Paradox (sky band, cloud, captioned plates)"],
   ["rebus", "Rebus (pictogram brand, glyph = value facts)"],
   ["explicit", "Explicit (manuscript closing, ¶ ruled facts)"],
+  ["velvet", "Velvet (crimson curtain, gold fringe, gilt-ruled facts)"],
+  ["comic", "Comic (last panel: brand in a burst, « Fin », caption-box facts)"],
+  ["spray", "Spray (sprayed brand with drips, tally-marked facts)"],
+  ["mascot", "Mascot (round face, wavy pastel band, pill facts)"],
+  ["endpaper", "Endpaper (marbled band, facts on cornered labels)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 

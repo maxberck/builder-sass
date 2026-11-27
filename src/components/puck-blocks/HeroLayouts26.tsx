@@ -1,7 +1,8 @@
 import type { JSX } from "react";
 import { Ctas } from "./HeroParts";
-import { GlyphIcon, GLYPHS } from "./glyphs";
+import { GlyphIcon, GLYPHS, STEPS } from "./glyphs";
 import type { TONES } from "./tones";
+import { hero31 } from "./HeroLayouts31";
 import type { HeroLayout, ShowcaseHeroProps } from "./ShowcaseHero";
 
 // ShowcaseHero openings for sites 26-30 (uxplanet-style-architect §1b). Each one collapses to a single column without a photo.
@@ -29,7 +30,6 @@ export function pixelSrc(url: string): string {
 }
 
 // Stepped frame: three 0-blur rings, no radius (pixel border).
-const STEPS = "shadow-[0_0_0_4px_var(--foreground),0_0_0_8px_var(--background),0_0_0_12px_var(--primary)]";
 // Easel canvas geometry (% of the photo box); the canvas photo is sized/offset by the inverse so both crops line up.
 const CANVAS = { l: 30, t: 14, w: 40, h: 56 };
 
@@ -236,7 +236,7 @@ export function hero26(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
       );
     }
     default:
-      return null;
+      return hero31(layout, p, shown, t);
   }
 }
 

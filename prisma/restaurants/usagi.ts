@@ -1,0 +1,231 @@
+import { img, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
+
+const ADDRESS = "Mechelsestraat 41\n3000 Leuven";
+const MAP = osm("Mechelsestraat 41, 3000 Leuven");
+const PHONE = "+32 16 22 58 31";
+const EMAIL = "bonjour@usagi.example";
+const HOURS = [
+  { days: "Mardi – Samedi", time: "08:00 – 17:00" },
+  { days: "Dimanche", time: "08:00 – 13:00" },
+  { days: "Lundi", time: "Fermé" },
+];
+
+export const usagi: RestaurantSeed = {
+  id: "demo-resto-usagi",
+  name: "Usagi",
+  domain: "usagi.localhost",
+  theme: "usagi",
+  motion: "warm",
+  signature: "Stickers",
+  showcase: {
+    style: "Kawaii",
+    city: "Louvain",
+    concept: "Boulangerie japonaise",
+    layers: ["grille souple de stickers, une bulle par écran", "formes découpées à bord blanc, très arrondies, pastels", "Mochiy Pop en titres, M PLUS Rounded, petits visages"],
+    character: "La photo dans une bulle douce avec deux oreilles de lapin et un petit visage ; puis la vitrine du jour en planche de stickers, ceux qui sont partis laissent leur trait de découpe.",
+    heroImage: img(P.animalBuns, 900),
+  },
+  pages: sitePages(
+    "usagi",
+    {
+      variant: "minimal",
+      brand: "Usagi",
+      links: [{ label: "La boulangerie", href: "/" }, { label: "La vitrine", href: "/carte" }, { label: "Mei et Tom", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+    },
+    {
+      variant: "mascot",
+      brand: "Usagi",
+      address: ADDRESS,
+      facts: [{ label: "Mar – sam", value: "8 h – 17 h" }, { label: "Dimanche", value: "8 h – 13 h" }, { label: "Melonpan", value: "8 h 30, 11 h, 14 h" }],
+      note: "Usagi veut dire lapin. Le nôtre s'appelle Mochi et ne mange pas de mochi.",
+      text: "© 2026 Usagi",
+      email: EMAIL,
+    },
+    [
+      {
+        slug: "/",
+        title: "Usagi — boulangerie japonaise, Louvain",
+        description: "Boulangerie japonaise Mechelsestraat à Louvain : melonpan sortis du four à 8 h 30, 11 h et 14 h, daifuku, shokupan et gâteaux à commander 48 h à l'avance.",
+        sections: [
+          ["ShowcaseHero", {
+            layout: "bubble",
+            badge: "Boulangerie japonaise · Louvain",
+            heading: "Usagi",
+            subheading: "Melonpan, anpan et pain de mie japonais, cuits trois fois par jour à cinq minutes à pied de la Grote Markt.",
+            primaryLabel: "La vitrine du jour",
+            primaryHref: "/carte",
+            secondaryLabel: "Commander un gâteau",
+            secondaryHref: "/contact",
+            images: [{ url: img(P.animalBuns, 1200), alt: "Deux petits pains en forme d'animal dans une barquette en papier" }],
+            board: [
+              { name: "Melonpan", price: "8 h 30" },
+              { name: "Melonpan", price: "11 h" },
+              { name: "Melonpan", price: "14 h" },
+            ],
+            tone: "default",
+          }],
+          ["Stickers", {
+            eyebrow: "Mardi, 13 h",
+            heading: "La vitrine",
+            intro: "Quand un sticker est parti, il est parti : on ne recuit pas l'après-midi ce qui est épuisé le matin.",
+            stickers: [
+              { name: "Melonpan", note: "Croûte de biscuit, mie au beurre", price: "2,80 €", shape: "bun", face: "smile", status: "prochaine fournée 14 h" },
+              { name: "Melonpan matcha", note: "Matcha d'Uji", price: "3,20 €", shape: "bun", face: "wink", status: "épuisé" },
+              { name: "Anpan", note: "Pâte de haricot rouge, sésame", price: "2,60 €", shape: "round", face: "sleepy", status: "" },
+              { name: "Daifuku fraise", note: "Mochi, fraise entière, haricot blanc", price: "3,50 €", shape: "round", face: "smile", status: "" },
+              { name: "Dorayaki", note: "Deux crêpes au miel, haricot rouge", price: "3 €", shape: "cloud", face: "wink", status: "épuisé" },
+              { name: "Castella", note: "Génoise au miel, la tranche", price: "3,80 €", shape: "cloud", face: "sleepy", status: "" },
+              { name: "Roll cake matcha", note: "Biscuit roulé, crème au matcha", price: "4,50 €", shape: "cloud", face: "smile", status: "" },
+              { name: "Shokupan", note: "Pain de mie au lait, la demi-miche", price: "4,80 €", shape: "bun", face: "sleepy", status: "" },
+            ],
+            footnote: "Allergènes de chaque douceur sur la page Vitrine.",
+            tone: "muted",
+          }],
+          ["Story", {
+            eyebrow: "Au four",
+            heading: "Le melonpan n'a pas de melon.",
+            body: "Il doit son nom aux carreaux de sa croûte, pas à son goût. Mei en fait trois fournées par jour, de 48 pièces chacune, la première à 8 h 30.\n\nLe shokupan lève toute la nuit. On le tranche à 2,5 cm, comme à Osaka.",
+            signature: "Mei",
+            imageUrl: img(P.bakeryShelf, 1400),
+            imageAlt: "Pains japonais rangés sur des étagères en bois",
+            imageSide: "right",
+            tone: "default",
+          }],
+          ["Features", {
+            layout: "numbered",
+            heading: "Commander un gâteau",
+            items: [
+              { title: "48 h avant", description: "Par le formulaire ou au comptoir, jamais pour le lendemain." },
+              { title: "La taille", description: "4, 6 ou 8 parts : fraisier japonais 24, 34 ou 44 €." },
+              { title: "Le retrait", description: "Au comptoir dès 10 h, dans une boîte qui tient à plat sur un vélo." },
+            ],
+          }],
+        ],
+      },
+      {
+        slug: "/carte",
+        title: "La vitrine — Usagi, Louvain",
+        description: "Melonpan, anpan, daifuku, dorayaki, castella et gâteaux de la boulangerie Usagi à Louvain : prix et allergènes.",
+        sections: [
+          ["Menu", {
+            headingLevel: "h1",
+            eyebrow: "Tous les jours sauf lundi",
+            heading: "La vitrine",
+            intro: "Les melonpan sortent à 8 h 30, 11 h et 14 h. Le reste est fait le matin et part quand il part.",
+            layout: "cards",
+            items: [
+              { section: "Pains", name: "Melonpan", description: "Croûte de biscuit, mie au beurre", price: "2,80 €", allergens: "gluten, lait, œufs", pairing: "", image: img(P.pastryBag, 700) },
+              { section: "Pains", name: "Anpan", description: "Pâte de haricot rouge, sésame", price: "2,60 €", allergens: "gluten, lait, œufs, sésame", pairing: "", image: img(P.pastriesBaked, 700) },
+              { section: "Pains", name: "Shokupan", description: "Pain de mie au lait, la demi-miche", price: "4,80 €", allergens: "gluten, lait", pairing: "", image: "" },
+              { section: "Wagashi", name: "Daifuku fraise", description: "Mochi, fraise entière, haricot blanc", price: "3,50 €", allergens: "", pairing: "", image: img(P.mochiPink, 700) },
+              { section: "Wagashi", name: "Dango", description: "Trois boules de riz, sirop de soja sucré", price: "3 €", allergens: "soja", pairing: "", image: img(P.dango, 700) },
+              { section: "Wagashi", name: "Dorayaki", description: "Deux crêpes au miel, haricot rouge", price: "3 €", allergens: "gluten, œufs", pairing: "", image: "" },
+              { section: "Gâteaux", name: "Castella", description: "Génoise au miel, la tranche", price: "3,80 €", allergens: "gluten, œufs", pairing: "", image: img(P.castella, 700) },
+              { section: "Gâteaux", name: "Roll cake matcha", description: "Biscuit roulé, crème au matcha", price: "4,50 €", allergens: "gluten, lait, œufs", pairing: "", image: img(P.rollCakes, 700) },
+              { section: "Gâteaux", name: "Fraisier japonais", description: "Génoise, crème fouettée, fraises, la part", price: "5,50 €", allergens: "gluten, lait, œufs", pairing: "", image: img(P.shortcakeSlice, 700) },
+              { section: "À boire", name: "Hōjicha latte", description: "Thé vert torréfié, lait", price: "4 €", allergens: "lait", pairing: "", image: "" },
+            ],
+            footnote: "Le daifuku et le dango sont sans gluten. Lait d'avoine pour le latte : +0,50 €.",
+            tone: "default",
+          }],
+          ["Stickers", {
+            eyebrow: "Mardi, 16 h",
+            heading: "Ce qui reste",
+            intro: "",
+            stickers: [
+              { name: "Melonpan", note: "", price: "2,80 €", shape: "bun", face: "sleepy", status: "épuisé" },
+              { name: "Anpan", note: "", price: "2,60 €", shape: "round", face: "smile", status: "" },
+              { name: "Castella", note: "", price: "3,80 €", shape: "cloud", face: "wink", status: "" },
+              { name: "Daifuku fraise", note: "", price: "3,50 €", shape: "round", face: "sleepy", status: "épuisé" },
+            ],
+            footnote: "",
+            tone: "muted",
+          }],
+          ["Features", {
+            layout: "lead",
+            heading: "Sans gluten",
+            items: [
+              { title: "Le daifuku et le dango", description: "Riz gluant, haricot, fruit : sans gluten, préparés avant le pétrissage du matin." },
+              { title: "La farine", description: "Le reste de la vitrine en contient, même le castella." },
+              { title: "Le sésame", description: "Seulement sur l'anpan." },
+            ],
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Mei et Tom — Usagi, Louvain",
+        description: "Mei, boulangère formée à Osaka, et Tom, pâtissier louvaniste, ont ouvert Usagi Mechelsestraat en 2023 : l'histoire de la boulangerie.",
+        sections: [
+          ["Story", {
+            headingLevel: "h1",
+            layout: "overlap",
+            eyebrow: "Mei et Tom",
+            heading: "Osaka, puis Louvain",
+            body: "Mei a appris le melonpan dans une boulangerie de quartier à Osaka, quatre ans de fournées à 5 h. Tom faisait des éclairs à Bruxelles. Ils se sont rencontrés à une formation sur le levain, à Gand.\n\nUsagi a ouvert en 2023 dans une ancienne mercerie ; le comptoir est celui de la mercière, ses tiroirs gardent les sachets.",
+            signature: "",
+            imageUrl: img(P.bakeryFront, 1600),
+            imageAlt: "Devanture de boulangerie japonaise avec un auvent bleu",
+            imageSide: "left",
+            tone: "default",
+          }],
+          ["Features", {
+            layout: "chronology",
+            heading: "Les dates",
+            items: [
+              { title: "2015", description: "Mei commence à la boulangerie d'Osaka." },
+              { title: "2021", description: "Formation au levain à Gand ; Tom est assis à côté." },
+              { title: "2023", description: "Usagi ouvre Mechelsestraat, 48 melonpan par fournée." },
+            ],
+          }],
+          ["Gallery", {
+            frame: "plain",
+            heading: "Dans la vitrine",
+            intro: "",
+            layout: "strip",
+            images: [
+              { url: img(P.strawberryCake, 1200), caption: "Le fraisier japonais, 6 parts" },
+              { url: img(P.faceCookies, 1200), caption: "Les sablés chats du samedi" },
+              { url: img(P.dango, 1200), caption: "Dango, trois couleurs" },
+              { url: img(P.rollCakes, 1200), caption: "Roll cake matcha" },
+            ],
+            tone: "muted",
+          }],
+        ],
+      },
+      {
+        slug: "/contact",
+        title: "Commander — Usagi, Louvain",
+        description: "Commander un fraisier japonais ou une boîte de melonpan 48 h à l'avance chez Usagi, Mechelsestraat 41 à Louvain.",
+        sections: [
+          ["HoursAndAddress", {
+            layout: "card",
+            headingLevel: "h1",
+            heading: "Mechelsestraat 41",
+            note: "À cinq minutes à pied de la Grote Markt, côté Vismarkt. Le lapin est dans la vitrine de gauche.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: MAP,
+            phone: PHONE,
+            email: EMAIL,
+            tone: "muted",
+          }],
+          ["ContactForm", {
+            layout: "puffy",
+            anchorId: "commander",
+            heading: "Commander",
+            intro: "Gâteau ou boîte de pains : dites-nous quoi, combien de parts et quel jour.",
+            highlights: [
+              { title: "Fraisier", description: "4, 6 ou 8 parts, 48 h avant" },
+              { title: "Boîte de 6 melonpan", description: "la veille avant 15 h" },
+              { title: "Retrait", description: "dès 10 h au comptoir" },
+            ],
+            showPhone: true,
+            submitLabel: "Envoyer la commande",
+            tone: "default",
+          }],
+        ],
+      },
+    ],
+  ),
+};

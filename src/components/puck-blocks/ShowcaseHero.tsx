@@ -47,6 +47,11 @@ const LAYOUTS = [
   ["easel", "Easel (a painting of the photo on the photo, caption)"],
   ["rebus", "Rebus (name spelled with pictograms, round photo, stamp)"],
   ["initial", "Initial (illuminated letter over the photo, rubric lines)"],
+  ["gilt", "Gilt (photo in a carved gilt frame on damask, acts)"],
+  ["panel", "Panel (comic page: name in a burst, speech balloon, caption box)"],
+  ["wall", "Wall (sprayed name with drips over a full-bleed wall)"],
+  ["bubble", "Bubble (photo in a soft blob with ears, pastel chips)"],
+  ["corners", "Corners (prints mounted with photo corners, trip stops)"],
 ] as const;
 export type HeroLayout = (typeof LAYOUTS)[number][0];
 
@@ -501,7 +506,7 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
     boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card, cartouche tiers, rebus times)", contentEditable: true },
     board: {
       type: "array",
-      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card, cartouche tiers, arcade HUD, easel line, rebus times, initial offices)",
+      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card, cartouche tiers, arcade HUD, easel line, rebus times, initial offices, gilt acts, panel caption, wall stencils, bubble chips, corners stops)",
       arrayFields: { name: { type: "text", label: "Dish / label", contentEditable: true }, price: { type: "textarea", label: "Price / time / value", contentEditable: true } },
       defaultItemProps: blankLine,
       getItemSummary: (item) => item.name || "Line",

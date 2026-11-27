@@ -1,8 +1,9 @@
 import type { JSX } from "react";
-import { GlyphIcon, GLYPHS } from "./glyphs";
+import { GlyphIcon, GLYPHS, STEPS } from "./glyphs";
 import type { ContactFormLayout } from "./ContactForm";
 import type { Ctx } from "./ContactLate";
 import { Heading } from "./tones";
+import { contact31 } from "./Contact31";
 
 // ContactForm layouts for sites 26-30 (uxplanet-style-architect §2, column 4). ContactLate.tsx chains here from its default.
 // filigree = Filigree: medallion card in a double gold frame, numbered notes in small caps, inputs on double hairlines.
@@ -11,7 +12,6 @@ import { Heading } from "./tones";
 // glyph    = Rebus: notes marked by pictograms, boxed craft-radius inputs, stamp-ring submit.
 // rubric   = Gothic: manuscript ruling, amber small-caps rubrics, ¶ notes, underline inputs.
 
-const STEPS = "shadow-[0_0_0_4px_var(--foreground),0_0_0_8px_var(--background),0_0_0_12px_var(--primary)]";
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 
 export function contact26(layout: ContactFormLayout, { p, t, btn, fields, section }: Ctx): JSX.Element | null {
@@ -70,8 +70,9 @@ export function contact26(layout: ContactFormLayout, { p, t, btn, fields, sectio
         "py-20",
       );
     case "easel":
+      // On a primary-tone section the blue-hour field would vanish into the section: fall back to muted.
       return section(
-        <div className="mx-auto max-w-5xl bg-primary px-4 py-12 sm:px-12 sm:py-16">
+        <div className={`mx-auto max-w-5xl px-4 py-12 sm:px-12 sm:py-16 ${p.tone === "primary" ? "bg-muted" : "bg-primary"}`}>
           <div className="mx-auto max-w-2xl bg-card p-6 text-card-foreground outline-[10px] outline-card outline-solid sm:p-10">
             <Heading level={p.headingLevel} className="site-heading text-4xl text-balance sm:text-5xl">{heading}</Heading>
             {intro && <p className="mt-4 text-pretty text-muted-foreground">{intro}</p>}
@@ -143,6 +144,6 @@ export function contact26(layout: ContactFormLayout, { p, t, btn, fields, sectio
         "py-20",
       );
     default:
-      return null;
+      return contact31(layout, { p, t, btn, fields, section });
   }
 }

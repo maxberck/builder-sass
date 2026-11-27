@@ -39,6 +39,11 @@ import { Sprites, SpritesConfig, spriteCells, stat } from "./Sprites";
 import { Trompe, TrompeConfig } from "./Trompe";
 import { TickSheet, TickSheetConfig, stampedRow } from "./TickSheet";
 import { Offices, OfficesConfig, currentOffice } from "./Offices";
+import { Salon, SalonConfig, hangSize } from "./Salon";
+import { Planche, PlancheConfig, panelSpan } from "./Planche";
+import { Tally, TallyConfig, tallyGroups } from "./Tally";
+import { Stickers, StickersConfig, stickerFace, stickerShape } from "./Stickers";
+import { Album, AlbumConfig } from "./Album";
 import { glyphOf } from "./glyphs";
 import { pixelSrc } from "./HeroLayouts26";
 
@@ -569,6 +574,9 @@ console.log("spread + sauces ok");
   const tf = html(Tiffin, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", price: "14,50 €", orderBy: "10 h 30", ready: "", tiers: [{ label: "", dish: "Dal", note: "", allergens: "lait" }, { label: "", dish: "", note: "", allergens: "" }] });
   assert.ok(tf.includes("Étage 1") && tf.includes("Tiffin de 1 étages") && !tf.includes(">Prêt<"), "tiffin: default tier label, empty facts hidden");
 
+  const tf2 = html(Tiffin, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", price: "", orderBy: "10 h 30", ready: "12 h", tiers: [] });
+  assert.equal((tf2.match(/border-l /g) ?? []).length, 1, "tiffin: one divider between the two visible facts");
+  assert.ok(tf2.includes('<div class="py-4 "><dt class="text-xs tracking-[0.2em] uppercase">Commande') && tf2.includes("auto-fit"), "tiffin: first visible fact has no left border, no empty slot");
   const tr = html(Trompe, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", plates: [{ title: "La pomme", seen: "une pomme", is: "Foie gras", image: "https://x/p.jpg", imageAlt: "Pomme", allergens: "" }] });
   assert.ok(tr.includes("Ceci n&#x27;est pas une pomme.") && tr.includes("1 / 1"), "trompe: deadpan caption, count");
 
@@ -579,4 +587,53 @@ console.log("spread + sauces ok");
   }
   for (const b of ["Tiffin", "Sprites", "Trompe", "TickSheet", "Offices"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
   console.log("sites 26-30 ok");
+}
+
+// --- Sites 31-35: openings (gilt / panel / wall / bubble / corners) and signatures (Salon / Planche / Tally / Stickers / Album) ---
+{
+  const lines = [{ name: "I", price: "Huître" }, { name: "II", price: "Homard" }];
+  const gi = html(ShowcaseHero, { ...hero, layout: "gilt", board: lines });
+  assert.ok(gi.includes("border-double") && gi.includes("Huître") && (gi.match(/<svg/g) ?? []).length >= 2, "gilt: framed photo, two scrolls, acts");
+  const pa = html(ShowcaseHero, { ...hero, layout: "panel", subheading: "Six minutes.", board: lines });
+  assert.ok(pa.includes("rounded-[50%]") && pa.includes("Six minutes.") && pa.includes("<h1"), "panel: speech balloon, name");
+  const wa = html(ShowcaseHero, { ...hero, layout: "wall", board: lines });
+  assert.ok(wa.includes("bg-black/55") && wa.includes("text-white") && wa.includes("rounded-b-full"), "wall: scrim floor, white type, drips");
+  const bu = html(ShowcaseHero, { ...hero, layout: "bubble", board: lines });
+  assert.ok(bu.includes("rounded-full") && bu.includes("Homard"), "bubble: chips");
+  const co = html(ShowcaseHero, { ...hero, layout: "corners", images: [{ url: "https://x/a.jpg", alt: "A" }, { url: "https://x/b.jpg", alt: "B" }], board: lines });
+  assert.equal((co.match(/clip-path:polygon/g) ?? []).length, 8, "corners: two prints, four corners each");
+  for (const layout of ["gilt", "panel", "wall", "bubble", "corners"] as const) {
+    const bare = html(ShowcaseHero, { ...hero, layout, images: [], board: [] });
+    assert.ok(!bare.includes("<img") && bare.includes("<h1"), `${layout}: no photo -> heading only`);
+  }
+
+  assert.deepEqual([hangSize("grand"), hangSize("toString"), hangSize(undefined)], ["grand", "moyen", "moyen"]);
+  const sa = html(Salon, { eyebrow: "", heading: "H", intro: "", price: "145 €", footnote: "", tone: "default", courses: [{ act: "", name: "Huître", note: "", image: "https://x/h.jpg", imageAlt: "H", size: "grand" }, { act: "", name: "Céleri", note: "", image: "", imageAlt: "", size: "bad" as never }, { act: "", name: "", note: "", image: "", imageAlt: "", size: "petit" }] });
+  assert.equal((sa.match(/<li[ >]/g) ?? []).length, 2, "salon: unnamed courses skipped");
+  assert.ok(sa.includes(">I</p>") && sa.includes(">II</p>") && sa.includes("lg:w-[40%]") && sa.includes("lg:w-[28%]"), "salon: roman cartels, sizes, junk -> moyen");
+
+  assert.deepEqual([0, 1, 2, 3, 4].map(panelSpan), ["lg:col-span-2", "", "", "lg:col-span-2", "lg:col-span-2"], "planche: wide / narrow / narrow / wide");
+  const pl = html(Planche, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", panels: [{ name: "Le Bruxelles", line: "Le classique.", sfx: "Crac", caption: "8,50 €", image: "", imageAlt: "" }, { name: "", line: "", sfx: "", caption: "", image: "", imageAlt: "" }] });
+  assert.ok(pl.includes("Case 1 sur 1") && pl.includes("Crac") && pl.includes("bg-primary"), "planche: panel count read out, sfx, colour field without photo");
+
+  assert.deepEqual([tallyGroups(12), tallyGroups(5), tallyGroups(0), tallyGroups("x"), tallyGroups(-3), tallyGroups(99).length], [[5, 5, 2], [5], [], [], [], 12]);
+  const ta = html(Tally, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", rows: [{ name: "Adana", note: "", price: "11 €", left: 7, of: 40 }, { name: "Ciğer", note: "", price: "8 €", left: 0, of: 15 }] });
+  assert.ok(ta.includes("Reste 7 sur 40 ce soir") && ta.includes("Plus rien ce soir") && ta.includes(">Fini<"), "tally: counts read out, zero stencilled");
+  assert.equal((ta.match(/M2 28 42 7/g) ?? []).length, 1, "tally: one full group of five for 7");
+
+  assert.deepEqual([stickerShape("cloud"), stickerShape("x"), stickerFace("wink"), stickerFace(null)], ["cloud", "round", "wink", "smile"]);
+  const st = html(Stickers, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", stickers: [{ name: "Melonpan", note: "", price: "2,80 €", shape: "bun", face: "smile", status: "14 h" }, { name: "Daifuku", note: "", price: "3 €", shape: "round", face: "sleepy", status: "Épuisé" }] });
+  assert.equal((st.match(/>Épuisé</g) ?? []).length, 1, "stickers: one peeled");
+  assert.ok(st.includes("line-through") && st.includes(">14 h<"), "stickers: peeled name struck, other status shown");
+
+  const al = html(Album, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", entries: [{ date: "Juin 2025", place: "Banyuls", wine: "Rouge", producer: "", note: "", glass: "7 €", bottle: "", image: "https://x/w.jpg", imageAlt: "W", }, { date: "", place: "", wine: "Morgon", producer: "", note: "", glass: "", bottle: "", image: "", imageAlt: "" }] });
+  assert.ok(al.includes("Juin 2025 · Banyuls") && al.includes(">Verre<") && !al.includes(">Bouteille<"), "album: stamped visit, only given prices");
+
+  for (const [C, cfg, key] of [[Salon, SalonConfig, "courses"], [Planche, PlancheConfig, "panels"], [Tally, TallyConfig, "rows"], [Stickers, StickersConfig, "stickers"], [Album, AlbumConfig, "entries"]] as const) {
+    const empty = html(C as FunctionComponent<object>, { ...(cfg.defaultProps as object), [key]: [] });
+    assert.ok(!/<ol|<ul/.test(empty), `${key}: empty -> nothing`);
+    html(C as FunctionComponent<object>, cfg.defaultProps as object);
+  }
+  for (const b of ["Salon", "Planche", "Tally", "Stickers", "Album"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  console.log("sites 31-35 ok");
 }

@@ -5,8 +5,8 @@ import { BRAND, btnLine, chip, chipInverse, DemoCard, Fill, focus } from "@/comp
 import { RESTAURANTS } from "../../../prisma/restaurants";
 
 export const metadata: Metadata = {
-  title: "Les 30 démos",
-  description: "Trente sites de restaurant construits avec la même bibliothèque de blocs, chacun dans un style différent.",
+  title: "Les 35 démos",
+  description: "Trente-cinq sites de restaurant construits avec la même bibliothèque de blocs, chacun dans un style différent.",
 };
 
 // Every seeded demo, in RESTAURANTS order (the order the no-clone rules are checked in).
