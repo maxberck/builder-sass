@@ -42,6 +42,11 @@ const LAYOUTS = [
   ["construct", "Construct (Bauhaus grid, primary shapes, numbered rows)"],
   ["pasted", "Pasted (name on paper strips, photocopied photo)"],
   ["lace", "Lace (round photo in a doily, today's card)"],
+  ["cartouche", "Cartouche (name in a filigree medallion over the photo, tiers)"],
+  ["arcade", "Arcade (pixelated photo in a stepped frame, HUD row)"],
+  ["easel", "Easel (a painting of the photo on the photo, caption)"],
+  ["rebus", "Rebus (name spelled with pictograms, round photo, stamp)"],
+  ["initial", "Initial (illuminated letter over the photo, rubric lines)"],
 ] as const;
 export type HeroLayout = (typeof LAYOUTS)[number][0];
 
@@ -59,7 +64,8 @@ export type ShowcaseHeroProps = {
   boardTitle?: string;
   board?: { name: string; price: string }[];
   /** "pane": card in the photo's corner (address); "collage": the sticker; "label": the plate number; "sketch": the dimension
-   *  line; "souvenir": the stamp; "construct": the yellow square; "pasted": the poster ticket. Line breaks kept. */
+   *  line; "souvenir": the stamp; "construct": the yellow square; "pasted": the poster ticket;
+   *  "easel": the italic caption; "rebus": the stamp ring. Line breaks kept. */
   note?: string;
   tone: Tone;
 } & Editable;
@@ -492,15 +498,15 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
     },
-    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card)", contentEditable: true },
+    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card, cartouche tiers, rebus times)", contentEditable: true },
     board: {
       type: "array",
-      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card)",
+      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card, cartouche tiers, arcade HUD, easel line, rebus times, initial offices)",
       arrayFields: { name: { type: "text", label: "Dish / label", contentEditable: true }, price: { type: "textarea", label: "Price / time / value", contentEditable: true } },
       defaultItemProps: blankLine,
       getItemSummary: (item) => item.name || "Line",
     },
-    note: { type: "textarea", label: "Note (pane address, collage sticker, plate n°, plank tag, porthole dial, sketch dimension, souvenir stamp, construct square, pasted ticket)", contentEditable: true },
+    note: { type: "textarea", label: "Note (pane address, collage sticker, plate n°, plank tag, porthole dial, sketch dimension, souvenir stamp, construct square, pasted ticket, easel caption, rebus stamp)", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

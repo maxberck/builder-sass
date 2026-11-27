@@ -189,6 +189,41 @@ export const THEMES = {
     "--border": "#e4d8cc", "--input": "#d3c5b6", "--ring": "#85505f", "--radius": "0.5rem",
     "--site-heading": "var(--font-gilda), Didot, serif", "--site-body": "var(--font-crimson), Georgia, serif",
   },
+  // Indian tiffin counter (Filigree): turmeric paper, indigo ink, peacock-tile teal, gold filigree ring. Near-square, Rozha display.
+  chandni: {
+    "--background": "#f6efdc", "--foreground": "#1e1b3a", "--card": "#fbf7ec", "--card-foreground": "#1e1b3a",
+    "--primary": "#0e5a5f", "--primary-foreground": "#f6efdc", "--muted": "#ebe0c4", "--muted-foreground": "#4f4a5e",
+    "--border": "#d9c9a0", "--input": "#c9b789", "--ring": "#9a7a33", "--radius": "0.125rem",
+    "--site-heading": "var(--font-rozha), Georgia, serif", "--site-body": "var(--font-hind), ui-sans-serif, sans-serif",
+  },
+  // Korean pocha (Pixel Art): night field, tarp orange (ink text on it), soju-bottle green ring. Square, pixel display.
+  pojang: {
+    "--background": "#14161f", "--foreground": "#f2efe6", "--card": "#1c1f2b", "--card-foreground": "#f2efe6",
+    "--primary": "#ff7a2f", "--primary-foreground": "#14161f", "--muted": "#202434", "--muted-foreground": "#a9adbd",
+    "--border": "#353a4d", "--input": "#41475c", "--ring": "#46b874", "--radius": "0rem",
+    "--site-heading": "var(--font-pixelify), ui-monospace, monospace", "--site-body": "var(--font-gothic-a1), ui-sans-serif, sans-serif",
+  },
+  // Trompe-l'œil tasting table (Surrealism): cloud white, blue-hour sky, day-sky muted, apple-green ring. Square, didone display.
+  nuage: {
+    "--background": "#eef2f4", "--foreground": "#16181d", "--card": "#f8fafb", "--card-foreground": "#16181d",
+    "--primary": "#2b5a86", "--primary-foreground": "#f4f6f8", "--muted": "#d6e4ef", "--muted-foreground": "#3d4a57",
+    "--border": "#c3ced8", "--input": "#aebbc7", "--ring": "#4a7a2a", "--radius": "0rem",
+    "--site-heading": "var(--font-bodoni), Didot, serif", "--site-body": "var(--font-albert), ui-sans-serif, sans-serif",
+  },
+  // Dim sum house (Rebus): bamboo paper, stamp-red ink, bamboo muted, jade ring. Soft craft corners, wide geometric display.
+  vapeur: {
+    "--background": "#f3ecdf", "--foreground": "#1f1a17", "--card": "#fbf6ec", "--card-foreground": "#1f1a17",
+    "--primary": "#b3261e", "--primary-foreground": "#fff6ec", "--muted": "#e6d6b4", "--muted-foreground": "#5a4b3c",
+    "--border": "#d6c39c", "--input": "#c7b286", "--ring": "#1d6b4f", "--radius": "0.5rem",
+    "--site-heading": "var(--font-unbounded), ui-sans-serif, sans-serif", "--site-body": "var(--font-figtree), ui-sans-serif, sans-serif",
+  },
+  // Cocktail cellar under a 14th-c. vault (Gothic): stone night, parchment text, candle amber (ink text on it). Square, blackletter display.
+  ogive: {
+    "--background": "#16141a", "--foreground": "#ece4d4", "--card": "#1f1c24", "--card-foreground": "#ece4d4",
+    "--primary": "#d9963a", "--primary-foreground": "#16141a", "--muted": "#241f2a", "--muted-foreground": "#aba197",
+    "--border": "#3a3340", "--input": "#463e4d", "--ring": "#d9963a", "--radius": "0rem",
+    "--site-heading": "var(--font-grenze), 'Times New Roman', serif", "--site-body": "var(--font-alegreya), Georgia, serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -227,5 +262,10 @@ export const themeField = {
     { label: "Teglia (Bauhaus pizza by weight)", value: "teglia" },
     { label: "Liboké (mixed-media Congolese maquis)", value: "liboke" },
     { label: "Guéridon (shabby-chic tea room)", value: "gueridon" },
+    { label: "Chandni (filigree Indian tiffin counter)", value: "chandni" },
+    { label: "Pojang (pixel-art Korean pocha, dark)", value: "pojang" },
+    { label: "Nuage (surrealist tasting table)", value: "nuage" },
+    { label: "Vapeur (rebus dim sum house)", value: "vapeur" },
+    { label: "Ogive (gothic cocktail cellar, dark)", value: "ogive" },
   ],
 };

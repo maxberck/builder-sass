@@ -30,6 +30,11 @@ const VARIANTS = [
   ["pediment", "Pediment (carved pediment, fluted fact columns)"],
   ["gauge", "Gauge (riveted brass plate, dial)"],
   ["stipple", "Stipple (dotted brand over a dot field)"],
+  ["jali", "Jali (gold lattice band, arched fact niches)"],
+  ["hud", "HUD (pixel score bar, stepped frame)"],
+  ["paradox", "Paradox (sky band, cloud, captioned plates)"],
+  ["rebus", "Rebus (pictogram brand, glyph = value facts)"],
+  ["explicit", "Explicit (manuscript closing, ¶ ruled facts)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 

@@ -33,6 +33,11 @@ import { JukeboxConfig, type JukeboxProps } from "@/components/puck-blocks/Jukeb
 import { TegliaConfig, type TegliaProps } from "@/components/puck-blocks/Teglia";
 import { RouteConfig, type RouteProps } from "@/components/puck-blocks/Route";
 import { LotsConfig, type LotsProps } from "@/components/puck-blocks/Lots";
+import { TiffinConfig, type TiffinProps } from "@/components/puck-blocks/Tiffin";
+import { SpritesConfig, type SpritesProps } from "@/components/puck-blocks/Sprites";
+import { TrompeConfig, type TrompeProps } from "@/components/puck-blocks/Trompe";
+import { TickSheetConfig, type TickSheetProps } from "@/components/puck-blocks/TickSheet";
+import { OfficesConfig, type OfficesProps } from "@/components/puck-blocks/Offices";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -73,6 +78,11 @@ export type Components = {
   Teglia: TegliaProps;
   Route: RouteProps;
   Lots: LotsProps;
+  Tiffin: TiffinProps;
+  Sprites: SpritesProps;
+  Trompe: TrompeProps;
+  TickSheet: TickSheetProps;
+  Offices: OfficesProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -86,7 +96,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -150,6 +160,11 @@ export const puckConfig: Config<Components, RootProps> = {
     Teglia: TegliaConfig,
     Route: RouteConfig,
     Lots: LotsConfig,
+    Tiffin: TiffinConfig,
+    Sprites: SpritesConfig,
+    Trompe: TrompeConfig,
+    TickSheet: TickSheetConfig,
+    Offices: OfficesConfig,
   },
 };
 

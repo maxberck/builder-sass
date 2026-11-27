@@ -1,5 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import type { FooterProps, FooterVariant } from "./Footer";
+import { footer26 } from "./Footer26";
 
 // Footers for sites 21-25 (uxplanet-style-architect §2, column 5). Kept apart from Footer.tsx, which imports this file.
 // margin    = Conceptual Sketch: brand in a dashed margin column, facts as pencil annotations.
@@ -357,6 +358,6 @@ export function lateFooter(variant: FooterVariant, p: FooterProps, mail: ReactNo
         </footer>
       );
     default:
-      return null;
+      return footer26(variant, p, mail);
   }
 }

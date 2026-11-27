@@ -64,7 +64,7 @@ assert.match(landing, /\{ label: "modèles", href: "\/demos" \}/, "navbar modèl
 assert.match(landing, /all: \{ label: "[^"]+", href: "\/demos" \}/, "CTA -> /demos");
 const demos = readFileSync(new URL("../app/demos/page.tsx", import.meta.url), "utf8");
 assert.match(demos, /RESTAURANTS\.map\(\(r, i\) => <DemoCard [^>]*detailed/, "/demos renders all demos as detailed cards");
-assert.equal(RESTAURANTS.length, 25);
+assert.equal(RESTAURANTS.length, 30);
 for (const r of RESTAURANTS) {
   assert.ok(r.showcase.city && r.showcase.concept, `${r.name}: city + concept`);
   assert.equal(r.showcase.layers.filter(Boolean).length, 3, `${r.name}: layers 2-4 named`);

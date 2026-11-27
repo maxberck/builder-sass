@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from "react";
 import type { FieldsLook } from "./ContactFormFields";
 import type { ContactFormLayout, ContactFormProps } from "./ContactForm";
 import { Heading, type TONES } from "./tones";
+import { contact26 } from "./Contact26";
 
 // ContactForm layouts for sites 21-25 (uxplanet-style-architect §2, column 4). ContactForm.tsx imports this file.
 // draft    = Conceptual Sketch: circled numbered notes, the form on graph paper with dashed underlines.
@@ -10,7 +11,7 @@ import { Heading, type TONES } from "./tones";
 // poster   = Mixed Media: heading on a torn pasted strip, notes as photocopied tickets, boxed mono inputs on a grained wall.
 // lot      = Shabby Chic: auction order slip, notes as numbered articles, dotted underlines, pill submit.
 
-type Ctx = {
+export type Ctx = {
   p: ContactFormProps;
   t: (typeof TONES)[keyof typeof TONES];
   btn: string;
@@ -160,6 +161,6 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
         </div>,
       );
     default:
-      return null;
+      return contact26(layout, { p, t, btn, fields, section });
   }
 }

@@ -26,7 +26,11 @@ Pages: `http://localhost:3100/demo/<slug>` + `/carte`, `/histoire`, `/contact` p
   noAlt: [...document.images].filter(i => !i.hasAttribute('alt')).length,
 })
 ```
-Screenshot each page/viewport and look at it.
+Screenshot each page/viewport and look at it. Scroll first or screenshot with `locator.screenshot()` after `scrollIntoViewIfNeeded()`: a full-page shot taken without scrolling shows unrevealed sections as blank. Home first screen at 390×844, measured:
+```js
+() => ({ h1: document.querySelector('h1').getBoundingClientRect().bottom, cta: document.querySelector('.motion-cta')?.getBoundingClientRect().bottom, img: document.querySelector('section img')?.getBoundingClientRect().top })   // all ≤ 844
+```
+An overflow hit names the culprit with `[...document.querySelectorAll('.site-theme *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1)`; a long single word in a wide display face is fixed in the block (let the heading wrap), never by rewording one seed.
 
 ## 3. `openings` + `signatures` — side by side, 1440
 First viewport of every home page together: no shared silhouette. Each site's `signature` screenshotted: unlike every other site's sections and unlike a card grid.
@@ -51,7 +55,7 @@ Gate first: `npx tsx src/components/puck-blocks/variants.test.ts` (anti-slop mot
 `.site-ticker` has `animation-name: none` and its `aria-hidden` copy is hidden.
 
 ## 6. `editor` — logged in as admin
-Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo-resto-friterie`, listed on `/dashboard`) (and `/carte`): change a field of the ContactForm, Footer and one info block in the right panel and see it in the preview; switch one `layout`/`variant` select and see the render change; try to drag one content block one slot: the order must not change (section order is locked, `architecture.md`); on a `Menu`, add and remove a dish with the in-canvas buttons and undo both. `browser_console_messages` empty, no Next/Turbopack overlay. Never publish.
+Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo-resto-friterie`, listed on `/dashboard`) (and `/carte`): change a field of the ContactForm, Footer and one info block in the right panel and see it in the preview; switch one `layout`/`variant` select and see the render change; try to drag one content block one slot: the order must not change (section order is locked, `architecture.md`); on a `Menu`, add and remove a dish with the in-canvas buttons and undo both. `browser_console_messages` empty, no Next/Turbopack overlay. Never publish. Logging in needs the admin's current password (changed at first login): ask the user to sign in in the Playwright browser; never forge a session cookie.
 
 ## Blocking findings (any one → `status: block`)
 | Rule | Check |

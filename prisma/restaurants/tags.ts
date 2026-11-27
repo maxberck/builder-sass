@@ -26,4 +26,9 @@ export const DEMO_TAGS: Record<string, string[]> = {
   "demo-resto-teglia": ["Italien", "Pizzeria", "Street-food", "Bauhaus"],
   "demo-resto-liboke": ["Africain", "Congolais", "Coloré", "Mixed Media"],
   "demo-resto-gueridon": ["Café / Pâtisserie", "Salon de thé", "Rétro", "Shabby Chic"],
+  "demo-resto-chandni": ["Indien", "Cantine", "Végétarien", "Élégant", "Filigree"],
+  "demo-resto-pojang": ["Asiatique", "Coréen", "Bar de nuit", "Sombre", "Pixel Art"],
+  "demo-resto-nuage": ["Gastronomique", "Éditorial", "Surréalisme"],
+  "demo-resto-vapeur": ["Asiatique", "Chinois", "Dim sum", "Coloré", "Rebus"],
+  "demo-resto-ogive": ["Bar", "Cocktails", "Sombre", "Gothique"],
 };

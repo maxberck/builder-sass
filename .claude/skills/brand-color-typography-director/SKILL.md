@@ -38,6 +38,11 @@ Name the pairing by class, not by mood. The faces loaded in `src/app/layout.tsx`
 | `spectral-sc` | engraved small-caps serif | brass plates, instruments (Brûlerie de la Batte) |
 | `fredoka` | rounded geometric display | soft, playful counters (Pistil) |
 | `cinzel` | Roman inscriptional capitals | neoclassical façades, carved names (Le Péristyle) |
+| `rozha` + `hind` | high-contrast Devanagari-Latin display + Indian text sans | Indian counters, filigree medallions (Chandni) |
+| `pixelify` + `gothic-a1` | pixel display + Korean-foundry grotesque | arcade, HUD labels (Pojang) |
+| `bodoni` + `albert` | didone display with italics + quiet geometric sans | deadpan surrealist captions (Pomme Nuage) |
+| `unbounded` + `figtree` | very wide geometric display + friendly sans | pictogram headings, order sheets (Panier Vapeur); its long single words overflow at 390, keep headings short or let the block wrap |
+| `grenze` + `alegreya` | legible blackletter + calligraphic text serif | manuscripts, vaults (Ogive); blackletter only on h1-h2 |
 | `instrument` (body default) | neo-grotesque sans | quiet body |
 | `jetbrains` (mono) | typewriter mono | labels, times, prices, tickets |
 

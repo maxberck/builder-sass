@@ -40,11 +40,11 @@ assert.equal(galleryLayout({ layout: "featured" }), "featured");
 // Every variant the renderer knows is selectable in the editor (and nothing else).
 const options = (f: unknown) => ((f as { options: { value: string }[] }).options ?? []).map((o) => o.value).sort();
 assert.deepEqual(options(NavbarConfig.fields!.variant), ["bar", "centered", "minimal", "overlay", "ribbon"]);
-assert.deepEqual(options(FooterConfig.fields!.variant), ["bill", "brand", "chart", "colophon", "columns", "construct", "ember", "etiquette", "exlibris", "frieze", "gauge", "grid", "kilim", "lace", "ledger", "manifest", "margin", "pediment", "plaque", "postcard", "poster", "receipt", "simple", "stamp", "stipple", "wordmark"]);
-assert.deepEqual(options(ContactFormConfig.fields!.layout), ["ash", "blocks", "docket", "draft", "index", "letter", "logbook", "lot", "plaque", "pop", "postcard", "poster", "slip", "split", "stacked", "tag", "vignette", "workorder"]);
+assert.deepEqual(options(FooterConfig.fields!.variant), ["bill", "brand", "chart", "colophon", "columns", "construct", "ember", "etiquette", "exlibris", "frieze", "gauge", "grid", "kilim", "lace", "ledger", "manifest", "margin", "pediment", "plaque", "postcard", "poster", "receipt", "simple", "stamp", "stipple", "wordmark", "jali", "hud", "paradox", "rebus", "explicit"].sort());
+assert.deepEqual(options(ContactFormConfig.fields!.layout), ["ash", "blocks", "docket", "draft", "index", "letter", "logbook", "lot", "plaque", "pop", "postcard", "poster", "slip", "split", "stacked", "tag", "vignette", "workorder", "filigree", "dialog", "easel", "glyph", "rubric"].sort());
 assert.deepEqual(options(FeaturesConfig.fields!.layout), ["cards", "chronology", "lead", "numbered", "ruled"]);
 assert.deepEqual(options(HoursAndAddressConfig.fields!.layout), ["board", "card", "ruled"]);
-assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "cameo", "centered", "collage", "colonnade", "diptych", "dots", "editorial", "entry", "fragment", "horizon", "label", "lace", "overlay", "pane", "pasted", "plank", "porthole", "poster", "raster", "sheet", "sketch", "souvenir", "split", "spotlight", "vitrail", "construct"].sort());
+assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "cameo", "centered", "collage", "colonnade", "diptych", "dots", "editorial", "entry", "fragment", "horizon", "label", "lace", "overlay", "pane", "pasted", "plank", "porthole", "poster", "raster", "sheet", "sketch", "souvenir", "split", "spotlight", "vitrail", "construct", "cartouche", "arcade", "easel", "rebus", "initial"].sort());
 assert.deepEqual(options(StoryConfig.fields!.layout), ["overlap", "quote", "split"]);
 assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "notebook", "strip"]);
 
@@ -63,7 +63,7 @@ const ha = HoursAndAddressConfig.defaultProps as HoursAndAddressProps;
 const oldHours = { ...ha, layout: undefined };
 assert.match(el(HoursAndAddress, oldHours), /rounded-\[var\(--radius\)\] border px-6/, "old HoursAndAddress keeps its card");
 for (const l of options(HoursAndAddressConfig.fields!.layout)) el(HoursAndAddress, { ...ha, layout: l });
-for (const v of ["margin", "postcard", "construct", "poster", "lace", "chart", "etiquette", "exlibris", "kilim", "pediment", "gauge", "stipple"]) assert.ok(el(Footer, { variant: v, text: "T", email: "", brand: "B", address: "Rue 1\n1000 Bxl", note: "N", facts: [{ label: "Lundi", value: "Fermé" }] }).includes("Fermé"), `${v} shows facts`);
+for (const v of ["margin", "postcard", "construct", "poster", "lace", "chart", "etiquette", "exlibris", "kilim", "pediment", "gauge", "stipple", "jali", "hud", "paradox", "rebus", "explicit"]) assert.ok(el(Footer, { variant: v, text: "T", email: "", brand: "B", address: "Rue 1\n1000 Bxl", note: "N", facts: [{ label: "Lundi", value: "Fermé" }] }).includes("Fermé"), `${v} shows facts`);
 assert.ok(el(Footer, { variant: "receipt", text: "T", email: "", facts: [{ label: "Lundi", value: "Fermé" }] }).includes("Fermé"), "receipt shows facts");
 console.log("variants ok");
 

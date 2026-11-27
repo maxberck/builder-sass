@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Atkinson_Hyperlegible, Crimson_Pro, Gilda_Display, Josefin_Sans, Kalam, Lobster_Two, Newsreader, Nunito, Work_Sans, Bevan, Big_Shoulders, Cinzel, Fredoka, IM_Fell_English, Spectral_SC, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
+import { Albert_Sans, Alegreya, Bodoni_Moda, Figtree, Gothic_A1, Grenze_Gotisch, Hind, Pixelify_Sans, Rozha_One, Unbounded, Anton, Atkinson_Hyperlegible, Crimson_Pro, Gilda_Display, Josefin_Sans, Kalam, Lobster_Two, Newsreader, Nunito, Work_Sans, Bevan, Big_Shoulders, Cinzel, Fredoka, IM_Fell_English, Spectral_SC, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
 import "./globals.css";
 
 const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
@@ -37,7 +37,18 @@ const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400
 const atkinson = Atkinson_Hyperlegible({ variable: "--font-atkinson", subsets: ["latin"], weight: ["400", "700"], preload: false });
 const gilda = Gilda_Display({ variable: "--font-gilda", subsets: ["latin"], weight: "400", preload: false });
 const crimson = Crimson_Pro({ variable: "--font-crimson", subsets: ["latin"], style: ["normal", "italic"], preload: false });
-const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif, bevan, imFell, spectralSc, fredoka, cinzel, kalam, newsreader, lobsterTwo, nunito, josefin, workSans, anton, atkinson, gilda, crimson].map((f) => f.variable);
+// Sites 26-30 (2026-11-27).
+const rozha = Rozha_One({ variable: "--font-rozha", subsets: ["latin"], weight: "400", preload: false });
+const hind = Hind({ variable: "--font-hind", subsets: ["latin"], weight: ["400", "600"], preload: false });
+const pixelify = Pixelify_Sans({ variable: "--font-pixelify", subsets: ["latin"], preload: false });
+const gothicA1 = Gothic_A1({ variable: "--font-gothic-a1", subsets: ["latin"], weight: ["400", "700"], preload: false });
+const bodoni = Bodoni_Moda({ variable: "--font-bodoni", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const albert = Albert_Sans({ variable: "--font-albert", subsets: ["latin"], preload: false });
+const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], preload: false });
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], preload: false });
+const grenze = Grenze_Gotisch({ variable: "--font-grenze", subsets: ["latin"], preload: false });
+const alegreya = Alegreya({ variable: "--font-alegreya", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif, bevan, imFell, spectralSc, fredoka, cinzel, kalam, newsreader, lobsterTwo, nunito, josefin, workSans, anton, atkinson, gilda, crimson, rozha, hind, pixelify, gothicA1, bodoni, albert, unbounded, figtree, grenze, alegreya].map((f) => f.variable);
 
 export const metadata: Metadata = {
   title: { default: "Socle — sites clients sur leur propre domaine", template: "%s · Socle" },

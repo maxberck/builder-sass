@@ -16,7 +16,7 @@ Input: a description of the restaurant, or an existing `prisma/restaurants/<slug
 | `closing` | the fact that closes the home page before the footer, with its role (`when`, `plan`, `rule`, `loyalty`, `statement`); never the footer's hours again | "plan: entremets 48 h à l'avance, pas de commande le lundi" | "Venez nous voir !" |
 | `positioning` | cuisine + place + one checkable fact | "Izakaya à Saint-Gilles, yakitori au binchōtan, comptoir de 12 places" | "une adresse incontournable" |
 | `service` | facts a guest can check: how to order, hours, meal length, booking policy | "Un seul service à 19 h 30" | "un moment convivial" |
-| `menu` | real dish names of that cuisine, 1-line ingredients/technique, `€` in band (bistro mains 18–28, tasting 85–160, bakery 2–6), EU allergens in French | "Negima · 6 € · soja, gluten" | invented fusion |
+| `menu` | real dish names of that cuisine, 1-line ingredients/technique, `€` in band (bistro mains 18–28, tasting 85–160, bakery 2–6, cocktails 11–16, dim sum 4–8 a basket, lunch tiffin 10–16), EU allergens in French | "Negima · 6 € · soja, gluten" | invented fusion |
 | `pages` | `/`, `/carte`, `/histoire`, `/contact`: one purpose + one action each | `/contact`: "réserver le comptoir" | "découvrir" |
 | `voice` | 3 adjectives + 2 sample sentences, as the owner says them | "On commande petit, on recommande souvent." | |
 | `localFlavour` | one recurring, checkable detail only this place has → the signature block | oven-out times, catch board, tea index | "le sourire du chef" |
@@ -28,7 +28,7 @@ Input: a description of the restaurant, or an existing `prisma/restaurants/<slug
 
 **Shape every `practical` item** so the layout step can stage it without cards. Tag each list with its natural form: `dates` (years → chronology), `steps` (ordered → numbered index), `rules` (house rules/bans → ruled list), `facts` (label/value → fact sheet), `lead` (one big item + small ones → feature + list). A list with no natural form is cut, not boxed.
 
-**Texture**: name producers (first name + village/market), the season, the weight, the hour. Mix sentence lengths; one dry joke or house rule per page. A paragraph a guest could not quote back is cut.
+**Texture**: name producers (first name + village/market), the season, the weight, the hour. Mix sentence lengths; one dry joke or house rule per page. A nearby landmark is given as a checkable distance (« à dix minutes à pied du musée Magritte »), never as « à deux pas ». A paragraph a guest could not quote back is cut.
 
 **Pacing**: home tells who cooks before the full menu (story → menu) and ends on a second concrete CTA before the footer.
 

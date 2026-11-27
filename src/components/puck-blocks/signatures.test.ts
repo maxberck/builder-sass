@@ -34,6 +34,13 @@ import { Jukebox, JukeboxConfig } from "./Jukebox";
 import { Teglia, TegliaConfig, trayCells } from "./Teglia";
 import { Route, RouteConfig } from "./Route";
 import { Lots, LotsConfig } from "./Lots";
+import { Tiffin, TiffinConfig } from "./Tiffin";
+import { Sprites, SpritesConfig, spriteCells, stat } from "./Sprites";
+import { Trompe, TrompeConfig } from "./Trompe";
+import { TickSheet, TickSheetConfig, stampedRow } from "./TickSheet";
+import { Offices, OfficesConfig, currentOffice } from "./Offices";
+import { glyphOf } from "./glyphs";
+import { pixelSrc } from "./HeroLayouts26";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
 
@@ -509,4 +516,67 @@ console.log("spread + sauces ok");
   }
   for (const b of ["Plating", "Jukebox", "Teglia", "Route", "Lots"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
   console.log("signatures 21-25 ok");
+}
+
+// --- Sites 26-30: openings (cartouche / arcade / easel / rebus / initial) and signatures (Tiffin / Sprites / Trompe / TickSheet / Offices) ---
+{
+  const lines = [{ name: "Dal makhani", price: "8 h de cuisson" }, { name: "Riz jeera", price: "" }];
+  const ca = html(ShowcaseHero, { ...hero, layout: "cartouche", board: lines });
+  assert.ok(ca.includes("Étage 1") && ca.includes("Étage 2") && ca.includes("border-double"), "cartouche: tiers in a double-framed medallion");
+
+  assert.equal(pixelSrc("https://images.unsplash.com/photo-1?w=1600&q=80&auto=format&fit=crop"), "https://images.unsplash.com/photo-1?w=56&q=80&auto=format&fit=crop&h=42", "arcade: tiny Unsplash copy");
+  assert.equal(pixelSrc("https://x/y.jpg"), "https://x/y.jpg", "arcade: other hosts unchanged");
+  const ar = html(ShowcaseHero, { ...hero, layout: "arcade", images: [{ url: "https://images.unsplash.com/photo-1?w=1600", alt: "A" }], board: lines });
+  assert.ok(ar.includes("image-rendering:pixelated") && ar.includes("w=56"), "arcade: pixelated photo");
+
+  const ea = html(ShowcaseHero, { ...hero, layout: "easel", note: "Ceci n'est pas une assiette." });
+  assert.equal((ea.match(/src="https:\/\/x\/y.jpg"/g) ?? []).length, 2, "easel: the photo and its painting");
+  assert.ok(ea.includes("left:30%") && ea.includes("left:-75%") && ea.includes("Ceci n&#x27;est pas une assiette."), "easel: canvas lined up, caption");
+
+  const rb = html(ShowcaseHero, { ...hero, layout: "rebus", heading: "Panier Vapeur", board: lines, note: "D01" });
+  assert.ok(rb.includes('aria-label="Panier Vapeur"') && (rb.match(/<svg/g) ?? []).length >= 3, "rebus: readable name + pictograms");
+
+  const ini = html(ShowcaseHero, { ...hero, layout: "initial", heading: "Ogive", board: lines });
+  assert.ok(ini.includes(">O</span>") && ini.includes(">Ogive</h1>") && ini.includes("¶"), "initial: illuminated letter, full name in the h1");
+  for (const layout of ["cartouche", "arcade", "easel", "rebus", "initial"] as const) {
+    const bare = html(ShowcaseHero, { ...hero, layout, images: [], board: [] });
+    assert.ok(!bare.includes("<img") && bare.includes("<h1"), `${layout}: no photo -> heading only`);
+  }
+
+  const cells = spriteCells("#+.\n..#");
+  assert.equal(cells.length, 64, "sprite: always 8x8");
+  assert.deepEqual(cells.slice(0, 3), ["p", "r", ""]);
+  assert.equal(cells[10], "p", "sprite: row 2, column 3");
+  assert.ok(spriteCells(undefined).every((c) => c === ""), "sprite: junk -> blank");
+  assert.deepEqual([stat(7), stat(-1), stat("x"), stat(2.6)], [5, 0, 0, 3]);
+  const sp = html(Sprites, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", items: [{ name: "Yangnyeom", sprite: "########", heat: 3, crunch: 9, minutes: "18 min", share: "", price: "17 €" }, { name: "", sprite: "", heat: 0, crunch: 0, minutes: "", share: "", price: "" }] });
+  assert.equal((sp.match(/<li/g) ?? []).length, 1, "sprites: unnamed slots skipped");
+  assert.ok(sp.includes("Piquant : 3/5") && sp.includes("Croquant : 5/5"), "sprites: stats read out, clamped");
+  assert.equal((sp.match(/class="bg-primary"/g) ?? []).length, 8, "sprites: one row of 8 primary pixels");
+
+  assert.deepEqual([stampedRow(1, 3), stampedRow(0, 3), stampedRow(4, 3), stampedRow("x", 3)], [0, -1, -1, -1]);
+  assert.equal(glyphOf("teapot"), "teapot");
+  assert.equal(glyphOf("toString"), "basket", "glyph: unknown -> basket");
+  const ts = html(TickSheet, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", stamped: 2, rows: [{ code: "D01", glyph: "dumpling", name: "Har gow", count: "4", price: "6,80 €", next: "12 h 20" }, { code: "D02", glyph: "nope" as never, name: "Siu mai", count: "4", price: "6,50 €", next: "" }] });
+  assert.equal((ts.match(/exemple coché/g) ?? []).length, 1, "ticksheet: one stamped row");
+  assert.ok(ts.indexOf("exemple coché") > ts.indexOf("Siu mai"), "ticksheet: the second row is stamped");
+
+  assert.deepEqual([currentOffice(2, 3), currentOffice(0, 3), currentOffice(9, 3)], [1, -1, -1]);
+  const of = html(Offices, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", current: 1, offices: [{ name: "Vêpres", time: "18 h", note: "", drinks: [{ name: "Rosace", spirit: "Genièvre", price: "13 €" }, { name: "", spirit: "", price: "" }] }, { name: "Complies", time: "21 h", note: "", drinks: [] }] });
+  assert.equal((of.match(/en cours/g) ?? []).length, 1, "offices: one office flagged");
+  assert.equal((of.match(/¶/g) ?? []).length, 1, "offices: unnamed drinks skipped");
+
+  const tf = html(Tiffin, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", price: "14,50 €", orderBy: "10 h 30", ready: "", tiers: [{ label: "", dish: "Dal", note: "", allergens: "lait" }, { label: "", dish: "", note: "", allergens: "" }] });
+  assert.ok(tf.includes("Étage 1") && tf.includes("Tiffin de 1 étages") && !tf.includes(">Prêt<"), "tiffin: default tier label, empty facts hidden");
+
+  const tr = html(Trompe, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", plates: [{ title: "La pomme", seen: "une pomme", is: "Foie gras", image: "https://x/p.jpg", imageAlt: "Pomme", allergens: "" }] });
+  assert.ok(tr.includes("Ceci n&#x27;est pas une pomme.") && tr.includes("1 / 1"), "trompe: deadpan caption, count");
+
+  for (const [C, cfg, key] of [[Tiffin, TiffinConfig, "tiers"], [Sprites, SpritesConfig, "items"], [Trompe, TrompeConfig, "plates"], [TickSheet, TickSheetConfig, "rows"], [Offices, OfficesConfig, "offices"]] as const) {
+    const empty = html(C as FunctionComponent<object>, { ...(cfg.defaultProps as object), [key]: [] });
+    assert.ok(!/<ol|<ul|<figure/.test(empty), `${key}: empty -> nothing`);
+    html(C as FunctionComponent<object>, cfg.defaultProps as object);
+  }
+  for (const b of ["Tiffin", "Sprites", "Trompe", "TickSheet", "Offices"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  console.log("sites 26-30 ok");
 }
