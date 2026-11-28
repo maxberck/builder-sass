@@ -53,6 +53,16 @@ import { TreeConfig, type TreeProps } from "@/components/puck-blocks/Tree";
 import { OrchardConfig, type OrchardProps } from "@/components/puck-blocks/Orchard";
 import { LineupConfig, type LineupProps } from "@/components/puck-blocks/Lineup";
 import { FacetsConfig, type FacetsProps } from "@/components/puck-blocks/Facets";
+import { EtalsConfig, type EtalsProps } from "@/components/puck-blocks/Etals";
+import { HerbierConfig, type HerbierProps } from "@/components/puck-blocks/Herbier";
+import { AdviehConfig, type AdviehProps } from "@/components/puck-blocks/Advieh";
+import { QuartsConfig, type QuartsProps } from "@/components/puck-blocks/Quarts";
+import { PoseConfig, type PoseProps } from "@/components/puck-blocks/Pose";
+import { KigoConfig, type KigoProps } from "@/components/puck-blocks/Kigo";
+import { CrieeConfig, type CrieeProps } from "@/components/puck-blocks/Criee";
+import { PastoraleConfig, type PastoraleProps } from "@/components/puck-blocks/Pastorale";
+import { AffichesConfig, type AffichesProps } from "@/components/puck-blocks/Affiches";
+import { ArmorialConfig, type ArmorialProps } from "@/components/puck-blocks/Armorial";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -113,6 +123,16 @@ export type Components = {
   Orchard: OrchardProps;
   Lineup: LineupProps;
   Facets: FacetsProps;
+  Etals: EtalsProps;
+  Herbier: HerbierProps;
+  Advieh: AdviehProps;
+  Quarts: QuartsProps;
+  Pose: PoseProps;
+  Kigo: KigoProps;
+  Criee: CrieeProps;
+  Pastorale: PastoraleProps;
+  Affiches: AffichesProps;
+  Armorial: ArmorialProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -126,7 +146,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -210,6 +230,16 @@ export const puckConfig: Config<Components, RootProps> = {
     Orchard: OrchardConfig,
     Lineup: LineupConfig,
     Facets: FacetsConfig,
+    Etals: EtalsConfig,
+    Herbier: HerbierConfig,
+    Advieh: AdviehConfig,
+    Quarts: QuartsConfig,
+    Pose: PoseConfig,
+    Kigo: KigoConfig,
+    Criee: CrieeConfig,
+    Pastorale: PastoraleConfig,
+    Affiches: AffichesConfig,
+    Armorial: ArmorialConfig,
   },
 };
 

@@ -11,6 +11,7 @@ import { OVERPRINT } from "./Zine";
 import { Rosette } from "./Tree";
 import { MORRIS } from "./Orchard";
 import { RINGS } from "./Lineup";
+import { contact46 } from "./Contact46";
 
 // ContactForm layouts for sites 36-45 (uxplanet-style-architect §2, column 4). Contact31.tsx chains here from its default.
 // veil      = Ethereal: one pale centred card rising out of mist, hairline inputs, notes as a quiet airy row.
@@ -285,6 +286,6 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
         "py-20",
       );
     default:
-      return null;
+      return contact46(layout, { p, t, btn, fields, section });
   }
 }

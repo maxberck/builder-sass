@@ -50,6 +50,16 @@ const VARIANTS = [
   ["morris", "Morris (printed leaf band, double-ruled brand panel)"],
   ["groove", "Groove (vibrating ring band, round fact pills)"],
   ["facet", "Facet (shard band, slanted fact cells)"],
+  ["cutout", "Cut-out (scalloped awning band, flat colour chips)"],
+  ["herbarium", "Herbarium (specimen sheet, drawn ear, ruled label)"],
+  ["tazhib", "Tazhib (gold-ruled lapis panel, symmetric facts)"],
+  ["moire", "Moiré (tightening stripe band, alternating cells)"],
+  ["cyanotype", "Cyanotype (exposure strip band, pinned print list)"],
+  ["seal", "Seal (keyline frame, vertical brand, red seal)"],
+  ["relief", "Relief (carved black block, gouged fact rows)"],
+  ["toile", "Toile (toile repeat, oval vignettes, italic pairs)"],
+  ["platform", "Platform (poster stripe, departures board facts)"],
+  ["heraldic", "Heraldic (shields, motto ribbon, armorial roll)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 

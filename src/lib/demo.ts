@@ -55,7 +55,7 @@ export function wideCard(i: number, n: number): { md: boolean; lg: boolean } {
 
 /**
  * Landing #modeles shows 5 curated demos, one per motion preset, distinct styles, light and dark fields.
- * All 45 are on /demos (src/app/demos/page.tsx).
+ * All 55 are on /demos (src/app/demos/page.tsx).
  */
 export const FEATURED_DEMO_IDS = [
   "demo-resto-nordique", // Japandi, bone paper, calm

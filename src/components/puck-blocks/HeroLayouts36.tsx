@@ -12,6 +12,7 @@ import { Rosette } from "./Tree";
 import { MORRIS } from "./Orchard";
 import { RINGS } from "./Lineup";
 import { FacetPhoto } from "./Facets";
+import { hero46 } from "./HeroLayouts46";
 
 // ShowcaseHero openings for sites 36-45 (uxplanet-style-architect §1b). Each one collapses to a single column without a photo.
 // haze      = Ethereal: the photo dissolving into morning mist, a thin name floating out of the haze, `board` as the seasons.
@@ -337,6 +338,6 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
         </section>
       );
     default:
-      return null;
+      return hero46(layout, p, shown, t);
   }
 }

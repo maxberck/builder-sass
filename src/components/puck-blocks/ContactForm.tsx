@@ -46,6 +46,16 @@ const LAYOUTS = [
   ["printed", "Printed (double-ruled panel in a leaf border)"],
   ["groove", "Groove (ring frame, pill inputs, round chips)"],
   ["facet", "Facet (slanted notes, angular clipped inputs)"],
+  ["fauve", "Fauve (scalloped awning header, flat colour notes)"],
+  ["specimen", "Specimen (herbarium label notes, drawn ear)"],
+  ["shamseh", "Shamseh (gold-ruled centred panel, hairline inputs)"],
+  ["checker", "Checker (striped bar, black / white note cells)"],
+  ["cyan", "Cyan (form on a paper print, exposure strip)"],
+  ["tanzaku", "Tanzaku (notes on hanging slips, red seal)"],
+  ["gouge", "Gouge (heading carved from a black block, gouged rows)"],
+  ["toile", "Toile (oval vignette, italic notes, rounded inputs)"],
+  ["billet", "Billet (train ticket with a perforated stub)"],
+  ["charter", "Charter (sealed charter, articles, double-ruled inputs)"],
 ] as const;
 export type ContactFormLayout = (typeof LAYOUTS)[number][0];
 
@@ -72,7 +82,7 @@ const hard = "w-full rounded-[var(--radius)] border-2 border-current bg-backgrou
 
 export function ContactForm(props: ContactFormProps) {
   const { puck, id } = props;
-  // Highlights render in 38 layouts, so their editor-only add/remove strip sits after the section (a fragment: no public markup).
+  // Highlights render in 48 layouts, so their editor-only add/remove strip sits after the section (a fragment: no public markup).
   return (
     <>
       {contactBody(props)}

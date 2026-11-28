@@ -330,6 +330,76 @@ export const THEMES = {
     "--border": "#bdb5a6", "--input": "#9b9281", "--ring": "#4f6b6a", "--radius": "0rem",
     "--site-heading": "var(--font-syne), ui-sans-serif, sans-serif", "--site-body": "var(--font-literata), Georgia, serif",
   },
+  // Market-hall buvette (Fauvism): vermilion awning, ultramarine-black ink, cadmium-yellow muted, viridian ring. Paytone One + Sora, 1rem cut-outs.
+  buvette: {
+    "--background": "#fbf1dd", "--foreground": "#1f1a3a", "--card": "#fff8ea", "--card-foreground": "#1f1a3a",
+    "--primary": "#c4321a", "--primary-foreground": "#fff8ea", "--muted": "#f6d36b", "--muted-foreground": "#3d2f12",
+    "--border": "#1f1a3a", "--input": "#1f1a3a", "--ring": "#17725a", "--radius": "1rem",
+    "--site-heading": "var(--font-paytone), ui-rounded, sans-serif", "--site-body": "var(--font-sora), ui-sans-serif, sans-serif",
+  },
+  // Stone-mill bakery (Botanical illustration): herbarium paper, wheat-stem olive, ochre ring. Libre Baskerville + Raleway, 0.125rem.
+  mouture: {
+    "--background": "#f4efe2", "--foreground": "#272720", "--card": "#fbf8ef", "--card-foreground": "#272720",
+    "--primary": "#4c5a28", "--primary-foreground": "#f7f3e6", "--muted": "#e8e0cb", "--muted-foreground": "#55513f",
+    "--border": "#cfc6ad", "--input": "#b4aa8d", "--ring": "#94661f", "--radius": "0.125rem",
+    "--site-heading": "var(--font-baskerville), Georgia, serif", "--site-body": "var(--font-raleway), ui-sans-serif, sans-serif",
+  },
+  // Iranian table (Persian Miniature): miniature paper, lapis lazuli, gold ring, saffron muted. Marcellus + Vazirmatn, 0px.
+  epices: {
+    "--background": "#f4e9d6", "--foreground": "#1e1b36", "--card": "#fbf4e6", "--card-foreground": "#1e1b36",
+    "--primary": "#22407a", "--primary-foreground": "#fbf4e6", "--muted": "#ead6a6", "--muted-foreground": "#4a3b1c",
+    "--border": "#c9ad72", "--input": "#a88a4d", "--ring": "#9a7215", "--radius": "0rem",
+    "--site-heading": "var(--font-marcellus), Georgia, serif", "--site-body": "var(--font-vazirmatn), ui-sans-serif, sans-serif",
+  },
+  // Harbour tavern (Op Art): off-white and black stripes, lighthouse red. Syncopate + Space Grotesk, 0px.
+  phare: {
+    "--background": "#f2f0ea", "--foreground": "#121212", "--card": "#fbfaf6", "--card-foreground": "#121212",
+    "--primary": "#b8102a", "--primary-foreground": "#fbfaf6", "--muted": "#e1ded5", "--muted-foreground": "#46443f",
+    "--border": "#121212", "--input": "#121212", "--ring": "#121212", "--radius": "0rem",
+    "--site-heading": "var(--font-syncopate), ui-sans-serif, sans-serif", "--site-body": "var(--font-space-grotesk), ui-sans-serif, sans-serif",
+  },
+  // Glass-workshop wine bar (Cyanotype): Prussian-blue field, paper-white prints, orange-wine amber ring. Old Standard TT + Red Hat Text.
+  verre: {
+    "--background": "#123660", "--foreground": "#eef2f4", "--card": "#173f6d", "--card-foreground": "#eef2f4",
+    "--primary": "#f3ead6", "--primary-foreground": "#123660", "--muted": "#1b4777", "--muted-foreground": "#bfd0e2",
+    "--border": "#3c6493", "--input": "#5a80ab", "--ring": "#e0a645", "--radius": "0.125rem",
+    "--site-heading": "var(--font-old-standard), Georgia, serif", "--site-body": "var(--font-red-hat), ui-sans-serif, sans-serif",
+  },
+  // Micro-season tasting room (Ukiyo-e): washi, sumi indigo, Prussian-blue primary, seal-red ring. Yuji Syuku + Zen Kaku Gothic New, 0px.
+  saisons: {
+    "--background": "#f1e9d8", "--foreground": "#1b2232", "--card": "#f8f2e5", "--card-foreground": "#1b2232",
+    "--primary": "#1f3d63", "--primary-foreground": "#f8f2e5", "--muted": "#e2d5ba", "--muted-foreground": "#4b4637",
+    "--border": "#c7b896", "--input": "#a89a78", "--ring": "#b5321f", "--radius": "0rem",
+    "--site-heading": "var(--font-yuji), 'Hiragino Mincho ProN', serif", "--site-body": "var(--font-zen-kaku), ui-sans-serif, sans-serif",
+  },
+  // Quay friterie (Linocut): printing paper, black ink, burnt-orange second ink, sea-green ring. Ultra + Overpass, 0px.
+  friture: {
+    "--background": "#f1ece0", "--foreground": "#151412", "--card": "#f9f5ec", "--card-foreground": "#151412",
+    "--primary": "#b23c0c", "--primary-foreground": "#fbf5ea", "--muted": "#e1dacb", "--muted-foreground": "#4a463d",
+    "--border": "#151412", "--input": "#151412", "--ring": "#2c5e50", "--radius": "0rem",
+    "--site-heading": "var(--font-ultra), Georgia, serif", "--site-body": "var(--font-overpass), ui-sans-serif, sans-serif",
+  },
+  // Ardennes dairy (Toile de Jouy): cream, madder-red toile, toile-blue ring. Della Respira + Questrial, 0.5rem.
+  laiterie: {
+    "--background": "#f7f2e8", "--foreground": "#2a1d1a", "--card": "#fcf9f2", "--card-foreground": "#2a1d1a",
+    "--primary": "#9c2c29", "--primary-foreground": "#fcf9f2", "--muted": "#f0e3d6", "--muted-foreground": "#5a4339",
+    "--border": "#e0c9b8", "--input": "#c9a995", "--ring": "#3b5878", "--radius": "0.5rem",
+    "--site-heading": "var(--font-della-respira), Georgia, serif", "--site-body": "var(--font-questrial), ui-sans-serif, sans-serif",
+  },
+  // Station counter (Plakatstil): poster paper, railway green, poster-yellow muted, signal-red ring. Bungee + Hanken Grotesk, 0px.
+  rail: {
+    "--background": "#efe9dc", "--foreground": "#151515", "--card": "#f8f4ea", "--card-foreground": "#151515",
+    "--primary": "#0d6343", "--primary-foreground": "#f8f4ea", "--muted": "#f1c932", "--muted-foreground": "#2e2608",
+    "--border": "#151515", "--input": "#151515", "--ring": "#b8241b", "--radius": "0rem",
+    "--site-heading": "var(--font-bungee), ui-sans-serif, sans-serif", "--site-body": "var(--font-hanken), ui-sans-serif, sans-serif",
+  },
+  // Terraced vineyard (Heraldry): sable field, argent text, or (gold) primary with sable text, gules ring. Almendra + Gelasio, 0px.
+  clos: {
+    "--background": "#17151b", "--foreground": "#efe6d2", "--card": "#201d26", "--card-foreground": "#efe6d2",
+    "--primary": "#d6a93c", "--primary-foreground": "#17151b", "--muted": "#25212c", "--muted-foreground": "#c3b8a2",
+    "--border": "#4a4152", "--input": "#5e5468", "--ring": "#d0514a", "--radius": "0rem",
+    "--site-heading": "var(--font-almendra), Georgia, serif", "--site-body": "var(--font-gelasio), Georgia, serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -388,5 +458,15 @@ export const themeField = {
     { label: "Pommeraie (arts & crafts cider cellar)", value: "pommeraie" },
     { label: "Sôm (psychedelic Thai kitchen, dark)", value: "som" },
     { label: "Facette (cubist tasting room)", value: "facette" },
+    { label: "Buvette (fauvist market hall)", value: "buvette" },
+    { label: "Mouture (botanical mill bakery)", value: "mouture" },
+    { label: "Épices (Persian miniature)", value: "epices" },
+    { label: "Phare (op-art tavern)", value: "phare" },
+    { label: "Verre (cyanotype wine bar, dark)", value: "verre" },
+    { label: "Saisons (ukiyo-e tasting room)", value: "saisons" },
+    { label: "Friture (linocut friterie)", value: "friture" },
+    { label: "Laiterie (toile de Jouy dairy)", value: "laiterie" },
+    { label: "Rail (Plakatstil station counter)", value: "rail" },
+    { label: "Clos (heraldic vineyard, dark)", value: "clos" },
   ],
 };

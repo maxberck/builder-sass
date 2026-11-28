@@ -9,6 +9,7 @@ import { OVERPRINT } from "./Zine";
 import { Rosette, SCALLOP } from "./Tree";
 import { MORRIS } from "./Orchard";
 import { RINGS } from "./Lineup";
+import { footer46 } from "./Footer46";
 
 // Footers for sites 36-45 (uxplanet-style-architect §2, column 5). Footer31.tsx chains here from its default.
 // mist      = Ethereal: the page fades into a pale band, thin brand, facts floating in one airy row.
@@ -262,6 +263,6 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
         </footer>
       );
     default:
-      return null;
+      return footer46(variant, p, mail);
   }
 }

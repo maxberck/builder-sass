@@ -54,6 +54,16 @@ import { Tree, TreeConfig } from "./Tree";
 import { Orchard, OrchardConfig, plantRows, fruitUse } from "./Orchard";
 import { Lineup, LineupConfig } from "./Lineup";
 import { Facets, FacetsConfig, facetTags } from "./Facets";
+import { Etals, EtalsConfig } from "./Etals";
+import { Herbier, HerbierConfig, earOf } from "./Herbier";
+import { Advieh, AdviehConfig, blendShares } from "./Advieh";
+import { Quarts, QuartsConfig, watchPeriod } from "./Quarts";
+import { Pose, PoseConfig, exposurePct } from "./Pose";
+import { Kigo, KigoConfig, currentKo } from "./Kigo";
+import { Criee, CrieeConfig, fishOf } from "./Criee";
+import { Pastorale, PastoraleConfig } from "./Pastorale";
+import { Affiches, AffichesConfig } from "./Affiches";
+import { Armorial, ArmorialConfig, divisionOf } from "./Armorial";
 import { glyphOf } from "./glyphs";
 import { pixelSrc } from "./HeroLayouts26";
 
@@ -716,4 +726,73 @@ console.log("spread + sauces ok");
   }
   for (const b of ["Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
   console.log("sites 36-45 ok");
+}
+
+// --- Sites 46-55: ten openings and ten signatures ---
+{
+  const lines = [{ name: "Cuisine", price: "→ 0 h" }, { name: "Bar", price: "→ 1 h" }];
+  const one = (layout: ShowcaseHeroProps["layout"], extra: Partial<ShowcaseHeroProps> = {}) => html(ShowcaseHero, { ...hero, layout, board: lines, ...extra });
+  assert.ok(one("fauve").includes("saturate-150") && one("fauve").includes("mask-size:28px_14px"), "fauve: saturated cut-out photo, scalloped awning chips");
+  assert.ok(one("plate", { boardTitle: "Fournée", note: "meule n° 1" }).includes("Pl. I") && one("plate", { note: "meule n° 1" }).includes("meule n° 1") && one("plate").includes("viewBox=\"0 0 120 300\""), "plate: numbered plate, caption, drawn ear");
+  assert.ok(one("miniature").includes("border-double") && one("miniature").includes("outline-offset"), "miniature: gold double rule, lapis hairline");
+  assert.ok(one("moire").includes("repeating-linear-gradient") && one("moire").includes("rounded-full"), "moire: stripes around a round photo");
+  assert.ok(one("cyanotype", { note: "pose : 12 min" }).includes("mix-blend-screen") && one("cyanotype", { note: "pose : 12 min" }).includes("pose : 12 min"), "cyanotype: blue print, exposure note");
+  assert.ok(one("woodblock").includes("writing-mode:vertical-rl") && one("woodblock").includes("bg-ring"), "woodblock: vertical cartouche, red seal");
+  assert.ok(one("linocut").includes("pt-24") && one("linocut").includes("contrast-200"), "linocut: room for the overlay navbar, one-ink print");
+  assert.ok(one("toile").includes("rounded-[50%]") && one("toile").includes("mask-image:url(&quot;data:image/svg+xml"), "toile: oval medallion on the toile repeat");
+  assert.ok(one("sachplakat").includes("bg-primary") && one("sachplakat").includes("font-mono"), "sachplakat: poster field, departures bar");
+  assert.ok(one("blazon").includes("pt-24") && one("blazon").includes("polygon(0_0,100%_0,100%_45%"), "blazon: shield-cut photo, room for the overlay navbar");
+  for (const layout of ["fauve", "plate", "miniature", "moire", "cyanotype", "woodblock", "linocut", "toile", "sachplakat", "blazon"] as const) {
+    const bare = html(ShowcaseHero, { ...hero, layout, images: [], board: [] });
+    assert.ok(!bare.includes("<img") && bare.includes("<h1"), `${layout}: no photo -> heading only`);
+  }
+
+  const et = html(Etals, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", stalls: [{ stall: "Étal 12", merchant: "Josiane", product: "Poireaux", dish: "Flamiche", price: "18 €" }, { stall: "", merchant: "", product: "", dish: "X", price: "" }] });
+  assert.ok(et.includes("Acheté à 8 h") && et.includes(">Flamiche<") && (et.match(/<li[ >]/g) ?? []).length === 1, "etals: stall, product, dish; nameless stall skipped");
+
+  assert.deepEqual([earOf("seigle"), earOf("blé"), earOf(undefined)], ["seigle", "froment", "froment"]);
+  const he = html(Herbier, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", grains: [{ common: "Seigle", latin: "Secale cereale", field: "Bossière", harvest: "", grind: "T130", bread: "", ear: "seigle" }] });
+  assert.ok(he.includes("Pl. I") && he.includes(">Secale cereale<") && he.includes(">Mouture<") && !he.includes(">Récolte<"), "herbier: plate number, Latin name, only filled label rows");
+
+  assert.deepEqual(blendShares([{ share: 3 }, { share: 1 }]), [75, 25]);
+  assert.deepEqual(blendShares([{ share: 0 }, { share: "x" }]), [50, 50], "all zero -> equal parts");
+  assert.deepEqual(blendShares([{ share: -2 }, { share: 2 }]), [0, 100]);
+  assert.deepEqual(blendShares(undefined), []);
+  const ad = html(Advieh, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", dishes: [{ name: "Fesenjan", note: "", price: "23 €", parts: [{ spice: "Cannelle", share: 2 }, { spice: "Rose", share: 2 }] }] });
+  assert.ok(ad.includes("width:50%") && ad.includes(">50 %<") && ad.includes(">Rose<"), "advieh: band cut by share, every part named with its share");
+
+  assert.deepEqual([watchPeriod(0), watchPeriod(2), watchPeriod(9), watchPeriod(-1)], [24, 16, 6, 24]);
+  const qu = html(Quarts, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", watches: [{ from: "18 h", to: "20 h", dish: "Croquettes", drink: "Blonde", note: "" }, { from: "20 h", to: "", dish: "Moules", drink: "", note: "" }] });
+  assert.ok(qu.includes("Quart 1 :") && qu.includes("24px") && qu.includes("20px") && qu.includes("Au verre :"), "quarts: watches read out, stripes tighten");
+
+  assert.deepEqual([exposurePct(90, 180), exposurePct(400, 180), exposurePct("x", 180), exposurePct(30, 0)], [50, 100, 0, 16.7]);
+  const po = html(Pose, { eyebrow: "", heading: "H", intro: "", max: 180, footnote: "", tone: "default", wines: [{ name: "Pinot gris", producer: "Clos", grape: "pinot gris", days: 21, glass: "8 €", bottle: "" }] });
+  assert.ok(po.includes("1 vins placés") && po.includes("21</span> jours sur peaux") && po.includes("Verre 8 €") && !po.includes("Bouteille"), "pose: labelled strip, days, only given prices");
+
+  assert.deepEqual([currentKo(2, 3), currentKo(0, 3), currentKo(4, 3), currentKo("x", 3)], [1, -1, -1, -1]);
+  const ki = html(Kigo, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", current: 2, seasons: [{ ko: "Premières gelées", dates: "", course: "Céleri", note: "" }, { ko: "Pluie fine", dates: "28 oct.", course: "", note: "" }] });
+  assert.equal((ki.match(/en ce moment/g) ?? []).length, 1, "kigo: one slip sealed");
+  assert.ok(ki.indexOf("Pluie fine") < ki.indexOf("en ce moment"), "kigo: the seal is on the current slip");
+
+  assert.deepEqual([fishOf("plat"), fishOf("requin"), fishOf(null)], ["plat", "long", "long"]);
+  const cr2 = html(Criee, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", lots: [{ name: "Cabillaud", lot: "214", boat: "O.82", portion: "", price: "14 €", shape: "long", status: "" }, { name: "Grondin", lot: "", boat: "", portion: "", price: "12 €", shape: "rond", status: "Épuisé" }] });
+  assert.ok(cr2.includes("épreuve 1 / 2 · lot 214 · O.82") && cr2.includes("line-through") && !cr2.includes(">12 €<") && (cr2.match(/viewBox="0 0 140 100"/g) ?? []).length === 1, "criee: numbered proofs, sold block left blank");
+
+  const pa = html(Pastorale, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", products: [{ name: "Maquée", farm: "Ferme du Bati", breed: "Pie rouge", milking: "Traite de 6 h", price: "4,20 €", note: "" }] });
+  assert.ok(pa.includes("Ferme du Bati, Pie rouge") && pa.includes("rounded-[50%]") && !pa.includes(" id=\""), "pastorale: farm and breed, oval vignette, no repeated svg ids");
+
+  const af = html(Affiches, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", posters: [{ word: "Croque", object: "Croque", price: "6,50 €", ready: "3 min", train: "IC 7 h 42", image: "", imageAlt: "" }] });
+  assert.ok(af.includes("3 min · IC 7 h 42") && af.includes("aspect-[3/4]") && !af.includes("<img"), "affiches: ready-for-train bar, poster without photo");
+
+  assert.deepEqual([divisionOf("parti"), divisionOf("bande"), divisionOf(undefined)], ["parti", "plein", "plein"]);
+  const ar = html(Armorial, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", cuvees: [{ name: "Les Terrasses", blazon: "Parti d'or et de gueules", division: "parti", plot: "", grape: "Solaris", vintage: "", price: "" }, { name: "Le Rempart", blazon: "", division: "ecartele", plot: "", grape: "", vintage: "", price: "" }] });
+  assert.ok(ar.includes("Parti d&#x27;or et de gueules") && ar.includes("shield-roll-0") && ar.includes("shield-roll-1") && !ar.includes(">Parcelle<"), "armorial: blazon written, unique clip ids, only filled rows");
+
+  for (const [C, cfg, key] of [[Etals, EtalsConfig, "stalls"], [Herbier, HerbierConfig, "grains"], [Advieh, AdviehConfig, "dishes"], [Quarts, QuartsConfig, "watches"], [Pose, PoseConfig, "wines"], [Kigo, KigoConfig, "seasons"], [Criee, CrieeConfig, "lots"], [Pastorale, PastoraleConfig, "products"], [Affiches, AffichesConfig, "posters"], [Armorial, ArmorialConfig, "cuvees"]] as const) {
+    const empty = html(C as FunctionComponent<object>, { ...(cfg.defaultProps as object), [key]: [] });
+    assert.ok(!/<ol|<ul/.test(empty), `${key}: empty -> nothing`);
+    html(C as FunctionComponent<object>, cfg.defaultProps as object);
+  }
+  for (const b of ["Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  console.log("sites 46-55 ok");
 }

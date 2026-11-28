@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Abril_Fatface, Cabin, Exo_2, IBM_Plex_Sans, Italiana, Lexend, Literata, Luckiest_Guy, Manrope, Mulish, Oswald, Outfit, Public_Sans, Righteous, Rubik, Rubik_Mono_One, Sorts_Mill_Goudy, Source_Sans_3, Syne, Yeseva_One, Archivo, Bangers, Barlow, Karla, Libre_Caslon_Display, Libre_Caslon_Text, M_PLUS_Rounded_1c, Mochiy_Pop_One, Sedgwick_Ave_Display, Special_Elite, Albert_Sans, Alegreya, Bodoni_Moda, Figtree, Gothic_A1, Grenze_Gotisch, Hind, Pixelify_Sans, Rozha_One, Unbounded, Anton, Atkinson_Hyperlegible, Crimson_Pro, Gilda_Display, Josefin_Sans, Kalam, Lobster_Two, Newsreader, Nunito, Work_Sans, Bevan, Big_Shoulders, Cinzel, Fredoka, IM_Fell_English, Spectral_SC, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
+import { Paytone_One, Sora, Libre_Baskerville, Raleway, Marcellus, Vazirmatn, Syncopate, Space_Grotesk, Old_Standard_TT, Red_Hat_Text, Yuji_Syuku, Zen_Kaku_Gothic_New, Ultra, Overpass, Della_Respira, Questrial, Bungee, Hanken_Grotesk, Almendra, Gelasio, Abril_Fatface, Cabin, Exo_2, IBM_Plex_Sans, Italiana, Lexend, Literata, Luckiest_Guy, Manrope, Mulish, Oswald, Outfit, Public_Sans, Righteous, Rubik, Rubik_Mono_One, Sorts_Mill_Goudy, Source_Sans_3, Syne, Yeseva_One, Archivo, Bangers, Barlow, Karla, Libre_Caslon_Display, Libre_Caslon_Text, M_PLUS_Rounded_1c, Mochiy_Pop_One, Sedgwick_Ave_Display, Special_Elite, Albert_Sans, Alegreya, Bodoni_Moda, Figtree, Gothic_A1, Grenze_Gotisch, Hind, Pixelify_Sans, Rozha_One, Unbounded, Anton, Atkinson_Hyperlegible, Crimson_Pro, Gilda_Display, Josefin_Sans, Kalam, Lobster_Two, Newsreader, Nunito, Work_Sans, Bevan, Big_Shoulders, Cinzel, Fredoka, IM_Fell_English, Spectral_SC, Bricolage_Grotesque, Cormorant_Garamond, Dela_Gothic_One, DM_Serif_Display, EB_Garamond, Federant, Fraunces, Gloock, Instrument_Sans, Inter_Tight, JetBrains_Mono, Lora, Playfair_Display, Shrikhand, Stardos_Stencil, Young_Serif, Zen_Old_Mincho } from "next/font/google";
 import "./globals.css";
 
 const sans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
@@ -80,7 +80,28 @@ const righteous = Righteous({ variable: "--font-righteous", subsets: ["latin"], 
 const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], preload: false });
 const syne = Syne({ variable: "--font-syne", subsets: ["latin"], preload: false });
 const literata = Literata({ variable: "--font-literata", subsets: ["latin"], style: ["normal", "italic"], preload: false });
-const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif, bevan, imFell, spectralSc, fredoka, cinzel, kalam, newsreader, lobsterTwo, nunito, josefin, workSans, anton, atkinson, gilda, crimson, rozha, hind, pixelify, gothicA1, bodoni, albert, unbounded, figtree, grenze, alegreya, caslonDisplay, caslonText, bangers, archivo, sedgwick, barlow, mochiy, mplusRounded, specialElite, karla, italiana, manrope, luckiest, lexend, oswald, plexSans, abril, mulish, exo, publicSans, rubikMono, rubik, yeseva, cabin, goudy, sourceSans, righteous, outfit, syne, literata].map((f) => f.variable);
+// Sites 46-55 (one display + one text face each).
+const paytone = Paytone_One({ variable: "--font-paytone", subsets: ["latin"], weight: "400", preload: false });
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"], preload: false });
+const baskerville = Libre_Baskerville({ variable: "--font-baskerville", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const raleway = Raleway({ variable: "--font-raleway", subsets: ["latin"], preload: false });
+const marcellus = Marcellus({ variable: "--font-marcellus", subsets: ["latin"], weight: "400", preload: false });
+const vazirmatn = Vazirmatn({ variable: "--font-vazirmatn", subsets: ["latin"], preload: false });
+const syncopate = Syncopate({ variable: "--font-syncopate", subsets: ["latin"], weight: ["400", "700"], preload: false });
+const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"], preload: false });
+const oldStandard = Old_Standard_TT({ variable: "--font-old-standard", subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], preload: false });
+const redHat = Red_Hat_Text({ variable: "--font-red-hat", subsets: ["latin"], preload: false });
+const yuji = Yuji_Syuku({ variable: "--font-yuji", subsets: ["latin"], weight: "400", preload: false });
+const zenKaku = Zen_Kaku_Gothic_New({ variable: "--font-zen-kaku", subsets: ["latin"], weight: ["400", "700"], preload: false });
+const ultra = Ultra({ variable: "--font-ultra", subsets: ["latin"], weight: "400", preload: false });
+const overpass = Overpass({ variable: "--font-overpass", subsets: ["latin"], preload: false });
+const dellaRespira = Della_Respira({ variable: "--font-della-respira", subsets: ["latin"], weight: "400", preload: false });
+const questrial = Questrial({ variable: "--font-questrial", subsets: ["latin"], weight: "400", preload: false });
+const bungee = Bungee({ variable: "--font-bungee", subsets: ["latin"], weight: "400", preload: false });
+const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"], preload: false });
+const almendra = Almendra({ variable: "--font-almendra", subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], preload: false });
+const gelasio = Gelasio({ variable: "--font-gelasio", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const siteFonts = [fraunces, playfair, lora, mincho, bricolage, dmSerif, bigShoulders, cormorant, ebGaramond, gloock, shrikhand, federant, stardos, interTight, delaGothic, youngSerif, bevan, imFell, spectralSc, fredoka, cinzel, kalam, newsreader, lobsterTwo, nunito, josefin, workSans, anton, atkinson, gilda, crimson, rozha, hind, pixelify, gothicA1, bodoni, albert, unbounded, figtree, grenze, alegreya, caslonDisplay, caslonText, bangers, archivo, sedgwick, barlow, mochiy, mplusRounded, specialElite, karla, italiana, manrope, luckiest, lexend, oswald, plexSans, abril, mulish, exo, publicSans, rubikMono, rubik, yeseva, cabin, goudy, sourceSans, righteous, outfit, syne, literata, paytone, sora, baskerville, raleway, marcellus, vazirmatn, syncopate, spaceGrotesk, oldStandard, redHat, yuji, zenKaku, ultra, overpass, dellaRespira, questrial, bungee, hanken, almendra, gelasio].map((f) => f.variable);
 
 export const metadata: Metadata = {
   title: { default: "Socle — sites clients sur leur propre domaine", template: "%s · Socle" },

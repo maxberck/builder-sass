@@ -1,0 +1,211 @@
+import { img, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
+
+const ADDRESS = "Rue des Vignes 27\n6530 Thuin";
+const MAP = osm("Rue des Vignes 27, 6530 Thuin");
+const PHONE = "+32 71 59 38 64";
+const EMAIL = "cave@clos-des-vignes.example";
+const HOURS = [
+  { days: "Vendredi", time: "17:00 – 22:00" },
+  { days: "Samedi – Dimanche", time: "11:00 – 19:00" },
+  { days: "Lundi – Jeudi", time: "Sur rendez-vous" },
+];
+
+const CUVEES = [
+  { name: "Les Terrasses", blazon: "Parti d'or et de gueules", division: "parti" as const, plot: "Terrasses II et III", grape: "Solaris", vintage: "2024", price: "9 € le verre · 19 € la bouteille" },
+  { name: "Le Rempart", blazon: "Écartelé de gueules et d'argent", division: "ecartele" as const, plot: "Sous le beffroi", grape: "Pinot noir", vintage: "2023", price: "11 € · 26 €" },
+  { name: "La Sambre", blazon: "Coupé d'argent et d'or", division: "coupe" as const, plot: "Bas des terrasses", grape: "Johanniter", vintage: "2024", price: "8 € · 17 €" },
+  { name: "Le Chevron", blazon: "D'or au chevron de gueules", division: "chevron" as const, plot: "Terrasse I, la plus raide", grape: "Pinot gris", vintage: "2023", price: "10 € · 23 €" },
+  { name: "Le Bourgmestre", blazon: "Tranché de gueules et d'argent", division: "tranche" as const, plot: "Assemblage", grape: "Méthode traditionnelle", vintage: "2022", price: "12 € · 29 €" },
+  { name: "L'Écu", blazon: "D'or plein", division: "plein" as const, plot: "Vendange tardive", grape: "Solaris", vintage: "2022", price: "37,5 cl · 21 €" },
+];
+
+const STAGE = (label: string, heading: string, sub: string, photo: string, alt: string) => ({
+  layout: "overlay" as const,
+  badge: label,
+  heading,
+  subheading: sub,
+  primaryLabel: "Réserver une visite",
+  primaryHref: "/contact",
+  secondaryLabel: "",
+  secondaryHref: "",
+  images: [{ url: img(photo, 1800), alt }],
+  tone: "default" as const,
+});
+
+export const clos: RestaurantSeed = {
+  id: "demo-resto-clos",
+  name: "Clos des Vignes",
+  domain: "clos-des-vignes.localhost",
+  theme: "clos",
+  motion: "dramatic",
+  signature: "Armorial",
+  showcase: {
+    style: "Heraldry",
+    city: "Thuin",
+    concept: "Domaine en terrasses, cave et dégustation",
+    layers: ["un rôle d'armes centré, écus en rangée, axe symétrique", "champ de sable, émaux or et gueules, partitions nettes, banderoles, 0 px", "Almendra, Gelasio, blasons écrits en italique"],
+    character: "La photo tenue dans un écu sur un champ de sable, le nom sur une banderole d'or ; puis chaque cuvée blasonnée comme un écu, sa partition et ses émaux lus comme le ferait un héraut.",
+    heroImage: img(P.vineTerraces, 900),
+  },
+  pages: sitePages(
+    "clos",
+    {
+      variant: "overlay",
+      brand: "Clos des Vignes",
+      links: [{ label: "Le clos", href: "/" }, { label: "Les cuvées", href: "/carte" }, { label: "Les terrasses", href: "/histoire" }, { label: "Visiter", href: "/contact" }],
+    },
+    {
+      variant: "heraldic",
+      brand: "Clos des Vignes",
+      address: ADDRESS,
+      facts: [{ label: "Terrasses", value: "trois, 1,8 hectare" }, { label: "Cuvées", value: "six" }, { label: "Gare", value: "Thuin, 9 min à pied" }, { label: "Cave", value: "voûtée, 11 °C" }],
+      note: "Chaque cuvée a ses armes. La devise de la maison est restée en latin : Lente sed certe.",
+      text: "© 2026 Clos des Vignes",
+      email: EMAIL,
+    },
+    [
+      {
+        slug: "/",
+        title: "Clos des Vignes — domaine en terrasses, Thuin",
+        description: "Domaine viticole en terrasses à Thuin : six cuvées de la Sambre, une cave voûtée, dégustations le vendredi soir et le week-end.",
+        sections: [
+          ["ShowcaseHero", {
+            layout: "blazon",
+            badge: "Thuin · terrasses de la Sambre",
+            heading: "Clos des Vignes",
+            subheading: "Trois terrasses sous le beffroi de Thuin, six cuvées, et une cave voûtée où l'on goûte le vendredi soir et le week-end.",
+            primaryLabel: "Réserver une dégustation",
+            primaryHref: "/contact",
+            secondaryLabel: "Les cuvées",
+            secondaryHref: "/carte",
+            images: [{ url: img(P.vineTerraces, 1200), alt: "Vignes en terrasses sur un coteau" }],
+            board: [
+              { name: "Or", price: "les blancs" },
+              { name: "Gueules", price: "le pinot noir" },
+              { name: "Argent", price: "les bulles" },
+            ],
+            tone: "default",
+          }],
+          ["Story", {
+            layout: "overlap",
+            eyebrow: "Sous le beffroi",
+            heading: "Des terrasses de 1650",
+            body: "Les murets ont été montés au XVIIe siècle pour le vin des moines de l'abbaye d'Aulne. Abandonnés en 1890, ils ont été replantés en 2014 par Bénédicte et Olivier Hanset.\n\nLa pente atteint 45 % sur la terrasse I : on y vendange à la main, en deux jours, avec vingt voisins.",
+            signature: "Bénédicte & Olivier Hanset",
+            imageUrl: img(P.grapesPicking, 1600),
+            imageAlt: "Mains qui cueillent une grappe de raisin noir",
+            imageSide: "left",
+            tone: "muted",
+          }],
+          ["Armorial", {
+            eyebrow: "L'armorial",
+            heading: "Les cuvées du clos",
+            intro: "Chaque cuvée porte ses armes : la partition dit la parcelle, les émaux la couleur du vin.",
+            cuvees: CUVEES,
+            footnote: "Bouteilles en vente à la cave. Expédition en Belgique dès six bouteilles.",
+            tone: "default",
+          }],
+          ["ContactForm", {
+            layout: "charter",
+            anchorId: "visiter",
+            heading: "Réserver une dégustation",
+            intro: "La dégustation se fait dans la cave voûtée, cinq vins, une heure. On réserve au moins deux jours avant.",
+            highlights: [
+              { title: "Dégustation", description: "cinq vins, 18 €, deux jours avant." },
+              { title: "Visite des terrasses", description: "le samedi à 14 h, 12 €." },
+              { title: "Vendanges", description: "fin septembre, inscriptions en août." },
+            ],
+            showPhone: true,
+            submitLabel: "Sceller la demande",
+            tone: "muted",
+          }],
+        ],
+      },
+      {
+        slug: "/carte",
+        title: "Les cuvées — Clos des Vignes, Thuin",
+        description: "Les six cuvées du Clos des Vignes à Thuin, au verre et à la bouteille, et les planches servies à la cave.",
+        sections: [
+          ["ShowcaseHero", STAGE("Les cuvées", "Au verre, à la cave", "Six vins des terrasses, servis au verre le vendredi soir et le week-end.", P.cellarVault, "Fûts de chêne alignés sous une voûte de cave")],
+          ["Menu", {
+            eyebrow: "Vendredi – dimanche",
+            heading: "Cuvées et planches",
+            intro: "Prix au verre (12 cl) · à la bouteille. Les planches viennent de la Thudinie.",
+            layout: "cards",
+            items: [
+              { section: "Blancs", name: "Les Terrasses", description: "Solaris 2024", price: "9 € · 19 €", allergens: "sulfites", pairing: "", image: img(P.whiteWineStem, 800) },
+              { section: "Blancs", name: "La Sambre", description: "Johanniter 2024", price: "8 € · 17 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Blancs", name: "Le Chevron", description: "Pinot gris 2023", price: "10 € · 23 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Rouge et bulles", name: "Le Rempart", description: "Pinot noir 2023", price: "11 € · 26 €", allergens: "sulfites", pairing: "", image: img(P.roseGlassDark, 800) },
+              { section: "Rouge et bulles", name: "Le Bourgmestre", description: "Méthode traditionnelle 2022", price: "12 € · 29 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Planches", name: "Planche de la Thudinie", description: "Fromage de Thuin, jambon fumé, pain de seigle", price: "16 €", allergens: "lait, gluten", pairing: "", image: img(P.tastingFlight, 800) },
+            ],
+            footnote: "L'Écu, la vendange tardive, se sert au verre le dimanche seulement, 7 €.",
+            tone: "default",
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Les terrasses — Clos des Vignes, Thuin",
+        description: "Les terrasses du Clos des Vignes, montées au XVIIe siècle sous le beffroi de Thuin et replantées en 2014 par Bénédicte et Olivier Hanset.",
+        sections: [
+          ["ShowcaseHero", STAGE("Depuis 2014", "Les terrasses", "Trois murets de pierre, 1,8 hectare, une pente de 45 % au plus raide.", P.vineHills, "Collines couvertes de vignes sous un ciel bleu")],
+          ["Features", {
+            layout: "chronology",
+            heading: "Le clos",
+            items: [
+              { title: "1650", description: "Les moines montent les murets." },
+              { title: "1890", description: "Le phylloxéra : on arrache tout." },
+              { title: "2014", description: "Bénédicte et Olivier replantent trois terrasses." },
+            ],
+          }],
+          ["Gallery", {
+            frame: "plain",
+            heading: "À la vendange",
+            intro: "",
+            layout: "featured",
+            images: [
+              { url: img(P.grapesHands, 1200), caption: "Le pinot noir, fin septembre" },
+              { url: img(P.cellarCasks, 900), caption: "La cave voûtée, 11 °C" },
+            ],
+            tone: "muted",
+          }],
+        ],
+      },
+      {
+        slug: "/contact",
+        title: "Visiter — Clos des Vignes, Thuin",
+        description: "Réserver une dégustation ou une visite des terrasses au Clos des Vignes, rue des Vignes 27 à Thuin.",
+        sections: [
+          ["ShowcaseHero", STAGE("Visiter", "Rue des Vignes 27", "Neuf minutes à pied de la gare de Thuin, en montant vers le beffroi.", P.vineTerraces, "Vignes en terrasses sur un coteau")],
+          ["ContactForm", {
+            layout: "charter",
+            anchorId: "visiter",
+            heading: "La demande",
+            intro: "On répond le jour même, sauf pendant les vendanges.",
+            highlights: [
+              { title: "Dégustation", description: "deux jours avant." },
+              { title: "Groupe de 10 à 25", description: "deux semaines avant, sur devis." },
+              { title: "Commande de bouteilles", description: "expédiées dès six bouteilles." },
+            ],
+            showPhone: true,
+            submitLabel: "Sceller la demande",
+            tone: "muted",
+          }],
+          ["HoursAndAddress", {
+            layout: "card",
+            heading: "La cave",
+            note: "La porte cochère verte, la cave est au fond de la cour. Les chiens restent dans la cour.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: MAP,
+            phone: PHONE,
+            email: EMAIL,
+            tone: "default",
+          }],
+        ],
+      },
+    ],
+  ),
+};
