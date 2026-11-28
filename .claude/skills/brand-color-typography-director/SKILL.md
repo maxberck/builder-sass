@@ -48,10 +48,20 @@ Name the pairing by class, not by mood. The faces loaded in `src/app/layout.tsx`
 | `sedgwick` + `barlow` | graffiti tag display + plain grotesque | sprayed names (Bombe); the tag face only on h1-h2 and the brand, ≤ 3 words |
 | `mochiy` + `mplus-rounded` | rounded Japanese pop display + rounded text sans | stickers, soft chips (Usagi) |
 | `special-elite` + `karla` | worn typewriter display + quiet grotesque | album labels, typed captions (Album) |
+| `italiana` + `manrope` | thin high-contrast display + soft geometric sans | ethereal, misty tasting rooms (Brume); Italiana only ≥ 24 px |
+| `luckiest` + `lexend` | cartoon title caps + readable sans | 1930s cartoon title cards (Bavard); caps only, never body |
+| `oswald` + `plex-sans` | condensed grotesque caps + IBM Plex Sans | constructivist posters (Supra) |
+| `abril` + `mulish` | fat didone display + plain sans | azulejo tile signs (Andorinha) |
+| `exo` + `public-sans` | oblique extra-bold techno display (italic) + neutral sans | futurist speed (Velocità) |
+| `rubik-mono` + `rubik` | wide mono-width display + its text family | riso zines (Gua); long single words wrap at 390 |
+| `yeseva` + `cabin` | folk-poster didone + humanist sans | paper-cut folk signage (Kogut) |
+| `goudy` + `source-sans` | Goudy old-style (Arts & Crafts era) + Source Sans | hand-printed panels (La Pommeraie) |
+| `righteous` + `outfit` | rounded 60s display + geometric sans | psychedelic bills (Sôm) |
+| `syne` + `literata` | geometric display with odd widths + text serif | cubist tasting room (Facette) |
 | `instrument` (body default) | neo-grotesque sans | quiet body |
 | `jetbrains` (mono) | typewriter mono | labels, times, prices, tickets |
 
-Sites 31-35 presets (2026-11-27): `volute` crimson `#8e1b2c` from the velvet banquettes on damask cream, gold ring `#8a6a1f` (3.3:1 on the dark velvet footer: decorative rules only); `bulle` red `#c8231b` (shop awning) on newsprint, yellow `#ffd84a` caption boxes as `--muted`, blue ring; `bombe` acid-green spray `#b8f03c` with ink text on concrete night `#1b1c1e`, pink ring; `usagi` strawberry `#b8325a` on strawberry-milk paper, mint `--muted`, matcha ring; `album` ballpoint blue `#2c4a78` on kraft album paper, wine-red ring.
+Sites 36-45 presets (2026-11-28): `brume` Fagnes slate `#4d5f72` on mist paper, heather ring; `bavard` tomato `#b8352a` on film cream, ink borders, leek ring; `supra` agitprop red `#bf241b` on newsprint, black borders, amber ring; `andorinha` cobalt `#1f4fa3` on tin-glaze white, custard ring; `velocita` enamel orange `#c23d12` on travertine, blue ring; `gua` riso pink `#c21d62` on riso paper, riso-blue ring (the off-register second ink); `kogut` folk red `#b3122e` on cream, yellow-paper `--muted`, green ring; `pommeraie` willow green `#3f5a2a` on linen, madder ring; `som` saffron `#ff8a3d` with ink text on aubergine night `#1c1426`, turquoise ring; `facette` umber `#6b4a2b` on stone, grey-green ring. Sites 31-35 presets (2026-11-27): `volute` crimson `#8e1b2c` from the velvet banquettes on damask cream, gold ring `#8a6a1f` (3.3:1 on the dark velvet footer: decorative rules only); `bulle` red `#c8231b` (shop awning) on newsprint, yellow `#ffd84a` caption boxes as `--muted`, blue ring; `bombe` acid-green spray `#b8f03c` with ink text on concrete night `#1b1c1e`, pink ring; `usagi` strawberry `#b8325a` on strawberry-milk paper, mint `--muted`, matcha ring; `album` ballpoint blue `#2c4a78` on kraft album paper, wine-red ring.
 
 Rules: one display face + one quiet text face, never two display faces, never a pairing an existing preset uses. Mono is a utility face (≤ 2 lines of copy). Adding a face = `next/font` import with `preload: false`.
 

@@ -7,6 +7,7 @@ import { Balloon } from "./Planche";
 import { Drips } from "./Tally";
 import { Face } from "./Stickers";
 import { PhotoCorners } from "./Album";
+import { contact36 } from "./Contact36";
 
 // ContactForm layouts for sites 31-35 (uxplanet-style-architect §2, column 4). Contact26.tsx chains here from its default.
 // gilt    = Baroque: the form as a painting — a card inside a carved gilt frame on damask, notes as Roman-numbered cartels.
@@ -154,6 +155,6 @@ export function contact31(layout: ContactFormLayout, { p, t, btn, fields, sectio
         "py-20",
       );
     default:
-      return null;
+      return contact36(layout, { p, t, btn, fields, section });
   }
 }

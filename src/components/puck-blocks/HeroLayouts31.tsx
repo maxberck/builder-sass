@@ -7,6 +7,7 @@ import { Balloon, BURST } from "./Planche";
 import { Drips } from "./Tally";
 import { Face } from "./Stickers";
 import { PhotoCorners } from "./Album";
+import { hero36 } from "./HeroLayouts36";
 
 // ShowcaseHero openings for sites 31-35 (uxplanet-style-architect §1b). Each one collapses to a single column without a photo.
 // gilt    = Baroque: the photo hung in a carved gilt frame on a damask wall, name beside it between two C-scrolls, `board` as the
@@ -192,6 +193,6 @@ export function hero31(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
         </section>
       );
     default:
-      return null;
+      return hero36(layout, p, shown, t);
   }
 }

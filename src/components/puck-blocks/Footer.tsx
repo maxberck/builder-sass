@@ -40,6 +40,16 @@ const VARIANTS = [
   ["spray", "Spray (sprayed brand with drips, tally-marked facts)"],
   ["mascot", "Mascot (round face, wavy pastel band, pill facts)"],
   ["endpaper", "Endpaper (marbled band, facts on cornered labels)"],
+  ["mist", "Mist (page fading into a pale band, floating facts)"],
+  ["iris", "Iris (brand in a cartoon iris, waving character, chips)"],
+  ["agitprop", "Agitprop (red slanted plate, black fact blocks)"],
+  ["azulejo", "Azulejo (glazed tile band, facts in tiles)"],
+  ["speed", "Speed (speed-line band, oblique brand, italic rows)"],
+  ["overprint", "Overprint (two-ink brand off-register, stamped rows)"],
+  ["wycinanki", "Wycinanki (scalloped paper-cut band, rosette, pairs)"],
+  ["morris", "Morris (printed leaf band, double-ruled brand panel)"],
+  ["groove", "Groove (vibrating ring band, round fact pills)"],
+  ["facet", "Facet (shard band, slanted fact cells)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 

@@ -1,0 +1,225 @@
+import { img, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
+
+const ADDRESS = "Hoogstraat 63\n3500 Hasselt";
+const MAP = osm("Hoogstraat 63, 3500 Hasselt");
+const PHONE = "+32 11 24 87 30";
+const EMAIL = "tamada@supra.example";
+const HOURS = [
+  { days: "Mercredi – Jeudi", time: "17:00 – 23:00" },
+  { days: "Vendredi – Samedi", time: "17:00 – 00:30" },
+  { days: "Dimanche – Mardi", time: "Fermé" },
+];
+
+const TOASTS = [
+  { to: "À la paix", wine: "Rkatsiteli de qvevri, Kakhétie", dish: "Pkhali aux noix, trois couleurs", note: "Le premier toast, toujours. Le verre se lève, personne ne boit avant le tamada." },
+  { to: "À ceux qui nous ont réunis", wine: "Mtsvane ambré, six mois sur peaux", dish: "Badrijani, aubergines aux noix", note: "" },
+  { to: "Aux parents", wine: "Saperavi, Mukuzani", dish: "Khinkali au bœuf et coriandre", note: "Les khinkali se mangent à la main, par le nœud. Le nœud reste dans l'assiette." },
+  { to: "Aux enfants", wine: "Jus de raisin noir, sans alcool", dish: "Khachapuri adjarais", note: "" },
+  { to: "Aux disparus", wine: "Saperavi demi-sec", dish: "Chakapuli d'agneau à l'estragon", note: "On boit debout, en silence." },
+  { to: "À la Géorgie, et à Hasselt", wine: "Chacha de la maison, 4 cl", dish: "Churchkhela et café", note: "" },
+];
+
+export const supra: RestaurantSeed = {
+  id: "demo-resto-supra",
+  name: "Supra",
+  domain: "supra.localhost",
+  theme: "supra",
+  motion: "dramatic",
+  signature: "Toasts",
+  showcase: {
+    style: "Constructivism",
+    city: "Hasselt",
+    concept: "Cave à vins géorgiens et supra",
+    layers: ["diagonale : marches décalées vers la droite, plaques numérotées", "rouge d'affiche et noir à plat, parallélogrammes, 0 px, papier journal", "Oswald condensé en capitales, IBM Plex Sans, chiffres gras"],
+    character: "Une photo ronde barrée d'une diagonale rouge, le nom empilé en capitales condensées ; puis la soirée comme un escalier de toasts, chacun avec son vin de qvevri et son plat.",
+    heroImage: img(P.supraTable, 900),
+  },
+  pages: sitePages(
+    "supra",
+    {
+      variant: "bar",
+      brand: "Supra",
+      links: [{ label: "La cave", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Le tamada", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
+    },
+    {
+      variant: "agitprop",
+      brand: "Supra",
+      address: ADDRESS,
+      facts: [{ label: "Vins", value: "38 références, 22 en qvevri" }, { label: "Au verre", value: "7 – 9 €" }, { label: "Supra", value: "6 toasts, 48 € par personne" }, { label: "Gare", value: "12 min à pied" }],
+      note: "Le tamada parle, la table boit. Personne ne boit seul.",
+      text: "© 2026 Supra",
+      email: EMAIL,
+    },
+    [
+      {
+        slug: "/",
+        title: "Supra — cave géorgienne, Hasselt",
+        description: "Cave à vins géorgiens Hoogstraat à Hasselt : 22 vins de qvevri au verre ou à la bouteille, khinkali, khachapuri et la supra de six toasts.",
+        sections: [
+          ["ShowcaseHero", {
+            layout: "montage",
+            badge: "Hasselt · vins de qvevri",
+            heading: "Supra",
+            subheading: "Vingt-deux vins vinifiés en amphores de terre, des khinkali pliés à la main, et le vendredi, une supra de six toasts menée par Nino.",
+            primaryLabel: "Réserver la supra",
+            primaryHref: "/contact",
+            secondaryLabel: "La carte",
+            secondaryHref: "/carte",
+            images: [{ url: img(P.supraTable, 1000), alt: "Khachapuri aux œufs et khinkali sur une table" }],
+            board: [
+              { name: "Vin", price: "dès 7 €" },
+              { name: "Khinkali", price: "12 € les 5" },
+              { name: "Supra", price: "48 €" },
+            ],
+            tone: "default",
+          }],
+          ["Toasts", {
+            eyebrow: "Vendredi, 19 h 30",
+            heading: "Six toasts",
+            intro: "Une supra suit un ordre fixé par le tamada. Chaque toast a son vin et son plat ; on lève le verre ensemble.",
+            toasts: TOASTS,
+            footnote: "48 € par personne, vins compris. 8 à 16 convives.",
+            tone: "muted",
+          }],
+          ["Menu", {
+            eyebrow: "Sans supra",
+            heading: "À la cave",
+            intro: "",
+            layout: "columns",
+            items: [
+              { section: "À partager", name: "Khachapuri adjarais", description: "Pain en barque, sulguni, œuf, beurre", price: "16 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
+              { section: "À partager", name: "Khinkali, les cinq", description: "Bœuf et porc, coriandre, poivre noir", price: "12 €", allergens: "gluten", pairing: "", image: "" },
+              { section: "À partager", name: "Pkhali, trois couleurs", description: "Épinards, betterave, haricots, noix", price: "9 €", allergens: "fruits à coque", pairing: "", image: "" },
+              { section: "Au verre", name: "Rkatsiteli de qvevri", description: "Ambré, tannique, Kakhétie", price: "8 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Au verre", name: "Saperavi, Mukuzani", description: "Rouge sombre, cerise noire", price: "9 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Au verre", name: "Tsolikouri", description: "Blanc d'Iméréthie, sans peaux", price: "7 €", allergens: "sulfites", pairing: "", image: "" },
+            ],
+            footnote: "",
+            tone: "default",
+          }],
+          ["Story", {
+            layout: "overlap",
+            eyebrow: "Le tamada",
+            heading: "Nino lève le premier verre",
+            body: "Nino Beridze est née à Telavi. À Hasselt depuis 2011, elle a ouvert la cave en 2021 avec les vins de ses cousins de Kakhétie. Le vendredi, elle mène la table : elle décide des toasts, de leur ordre, et de qui répond.",
+            signature: "Nino Beridze",
+            imageUrl: img(P.clayPots, 1600),
+            imageAlt: "Jarres de terre cuite alignées",
+            imageSide: "left",
+            tone: "muted",
+          }],
+        ],
+      },
+      {
+        slug: "/carte",
+        title: "La carte — Supra, Hasselt",
+        description: "Vins géorgiens de qvevri au verre et à la bouteille, khinkali, khachapuri et pkhali chez Supra à Hasselt : prix et allergènes.",
+        sections: [
+          ["Menu", {
+            headingLevel: "h1",
+            eyebrow: "Mercredi – samedi",
+            heading: "La carte",
+            intro: "Les plats arrivent quand ils sont prêts, au milieu de la table. Les vins par couleur de peau.",
+            layout: "list",
+            items: [
+              { section: "Ambrés (sur peaux)", name: "Rkatsiteli · famille Beridze", description: "Kakhétie, six mois en qvevri", price: "8 € · 38 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Ambrés (sur peaux)", name: "Mtsvane · Gogi Zedginidze", description: "Kakhétie, miel et noix", price: "9 € · 44 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Rouges", name: "Saperavi · Mukuzani", description: "Cerise noire, tanins serrés", price: "9 € · 42 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Rouges", name: "Otskhanuri Sapere", description: "Iméréthie, acide et sauvage", price: "8 € · 40 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Plats", name: "Khinkali, les cinq", description: "Bœuf et porc, ou champignons et fromage", price: "12 €", allergens: "gluten, lait", pairing: "", image: "" },
+              { section: "Plats", name: "Khachapuri adjarais", description: "Sulguni, œuf, beurre", price: "16 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
+              { section: "Plats", name: "Chakapuli d'agneau", description: "Estragon, prunes vertes, vin blanc", price: "22 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Plats", name: "Badrijani", description: "Aubergines roulées, pâte de noix, grenade", price: "10 €", allergens: "fruits à coque", pairing: "", image: "" },
+              { section: "Pour finir", name: "Churchkhela", description: "Noix enrobées de moût de raisin", price: "4 €", allergens: "fruits à coque", pairing: "", image: "" },
+            ],
+            footnote: "Bouteille à emporter : 12 € de moins qu'à table.",
+            tone: "default",
+          }],
+          ["Toasts", {
+            eyebrow: "Le vendredi",
+            heading: "La supra courte",
+            intro: "",
+            toasts: TOASTS.slice(0, 3),
+            footnote: "Trois toasts, 29 € : du mercredi au jeudi, à partir de quatre.",
+            tone: "muted",
+          }],
+          ["Features", {
+            layout: "ruled",
+            heading: "À table",
+            items: [
+              { title: "Le qvevri", description: "Une jarre de terre enterrée où le vin fermente avec ses peaux, parfois six mois." },
+              { title: "Le nœud", description: "Le haut du khinkali ne se mange pas : on compte les nœuds à la fin." },
+              { title: "Le chacha", description: "Eau-de-vie de marc, 4 cl, offerte au dernier toast." },
+            ],
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Le tamada — Supra, Hasselt",
+        description: "Nino Beridze, née à Telavi, a ouvert Supra à Hasselt en 2021 avec les vins de qvevri de sa famille en Kakhétie.",
+        sections: [
+          ["Story", {
+            headingLevel: "h1",
+            layout: "split",
+            eyebrow: "Depuis 2021",
+            heading: "Des jarres de Telavi à la Hoogstraat",
+            body: "La famille Beridze fait du vin en qvevri depuis quatre générations. Nino est arrivée à Hasselt pour ses études d'ingénieure, en 2011.\n\nEn 2021, elle a fait venir la première palette : trois cents bouteilles de rkatsiteli de son oncle. Aujourd'hui la cave en compte trente-huit, toutes de vignerons qu'elle connaît par leur prénom.",
+            signature: "",
+            imageUrl: img(P.clayJugs, 1400),
+            imageAlt: "Cruches et bouteilles en terre cuite sur la pierre",
+            imageSide: "right",
+            tone: "default",
+          }],
+          ["Gallery", {
+            frame: "hard",
+            heading: "À Telavi",
+            intro: "",
+            layout: "featured",
+            images: [
+              { url: img(P.churchkhelaHang, 1200), caption: "Churchkhela au marché de Telavi" },
+              { url: img(P.amberPour, 900), caption: "Le rkatsiteli, couleur d'ambre" },
+              { url: img(P.khinkaliRaw, 900), caption: "Dix-neuf plis par khinkali" },
+              { url: img(P.churchkhelaStall, 900), caption: "L'étal de la tante de Nino" },
+              { url: img(P.khinkaliPlate, 900), caption: "Le service du vendredi" },
+            ],
+            tone: "muted",
+          }],
+        ],
+      },
+      {
+        slug: "/contact",
+        title: "Réserver — Supra, Hasselt",
+        description: "Réserver une table ou la supra du vendredi chez Supra, Hoogstraat 63 à Hasselt.",
+        sections: [
+          ["HoursAndAddress", {
+            layout: "board",
+            headingLevel: "h1",
+            heading: "Hoogstraat 63",
+            note: "À douze minutes à pied de la gare. La porte rouge, au fond de la cour pavée.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: MAP,
+            phone: PHONE,
+            email: EMAIL,
+            tone: "default",
+          }],
+          ["ContactForm", {
+            layout: "agit",
+            anchorId: "reserver",
+            heading: "Réserver",
+            intro: "Les tables de deux se gardent pour ceux qui passent. Pour le reste, écrivez.",
+            highlights: [
+              { title: "Une table", description: "3 à 8 personnes, la veille." },
+              { title: "La supra", description: "le vendredi, 8 à 16 convives, une semaine avant." },
+              { title: "La cave privée", description: "jusqu'à 24, un mois avant, menu à 55 €." },
+            ],
+            showPhone: true,
+            submitLabel: "Envoyer",
+            tone: "muted",
+          }],
+        ],
+      },
+    ],
+  ),
+};

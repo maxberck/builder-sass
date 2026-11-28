@@ -1,4 +1,14 @@
 import { alpage } from "./alpage";
+import { brume } from "./brume";
+import { bavard } from "./bavard";
+import { supra } from "./supra";
+import { andorinha } from "./andorinha";
+import { velocita } from "./velocita";
+import { gua } from "./gua";
+import { kogut } from "./kogut";
+import { pommeraie } from "./pommeraie";
+import { som } from "./som";
+import { facette } from "./facette";
 import { volute } from "./volute";
 import { bulle } from "./bulle";
 import { bombe } from "./bombe";
@@ -34,4 +44,4 @@ import { sumac } from "./sumac";
 import { teglia } from "./teglia";
 import { vermeil } from "./vermeil";
 
-export const RESTAURANTS = [nordique, osteria, kuro, braise, marais, maree, vermeil, cabinet, sumac, friterie, lierre, bouillon, alpage, canal, cendre, fosse, ghislain, batte, pistil, peristyle, plomb, bibelot, teglia, liboke, gueridon, chandni, pojang, nuage, vapeur, ogive, volute, bulle, bombe, usagi, album];
+export const RESTAURANTS = [nordique, osteria, kuro, braise, marais, maree, vermeil, cabinet, sumac, friterie, lierre, bouillon, alpage, canal, cendre, fosse, ghislain, batte, pistil, peristyle, plomb, bibelot, teglia, liboke, gueridon, chandni, pojang, nuage, vapeur, ogive, volute, bulle, bombe, usagi, album, brume, bavard, supra, andorinha, velocita, gua, kogut, pommeraie, som, facette];

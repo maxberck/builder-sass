@@ -5,6 +5,7 @@ import { BURST } from "./Planche";
 import { Drips, TallyGroup } from "./Tally";
 import { Face } from "./Stickers";
 import { PhotoCorners } from "./Album";
+import { footer36 } from "./Footer36";
 
 // Footers for sites 31-35 (uxplanet-style-architect §2, column 5). Footer26.tsx chains here from its default.
 // velvet   = Baroque: crimson curtain band with a gold fringe, brand between C-scrolls, facts in gilt-ruled columns.
@@ -173,6 +174,6 @@ export function footer31(variant: FooterVariant, p: FooterProps, mail: ReactNode
         </footer>
       );
     default:
-      return null;
+      return footer36(variant, p, mail);
   }
 }

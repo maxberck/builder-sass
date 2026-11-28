@@ -52,6 +52,16 @@ const LAYOUTS = [
   ["wall", "Wall (sprayed name with drips over a full-bleed wall)"],
   ["bubble", "Bubble (photo in a soft blob with ears, pastel chips)"],
   ["corners", "Corners (prints mounted with photo corners, trip stops)"],
+  ["haze", "Haze (photo dissolving into mist, thin floating name)"],
+  ["iris", "Iris (cartoon iris on the photo, title-card banner)"],
+  ["montage", "Montage (round photo, red diagonal, stacked caps)"],
+  ["tilework", "Tilework (photo in a glazed tile border, oven times)"],
+  ["velocity", "Velocity (full-bleed photo, speed lines, oblique name)"],
+  ["riso", "Riso (one-ink photo off-register, overprinted name)"],
+  ["papercut", "Papercut (round photo in a paper-cut rosette)"],
+  ["wallpaper", "Wallpaper (arched photo in a printed leaf border)"],
+  ["swirl", "Swirl (round photo in vibrating rings, night field)"],
+  ["cubist", "Cubist (photo cut into shifted shards, angular tags)"],
 ] as const;
 export type HeroLayout = (typeof LAYOUTS)[number][0];
 
@@ -503,10 +513,10 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
     },
-    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card, cartouche tiers, rebus times)", contentEditable: true },
+    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card, cartouche tiers, rebus times, tilework card)", contentEditable: true },
     board: {
       type: "array",
-      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card, cartouche tiers, arcade HUD, easel line, rebus times, initial offices, gilt acts, panel caption, wall stencils, bubble chips, corners stops)",
+      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card, cartouche tiers, arcade HUD, easel line, rebus times, initial offices, gilt acts, panel caption, wall stencils, bubble chips, corners stops, haze seasons, iris chips, montage plates, tilework oven times, velocity times, riso chips, papercut orders, wallpaper bottles, swirl chips, cubist tags)",
       arrayFields: { name: { type: "text", label: "Dish / label", contentEditable: true }, price: { type: "textarea", label: "Price / time / value", contentEditable: true } },
       defaultItemProps: blankLine,
       getItemSummary: (item) => item.name || "Line",

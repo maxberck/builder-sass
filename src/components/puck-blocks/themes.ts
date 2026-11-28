@@ -259,6 +259,77 @@ export const THEMES = {
     "--border": "#cdbb98", "--input": "#b9a47c", "--ring": "#8a2d38", "--radius": "0.125rem",
     "--site-heading": "var(--font-special-elite), 'Courier New', monospace", "--site-body": "var(--font-karla), ui-sans-serif, sans-serif",
   },
+  // Sites 36-45 (2026-11-28, brand-color-typography-director PaletteSpecs in the commit).
+  // Tasting room in Spa (Ethereal): morning-mist paper, Fagnes slate, heather ring. Thin Italiana heads.
+  brume: {
+    "--background": "#eef0ed", "--foreground": "#2a3033", "--card": "#f7f8f5", "--card-foreground": "#2a3033",
+    "--primary": "#4d5f72", "--primary-foreground": "#f3f4f1", "--muted": "#dde3e2", "--muted-foreground": "#525d63",
+    "--border": "#d2d9d7", "--input": "#bcc6c7", "--ring": "#7e6f93", "--radius": "0.75rem",
+    "--site-heading": "var(--font-italiana), 'Didot', serif", "--site-body": "var(--font-manrope), ui-sans-serif, sans-serif",
+  },
+  // Soup counter of talking vegetables (Anthropomorphic, 1930s rubber-hose cartoon): film cream, ink, tomato red, leek ring.
+  bavard: {
+    "--background": "#f4ead2", "--foreground": "#1b1713", "--card": "#fbf4e2", "--card-foreground": "#1b1713",
+    "--primary": "#b8352a", "--primary-foreground": "#fff8ea", "--muted": "#e8d7ae", "--muted-foreground": "#594a32",
+    "--border": "#2b241c", "--input": "#2b241c", "--ring": "#2f6b3a", "--radius": "1rem",
+    "--site-heading": "var(--font-luckiest), 'Arial Black', sans-serif", "--site-body": "var(--font-lexend), ui-sans-serif, sans-serif",
+  },
+  // Georgian supra and qvevri cellar (Constructivism): newsprint, agitprop red, black, amber ring. Condensed caps, 0px.
+  supra: {
+    "--background": "#eee5d4", "--foreground": "#161413", "--card": "#f8f2e6", "--card-foreground": "#161413",
+    "--primary": "#bf241b", "--primary-foreground": "#fbf3e6", "--muted": "#dccfb7", "--muted-foreground": "#4b4335",
+    "--border": "#161413", "--input": "#161413", "--ring": "#9a5d14", "--radius": "0rem",
+    "--site-heading": "var(--font-oswald), 'Arial Narrow', sans-serif", "--site-body": "var(--font-plex-sans), ui-sans-serif, sans-serif",
+  },
+  // Portuguese pastelaria (Azulejo): tin-glaze white, cobalt, custard ring. Fat didone heads.
+  andorinha: {
+    "--background": "#f4f1e8", "--foreground": "#13284a", "--card": "#fbf9f3", "--card-foreground": "#13284a",
+    "--primary": "#1f4fa3", "--primary-foreground": "#f6f3ea", "--muted": "#dfe6f1", "--muted-foreground": "#384867",
+    "--border": "#c5d0e3", "--input": "#9cadcd", "--ring": "#a86f14", "--radius": "0.25rem",
+    "--site-heading": "var(--font-abril), 'Bodoni 72', serif", "--site-body": "var(--font-mulish), ui-sans-serif, sans-serif",
+  },
+  // Stand-up espresso bar (Futurism): travertine counter, enamel orange, black, speed-blue ring. Oblique heads, 0px.
+  velocita: {
+    "--background": "#f2eee6", "--foreground": "#141414", "--card": "#fbf8f2", "--card-foreground": "#141414",
+    "--primary": "#c23d12", "--primary-foreground": "#fdf6ee", "--muted": "#e3ddd1", "--muted-foreground": "#4d4842",
+    "--border": "#c8c0b1", "--input": "#a39b8c", "--ring": "#2c55a0", "--radius": "0rem",
+    "--site-heading": "var(--font-exo), ui-sans-serif, sans-serif", "--site-body": "var(--font-public-sans), ui-sans-serif, sans-serif",
+  },
+  // Gua bao counter open late (Risograph): riso paper, fluorescent-pink ink, navy, riso-blue ring.
+  gua: {
+    "--background": "#f1ece1", "--foreground": "#1f1d3a", "--card": "#faf7f0", "--card-foreground": "#1f1d3a",
+    "--primary": "#c21d62", "--primary-foreground": "#fff5f8", "--muted": "#d9e5ef", "--muted-foreground": "#383d5a",
+    "--border": "#d1c9ba", "--input": "#b3a996", "--ring": "#1d6db5", "--radius": "0.375rem",
+    "--site-heading": "var(--font-rubik-mono), 'Arial Black', sans-serif", "--site-body": "var(--font-rubik), ui-sans-serif, sans-serif",
+  },
+  // Polish bakery (Folk Art / Wycinanki): cream paper, folk red, yellow paper, green ring.
+  kogut: {
+    "--background": "#f6efe1", "--foreground": "#1a1a1a", "--card": "#fdf8ee", "--card-foreground": "#1a1a1a",
+    "--primary": "#b3122e", "--primary-foreground": "#fdf5ea", "--muted": "#f0d8a3", "--muted-foreground": "#55401f",
+    "--border": "#e0cca2", "--input": "#c6ac77", "--ring": "#1f7a4d", "--radius": "0.5rem",
+    "--site-heading": "var(--font-yeseva), 'Georgia', serif", "--site-body": "var(--font-cabin), ui-sans-serif, sans-serif",
+  },
+  // Cider and Herve cheese cellar (Arts & Crafts): linen, willow green, madder-red ring. Goudy heads.
+  pommeraie: {
+    "--background": "#eee6d3", "--foreground": "#22261d", "--card": "#f7f1e2", "--card-foreground": "#22261d",
+    "--primary": "#3f5a2a", "--primary-foreground": "#f6f1e4", "--muted": "#e0d5b8", "--muted-foreground": "#544c37",
+    "--border": "#c9bb98", "--input": "#ab9c76", "--ring": "#9c2f22", "--radius": "0.125rem",
+    "--site-heading": "var(--font-goudy), 'Goudy Old Style', serif", "--site-body": "var(--font-source-sans), ui-sans-serif, sans-serif",
+  },
+  // Thai kitchen open late (Psychedelia): aubergine night, saffron orange with ink text, turquoise ring.
+  som: {
+    "--background": "#1c1426", "--foreground": "#f3e9d8", "--card": "#271c34", "--card-foreground": "#f3e9d8",
+    "--primary": "#ff8a3d", "--primary-foreground": "#1c1426", "--muted": "#2e2239", "--muted-foreground": "#cdbdd9",
+    "--border": "#4a3a5c", "--input": "#5c4a70", "--ring": "#3fd0b0", "--radius": "1.5rem",
+    "--site-heading": "var(--font-righteous), ui-rounded, sans-serif", "--site-body": "var(--font-outfit), ui-sans-serif, sans-serif",
+  },
+  // Tasting room (Cubism, analytic palette): stone ochre, umber, grey-green ring. Syne heads, 0px.
+  facette: {
+    "--background": "#ece8e1", "--foreground": "#1e1f22", "--card": "#f5f2ec", "--card-foreground": "#1e1f22",
+    "--primary": "#6b4a2b", "--primary-foreground": "#f3ede3", "--muted": "#d9d2c5", "--muted-foreground": "#4e473d",
+    "--border": "#bdb5a6", "--input": "#9b9281", "--ring": "#4f6b6a", "--radius": "0rem",
+    "--site-heading": "var(--font-syne), ui-sans-serif, sans-serif", "--site-body": "var(--font-literata), Georgia, serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -307,5 +378,15 @@ export const themeField = {
     { label: "Bombe (graffiti night grill, dark)", value: "bombe" },
     { label: "Usagi (kawaii Japanese bakery)", value: "usagi" },
     { label: "Album (scrapbook wine bar)", value: "album" },
+    { label: "Brume (ethereal tasting room)", value: "brume" },
+    { label: "Bavard (cartoon soup counter)", value: "bavard" },
+    { label: "Supra (constructivist Georgian cellar)", value: "supra" },
+    { label: "Andorinha (azulejo pastelaria)", value: "andorinha" },
+    { label: "Velocità (futurist espresso bar)", value: "velocita" },
+    { label: "Gua (risograph bao counter)", value: "gua" },
+    { label: "Kogut (folk paper-cut bakery)", value: "kogut" },
+    { label: "Pommeraie (arts & crafts cider cellar)", value: "pommeraie" },
+    { label: "Sôm (psychedelic Thai kitchen, dark)", value: "som" },
+    { label: "Facette (cubist tasting room)", value: "facette" },
   ],
 };

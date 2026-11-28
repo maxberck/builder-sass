@@ -43,6 +43,16 @@ import { PlancheConfig, type PlancheProps } from "@/components/puck-blocks/Planc
 import { TallyConfig, type TallyProps } from "@/components/puck-blocks/Tally";
 import { StickersConfig, type StickersProps } from "@/components/puck-blocks/Stickers";
 import { AlbumConfig, type AlbumProps } from "@/components/puck-blocks/Album";
+import { SpectrumConfig, type SpectrumProps } from "@/components/puck-blocks/Spectrum";
+import { CastConfig, type CastProps } from "@/components/puck-blocks/Cast";
+import { ToastsConfig, type ToastsProps } from "@/components/puck-blocks/Toasts";
+import { AzulejosConfig, type AzulejosProps } from "@/components/puck-blocks/Azulejos";
+import { CronometroConfig, type CronometroProps } from "@/components/puck-blocks/Cronometro";
+import { ZineConfig, type ZineProps } from "@/components/puck-blocks/Zine";
+import { TreeConfig, type TreeProps } from "@/components/puck-blocks/Tree";
+import { OrchardConfig, type OrchardProps } from "@/components/puck-blocks/Orchard";
+import { LineupConfig, type LineupProps } from "@/components/puck-blocks/Lineup";
+import { FacetsConfig, type FacetsProps } from "@/components/puck-blocks/Facets";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -93,6 +103,16 @@ export type Components = {
   Tally: TallyProps;
   Stickers: StickersProps;
   Album: AlbumProps;
+  Spectrum: SpectrumProps;
+  Cast: CastProps;
+  Toasts: ToastsProps;
+  Azulejos: AzulejosProps;
+  Cronometro: CronometroProps;
+  Zine: ZineProps;
+  Tree: TreeProps;
+  Orchard: OrchardProps;
+  Lineup: LineupProps;
+  Facets: FacetsProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -106,7 +126,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -180,6 +200,16 @@ export const puckConfig: Config<Components, RootProps> = {
     Tally: TallyConfig,
     Stickers: StickersConfig,
     Album: AlbumConfig,
+    Spectrum: SpectrumConfig,
+    Cast: CastConfig,
+    Toasts: ToastsConfig,
+    Azulejos: AzulejosConfig,
+    Cronometro: CronometroConfig,
+    Zine: ZineConfig,
+    Tree: TreeConfig,
+    Orchard: OrchardConfig,
+    Lineup: LineupConfig,
+    Facets: FacetsConfig,
   },
 };
 

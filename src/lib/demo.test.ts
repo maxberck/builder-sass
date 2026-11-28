@@ -46,7 +46,7 @@ const holes = (n: number, cols: 2 | 3) => {
   }
   return gaps + (col ? cols - col : 0);
 };
-for (let n = 2; n <= 35; n++) for (const cols of [2, 3] as const) assert.equal(holes(n, cols), 0, `${n} cards, ${cols} columns: no empty cell`);
+for (let n = 2; n <= 45; n++) for (const cols of [2, 3] as const) assert.equal(holes(n, cols), 0, `${n} cards, ${cols} columns: no empty cell`);
 assert.equal(holes(featuredDemos.length, 3), 0);
 assert.equal(holes(featuredDemos.length, 2), 0);
 
@@ -64,7 +64,7 @@ assert.match(landing, /\{ label: "modèles", href: "\/demos" \}/, "navbar modèl
 assert.match(landing, /all: \{ label: "[^"]+", href: "\/demos" \}/, "CTA -> /demos");
 const demos = readFileSync(new URL("../app/demos/page.tsx", import.meta.url), "utf8");
 assert.match(demos, /RESTAURANTS\.map\(\(r, i\) => <DemoCard [^>]*detailed/, "/demos renders all demos as detailed cards");
-assert.equal(RESTAURANTS.length, 35);
+assert.equal(RESTAURANTS.length, 45);
 for (const r of RESTAURANTS) {
   assert.ok(r.showcase.city && r.showcase.concept, `${r.name}: city + concept`);
   assert.equal(r.showcase.layers.filter(Boolean).length, 3, `${r.name}: layers 2-4 named`);

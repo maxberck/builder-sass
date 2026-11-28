@@ -36,6 +36,16 @@ const LAYOUTS = [
   ["stencil", "Stencil (stencil captions, thick underline inputs)"],
   ["puffy", "Puffy (soft pill inputs, chip notes with a face)"],
   ["mounted", "Mounted (form on an album page, photo corners)"],
+  ["veil", "Veil (pale card rising out of mist, hairline inputs)"],
+  ["titlecard", "Title card (cartoon banner, character, ink inputs)"],
+  ["agit", "Agit (red slanted header, numbered black blocks)"],
+  ["tile", "Tile (form on a glazed card in a tile border)"],
+  ["dash", "Dash (speed-line band, oblique captions)"],
+  ["riso", "Riso (overprinted heading, two-ink dashed inputs)"],
+  ["folk", "Folk (rosette, paired pills, rounded inputs)"],
+  ["printed", "Printed (double-ruled panel in a leaf border)"],
+  ["groove", "Groove (ring frame, pill inputs, round chips)"],
+  ["facet", "Facet (slanted notes, angular clipped inputs)"],
 ] as const;
 export type ContactFormLayout = (typeof LAYOUTS)[number][0];
 
@@ -62,7 +72,7 @@ const hard = "w-full rounded-[var(--radius)] border-2 border-current bg-backgrou
 
 export function ContactForm(props: ContactFormProps) {
   const { puck, id } = props;
-  // Highlights render in 28 layouts, so their editor-only add/remove strip sits after the section (a fragment: no public markup).
+  // Highlights render in 38 layouts, so their editor-only add/remove strip sits after the section (a fragment: no public markup).
   return (
     <>
       {contactBody(props)}
