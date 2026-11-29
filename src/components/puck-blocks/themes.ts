@@ -400,6 +400,76 @@ export const THEMES = {
     "--border": "#4a4152", "--input": "#5e5468", "--ring": "#d0514a", "--radius": "0rem",
     "--site-heading": "var(--font-almendra), Georgia, serif", "--site-body": "var(--font-gelasio), Georgia, serif",
   },
+  // Ostend fumoir (Documentary Photography): smoke-grey print paper, oak-smoked herring skin, North Sea blue rules. Square, condensed caption heads over a text serif.
+  fumoir: {
+    "--background": "#eceae4", "--foreground": "#1b1d1f", "--card": "#f5f3ee", "--card-foreground": "#1b1d1f",
+    "--primary": "#8a4514", "--primary-foreground": "#f5f3ee", "--muted": "#dcd8ce", "--muted-foreground": "#4a4d50",
+    "--border": "#c9c4b8", "--input": "#b5afa2", "--ring": "#2f5d73", "--radius": "0rem",
+    "--site-heading": "var(--font-archivo-narrow), 'Arial Narrow', sans-serif", "--site-body": "var(--font-plex-serif), Georgia, serif",
+  },
+  // Tournai fermentation canteen (Micrographics): brine paper, beet magenta, dill-green ring for data marks. Mono heads, quiet grotesque body.
+  fermenterie: {
+    "--background": "#f1efe6", "--foreground": "#16201a", "--card": "#f8f7f1", "--card-foreground": "#16201a",
+    "--primary": "#8c1d4f", "--primary-foreground": "#f8f7f1", "--muted": "#e3e0d3", "--muted-foreground": "#4b5249",
+    "--border": "#cfcbbb", "--input": "#bdb8a6", "--ring": "#4c7a2e", "--radius": "0rem",
+    "--site-heading": "var(--font-geist-mono), ui-monospace, monospace", "--site-body": "var(--font-geist), ui-sans-serif, sans-serif",
+  },
+  // Beersel lambic café (Colour Field): kriek maroon field, gueuze straw primary with dark text, kriek red ring. Square, soft grotesque over a text serif.
+  lambic: {
+    "--background": "#2a1416", "--foreground": "#f2e6d8", "--card": "#3d1c1f", "--card-foreground": "#f2e6d8",
+    "--primary": "#e0a33a", "--primary-foreground": "#231012", "--muted": "#3a1d1f", "--muted-foreground": "#d4bfae",
+    "--border": "#5a3236", "--input": "#6e4045", "--ring": "#e2584e", "--radius": "0rem",
+    "--site-heading": "var(--font-familjen), ui-sans-serif, sans-serif", "--site-body": "var(--font-source-serif), Georgia, serif",
+  },
+  // Folx-les-Caves mushroom cave (Scanography): scanner-bed black, mushroom-cap beige primary with dark text, lichen ring. Square, condensed serif display.
+  grotte: {
+    "--background": "#0e0e0d", "--foreground": "#ece8df", "--card": "#181816", "--card-foreground": "#ece8df",
+    "--primary": "#d9c8a9", "--primary-foreground": "#141311", "--muted": "#1c1b19", "--muted-foreground": "#b3ada1",
+    "--border": "#34332f", "--input": "#46443f", "--ring": "#9cb383", "--radius": "0rem",
+    "--site-heading": "var(--font-instrument-serif), Georgia, serif", "--site-body": "var(--font-onest), ui-sans-serif, sans-serif",
+  },
+  // Antwerp cocktail bar (Concrete Poetry): bar-menu paper, vermouth red, bottle-green ring. Square, geometric heads over a plain grotesque.
+  dosage: {
+    "--background": "#efe9dc", "--foreground": "#121212", "--card": "#f7f3ea", "--card-foreground": "#121212",
+    "--primary": "#a8231b", "--primary-foreground": "#f7f3ea", "--muted": "#e2dccd", "--muted-foreground": "#4d4a43",
+    "--border": "#cfc8b6", "--input": "#bab29d", "--ring": "#1f5c5a", "--radius": "0rem",
+    "--site-heading": "var(--font-jost), 'Futura', sans-serif", "--site-body": "var(--font-spline), ui-sans-serif, sans-serif",
+  },
+  // Verviers daily bistro (Editorial Interface): newsprint, oxblood banquette, slate-blue ring. Hairline radius, high-contrast editorial serif over Franklin.
+  edition: {
+    "--background": "#f4efe6", "--foreground": "#1a1a1a", "--card": "#faf7f1", "--card-foreground": "#1a1a1a",
+    "--primary": "#7a1f1f", "--primary-foreground": "#faf7f1", "--muted": "#e6dfd1", "--muted-foreground": "#4f4a42",
+    "--border": "#d3cbbb", "--input": "#bfb6a4", "--ring": "#2e4a6b", "--radius": "0.125rem",
+    "--site-heading": "var(--font-noto-serif-display), Didot, serif", "--site-body": "var(--font-libre-franklin), ui-sans-serif, sans-serif",
+  },
+  // Dinant gelato lab (Soft Utility): oat paper, pistachio sage, apricot ring. Soft 1rem radius, one rounded grotesque family pair.
+  glacier: {
+    "--background": "#f3efe8", "--foreground": "#2b2926", "--card": "#f9f6f0", "--card-foreground": "#2b2926",
+    "--primary": "#46634f", "--primary-foreground": "#f9f6f0", "--muted": "#e8e2d7", "--muted-foreground": "#58534c",
+    "--border": "#d9d2c4", "--input": "#c8bfae", "--ring": "#b0612c", "--radius": "1rem",
+    "--site-heading": "var(--font-jakarta), ui-sans-serif, sans-serif", "--site-body": "var(--font-dm-sans), ui-sans-serif, sans-serif",
+  },
+  // Brussels early-market café (Direct Flash Editorial): 4 a.m. night, flash yellow with dark text, crate-blue ring. Square, black grotesque heads.
+  matinal: {
+    "--background": "#121315", "--foreground": "#f1f0ec", "--card": "#232428", "--card-foreground": "#f1f0ec",
+    "--primary": "#f2d34b", "--primary-foreground": "#141414", "--muted": "#1d1e21", "--muted-foreground": "#b9b7b0",
+    "--border": "#3a3b40", "--input": "#4a4b51", "--ring": "#3fa7d6", "--radius": "0rem",
+    "--site-heading": "var(--font-archivo-black), Impact, sans-serif", "--site-body": "var(--font-schibsted), ui-sans-serif, sans-serif",
+  },
+  // Durbuy tasting room (Exaggerated Type): limestone, Ardennes moss, oak-bark ring. Square, very condensed display over an old-style text face.
+  durbuy: {
+    "--background": "#e9e4da", "--foreground": "#1c1a17", "--card": "#f2eee6", "--card-foreground": "#1c1a17",
+    "--primary": "#2f3b2a", "--primary-foreground": "#f2eee6", "--muted": "#dcd5c7", "--muted-foreground": "#4e4a42",
+    "--border": "#cbc3b2", "--input": "#b7ae9b", "--ring": "#8a4f22", "--radius": "0rem",
+    "--site-heading": "var(--font-league-gothic), 'Arial Narrow', sans-serif", "--site-body": "var(--font-cardo), Georgia, serif",
+  },
+  // Forest hand-pulled noodles (Type Specimen): flour paper, chili-oil red, broth-gold ring. Hairline radius, Clarendon display over a humanist sans.
+  lamian: {
+    "--background": "#f2ede3", "--foreground": "#1d1a18", "--card": "#f9f6ef", "--card-foreground": "#1d1a18",
+    "--primary": "#a8261a", "--primary-foreground": "#f9f6ef", "--muted": "#e6decf", "--muted-foreground": "#514a42",
+    "--border": "#d6cdbb", "--input": "#c3b8a3", "--ring": "#8f6a14", "--radius": "0.125rem",
+    "--site-heading": "var(--font-besley), 'Clarendon', serif", "--site-body": "var(--font-commissioner), ui-sans-serif, sans-serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -468,5 +538,15 @@ export const themeField = {
     { label: "Laiterie (toile de Jouy dairy)", value: "laiterie" },
     { label: "Rail (Plakatstil station counter)", value: "rail" },
     { label: "Clos (heraldic vineyard, dark)", value: "clos" },
+    { label: "Fumoir (documentary smokehouse)", value: "fumoir" },
+    { label: "Fermenterie (micrographic ferments)", value: "fermenterie" },
+    { label: "Lambic (colour-field café, dark)", value: "lambic" },
+    { label: "Grotte (scanography mushroom cave, dark)", value: "grotte" },
+    { label: "Dosage (concrete-poetry cocktail bar)", value: "dosage" },
+    { label: "Édition (editorial bistro)", value: "edition" },
+    { label: "Glacier (soft-utility gelato)", value: "glacier" },
+    { label: "Matinal (flash market café, dark)", value: "matinal" },
+    { label: "Durbuy (exaggerated-type tasting room)", value: "durbuy" },
+    { label: "Lamian (type-specimen noodles)", value: "lamian" },
   ],
 };

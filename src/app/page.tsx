@@ -70,7 +70,7 @@ const LANDING_CONTENT: LandingContent = {
     heading: "Cinquante-cinq restaurants, cinquante-cinq structures",
     tail: "même bibliothèque.",
     body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Cinq d’entre eux ci-dessous, chacun en lecture seule avec ses quatre pages.",
-    all: { label: "Voir les 55 démos", href: "/demos" },
+    all: { label: "Voir les 65 démos", href: "/demos" },
   },
   pillars: {
     heading: "Ce que fait la plateforme",
@@ -323,7 +323,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Template showcase: 5 curated demos (featuredDemos); all 55 on /demos */}
+        {/* Template showcase: 5 curated demos (featuredDemos); all 65 on /demos */}
         <section id="modeles" aria-labelledby="modeles-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 sm:px-6 md:pb-32">
           <SectionTitle id="modeles-title" heading={C.templates.heading} tail={C.templates.tail} />
           <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{C.templates.body}</p>

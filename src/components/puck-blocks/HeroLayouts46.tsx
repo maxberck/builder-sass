@@ -11,6 +11,7 @@ import { GOUGE } from "./Criee";
 import { Scene, ToileField } from "./Pastorale";
 import { FIELDS } from "./Affiches";
 import { Shield } from "./Armorial";
+import { hero56 } from "./HeroLayouts56";
 
 // ShowcaseHero openings for sites 46-55 (uxplanet-style-architect §1b). Each one collapses to a single column without a photo.
 // fauve      = Fauvism: the photo set in a flat cut-out shape on a field of unmixed colours, the name in a wild second colour,
@@ -360,6 +361,6 @@ export function hero46(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
         </section>
       );
     default:
-      return null;
+      return hero56(layout, p, shown, t);
   }
 }

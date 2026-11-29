@@ -56,6 +56,16 @@ const LAYOUTS = [
   ["toile", "Toile (oval vignette, italic notes, rounded inputs)"],
   ["billet", "Billet (train ticket with a perforated stub)"],
   ["charter", "Charter (sealed charter, articles, double-ruled inputs)"],
+  ["report", "Report (numbered findings, underline inputs)"],
+  ["metadata", "Metadata (coded fields, mono metadata table)"],
+  ["band", "Band (heading, straw notes band, form on a kriek field)"],
+  ["darkbed", "Dark bed (form on the black bed, hairline inputs)"],
+  ["verse", "Verse (notes as lines of a poem, boxed inputs)"],
+  ["column", "Column (readers' letters column, ruled sidebar)"],
+  ["soft", "Soft (soft card, rounded inputs on a tray)"],
+  ["nightdesk", "Night desk (time-stamped notes, boxed inputs)"],
+  ["oneword", "One word (huge heading, ruled notes)"],
+  ["proof", "Proof (proof sheet, corps-labelled notes)"],
 ] as const;
 export type ContactFormLayout = (typeof LAYOUTS)[number][0];
 

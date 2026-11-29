@@ -5,7 +5,7 @@ import { BRAND, btnLine, chip, chipInverse, DemoCard, Fill, focus } from "@/comp
 import { RESTAURANTS } from "../../../prisma/restaurants";
 
 export const metadata: Metadata = {
-  title: "Les 55 démos",
+  title: "Les 65 démos",
   description: "Cinquante-cinq sites de restaurant construits avec la même bibliothèque de blocs, chacun dans un style différent.",
 };
 

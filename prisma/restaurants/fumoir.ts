@@ -1,0 +1,220 @@
+import { img, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
+
+const ADDRESS = "Visserskaai 41\n8400 Ostende";
+const MAP = osm("Visserskaai 41, 8400 Oostende");
+const PHONE = "+32 59 70 14 82";
+const EMAIL = "comptoir@fumoir-estacade.example";
+const HOURS = [
+  { days: "Mercredi – vendredi", time: "9:00 – 18:00" },
+  { days: "Samedi – dimanche", time: "8:30 – 17:00" },
+  { days: "Lundi – mardi", time: "Fermé (on fume)" },
+];
+
+const STAGE = (label: string, heading: string, sub: string, photo: string, alt: string) => ({
+  layout: "overlay" as const,
+  badge: label,
+  heading,
+  subheading: sub,
+  primaryLabel: "Commander pour samedi",
+  primaryHref: "/contact",
+  secondaryLabel: "",
+  secondaryHref: "",
+  images: [{ url: img(photo, 1800), alt }],
+  tone: "default" as const,
+});
+
+export const fumoir: RestaurantSeed = {
+  id: "demo-resto-fumoir",
+  name: "Fumoir de l'Estacade",
+  domain: "fumoir-estacade.localhost",
+  theme: "fumoir",
+  motion: "calm",
+  signature: "Fumage",
+  showcase: {
+    style: "Documentary Photography",
+    city: "Ostende",
+    concept: "Fumoir de poisson et comptoir du quai",
+    layers: ["reportage en rangées réglées, heure à gauche, photo au centre, mesure à droite", "papier gris fumée, filets noirs, aucune boîte, photos légendées", "Archivo Narrow en capitales, IBM Plex Serif, heures en mono"],
+    character: "Une nuit de fumage racontée comme un reportage : chaque étape a son heure, sa photo légendée et sa mesure, du hareng acheté à la criée à 6 h au bokking posé sur le comptoir à 13 h.",
+    heroImage: img(P.fumoirMan, 900),
+  },
+  pages: sitePages(
+    "fumoir",
+    {
+      variant: "bar",
+      brand: "Fumoir de l'Estacade",
+      links: [{ label: "Le fumoir", href: "/" }, { label: "Au comptoir", href: "/carte" }, { label: "Le quai", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+    },
+    {
+      variant: "credits",
+      brand: "Fumoir de l'Estacade",
+      address: ADDRESS,
+      facts: [
+        { label: "Four", value: "briques, monté en 1962" },
+        { label: "Bois", value: "sciure de hêtre, copeaux de chêne" },
+        { label: "Tram", value: "arrêt Ostende Station, 6 min à pied" },
+        { label: "Photos", value: "Wout Vandamme, sur le quai" },
+      ],
+      note: "Toutes les photos de ce site ont été prises au fumoir ou à la criée, entre 4 h et 13 h.",
+      text: "© 2026 Fumoir de l'Estacade",
+      email: EMAIL,
+    },
+    [
+      {
+        slug: "/",
+        title: "Fumoir de l'Estacade — poisson fumé, Ostende",
+        description: "Fumoir de poisson sur le Visserskaai à Ostende : bokking, maquereau et saumon fumés au hêtre, tartines au comptoir du mercredi au dimanche.",
+        sections: [
+          ["ShowcaseHero", {
+            layout: "witness",
+            badge: "Ostende · Visserskaai 41 · depuis 1962",
+            heading: "Fumoir de l'Estacade",
+            subheading: "Harengs, maquereaux et saumon fumés au hêtre sur le quai, à 300 m de l'estacade. Le bokking du lundi est au comptoir le mercredi à 9 h.",
+            primaryLabel: "Commander pour samedi",
+            primaryHref: "/contact",
+            secondaryLabel: "Le comptoir",
+            secondaryHref: "/carte",
+            images: [{ url: img(P.fumoirMan, 1800), alt: "Un homme suspend des poissons dans un fumoir en bois" }],
+            note: "Fig. 0 — lundi, 11 h 40, la porte du four ouverte.",
+            board: [
+              { name: "06:10", price: "criée" },
+              { name: "11:00", price: "fumée" },
+              { name: "13:00", price: "comptoir" },
+            ],
+            tone: "default",
+          }],
+          ["Story", {
+            tone: "muted",
+            layout: "split",
+            eyebrow: "Le fumoir",
+            heading: "Trois générations, le même four",
+            body: "Le four en briques a été monté en 1962 par Gaston Vandamme pour les harengs de la flotte d'Ostende. Hilde et Wout, ses petits-enfants, le rallument chaque lundi et chaque mardi à 4 h 30.\n\nOn fume ce que la criée vend le matin : du hareng d'octobre à mars, du maquereau l'été, et un saumon d'élevage écossais toute l'année, parce que les clients le demandent.",
+            signature: "Hilde & Wout Vandamme",
+            imageUrl: img(P.fishermanChains, 1400),
+            imageAlt: "Un pêcheur en ciré orange manipule les chaînes d'un chalut",
+            imageSide: "right",
+          }],
+          ["Fumage", {
+            tone: "default",
+            eyebrow: "La fournée de lundi",
+            heading: "Du quai au comptoir en sept heures",
+            intro: "Un bokking, c'est un hareng entier, saumuré puis fumé deux fois : à froid pour la couleur, à chaud pour la chair. Voici celle de lundi, photographiée heure par heure.",
+            batch: "Lundi 24 novembre\n120 harengs · 38 kg\nbateau O.212",
+            steps: [
+              { time: "06:10", step: "Criée", measure: "120 harengs, 38 kg, au prix du jour", note: "On choisit des harengs pleins, de 300 g environ : la graisse tient la fumée.", image: img(P.mackerelIce, 900), imageAlt: "Des poissons argentés serrés sur la glace" },
+              { time: "07:30", step: "Saumure", measure: "sel à 8 %, 2 h", note: "Les harengs restent entiers, ouïes ôtées, tête en bas dans les bacs.", image: img(P.salmonCut, 900), imageAlt: "Une main découpe un filet de poisson sur une planche en bois" },
+              { time: "09:30", step: "Séchage", measure: "1 h 30 au courant d'air, 14 °C", note: "La peau doit coller au doigt avant d'entrer au four.", image: img(P.fishHanging, 900), imageAlt: "Des poissons suspendus en rang à une ligne" },
+              { time: "11:00", step: "Fumée froide", measure: "30 °C, sciure de hêtre, 1 h", note: "C'est elle qui donne la couleur cuivre.", image: img(P.smokedFishGrid, 900), imageAlt: "Des poissons fumés gris et noirs alignés sur une grille métallique" },
+              { time: "12:00", step: "Fumée chaude", measure: "75 °C, 63 °C à cœur, 50 min, chêne", note: "On ouvre le registre, le four monte en vingt minutes.", image: img(P.fumoirMan, 900), imageAlt: "Un homme surveille les poissons pendus dans le fumoir" },
+              { time: "13:00", step: "Comptoir", measure: "3,20 € pièce, 26 € le kilo", note: "Refroidis une nuit, ils sont au comptoir le mercredi à 9 h.", image: img(P.smokedSalmonRye, 900), imageAlt: "Une tartine de pain de seigle au poisson fumé et aux œufs durs" },
+            ],
+            footnote: "Le maquereau suit le même chemin en juin et juillet, avec une saumure à 6 %.",
+          }],
+        ],
+      },
+      {
+        slug: "/carte",
+        title: "Au comptoir — Fumoir de l'Estacade, Ostende",
+        description: "Le comptoir du Fumoir de l'Estacade : bokking, maquereau et saumon fumés au poids, tartines et assiettes du quai.",
+        sections: [
+          ["ShowcaseHero", STAGE("Au comptoir", "Au poids et sur tartine", "Le poisson se vend au kilo ; les tartines se mangent debout, face au bassin.", P.smokedFishGrid, "Des poissons fumés alignés sur une grille")],
+          ["Menu", {
+            tone: "default",
+            eyebrow: "Mercredi – dimanche",
+            heading: "Le comptoir",
+            intro: "Prix au kilo pour le poisson entier ou en filets ; tartines sur seigle de la boulangerie de la rue Christina.",
+            layout: "list",
+            items: [
+              { section: "Au poids", name: "Bokking", description: "hareng entier fumé à chaud, au hêtre puis au chêne", price: "26 € / kg", allergens: "poisson", pairing: "", image: "" },
+              { section: "Au poids", name: "Maquereau fumé à chaud", description: "entier, saumure à 6 %, poivre noir en option", price: "29 € / kg", allergens: "poisson", pairing: "", image: "" },
+              { section: "Au poids", name: "Saumon fumé à froid", description: "tranché à la main, 24 h de fumée froide", price: "58 € / kg", allergens: "poisson", pairing: "", image: "" },
+              { section: "Tartines", name: "Tartine bokking", description: "seigle, beurre demi-sel, oignon rouge, pickles de concombre", price: "9,50 €", allergens: "poisson, gluten, lait, moutarde", pairing: "", image: "" },
+              { section: "Tartines", name: "Rillettes de maquereau", description: "crème fraîche, raifort, aneth, sur seigle", price: "10,50 €", allergens: "poisson, gluten, lait, moutarde", pairing: "", image: "" },
+              { section: "Tartines", name: "Saumon, œuf dur", description: "saumon fumé à froid, œuf dur, câpres, seigle", price: "13 €", allergens: "poisson, gluten, œuf, lait", pairing: "", image: "" },
+              { section: "Assiettes", name: "Assiette du fumoir", description: "bokking, maquereau et saumon, pommes de terre tièdes, sauce moutarde", price: "21 €", allergens: "poisson, moutarde, œuf, lait", pairing: "", image: "" },
+              { section: "Assiettes", name: "Soupe de poisson fumé", description: "parures fumées, céleri, poireau, croûtons", price: "8 €", allergens: "poisson, céleri, gluten, lait", pairing: "", image: "" },
+            ],
+            footnote: "Bière blonde de la côte et genièvre au verre. Le poisson voyage 3 h hors frigo, sous vide sur demande.",
+          }],
+          ["Gallery", {
+            tone: "muted",
+            frame: "hairline",
+            heading: "Sur le comptoir",
+            intro: "",
+            layout: "grid",
+            images: [
+              { url: img(P.fishDryingRack, 900), caption: "Les claies de séchage, lundi 9 h 30" },
+              { url: img(P.salmonFillets, 900), caption: "Le saumon, avant 24 h de fumée froide" },
+              { url: img(P.woodChips, 900), caption: "La sciure de hêtre, 12 kg par fournée" },
+            ],
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Le quai — Fumoir de l'Estacade, Ostende",
+        description: "Le Fumoir de l'Estacade fume le poisson de la criée d'Ostende depuis 1962 : le quai, le four et les gens qui y travaillent.",
+        sections: [
+          ["Gallery", {
+            tone: "default",
+            frame: "hairline",
+            headingLevel: "h1",
+            heading: "Le quai, à l'heure de la criée",
+            intro: "Wout photographie le quai chaque lundi avant d'allumer le four. Ce sont ses tirages.",
+            layout: "masonry",
+            images: [
+              { url: img(P.fishermanWall, 900), caption: "La digue à 6 h, marée basse" },
+              { url: img(P.fishmongerStand, 900), caption: "L'étal de la criée" },
+              { url: img(P.fishHanging, 900), caption: "Les harengs ressuient avant le four" },
+              { url: img(P.mackerelIce, 900), caption: "Le maquereau de juillet" },
+            ],
+          }],
+          ["Story", {
+            tone: "muted",
+            layout: "quote",
+            eyebrow: "À la criée",
+            heading: "Ce qu'en dit le mareyeur",
+            body: "Gaston venait à la criée à six heures moins dix, tous les lundis. Ses petits-enfants arrivent à six heures pile et repartent avec les mêmes caisses.\n\nIls prennent les harengs que les autres trouvent trop gras. Pour le fumoir, ce sont les meilleurs.",
+            signature: "Marc Cappelle, mareyeur à la criée d'Ostende",
+            imageUrl: "",
+            imageAlt: "",
+            imageSide: "left",
+          }],
+        ],
+      },
+      {
+        slug: "/contact",
+        title: "Commander — Fumoir de l'Estacade, Ostende",
+        description: "Commander du poisson fumé pour le week-end au Fumoir de l'Estacade, Visserskaai 41 à Ostende.",
+        sections: [
+          ["ShowcaseHero", STAGE("Commander", "Visserskaai 41", "Face au bassin des pêcheurs, six minutes à pied de la gare d'Ostende.", P.fishermanWall, "Un pêcheur marche sur la digue au petit matin")],
+          ["HoursAndAddress", {
+            tone: "default",
+            layout: "ruled",
+            heading: "Le comptoir",
+            note: "Le lundi et le mardi, la porte est fermée mais la cheminée fume : c'est normal.",
+            hours: HOURS,
+            address: ADDRESS,
+            mapUrl: MAP,
+            phone: PHONE,
+            email: EMAIL,
+          }],
+          ["ContactForm", {
+            tone: "muted",
+            layout: "report",
+            anchorId: "commander",
+            heading: "Commander pour le week-end",
+            intro: "Une commande reçue avant mardi midi sort du four de mardi et vous attend le samedi.",
+            highlights: [
+              { title: "Avant mardi midi", description: "pour un retrait le samedi." },
+              { title: "Dès 2 kg", description: "mis sous vide sans supplément." },
+              { title: "Plateaux", description: "de 6 à 20 personnes, 19 € par personne." },
+            ],
+            showPhone: true,
+            submitLabel: "Envoyer la commande",
+          }],
+        ],
+      },
+    ],
+  ),
+};

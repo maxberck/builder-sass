@@ -12,6 +12,7 @@ import { GOUGE } from "./Criee";
 import { Scene } from "./Pastorale";
 import { FIELDS } from "./Affiches";
 import { Shield } from "./Armorial";
+import { contact56 } from "./Contact56";
 
 // ContactForm layouts for sites 46-55 (uxplanet-style-architect §2, column 4). Contact36.tsx chains here from its default.
 // fauve    = Fauvism: heading under a scalloped awning, notes on flat colour chips, thick rounded inputs.
@@ -290,6 +291,6 @@ export function contact46(layout: ContactFormLayout, { p, t, btn, fields, sectio
         "py-20",
       );
     default:
-      return null;
+      return contact56(layout, { p, t, btn, fields, section });
   }
 }

@@ -18,6 +18,19 @@ import { WineList, WineListConfig, type WineListProps } from "./WineList";
 import { Spread, SpreadConfig, clampPct, pinsOverlap, type SpreadProps } from "./Spread";
 import { Sauces, SaucesConfig, sauceSwatch, type SaucesProps } from "./Sauces";
 import { puckConfig } from "../../config/puck.config";
+import { Fumage, FumageConfig } from "./Fumage";
+import { Bocaux, BocauxConfig, phPoints, dayShare } from "./Bocaux";
+import { Foudres, FoudresConfig, fieldOf, bandRem } from "./Foudres";
+import { Typologie, TypologieConfig, typNumber } from "./Typologie";
+import { Dosage, DosageConfig, doseRem } from "./Dosage";
+import { Edition, EditionConfig } from "./Edition";
+import { Degres, DegresConfig, scaleOf, tempPct } from "./Degres";
+import { Pellicule, PelliculeConfig, frameLabel, pickedFrame } from "./Pellicule";
+import { Mots, MotsConfig, courseCount } from "./Mots";
+import { Calibres, CalibresConfig, corps, ruleOf } from "./Calibres";
+import { Footer } from "./Footer";
+import { glue } from "./tones";
+import { ContactForm } from "./ContactForm";
 import { Coda, CodaConfig, codaLevel } from "./Coda";
 import { Vitrine, VitrineConfig, shelves } from "./Vitrine";
 import { Specs, SpecsConfig } from "./Specs";
@@ -795,4 +808,99 @@ console.log("spread + sauces ok");
   }
   for (const b of ["Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
   console.log("sites 46-55 ok");
+}
+
+// --- Sites 56-65: ten openings, footers, forms and signatures, no drawn objects (2026-11-29) ---
+{
+  const lines = [{ name: "04:00", price: "café" }, { name: "06:00", price: "pistolets" }];
+  const one = (layout: ShowcaseHeroProps["layout"], extra: Partial<ShowcaseHeroProps> = {}) => html(ShowcaseHero, { ...hero, layout, board: lines, ...extra });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- loose props for variant sweeps
+  const el = (C: FunctionComponent<any>, p: object) => renderToStaticMarkup(createElement(C, p));
+  const NEW_HEROES = ["witness", "micro", "field", "scan", "concrete", "masthead", "utility", "flash", "stretch", "specimen"] as const;
+  assert.ok(one("witness", { note: "Fig. 0 — 11 h 40" }).includes("Fig. 0 — 11 h 40") && one("witness").includes("<figcaption"), "witness: documentary caption bar");
+  assert.ok(one("micro").includes("<table") && one("micro").includes("fig. a"), "micro: metadata table, figure label");
+  assert.ok(one("field").includes("pt-24") && one("field").includes("bg-primary-foreground px-6"), "field: room for the overlay navbar, CTA readable on the straw field");
+  assert.ok(one("scan", { note: "scan 600 dpi" }).includes("scan 600 dpi"), "scan: scan line caption");
+  assert.ok(/font-size:3\.4rem/.test(one("concrete")) && /font-size:1\.1rem/.test(one("concrete")), "concrete: board words step down in size");
+  assert.ok(one("masthead").includes("border-double") && one("masthead").includes("first-letter:float-left"), "masthead: double rule, drop cap");
+  assert.ok(one("utility").includes("rounded-[var(--radius)] bg-card"), "utility: soft card");
+  assert.ok(one("flash", { note: "25 11 '26 04:52" }).includes("bg-black/75"), "flash: date stamp on its own dark backing");
+  assert.ok(one("stretch").includes("pt-24") && one("stretch").includes("clamp(4.5rem,min(21vw,30svh),17rem)"), "stretch: overlay room, name across the measure");
+  assert.equal((one("specimen").match(/<h1/g) ?? []).length, 1, "specimen: the ladder repeats the name but keeps one h1");
+  assert.ok(one("specimen").includes("aria-hidden") && one("specimen").includes(">48<"), "specimen: smaller sizes are decorative, corps labelled");
+  for (const layout of NEW_HEROES) {
+    const bare = html(ShowcaseHero, { ...hero, layout, images: [], board: [] });
+    assert.ok(!bare.includes("<img") && bare.includes("<h1"), `${layout}: no photo -> heading only`);
+    // 2026-11-29 rule: the concept is type, surfaces and photos — no inline SVG drawing in an opening.
+    assert.ok((one(layout).match(/<svg/g) ?? []).length <= 1, `${layout}: no drawn object (the CTA arrow is the only icon)`);
+  }
+  const foot = (variant: string) => el(Footer, { variant, text: "T", email: "", brand: "B", address: "Rue 1", note: "N", facts: [{ label: "Lundi", value: "Fermé" }] });
+  for (const v of ["credits", "nodes", "fields", "scanbed", "poem", "imprint", "shelf", "nightlog", "colossal", "ladder"]) assert.ok(!foot(v).includes("<svg"), `footer ${v}: no drawn ornament`);
+  const form = (layout: string) => el(ContactForm, { layout, anchorId: "", heading: "H", intro: "I", highlights: [{ title: "Note", description: "D" }], showPhone: false, submitLabel: "Go", tone: "default" });
+  for (const v of ["report", "metadata", "band", "darkbed", "verse", "column", "soft", "nightdesk", "oneword", "proof"]) {
+    const f = form(v);
+    assert.ok(f.includes(">Note<") && f.includes("<form") && !f.includes("<svg"), `form ${v}: notes, a form, no drawn ornament`);
+  }
+
+  assert.deepEqual(phPoints("0:6.2, 3:4.7, 7:3.9"), [{ day: 0, ph: 6.2 }, { day: 3, ph: 4.7 }, { day: 7, ph: 3.9 }]);
+  assert.deepEqual(phPoints("7:3,9; 0:6"), [{ day: 0, ph: 6 }, { day: 7, ph: 3.9 }], "comma decimals, semicolons, sorted");
+  assert.deepEqual(phPoints("x:1, 2:99, , 3"), [], "junk, out-of-range pH skipped");
+  assert.deepEqual(phPoints(undefined), []);
+  assert.deepEqual([dayShare(7, 14), dayShare(30, 14), dayShare(5, 0), dayShare("x", 10)], [50, 100, 0, 0]);
+  const bo = html(Bocaux, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", jars: [{ code: "B-03", name: "Chou", brine: "2 %", started: "3.11", days: 7, target: 14, readings: "0:6.2, 7:3.9", note: "" }, { code: "B-04", name: "", brine: "", started: "", days: 0, target: 1, readings: "", note: "" }] });
+  assert.ok(bo.includes("pH 6,2 → 3,9 en 7 j") && bo.includes("Jour 7 sur 14") && (bo.match(/<li[ >]/g) ?? []).length === 1, "bocaux: sparkline written out, progress labelled, nameless jar skipped");
+
+  assert.deepEqual([fieldOf("griotte"), fieldOf("vert"), fieldOf(undefined)], ["griotte", "paille", "paille"]);
+  assert.deepEqual([bandRem(0), bandRem(50), bandRem(500), bandRem("x")], [6, 12, 16, 6]);
+  const fo = html(Foudres, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", casks: [{ number: "Foudre 3", beer: "Lambic", age: "34 mois", hl: 44, tapping: "", field: "creme" }] });
+  assert.ok(fo.includes("bg-foreground text-background") && fo.includes("44 hl") && fo.includes("min-height:11.28rem") && !fo.includes("mise en perce"), "foudres: field colour, volume sets the band, only filled facts");
+
+  assert.deepEqual([typNumber(0), typNumber(11)], ["Typ. 01", "Typ. 12"]);
+  const ty = html(Typologie, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", specimens: [{ name: "Pleurote", latin: "Pleurotus ostreatus", substrate: "paille", fruiting: "", weight: "", image: "", imageAlt: "" }] });
+  assert.ok(ty.includes("Typ. 01") && ty.includes(">Pleurotus ostreatus<") && !ty.includes(">pousse<"), "typologie: numbered, Latin name, filled caption rows only");
+
+  assert.deepEqual([doseRem(50, 50), doseRem(25, 50), doseRem(0, 50), doseRem("x", 50), doseRem(10, 0)], [4, 2.5, 1, 1, 1]);
+  const ds = html(Dosage, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", drinks: [{ name: "Escaut", glass: "", price: "13 €", note: "", parts: [{ word: "genièvre", ml: 50 }, { word: "amer", ml: 0 }] }] });
+  assert.ok(ds.includes("font-size:4rem") && ds.includes("font-size:1rem") && ds.includes("un trait") && ds.includes("50 ml"), "dosage: word size follows the dose, dash written out");
+
+  const ed = html(Edition, { eyebrow: "E", dateline: "N° 1", heading: "H", footnote: "", tone: "default", stories: [{ kicker: "Plat du jour", headline: "Stoofvlees", lede: "Joue de bœuf", price: "18 €", byline: "" }, { kicker: "", headline: "Potage", lede: "", price: "6 €", byline: "" }] });
+  assert.ok(ed.includes("first-letter:float-left") && ed.includes("columns-2") && ed.includes(">Stoofvlees<"), "edition: lead story with drop cap, the rest in columns");
+
+  assert.deepEqual(scaleOf(-16, -10), [-16, -10]);
+  assert.deepEqual(scaleOf(-8, -18), [-18, -8], "inverted bounds -> default");
+  assert.deepEqual([tempPct(-13, -16, -10), tempPct(-30, -16, -10), tempPct(0, -16, -10), tempPct("x", -16, -10)], [50, 0, 100, 0]);
+  const dg = html(Degres, { eyebrow: "", heading: "H", intro: "", min: -16, max: -10, footnote: "", tone: "default", flavours: [{ name: "Pistache", base: "lait", temp: -11.5, sugar: "18 %", note: "", price: "3,60 €" }, { name: "Citron", base: "eau", temp: -15, sugar: "", note: "", price: "" }] });
+  assert.ok(dg.indexOf(">Citron<") < dg.indexOf(">Pistache<") && dg.includes("Servi à −11,5 °C"), "degres: sorted cold to warm, temperature read out");
+
+  assert.deepEqual([frameLabel(0), frameLabel(9)], ["01A", "10A"]);
+  assert.deepEqual([pickedFrame(2, 8), pickedFrame(0, 8), pickedFrame(9, 8), pickedFrame("x", 8)], [1, -1, -1, -1]);
+  const pe = html(Pellicule, { eyebrow: "", heading: "H", intro: "", roll: "Rouleau 47", pick: 1, footnote: "", tone: "default", frames: [{ time: "04:05", caption: "Caisses", image: "", imageAlt: "" }, { time: "", caption: "Balai", image: "", imageAlt: "" }] });
+  assert.ok(pe.includes("01A") && pe.includes("02A") && (pe.match(/tirage/g) ?? []).length === 1 && pe.includes("outline-primary"), "pellicule: frame numbers, exactly one print pick");
+
+  assert.equal(courseCount(2, 7), "03 / 07");
+  const mo = html(Mots, { eyebrow: "", heading: "H", intro: "", price: "95 €", footnote: "", tone: "default", courses: [{ word: "Truite", dish: "Truite fumée", producer: "", wine: "" }, { word: "Coing", dish: "", producer: "", wine: "" }] });
+  assert.ok(mo.includes(">Truite<") && mo.includes("01 / 02") && mo.includes("lg:order-2"), "mots: one word per course, counter, alternating rows");
+
+  assert.deepEqual([corps(0), corps(6), corps(20)], [18, 72, 72]);
+  assert.deepEqual([ruleOf(1), ruleOf(20), ruleOf(0), ruleOf("x")], [3, 30, 1, 1]);
+  const ca = html(Calibres, { eyebrow: "", heading: "H", intro: "", price: "", footnote: "", tone: "default", gauges: [{ name: "Maoxi", meaning: "cheveu", mm: 1, bowl: "", note: "" }] });
+  assert.ok(ca.includes("corps 18") && ca.includes("Épaisseur : 1 mm") && ca.includes("height:3px"), "calibres: specimen size, measured rule read out");
+
+  for (const [C, cfg, key] of [[Fumage, FumageConfig, "steps"], [Bocaux, BocauxConfig, "jars"], [Foudres, FoudresConfig, "casks"], [Typologie, TypologieConfig, "specimens"], [Dosage, DosageConfig, "drinks"], [Edition, EditionConfig, "stories"], [Degres, DegresConfig, "flavours"], [Pellicule, PelliculeConfig, "frames"], [Mots, MotsConfig, "courses"], [Calibres, CalibresConfig, "gauges"]] as const) {
+    const empty = html(C as FunctionComponent<object>, { ...(cfg.defaultProps as object), [key]: [] });
+    assert.ok(!/<ol|<ul|<article/.test(empty), `${key}: empty -> nothing`);
+    html(C as FunctionComponent<object>, cfg.defaultProps as object);
+  }
+  for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  assert.equal(glue("Table de Durbuy"), "Table de\u00a0Durbuy");
+  assert.equal(glue("Friture de la Senne"), "Friture de\u00a0la Senne", "shared cap: a unit stays within 10 characters");
+  assert.equal(glue("Pourquoi des pictogrammes"), "Pourquoi des pictogrammes");
+  assert.equal(glue("Écrire à la rédaction", Infinity), "Écrire à\u00a0la\u00a0rédaction", "chained short words stay together");
+  assert.equal(glue("Les bols"), "Les\u00a0bols");
+  assert.equal(glue("Dakuan"), "Dakuan");
+  assert.equal(glue("Rue des Chapeliers 18", Infinity), "Rue des\u00a0Chapeliers\u00a018", "street number stays with its street");
+  const node = { inline: true };
+  assert.equal(glue(node), node, "inline editor nodes untouched");
+  assert.ok(html(ShowcaseHero, { ...hero, layout: "witness", heading: "Fumoir de l'Estacade" }).includes("Fumoir de\u00a0l&#x27;Estacade"), "hero headings glued");
+  console.log("sites 56-65 ok");
 }

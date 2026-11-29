@@ -1,6 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ItemActions, type Editable } from "./editing";
-import { pickVariant, variantOptions } from "./tones";
+import { pickVariant, variantOptions, glue } from "./tones";
 
 const LAYOUTS = [
   ["cards", "Cards (uniform grid)"],
@@ -29,7 +29,7 @@ export function Features(props: FeaturesProps) {
       return (
         <section className={`${wrap} py-20`}>
           <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
-            <h2 className="text-3xl text-balance sm:text-4xl">{heading}</h2>
+            <h2 className="text-3xl text-balance sm:text-4xl">{glue(heading)}</h2>
             <dl className="border-t border-foreground/25">
               {items.map((f, i) => (
                 <div key={i} className="grid gap-1 border-b border-foreground/25 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
@@ -46,7 +46,7 @@ export function Features(props: FeaturesProps) {
       return (
         <section className={`${wrap} py-20`}>
           <div className="mx-auto max-w-5xl">
-            <h2 className="text-3xl uppercase sm:text-5xl">{heading}</h2>
+            <h2 className="text-3xl uppercase sm:text-5xl">{glue(heading)}</h2>
             <ol className="mt-10">
               {items.map((f, i) => (
                 <li key={i} className="grid grid-cols-[auto_1fr] gap-x-6 border-t-2 border-foreground py-6 sm:gap-x-10">
@@ -67,7 +67,7 @@ export function Features(props: FeaturesProps) {
       return (
         <section className={`${wrap} py-20`}>
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-center text-3xl sm:text-4xl">{heading}</h2>
+            <h2 className="text-center text-3xl sm:text-4xl">{glue(heading)}</h2>
             <span aria-hidden className="mx-auto mt-4 block h-px w-16 bg-primary" />
             {/* Mobile: rail on the left. lg: one horizontal rule, dates hanging from it. */}
             <ol className="mt-12 space-y-10 border-l border-foreground/30 pl-6 lg:flex lg:space-y-0 lg:border-t lg:border-l-0 lg:pl-0">
@@ -89,7 +89,7 @@ export function Features(props: FeaturesProps) {
       return (
         <section className={`${wrap} py-20`}>
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">{heading}</h2>
+            <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">{glue(heading)}</h2>
             <div className="mt-8 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
               {first && (
                 <div>
@@ -116,7 +116,7 @@ export function Features(props: FeaturesProps) {
     default:
       return (
         <section className={`${wrap} py-16`}>
-          <h2 className="text-center text-3xl font-semibold">{heading}</h2>
+          <h2 className="text-center text-3xl font-semibold">{glue(heading)}</h2>
           <div className="mx-auto mt-10 grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((f, i) => (
               <div key={i} className="motion-card rounded-xl border border-border bg-card p-6 text-card-foreground">

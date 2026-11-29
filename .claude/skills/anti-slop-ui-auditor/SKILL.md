@@ -39,7 +39,7 @@ Wide display faces in a grid column (Syne, Rubik Mono, Luckiest Guy): a grid ite
 ## 2b. `wrap` — every heading, all three viewports (2026-11-29)
 Per heading (`h1-h3, .site-heading`, skip `aria-hidden`, `.sr-only`, `svg`), walk its text nodes, take each word's `Range.getClientRects()` and group them into lines by `top`:
 - **mid-word**: one word's rects sit on 2+ lines (a compound breaking at its own hyphen is fine) → `wrap`, block;
-- **widow**: 3+ words and the last line holds one word; **dangling**: a line ends on « à, de, du, le, la, les, en, et, au, aux, un, une, des, sur, par » → `wrap`, block on h1-h2 (with `text-wrap: balance` both should be 0 except two-word names like « La / Pommeraie » that cannot fit one line);
+- **widow**: 3+ words and the last line holds one word narrower than half the longest line (a balanced « Une ancienne / imprimerie » is not a widow, « TABLE DE / DURBUY » is); **dangling**: a line ends on « à, de, du, le, la, les, en, et, au, aux, un, une, des, sur, par » → `wrap`, block on h1-h2 (with `text-wrap: balance` both should be 0 except two-word names like « La / Pommeraie » that cannot fit one line);
 - **spill**: the glyphs' right / left edge passes the parent's content box (skewed and italic display overhang) → `overflow`;
 - **measure**: a `p` over 140 characters wider than 80ch or narrower than 16ch (`canvas.measureText("0")` for the ch width) → `wrap`, minor.
 Count headings checked and report the hits per viewport. Reels (`overflow-x-auto`, scroll-snap) are not spills. The fix is shared CSS or the block, never a seed reword (`brand-color-typography-director`, Wrapping).
@@ -49,6 +49,16 @@ Count headings checked and report the hits per viewport. Reels (`overflow-x-auto
 
 ## 2d. `nav` — mobile burger, every site, 390×844 and 844×390 (2026-11-29)
 Per home page: `.site-burger` visible and ≥ 44×44, no overflow, `nav` inside the viewport. Click it: `#site-menu` is `:popover-open`, its panel (`#site-menu > div`) starts at top 0 at full width, not pure white; 4 links, each row ≥ 44 px, link/panel contrast ≥ 4.5:1 (composite alpha), no word on 2 lines (Range rects), none past the right edge. `Escape` closes and focus returns to the burger; a tap on the scrim closes **without navigating** (the URL must not change: a native `::backdrop` passes the tap to the link under it, 2026-11-29); at 390, Enter on the burger then Tab ×2 lands on the first link. Follow one link (URL ends `/carte`) and an in-page `#anchor` (sheet closes). At 1440: no burger, `#site-menu` computes `display: contents`, 4 links inside the `nav` box. Under `reducedMotion: "reduce"` the open panel has `transition-duration: 0s`. Editor (`/editor/<seed id>`): no `.site-burger`, labels inline-editable.
+
+## 2e. `concept` — carriers, not drawings (2026-11-29)
+Per new site, read the LayoutSpec `carriers` and look at the opening, signature, pre-footer, footer and form: each concept must come from type, grid, surfaces, real photos or `conceptData`. Count drawn objects:
+```js
+() => [...document.querySelectorAll('.site-theme section, .site-theme footer')].map(s => ({ block: s.querySelector('h1,h2,.site-heading')?.textContent.trim().slice(0, 30), svg: [...s.querySelectorAll('svg')].filter(v => !v.closest('a,button,[role=img]')).length }))
+```
+Every `svg` outside a control, the `HoursAndAddress` pin / phone / mail markers or a labelled data figure (`role="img"` with numbers in its label or caption) is a `drawing` finding; decorative CSS shapes (a circle, triangle, blob or squiggle that carries no data) count too. `signatures.test.ts` gates sites 56-65 statically; this check covers what CSS draws.
+
+## 2f. `contrast` — stacked surfaces and overlays
+For every text node on a non-page surface (bands, stamps, inverse footers, chips, text on photos), composite the alpha chain to the first opaque ancestor and compare with the text colour: ≥ 4.5:1, ≥ 3:1 for display ≥ 24 px. Text on a photo needs its own backing (scrim ≥ 55 % black or a solid stamp); measure against the lightest pixel the backing allows (white under the scrim). Report the minimum per site and viewport. Tailwind v4 computes `/85` alphas and some tokens as `oklab(…)`: convert through a 1 px canvas (`fillStyle` → `getImageData`) before computing luminance, or the probe reads them as black (2026-11-29: a false 1.00:1 on the Pellicule sheet, really 14.9:1).
 
 ## 3. `openings` + `signatures` — side by side, 1440
 First viewport of every home page together: no shared silhouette. Each site's `signature` screenshotted: unlike every other site's sections and unlike a card grid.
@@ -87,13 +97,15 @@ Editor driving notes (Puck): field ids are `<blockId>_<type>_<prop>` (`#volute-c
 | pre-footer | neighbours close their home on the same `type:layout` or role; a `type:layout` closes more than two homes; the pre-footer repeats the footer's content (hours twice) or surface (inverse over inverse) |
 | template-fatigue | two footers or two contact forms read alike side by side; any `Features:cards` / `ContactForm:stacked` in a demo; an equal-box grid (§4) the LayoutSpec does not name |
 | slop-copy | banned phrase; a claim without a concrete noun; English filler in French copy |
-| contrast | any pair < 4.5:1 (display ≥ 24 px: < 3:1); white text on a photo without scrim |
+| contrast | any pair < 4.5:1 (display ≥ 24 px: < 3:1) after alpha compositing (§2f); text on a photo without its own backing; a pure `#fff` surface |
 | broken-image | `brokenImages` non-empty, wrong subject, missing alt |
 | overflow | `overflow: true`, clipped text, nav unreachable at 390 px, no burger or a burger < 44 px below lg, a sheet that does not open / close on Escape / closes by navigating, a heading spilling past its padding (§2b) |
 | wrap | a word split mid-word, a widow or a dangling « de / la » on an h1-h2 at any of the three viewports (§2b) |
 | skeleton-clone | the macro-architecture test fails, or two sites in a window of 5 share their page cadence with only the signature swapped (§2c) |
 | cookie-cutter | hero → 3 icon cards → testimonial → CTA; centered-everything; gradients/blobs/glass |
 | broken-flow | no primary CTA on home, nav link to a 404, form field without a label |
+| drawing | from site 56: a drawn object, mascot or decorative shape stands for the concept (§2e); data marks that carry their numbers are fine |
+| structure-repeat | the batch's inner pages all open the same way (photo stage + two blocks) or two sites differ only by the signature in the same slots (§2c) |
 | motion | hover overflow/shift, content stuck below `opacity: 1`, any motion under reduce; a hover that scales, floats up, glows or casts a blurred shadow (nothing moves on hover; `brutal` = 0-blur inset press); any entrance that moves sideways (`translateX`); a hover cue that does not match the LayoutSpec `hover:` |
 | no-signature | signature missing, a uniform card grid, or used by another site |
 | editor | a seeded prop with no Puck field (fix the block, never the test), a field that can't be typed, a block that can be dragged, inserted or deleted, in-canvas item buttons that do nothing, console errors |
@@ -105,7 +117,7 @@ Non-blocking (`severity: minor`): spacing drift, one weak crop, copy that could 
 AuditVerdict:
   scope: [l-atelier-nordique, ..., landing]
   viewports: [390x844, 844x390, 1440x900]
-  checks: [gates, rendered, wrap, nav, skeleton, openings, signatures, template-fatigue, motion, reduced-motion, editor]
+  checks: [gates, rendered, wrap, nav, skeleton, concept, contrast, openings, signatures, template-fatigue, motion, reduced-motion, editor]
   status: pass            # pass | block
   findings:
     - { severity: block, where: "kuro-izakaya /carte 390", rule: overflow, fix: "Menu cards → 1 col below sm" }

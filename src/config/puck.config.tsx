@@ -63,6 +63,16 @@ import { CrieeConfig, type CrieeProps } from "@/components/puck-blocks/Criee";
 import { PastoraleConfig, type PastoraleProps } from "@/components/puck-blocks/Pastorale";
 import { AffichesConfig, type AffichesProps } from "@/components/puck-blocks/Affiches";
 import { ArmorialConfig, type ArmorialProps } from "@/components/puck-blocks/Armorial";
+import { FumageConfig, type FumageProps } from "@/components/puck-blocks/Fumage";
+import { BocauxConfig, type BocauxProps } from "@/components/puck-blocks/Bocaux";
+import { FoudresConfig, type FoudresProps } from "@/components/puck-blocks/Foudres";
+import { TypologieConfig, type TypologieProps } from "@/components/puck-blocks/Typologie";
+import { DosageConfig, type DosageProps } from "@/components/puck-blocks/Dosage";
+import { EditionConfig, type EditionProps } from "@/components/puck-blocks/Edition";
+import { DegresConfig, type DegresProps } from "@/components/puck-blocks/Degres";
+import { PelliculeConfig, type PelliculeProps } from "@/components/puck-blocks/Pellicule";
+import { MotsConfig, type MotsProps } from "@/components/puck-blocks/Mots";
+import { CalibresConfig, type CalibresProps } from "@/components/puck-blocks/Calibres";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, siteMotion } from "@/components/puck-blocks/motion";
@@ -133,6 +143,16 @@ export type Components = {
   Pastorale: PastoraleProps;
   Affiches: AffichesProps;
   Armorial: ArmorialProps;
+  Fumage: FumageProps;
+  Bocaux: BocauxProps;
+  Foudres: FoudresProps;
+  Typologie: TypologieProps;
+  Dosage: DosageProps;
+  Edition: EditionProps;
+  Degres: DegresProps;
+  Pellicule: PelliculeProps;
+  Mots: MotsProps;
+  Calibres: CalibresProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -146,7 +166,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -240,6 +260,16 @@ export const puckConfig: Config<Components, RootProps> = {
     Pastorale: PastoraleConfig,
     Affiches: AffichesConfig,
     Armorial: ArmorialConfig,
+    Fumage: FumageConfig,
+    Bocaux: BocauxConfig,
+    Foudres: FoudresConfig,
+    Typologie: TypologieConfig,
+    Dosage: DosageConfig,
+    Edition: EditionConfig,
+    Degres: DegresConfig,
+    Pellicule: PelliculeConfig,
+    Mots: MotsConfig,
+    Calibres: CalibresConfig,
   },
 };
 

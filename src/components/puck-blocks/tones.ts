@@ -35,5 +35,25 @@ export const headingField = {
     { label: "Oui", value: "h1" },
   ],
 };
+/** French typography for headings: a short word (« de », « à », « au »…) is tied to the next one by a non-breaking space, and a
+ *  trailing street number to its street, so a balanced heading never ends a line on it (« TABLE DE / DURBUY » → « TABLE / DE DURBUY »).
+ *  `max` caps a tied unit's length: shared blocks keep 10 characters, because a longer unit in a wide display face can no longer fit
+ *  a 390 px line and would split mid-word (2026-11-29: « de la Senne » in Ultra). Code measured live for its sites (the 56-65
+ *  openings, forms and signatures) passes `Infinity`. Strings only: in the editor a heading is an inline node and stays as typed. */
+const SHORT = /^(à|de|du|des|le|la|les|en|et|au|aux|un|une|sur|par)$/i;
+export function glue<T>(text: T, max = 10): T {
+  if (typeof text !== "string") return text;
+  const words = text.split(/ +/);
+  const units: string[] = [];
+  for (const w of words) {
+    const last = units[units.length - 1];
+    const prev = last?.split("\u00a0").pop() ?? "";
+    const tie = last !== undefined && (SHORT.test(prev) || (w === words[words.length - 1] && /^\d{1,4}[a-z]?$/i.test(w))) && last.length + 1 + w.length <= max;
+    if (tie) units[units.length - 1] = `${last}\u00a0${w}`;
+    else units.push(w);
+  }
+  return units.join(" ") as T;
+}
+
 /** h1 only when the block opts in (`headingLevel: "h1"`), else the usual h2; same classes either way. */
-export const Heading = ({ level, ...props }: { level: unknown } & ComponentProps<"h2">) => createElement(level === "h1" ? "h1" : "h2", props);
+export const Heading = ({ level, children, ...props }: { level: unknown } & ComponentProps<"h2">) => createElement(level === "h1" ? "h1" : "h2", props, glue(children));

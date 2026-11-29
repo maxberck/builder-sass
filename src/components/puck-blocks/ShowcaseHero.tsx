@@ -2,7 +2,7 @@ import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { Ctas } from "./HeroParts";
 import { moreHero } from "./HeroLayouts";
-import { pickVariant, TONES, toneField, variantOptions, type Tone } from "./tones";
+import { pickVariant, TONES, toneField, variantOptions, type Tone, glue } from "./tones";
 import { ItemActions, type Editable } from "./editing";
 
 // Adapted from Astryx "centered-hero" (1 image, wide 16:9) and "gallery-hero" (2+ images, 4:5 grid).
@@ -72,6 +72,16 @@ const LAYOUTS = [
   ["toile", "Toile (oval medallion photo on a toile repeat)"],
   ["sachplakat", "Sachplakat (one object on a flat poster field)"],
   ["blazon", "Blazon (photo in a shield, name on a motto ribbon)"],
+  ["witness", "Witness (documentary photo, caption bar)"],
+  ["micro", "Micro (label grid, figure, metadata table)"],
+  ["field", "Field (stacked colour fields, name, CTAs, photo)"],
+  ["scan", "Scan (photo on a black scanner bed, caption list)"],
+  ["concrete", "Concrete (type only, words sized by dose)"],
+  ["masthead", "Masthead (newspaper front page, drop-cap lede)"],
+  ["utility", "Utility (soft card with spec table, rounded photo)"],
+  ["flash", "Flash (night flash photo, camera date stamp)"],
+  ["stretch", "Stretch (name across the full measure, photo band)"],
+  ["specimen", "Specimen (name on a size ladder, specimen plate)"],
 ] as const;
 export type HeroLayout = (typeof LAYOUTS)[number][0];
 
@@ -95,6 +105,9 @@ export type ShowcaseHeroProps = {
   tone: Tone;
 } & Editable;
 
+/** Openings measured live with uncapped heading glue (sites 56-65 and the overlay page header they use). */
+const MEASURED = new Set<string>(["overlay", "witness", "micro", "field", "scan", "concrete", "masthead", "utility", "flash", "stretch", "specimen"]);
+
 export const heroLayout = (p: Pick<ShowcaseHeroProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 
 export function ShowcaseHero(props: ShowcaseHeroProps) {
@@ -102,7 +115,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
   // Board lines render in 17 layouts, so their editor-only add/remove strip sits after the hero (a fragment: no public markup).
   return (
     <>
-      {heroBody(props)}
+      {heroBody({ ...props, heading: glue(props.heading, MEASURED.has(heroLayout(props)) ? Infinity : 10) })}
       {puck?.isEditing && id && (
         <div className="flex flex-wrap gap-x-2 bg-background px-6 pb-4">
           {(props.board ?? []).map((b, i) => (
@@ -452,7 +465,7 @@ function heroBody(props: ShowcaseHeroProps) {
         <div className="mx-auto w-full max-w-6xl">
           <div className="max-w-2xl">
             {badge && <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white">{badge}</p>}
-            <h1 className="mt-4 text-[2.5rem] text-balance sm:text-7xl">{heading}</h1>
+            <h1 className="mt-4 text-[min(2.5rem,8.4vw)] text-balance sm:text-7xl">{heading}</h1>
             {subheading && <p className="mt-6 max-w-xl text-lg text-pretty text-white">{subheading}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               {primaryLabel && (
@@ -526,12 +539,12 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
     boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card, cartouche tiers, rebus times, tilework card, plate label)", contentEditable: true },
     board: {
       type: "array",
-      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card, cartouche tiers, arcade HUD, easel line, rebus times, initial offices, gilt acts, panel caption, wall stencils, bubble chips, corners stops, haze seasons, iris chips, montage plates, tilework oven times, velocity times, riso chips, papercut orders, wallpaper bottles, swirl chips, cubist tags, fauve awnings, plate label, miniature list, moire tabs, cyanotype glasses, woodblock dates, linocut chips, toile milkings, sachplakat departures, blazon tinctures)",
+      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card, cartouche tiers, arcade HUD, easel line, rebus times, initial offices, gilt acts, panel caption, wall stencils, bubble chips, corners stops, haze seasons, iris chips, montage plates, tilework oven times, velocity times, riso chips, papercut orders, wallpaper bottles, swirl chips, cubist tags, fauve awnings, plate label, miniature list, moire tabs, cyanotype glasses, woodblock dates, linocut chips, toile milkings, sachplakat departures, blazon tinctures, witness caption facts, micro metadata, field facts, scan captions, concrete recipe words, masthead contents, utility spec table, flash hours, stretch big facts, specimen captions)",
       arrayFields: { name: { type: "text", label: "Dish / label", contentEditable: true }, price: { type: "textarea", label: "Price / time / value", contentEditable: true } },
       defaultItemProps: blankLine,
       getItemSummary: (item) => item.name || "Line",
     },
-    note: { type: "textarea", label: "Note (pane address, collage sticker, plate n°, plank tag, porthole dial, sketch dimension, souvenir stamp, construct square, pasted ticket, easel caption, rebus stamp)", contentEditable: true },
+    note: { type: "textarea", label: "Note (pane address, collage sticker, plate n°, plank tag, porthole dial, sketch dimension, souvenir stamp, construct square, pasted ticket, easel caption, rebus stamp, witness caption, micro figure label, scan line, masthead dateline, flash date stamp)", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

@@ -10,6 +10,7 @@ import { GOUGE, Fish } from "./Criee";
 import { Scene, ToileField } from "./Pastorale";
 import { FIELDS } from "./Affiches";
 import { Shield } from "./Armorial";
+import { footer56 } from "./Footer56";
 
 // Footers for sites 46-55 (uxplanet-style-architect §2, column 5). Footer36.tsx chains here from its default.
 // cutout     = Fauvism: a scalloped awning edge in three unmixed colours, brand on the yellow field, facts on flat chips.
@@ -282,6 +283,6 @@ export function footer46(variant: FooterVariant, p: FooterProps, mail: ReactNode
         </footer>
       );
     default:
-      return null;
+      return footer56(variant, p, mail);
   }
 }

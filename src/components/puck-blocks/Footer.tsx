@@ -60,6 +60,16 @@ const VARIANTS = [
   ["toile", "Toile (toile repeat, oval vignettes, italic pairs)"],
   ["platform", "Platform (poster stripe, departures board facts)"],
   ["heraldic", "Heraldic (shields, motto ribbon, armorial roll)"],
+  ["credits", "Credits (photo-report credits, caption note)"],
+  ["nodes", "Nodes (numbered hairline cells, mono brand)"],
+  ["fields", "Fields (three stacked colour fields)"],
+  ["scanbed", "Scan bed (black bed, scan index rows)"],
+  ["poem", "Poem (brand stacked big, facts as one sentence)"],
+  ["imprint", "Imprint (newspaper « ours », two narrow columns)"],
+  ["shelf", "Shelf (soft rounded panel, rounded labels)"],
+  ["nightlog", "Night log (time-stamped mono rows)"],
+  ["colossal", "Colossal (brand across the full width, ruled facts)"],
+  ["ladder", "Ladder (brand on a size ladder, caption rows)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 
