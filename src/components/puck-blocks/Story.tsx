@@ -52,7 +52,7 @@ export function Story(props: StoryProps) {
         <div className={`relative mx-6 -mt-16 max-w-3xl border-2 border-foreground bg-card p-8 text-card-foreground sm:mx-auto sm:-mt-32 sm:p-12`}>
           {eyebrow && <p className="text-xs font-semibold tracking-[0.25em] uppercase">{eyebrow}</p>}
           {heading && <Heading level={props.headingLevel} className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</Heading>}
-          <div className="mt-6 space-y-4 text-lg leading-relaxed text-pretty">
+          <div className="mt-6 max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
             {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
           </div>
           {signature && <p className="mt-8 font-medium italic">{signature}</p>}
@@ -72,7 +72,7 @@ export function Story(props: StoryProps) {
         <div>
           {eyebrow && <p className={`text-xs font-semibold uppercase tracking-[0.25em] ${t.muted}`}>{eyebrow}</p>}
           {heading && <Heading level={props.headingLevel} className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</Heading>}
-          <div className="mt-6 space-y-4 text-lg leading-relaxed text-pretty">
+          <div className="mt-6 max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
             {paragraphs.map((p, i) => (
               <p key={i} className={i === 0 ? "" : t.muted}>{p}</p>
             ))}

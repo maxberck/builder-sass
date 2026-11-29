@@ -43,7 +43,7 @@ export function HoursAndAddress(props: HoursAndAddressProps) {
     <section className={`px-6 py-20 ${t.section}`}>
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          {heading && <Heading level={props.headingLevel} className="text-4xl text-balance [overflow-wrap:anywhere] sm:text-5xl">{heading}</Heading>}
+          {heading && <Heading level={props.headingLevel} className="text-3xl text-balance [overflow-wrap:anywhere] sm:text-5xl lg:text-[2.75rem]">{heading}</Heading>}
           {note && <p className={`mt-4 max-w-md text-pretty ${t.muted}`}>{note}</p>}
           <address className="mt-8 space-y-3 not-italic">
             {address && (

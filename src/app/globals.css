@@ -326,6 +326,11 @@
 }
 .site-theme :is(h1, h2, h3, .site-heading) {
   font-family: var(--site-heading);
+  /* No widows (« Place des Brabançons / 6 ») and no lone « de » at a line end; words never split (no break-all, no auto hyphens). */
+  text-wrap: balance;
+}
+.site-theme :is(p, li, dd, blockquote) {
+  text-wrap: pretty;
 }
 
 /* Site motion presets (Puck root `motion`, src/components/puck-blocks/motion.ts). transform/opacity only (no layout shift),

@@ -82,15 +82,16 @@ export const facette: RestaurantSeed = {
             ],
           }],
           ["Facets", {
+            tone: "muted",
             eyebrow: "Le menu de saison",
             heading: "Cinq points de vue",
             intro: "Chaque photo est découpée comme l'assiette : en morceaux qui regardent le même produit.",
             courses: COURSES,
             price: "89 € · accords 46 €",
             footnote: "Menu végétarien : le pigeon devient céleri-rave, même prix.",
-            tone: "muted",
           }],
           ["Gallery", {
+            tone: "default",
             frame: "hairline",
             heading: "L'atelier",
             intro: "",
@@ -99,7 +100,6 @@ export const facette: RestaurantSeed = {
               { url: img(P.darkPlate, 1200), caption: "Le passe, à 20 h 30" },
               { url: img(P.mossBowl, 900), caption: "Mousse de petits pois, fleurs" },
             ],
-            tone: "default",
           }],
         ],
       },
@@ -109,6 +109,7 @@ export const facette: RestaurantSeed = {
         description: "Le menu de cinq services de Facette à Courtrai, les accords, la version végétarienne et les allergènes.",
         sections: [
           ["Menu", {
+            tone: "default",
             headingLevel: "h1",
             eyebrow: "Jeudi – dimanche",
             heading: "Le menu",
@@ -124,16 +125,6 @@ export const facette: RestaurantSeed = {
               { section: "À côté", name: "Accords sans alcool", description: "Jus pressés, kombucha de la maison", price: "28 €", allergens: "", pairing: "", image: "" },
             ],
             footnote: "Le menu change à chaque saison, quatre fois par an.",
-            tone: "default",
-          }],
-          ["Facets", {
-            eyebrow: "En images",
-            heading: "Le même menu",
-            intro: "",
-            courses: COURSES.slice(0, 3),
-            price: "",
-            footnote: "",
-            tone: "muted",
           }],
         ],
       },
@@ -143,6 +134,7 @@ export const facette: RestaurantSeed = {
         description: "Lieven Vandamme, ancien élève des Beaux-Arts de Gand, a ouvert Facette à Courtrai en 2023 dans un ancien atelier de lin.",
         sections: [
           ["Story", {
+            tone: "muted",
             headingLevel: "h1",
             layout: "split",
             eyebrow: "Depuis 2023",
@@ -152,7 +144,6 @@ export const facette: RestaurantSeed = {
             imageUrl: img(P.galleryVisitors, 1400),
             imageAlt: "Visiteurs devant des toiles abstraites dans une galerie",
             imageSide: "left",
-            tone: "default",
           }],
           ["Features", {
             layout: "chronology",
@@ -164,6 +155,7 @@ export const facette: RestaurantSeed = {
             ],
           }],
           ["Gallery", {
+            tone: "muted",
             frame: "plain",
             heading: "Assiettes",
             intro: "",
@@ -173,7 +165,6 @@ export const facette: RestaurantSeed = {
               { url: img(P.mossBowl, 900), caption: "Petits pois, trois textures" },
               { url: img(P.darkPlate, 900), caption: "Céleri-rave, la version végétarienne" },
             ],
-            tone: "muted",
           }],
         ],
       },
@@ -183,8 +174,9 @@ export const facette: RestaurantSeed = {
         description: "Réserver une table chez Facette, Leiestraat 22 à Courtrai : du jeudi au samedi le soir, le dimanche à midi.",
         sections: [
           ["ContactForm", {
-            layout: "facet",
+            tone: "muted",
             headingLevel: "h1",
+            layout: "facet",
             anchorId: "reserver",
             heading: "Réserver",
             intro: "Les réservations ouvrent six semaines à l'avance, à 10 h.",
@@ -195,9 +187,9 @@ export const facette: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer la demande",
-            tone: "muted",
           }],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "ruled",
             heading: "Leiestraat 22",
             note: "Sept minutes à pied de la gare, au bord de la Lys. La porte d'acier, à gauche de l'ancienne cheminée.",
@@ -206,7 +198,6 @@ export const facette: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
         ],
       },

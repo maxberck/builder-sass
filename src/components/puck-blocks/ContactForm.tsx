@@ -389,7 +389,7 @@ function contactBody(props: ContactFormProps) {
       return section(
         <div className="mx-auto max-w-3xl bg-card p-6 pt-14 text-card-foreground [clip-path:polygon(2.5rem_0,calc(100%-2.5rem)_0,100%_2.5rem,100%_100%,0_100%,0_2.5rem)] sm:p-10 sm:pt-16">
           <span aria-hidden className="mx-auto -mt-8 mb-6 block size-5 rounded-full border-[3px] border-current bg-background" />
-          <Heading level={props.headingLevel} className="site-heading text-center text-4xl uppercase text-balance sm:text-5xl">{heading}</Heading>
+          <Heading level={props.headingLevel} className="site-heading text-center text-3xl uppercase text-balance sm:text-5xl">{heading}</Heading>
           {intro && <p className="mx-auto mt-4 max-w-lg text-center text-pretty text-muted-foreground">{intro}</p>}
           {highlights.length > 0 && (
             <dl className="mt-8 border-y-4 border-current font-mono text-sm">

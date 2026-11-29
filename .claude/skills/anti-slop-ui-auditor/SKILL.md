@@ -36,6 +36,17 @@ Clipped text inside fixed-height boxes is an `overflow` finding even when the pa
 
 Wide display faces in a grid column (Syne, Rubik Mono, Luckiest Guy): a grid item's `min-width: auto` lets one long word widen the column, so the page scrolls sideways at 390 and `break-words` splits the name mid-word at 1440 (Facette, 2026-11-28). Fix in the block: `min-w-0` on the text column and one size down, then look at the name at both widths. Inline fields are React nodes in the editor (2026-11-28, sites 46-55): a block that joins them (`[a, b].join(" · ")`), puts them in a template literal or slices them for an initial prints `[object Object]` in the editor only; `editing.test.ts` catches it. Render them side by side with a conditional separator, and take initials only from `typeof x === "string"`. One-ink (riso) photos multiply a grayscale photo over the ink: a dark source photo prints almost black; pick a light photo and check it on the openings sheet.
 
+## 2b. `wrap` — every heading, all three viewports (2026-11-29)
+Per heading (`h1-h3, .site-heading`, skip `aria-hidden`, `.sr-only`, `svg`), walk its text nodes, take each word's `Range.getClientRects()` and group them into lines by `top`:
+- **mid-word**: one word's rects sit on 2+ lines (a compound breaking at its own hyphen is fine) → `wrap`, block;
+- **widow**: 3+ words and the last line holds one word; **dangling**: a line ends on « à, de, du, le, la, les, en, et, au, aux, un, une, des, sur, par » → `wrap`, block on h1-h2 (with `text-wrap: balance` both should be 0 except two-word names like « La / Pommeraie » that cannot fit one line);
+- **spill**: the glyphs' right / left edge passes the parent's content box (skewed and italic display overhang) → `overflow`;
+- **measure**: a `p` over 140 characters wider than 80ch or narrower than 16ch (`canvas.measureText("0")` for the ch width) → `wrap`, minor.
+Count headings checked and report the hits per viewport. Reels (`overflow-x-auto`, scroll-snap) are not spills. The fix is shared CSS or the block, never a seed reword (`brand-color-typography-director`, Wrapping).
+
+## 2c. `skeleton` — page architecture side by side
+`restaurants.test.ts` enforces the §3b locks of `uxplanet-style-architect` from site 36 on. Also look at the result: list each site's four skeletons (types, signature = SIG) for the batch and its 4 neighbours each side; two sites whose pages differ only by which signature fills the same slots are a `skeleton-clone`, even when the test passes. Pages of 1 block are fine; pages that are all 2-3 blocks are not.
+
 ## 3. `openings` + `signatures` — side by side, 1440
 First viewport of every home page together: no shared silhouette. Each site's `signature` screenshotted: unlike every other site's sections and unlike a card grid.
 
@@ -75,7 +86,9 @@ Editor driving notes (Puck): field ids are `<blockId>_<type>_<prop>` (`#volute-c
 | slop-copy | banned phrase; a claim without a concrete noun; English filler in French copy |
 | contrast | any pair < 4.5:1 (display ≥ 24 px: < 3:1); white text on a photo without scrim |
 | broken-image | `brokenImages` non-empty, wrong subject, missing alt |
-| overflow | `overflow: true`, clipped text, nav unreachable at 390 px |
+| overflow | `overflow: true`, clipped text, nav unreachable at 390 px, a heading spilling past its padding (§2b) |
+| wrap | a word split mid-word, a widow or a dangling « de / la » on an h1-h2 at any of the three viewports (§2b) |
+| skeleton-clone | the macro-architecture test fails, or two sites in a window of 5 share their page cadence with only the signature swapped (§2c) |
 | cookie-cutter | hero → 3 icon cards → testimonial → CTA; centered-everything; gradients/blobs/glass |
 | broken-flow | no primary CTA on home, nav link to a 404, form field without a label |
 | motion | hover overflow/shift, content stuck below `opacity: 1`, any motion under reduce; a hover that scales, floats up, glows or casts a blurred shadow (nothing moves on hover; `brutal` = 0-blur inset press); any entrance that moves sideways (`translateX`); a hover cue that does not match the LayoutSpec `hover:` |
@@ -89,7 +102,7 @@ Non-blocking (`severity: minor`): spacing drift, one weak crop, copy that could 
 AuditVerdict:
   scope: [l-atelier-nordique, ..., landing]
   viewports: [390x844, 844x390, 1440x900]
-  checks: [gates, rendered, openings, signatures, template-fatigue, motion, reduced-motion, editor]
+  checks: [gates, rendered, wrap, skeleton, openings, signatures, template-fatigue, motion, reduced-motion, editor]
   status: pass            # pass | block
   findings:
     - { severity: block, where: "kuro-izakaya /carte 390", rule: overflow, fix: "Menu cards → 1 col below sm" }

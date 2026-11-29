@@ -156,7 +156,7 @@ export const laiterie: RestaurantSeed = {
             imageUrl: img(P.herdFar, 1600),
             imageAlt: "Troupeau de vaches pie noire au loin dans une prairie",
             imageSide: "left",
-            tone: "default",
+            tone: "muted",
           }],
           ["Features", {
             layout: "lead",

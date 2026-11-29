@@ -106,6 +106,15 @@ Compared in `RESTAURANTS` order (`prisma/restaurants/index.ts`):
 - **Menu layouts that are signatures** (`Menu:ticket` = Braise, `Menu:accordion` = Le Cabinet, `Gallery:notebook` = Osteria) are off-limits to every other site, `/carte` included: Lock 2 compares `type:layout` on all pages (2026-11-27: Bombe's ticket and Album's accordion were rejected by the test).
 - `Gallery:notebook` ≥ 5 images, ≥ 3 sizes, ≥ 3 `note` slips; `Bento` keeps tile 1 as the anchor.
 
+## 3b. Macro-architecture (hard from site 36, `ARCH_FROM` in `restaurants.test.ts`, 2026-11-29)
+Distinct openings and signatures are not enough: sites 36-55 all ran hero > signature > 2 blocks, Menu > signature, Story > Features > Gallery, and read as one template in ten costumes. Write `pages` as a **skeleton** (types, signature = SIG, no Navbar / Footer / overlay header) and check, before seeding:
+- no `/`, `/carte` or `/histoire` skeleton shared with any of the 4 sites before or after;
+- page lengths (blocks per page) and the signature's home slot differ from the neighbour's; every 5 sites use 3+ home lengths;
+- page length follows the concept (§1b): tasting rooms and late counters get 3-block homes, dense counters and cellars 5; a 1-block `/carte` or `/histoire` (one long menu, one story) is a legitimate density contrast, and so is a 3-block `/contact` with the practical steps or a photo strip between hours and form (open-design.ai's restaurant case: practical info beside the booking action);
+- vary the opener of inner pages: a `Gallery` or a quote can open `/histoire` (the photos carry the story), the signature or a quote can open `/carte`. Only `Story`, `Menu`, `Gallery`, `HoursAndAddress`, `ContactForm` take the page `h1`: no signature or `Features` first on a page without a hero;
+- surfaces alternate in bands (omoro.io: dark band → paper → muted container → dark closer): adjacent sections never share a `tone` (test-enforced; `Features` has no tone, so the block before it is `muted`, and two `Features` never touch).
+Prefer moving existing blocks between pages to writing new ones: a block on the wrong page is cheaper than a new block nobody needed.
+
 ## 4. Rhythm & staging
 - Adjacent sections never share a `tone` (heroes excepted); at most one `tone: "primary"` band per page.
 - The home first screen at 390 px shows a real photo or the food, the name, and the main action. Heroes with `board` lines put the CTAs above the lines; a photo stacked under a long copy column goes first and smaller on phones (`rebus`). Measure it (auditor §2), don't eyeball it.
@@ -142,6 +151,7 @@ LayoutSpec:
   signature: SplitScene
   silhouette: "Noir presque total, une seule photo éclairée décentrée, le nom à la verticale"
   pages: { "/": [ShowcaseHero:spotlight, SplitScene, Menu:cards:muted, HoursAndAddress:board] }
+  skeleton: { "/": [SIG, Menu, HoursAndAddress], "/carte": [Menu], "/histoire": [Gallery, Story], "/contact": [HoursAndAddress, ContactForm] }   # §3b, checked against the 4 neighbours each side
   differsFrom: { osteria-vecchia: [navbar ribbon→overlay, footer columns→wordmark, contact letter→split, motion warm→dramatic] }
 ```
 `motion` and `signature` go to the seed fields of the same name; `style` and `character` to `showcase` (`prisma/restaurants/kit.ts`).

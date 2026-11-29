@@ -94,14 +94,15 @@ export const friture: RestaurantSeed = {
             ],
           }],
           ["Criee", {
+            tone: "muted",
             eyebrow: "Criée d'Ostende, 6 h",
             heading: "Le poisson du jour",
             intro: "Chaque matin, quatre poissons au plus. Le numéro de lot et le bateau sont notés sous chaque épreuve.",
             lots: LOTS,
             footnote: "Quand un poisson est fini, son bloc reste blanc jusqu'au lendemain.",
-            tone: "muted",
           }],
           ["Gallery", {
+            tone: "default",
             frame: "hard",
             heading: "Au comptoir",
             intro: "",
@@ -112,7 +113,6 @@ export const friture: RestaurantSeed = {
               { url: img(P.wholeFishBoard, 900), caption: "Le cabillaud, avant la pâte" },
               { url: img(P.friesBasket, 900), caption: "Les frites, deux bains" },
             ],
-            tone: "default",
           }],
         ],
       },
@@ -123,6 +123,7 @@ export const friture: RestaurantSeed = {
         sections: [
           ["ShowcaseHero", STAGE("La carte", "Frit à la commande", "Le poisson du jour selon la criée, des frites en deux bains, six sauces faites le matin.", P.friedFishPlate, "Poisson frit servi sur une assiette blanche")],
           ["Menu", {
+            tone: "muted",
             eyebrow: "Mardi – dimanche",
             heading: "Poissons, frites, sauces",
             intro: "Tout est frit dans du blanc de bœuf, sauf le grondin, au tournesol.",
@@ -137,7 +138,6 @@ export const friture: RestaurantSeed = {
               { section: "Boire", name: "Bière blonde de Bruxelles", description: "33 cl", price: "3,50 €", allergens: "gluten", pairing: "", image: "" },
             ],
             footnote: "Allergies : demandez la friteuse du fond, réservée au sans-gluten le mardi.",
-            tone: "default",
           }],
           ["Features", {
             layout: "ruled",
@@ -156,17 +156,6 @@ export const friture: RestaurantSeed = {
         description: "Rachid et Els ont ouvert la Friture de la Senne en 2020 dans une ancienne baraque d'éclusier, sur le quai de la Senne à Anderlecht.",
         sections: [
           ["ShowcaseHero", STAGE("Depuis 2020", "Le quai", "Une baraque d'éclusier, six tables dehors, et la Senne qui passe à découvert.", P.fryerSteel, "Friteuse en acier dans une cuisine")],
-          ["Story", {
-            layout: "split",
-            eyebrow: "Rachid et Els",
-            heading: "Une friture d'Ostendais à Bruxelles",
-            body: "Rachid a appris la friture sur la digue d'Ostende, Els la gravure aux Beaux-Arts de Bruxelles. En 2020, ils reprennent une baraque d'éclusier au bord de la Senne, à l'endroit où la rivière ressort de terre.\n\nLe tableau du jour, au-dessus du comptoir, est un bloc de lino qu'Els grave chaque semaine.",
-            signature: "Rachid & Els",
-            imageUrl: img(P.linocutBlock, 1400),
-            imageAlt: "Gravure sur linoléum en noir sur papier crème",
-            imageSide: "right",
-            tone: "muted",
-          }],
           ["Features", {
             layout: "chronology",
             heading: "Le quai",
@@ -175,6 +164,17 @@ export const friture: RestaurantSeed = {
               { title: "2020", description: "Rachid et Els y installent deux friteuses." },
               { title: "2024", description: "Six tables dehors, face à la Senne." },
             ],
+          }],
+          ["Story", {
+            tone: "muted",
+            layout: "split",
+            eyebrow: "Rachid et Els",
+            heading: "Une friture d'Ostendais à Bruxelles",
+            body: "Rachid a appris la friture sur la digue d'Ostende, Els la gravure aux Beaux-Arts de Bruxelles. En 2020, ils reprennent une baraque d'éclusier au bord de la Senne, à l'endroit où la rivière ressort de terre.\n\nLe tableau du jour, au-dessus du comptoir, est un bloc de lino qu'Els grave chaque semaine.",
+            signature: "Rachid & Els",
+            imageUrl: img(P.linocutBlock, 1400),
+            imageAlt: "Gravure sur linoléum en noir sur papier crème",
+            imageSide: "right",
           }],
         ],
       },
@@ -185,6 +185,7 @@ export const friture: RestaurantSeed = {
         sections: [
           ["ShowcaseHero", STAGE("Commander", "Quai de la Senne 14", "Pour dix cornets et plus, écrivez-nous la veille : on prévoit le poisson à la criée.", P.fishChipsTray, "Poisson pané et frites dans une barquette")],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "board",
             heading: "Le quai",
             note: "Cinq minutes à pied du métro Clemenceau. La baraque verte au bout du quai, côté écluse.",
@@ -193,9 +194,9 @@ export const friture: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
           ["ContactForm", {
+            tone: "muted",
             layout: "gouge",
             anchorId: "commander",
             heading: "Grandes commandes",
@@ -207,7 +208,6 @@ export const friture: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer la commande",
-            tone: "muted",
           }],
         ],
       },

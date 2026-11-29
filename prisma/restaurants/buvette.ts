@@ -72,23 +72,15 @@ export const buvette: RestaurantSeed = {
             tone: "default",
           }],
           ["Etals", {
+            tone: "muted",
             eyebrow: "Ce matin aux Halles",
             heading: "D'où vient l'assiette",
             intro: "À 8 h, Nadia fait le tour de la halle avec un cabas. Ce qu'elle rapporte décide de l'ardoise.",
             stalls: STALLS,
             footnote: "L'étal change, le prix suit : il est écrit à la craie à 10 h.",
-            tone: "muted",
-          }],
-          ["Features", {
-            layout: "numbered",
-            heading: "Comment ça se passe",
-            items: [
-              { title: "On commande au comptoir", description: "L'ardoise est au-dessus de la tireuse. On paie en commandant." },
-              { title: "On crie votre prénom", description: "Comptez douze minutes pour un plat, quatre pour une soupe." },
-              { title: "On rapporte son plateau", description: "Il y a quatorze tabourets ; ça tourne plus vite comme ça." },
-            ],
           }],
           ["Story", {
+            tone: "default",
             layout: "split",
             eyebrow: "Au piano",
             heading: "Nadia, dix ans au marché",
@@ -97,7 +89,6 @@ export const buvette: RestaurantSeed = {
             imageUrl: img(P.vendorGreens, 1400),
             imageAlt: "Une marchande derrière son étal de légumes",
             imageSide: "right",
-            tone: "default",
           }],
         ],
       },
@@ -107,6 +98,7 @@ export const buvette: RestaurantSeed = {
         description: "L'ardoise de la Buvette des Halles à Mons : plat du jour selon les étals, soupe, croquettes, verres et café, avec les allergènes.",
         sections: [
           ["Menu", {
+            tone: "muted",
             headingLevel: "h1",
             eyebrow: "Écrite à 10 h",
             heading: "L'ardoise",
@@ -124,7 +116,6 @@ export const buvette: RestaurantSeed = {
               { section: "Verres", name: "Café", description: "Torréfié à Jemappes", price: "2,40 €", allergens: "", pairing: "", image: "" },
             ],
             footnote: "Le samedi, la flamiche part avant 13 h. Les allergies se signalent en commandant.",
-            tone: "default",
           }],
           ["Features", {
             layout: "ruled",
@@ -143,6 +134,7 @@ export const buvette: RestaurantSeed = {
         description: "La Buvette des Halles occupe depuis 2021 l'étal 9 du marché couvert de Mons, ouvert en 1897, à six minutes à pied de la Grand-Place.",
         sections: [
           ["Story", {
+            tone: "default",
             headingLevel: "h1",
             layout: "overlap",
             eyebrow: "Étal 9",
@@ -152,7 +144,18 @@ export const buvette: RestaurantSeed = {
             imageUrl: img(P.marketHall, 1600),
             imageAlt: "Allées d'un marché couvert sous une verrière",
             imageSide: "left",
-            tone: "default",
+          }],
+          ["Gallery", {
+            tone: "muted",
+            frame: "hard",
+            heading: "Les voisins",
+            intro: "",
+            layout: "grid",
+            images: [
+              { url: img(P.cheeseStall, 900), caption: "Marc, fromager, étal 1" },
+              { url: img(P.stallTomatoes, 900), caption: "Les tomates de juillet" },
+              { url: img(P.vendorStall, 900), caption: "Le samedi à 9 h" },
+            ],
           }],
           ["Features", {
             layout: "chronology",
@@ -163,18 +166,6 @@ export const buvette: RestaurantSeed = {
               { title: "2021", description: "La buvette rouvre l'étal, quatorze tabourets." },
             ],
           }],
-          ["Gallery", {
-            frame: "hard",
-            heading: "Les voisins",
-            intro: "",
-            layout: "grid",
-            images: [
-              { url: img(P.cheeseStall, 900), caption: "Marc, fromager, étal 1" },
-              { url: img(P.stallTomatoes, 900), caption: "Les tomates de juillet" },
-              { url: img(P.vendorStall, 900), caption: "Le samedi à 9 h" },
-            ],
-            tone: "muted",
-          }],
         ],
       },
       {
@@ -183,6 +174,7 @@ export const buvette: RestaurantSeed = {
         description: "Réserver à la Buvette des Halles, rue de la Halle 3 à Mons : tables de six et plus, cabas du marché, horaires du comptoir.",
         sections: [
           ["HoursAndAddress", {
+            tone: "muted",
             headingLevel: "h1",
             layout: "card",
             heading: "Rue de la Halle 3",
@@ -192,9 +184,18 @@ export const buvette: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
+          }],
+          ["Features", {
+            layout: "numbered",
+            heading: "Comment ça se passe",
+            items: [
+              { title: "On commande au comptoir", description: "L'ardoise est au-dessus de la tireuse. On paie en commandant." },
+              { title: "On crie votre prénom", description: "Comptez douze minutes pour un plat, quatre pour une soupe." },
+              { title: "On rapporte son plateau", description: "Il y a quatorze tabourets ; ça tourne plus vite comme ça." },
+            ],
           }],
           ["ContactForm", {
+            tone: "muted",
             layout: "fauve",
             anchorId: "reserver",
             heading: "Réserver",
@@ -206,7 +207,6 @@ export const buvette: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer",
-            tone: "muted",
           }],
         ],
       },

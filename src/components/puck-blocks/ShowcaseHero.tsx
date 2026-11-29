@@ -452,7 +452,7 @@ function heroBody(props: ShowcaseHeroProps) {
         <div className="mx-auto w-full max-w-6xl">
           <div className="max-w-2xl">
             {badge && <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white">{badge}</p>}
-            <h1 className="mt-4 text-5xl text-balance sm:text-7xl">{heading}</h1>
+            <h1 className="mt-4 text-[2.5rem] text-balance sm:text-7xl">{heading}</h1>
             {subheading && <p className="mt-6 max-w-xl text-lg text-pretty text-white">{subheading}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               {primaryLabel && (

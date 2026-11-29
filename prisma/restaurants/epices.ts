@@ -153,7 +153,7 @@ export const epices: RestaurantSeed = {
             imageUrl: img(P.teaGlass, 1400),
             imageAlt: "Verre de thé sur une nappe aux motifs colorés",
             imageSide: "right",
-            tone: "default",
+            tone: "muted",
           }],
           ["Features", {
             layout: "chronology",

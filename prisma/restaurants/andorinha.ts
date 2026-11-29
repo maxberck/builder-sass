@@ -76,24 +76,25 @@ export const andorinha: RestaurantSeed = {
             ],
             tone: "default",
           }],
+          ["Gallery", {
+            tone: "default",
+            frame: "mount",
+            heading: "Au comptoir",
+            intro: "",
+            layout: "grid",
+            images: [
+              { url: img(P.natasTray, 900), caption: "La fournée de 15 h" },
+              { url: img(P.pastelariaCase, 900), caption: "La vitrine, à 7 h" },
+              { url: img(P.bakeryShelvesPt, 900), caption: "Les broas, rangées par cuisson" },
+            ],
+          }],
           ["Azulejos", {
+            tone: "muted",
             eyebrow: "Aujourd'hui",
             heading: "Le panneau",
             intro: "Un carreau par pâtisserie, avec l'heure où elle sort du four. Quand un carreau est barré, c'est fini pour aujourd'hui.",
             tiles: TILES,
             footnote: "Boîte de six natas : 10 €.",
-            tone: "default",
-          }],
-          ["Story", {
-            layout: "split",
-            eyebrow: "La recette",
-            heading: "La crème de Fernanda",
-            body: "Fernanda Lopes a appris les natas à Belém, à dix-neuf ans, dans une pâtisserie de la rue de Belém. Elle a gardé la règle du four : 300 °C, douze minutes, pas une de plus.\n\nLa pâte se roule à la main chaque matin à 5 h. La crème cuit dans la cuisine du fond, dans la casserole de cuivre qu'elle a ramenée de Lisbonne en 1998.",
-            signature: "Fernanda",
-            imageUrl: img(P.nataClose, 1400),
-            imageAlt: "Gros plan d'une crème de nata dans sa pâte feuilletée",
-            imageSide: "left",
-            tone: "muted",
           }],
           ["Features", {
             layout: "chronology",
@@ -113,6 +114,7 @@ export const andorinha: RestaurantSeed = {
         description: "Pâtisseries portugaises, pains, tostas et cafés d'Andorinha à Etterbeek : prix et allergènes.",
         sections: [
           ["Menu", {
+            tone: "default",
             headingLevel: "h1",
             eyebrow: "Du mardi au dimanche",
             heading: "La carte",
@@ -129,19 +131,6 @@ export const andorinha: RestaurantSeed = {
               { section: "Cafés", name: "Galão", description: "Café au lait, en verre", price: "2,40 €", allergens: "lait", pairing: "", image: "" },
             ],
             footnote: "Boîte de six natas 10 €, de douze 19 €.",
-            tone: "default",
-          }],
-          ["Gallery", {
-            frame: "mount",
-            heading: "Au comptoir",
-            intro: "",
-            layout: "grid",
-            images: [
-              { url: img(P.natasTray, 900), caption: "La fournée de 15 h" },
-              { url: img(P.pastelariaCase, 900), caption: "La vitrine, à 7 h" },
-              { url: img(P.bakeryShelvesPt, 900), caption: "Les broas, rangées par cuisson" },
-            ],
-            tone: "muted",
           }],
         ],
       },
@@ -151,6 +140,7 @@ export const andorinha: RestaurantSeed = {
         description: "Fernanda et Ricardo Lopes ont ouvert Andorinha en 2009 chaussée de Wavre : l'histoire de la pastelaria et de ses carreaux.",
         sections: [
           ["Story", {
+            tone: "muted",
             headingLevel: "h1",
             layout: "overlap",
             eyebrow: "Depuis 2009",
@@ -160,7 +150,6 @@ export const andorinha: RestaurantSeed = {
             imageUrl: img(P.azulejoWindow, 1600),
             imageAlt: "Façade couverte de carreaux bleus et jaunes autour d'une fenêtre",
             imageSide: "left",
-            tone: "default",
           }],
           ["Features", {
             layout: "lead",
@@ -171,7 +160,19 @@ export const andorinha: RestaurantSeed = {
               { title: "Les fêlés", description: "Remplacés au retour de chaque été." },
             ],
           }],
+          ["Story", {
+            tone: "muted",
+            layout: "split",
+            eyebrow: "La recette",
+            heading: "La crème de Fernanda",
+            body: "Fernanda Lopes a appris les natas à Belém, à dix-neuf ans, dans une pâtisserie de la rue de Belém. Elle a gardé la règle du four : 300 °C, douze minutes, pas une de plus.\n\nLa pâte se roule à la main chaque matin à 5 h. La crème cuit dans la cuisine du fond, dans la casserole de cuivre qu'elle a ramenée de Lisbonne en 1998.",
+            signature: "Fernanda",
+            imageUrl: img(P.nataClose, 1400),
+            imageAlt: "Gros plan d'une crème de nata dans sa pâte feuilletée",
+            imageSide: "left",
+          }],
           ["Gallery", {
+            tone: "default",
             frame: "hairline",
             heading: "Les façades",
             intro: "",
@@ -181,8 +182,7 @@ export const andorinha: RestaurantSeed = {
               { url: img(P.azulejoDoor, 900), caption: "Une porte de l'Alfama" },
               { url: img(P.natas, 900), caption: "Le premier plateau, en 2009" },
             ],
-            tone: "muted",
-          }],
+            }],
         ],
       },
       {
@@ -191,8 +191,9 @@ export const andorinha: RestaurantSeed = {
         description: "Commander des boîtes de pastéis de nata ou un plateau pour un événement chez Andorinha, chaussée de Wavre 412 à Etterbeek.",
         sections: [
           ["ContactForm", {
-            layout: "tile",
+            tone: "muted",
             headingLevel: "h1",
+            layout: "tile",
             anchorId: "commander",
             heading: "Commander",
             intro: "Au-delà de deux boîtes, prévenez-nous : la fournée de 7 h n'est pas extensible.",
@@ -203,9 +204,9 @@ export const andorinha: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer la commande",
-            tone: "muted",
           }],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "card",
             heading: "Chaussée de Wavre 412",
             note: "Tram 81, arrêt Saint-Antoine, à deux minutes. Garez le vélo contre la vitrine, on le surveille.",
@@ -214,7 +215,6 @@ export const andorinha: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
         ],
       },

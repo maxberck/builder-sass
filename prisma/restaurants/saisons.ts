@@ -72,24 +72,16 @@ export const saisons: RestaurantSeed = {
             tone: "default",
           }],
           ["Kigo", {
+            tone: "muted",
             eyebrow: "Les soixante-douze saisons",
             heading: "Ce qui pousse cette semaine",
             intro: "Chaque kō donne son nom à un service. Le sceau rouge marque celui qu'on sert ce soir.",
             seasons: SEASONS,
             current: 1,
             footnote: "Le menu complet compte six services ; les deux premiers sont des bouchées qui changent chaque soir.",
-            tone: "muted",
-          }],
-          ["Features", {
-            layout: "chronology",
-            heading: "Une soirée",
-            items: [
-              { title: "19 h", description: "Tout le monde s'assoit en même temps, au comptoir de cèdre." },
-              { title: "20 h 30", description: "Le quatrième service, le seul chaud du bout à l'autre." },
-              { title: "22 h", description: "Le thé, et le nom du prochain kō." },
-            ],
           }],
           ["ContactForm", {
+            tone: "default",
             layout: "tanzaku",
             anchorId: "reserver",
             heading: "Réserver une saison",
@@ -101,7 +93,6 @@ export const saisons: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer",
-            tone: "default",
           }],
         ],
       },
@@ -111,6 +102,7 @@ export const saisons: RestaurantSeed = {
         description: "Le menu de six services de la Maison des Saisons à Gand, les accords, la version végétarienne et les allergènes.",
         sections: [
           ["Menu", {
+            tone: "default",
             headingLevel: "h1",
             eyebrow: "Du 23 au 27 octobre",
             heading: "Le menu",
@@ -126,9 +118,9 @@ export const saisons: RestaurantSeed = {
               { section: "À côté", name: "Accords sans alcool", description: "Thés infusés à froid, kombucha", price: "32 €", allergens: "", pairing: "", image: "" },
             ],
             footnote: "Version végétarienne au même prix : le chevreuil devient potimarron rôti.",
-            tone: "default",
           }],
           ["Gallery", {
+            tone: "muted",
             frame: "hairline",
             heading: "Ce kō, en assiettes",
             intro: "",
@@ -138,7 +130,6 @@ export const saisons: RestaurantSeed = {
               { url: img(P.darkPlateGreens, 1200), caption: "Les deux bouchées" },
               { url: img(P.saucePourMeat, 1200), caption: "Le chevreuil, sauce au miso" },
             ],
-            tone: "muted",
           }],
         ],
       },
@@ -148,6 +139,7 @@ export const saisons: RestaurantSeed = {
         description: "Hanne De Clercq a cuisiné quatre ans à Kyoto avant d'ouvrir la Maison des Saisons à Gand en 2022, dix-huit couverts près de la Saint-Jacques.",
         sections: [
           ["Story", {
+            tone: "muted",
             headingLevel: "h1",
             layout: "split",
             eyebrow: "De Kyoto à Gand",
@@ -157,7 +149,27 @@ export const saisons: RestaurantSeed = {
             imageUrl: img(P.chefTattoo, 1400),
             imageAlt: "Cuisinier qui dresse une assiette à la pince",
             imageSide: "left",
-            tone: "default",
+          }],
+          ["Features", {
+            layout: "chronology",
+            heading: "Une soirée",
+            items: [
+              { title: "19 h", description: "Tout le monde s'assoit en même temps, au comptoir de cèdre." },
+              { title: "20 h 30", description: "Le quatrième service, le seul chaud du bout à l'autre." },
+              { title: "22 h", description: "Le thé, et le nom du prochain kō." },
+            ],
+          }],
+          ["Gallery", {
+            tone: "muted",
+            frame: "mount",
+            heading: "La maison",
+            intro: "",
+            layout: "grid",
+            images: [
+              { url: img(P.whiteBowls, 900), caption: "Les bols d'Ann, céramiste à Gavere" },
+              { url: img(P.mapleRed, 900), caption: "L'érable de la cour, en novembre" },
+              { url: img(P.plumBlossom, 900), caption: "Le prunier, en février" },
+            ],
           }],
           ["Features", {
             layout: "ruled",
@@ -168,18 +180,6 @@ export const saisons: RestaurantSeed = {
               { title: "Les téléphones", description: "Dans la petite boîte de cèdre sous le comptoir, si vous voulez." },
             ],
           }],
-          ["Gallery", {
-            frame: "mount",
-            heading: "La maison",
-            intro: "",
-            layout: "grid",
-            images: [
-              { url: img(P.whiteBowls, 900), caption: "Les bols d'Ann, céramiste à Gavere" },
-              { url: img(P.mapleRed, 900), caption: "L'érable de la cour, en novembre" },
-              { url: img(P.plumBlossom, 900), caption: "Le prunier, en février" },
-            ],
-            tone: "muted",
-          }],
         ],
       },
       {
@@ -188,8 +188,9 @@ export const saisons: RestaurantSeed = {
         description: "Réserver une place à la Maison des Saisons, Sint-Jacobsnieuwstraat 9 à Gand, du mercredi au samedi.",
         sections: [
           ["ContactForm", {
-            layout: "tanzaku",
+            tone: "muted",
             headingLevel: "h1",
+            layout: "tanzaku",
             anchorId: "reserver",
             heading: "Réserver",
             intro: "On réserve pour les trois kō à venir. Un acompte de 30 € par personne est demandé pour les tables de quatre.",
@@ -200,9 +201,9 @@ export const saisons: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer la demande",
-            tone: "muted",
           }],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "card",
             heading: "Sint-Jacobsnieuwstraat 9",
             note: "Quatre minutes à pied de l'église Saint-Jacques. La porte en bois sans enseigne, le sceau rouge sur la sonnette.",
@@ -211,7 +212,6 @@ export const saisons: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
         ],
       },

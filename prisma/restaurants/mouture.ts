@@ -74,6 +74,7 @@ export const mouture: RestaurantSeed = {
             tone: "default",
           }],
           ["Story", {
+            tone: "default",
             layout: "split",
             eyebrow: "Au moulin",
             heading: "Anne règle la meule",
@@ -82,15 +83,14 @@ export const mouture: RestaurantSeed = {
             imageUrl: img(P.flourHands, 1400),
             imageAlt: "Mains qui pétrissent une pâte dans la farine",
             imageSide: "left",
-            tone: "muted",
           }],
           ["Herbier", {
+            tone: "muted",
             eyebrow: "Le carnet",
             heading: "Les grains du moulin",
             intro: "Une planche par farine, comme dans les herbiers de la faculté d'agronomie, au bout de la rue.",
             grains: GRAINS,
             footnote: "Le sarrasin n'est pas un blé : il ne contient pas de gluten, le moulin, si.",
-            tone: "default",
           }],
           ["Features", {
             layout: "chronology",
@@ -102,6 +102,7 @@ export const mouture: RestaurantSeed = {
             ],
           }],
           ["ContactForm", {
+            tone: "muted",
             layout: "specimen",
             anchorId: "commander",
             heading: "Commander pour demain",
@@ -113,7 +114,6 @@ export const mouture: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Mettre de côté",
-            tone: "muted",
           }],
         ],
       },
@@ -123,6 +123,7 @@ export const mouture: RestaurantSeed = {
         description: "Les pains au levain, farines et douceurs du Carnet de Mouture à Gembloux, avec les prix et les allergènes.",
         sections: [
           ["Menu", {
+            tone: "muted",
             headingLevel: "h1",
             eyebrow: "Mercredi – samedi",
             heading: "Les pains",
@@ -140,37 +141,6 @@ export const mouture: RestaurantSeed = {
               { section: "Farines", name: "Sarrasin", description: "Sac de 1 kg, atelier sans tri séparé", price: "3,60 €", allergens: "traces de gluten", pairing: "", image: "" },
             ],
             footnote: "Le pain d'hier se vend moitié prix, sur l'étagère du bas.",
-            tone: "default",
-          }],
-          ["Gallery", {
-            frame: "hairline",
-            heading: "La fournée",
-            intro: "",
-            layout: "featured",
-            images: [
-              { url: img(P.loavesRack, 1200), caption: "Les miches de 11 h" },
-              { url: img(P.roundLoaf, 900), caption: "Le pain du moulin" },
-            ],
-            tone: "muted",
-          }],
-        ],
-      },
-      {
-        slug: "/histoire",
-        title: "Le carnet — Carnet de Mouture, Gembloux",
-        description: "Le Carnet de Mouture fait tourner depuis 2022 la meule de 1931 d'un ancien moulin de Gembloux, avec les grains de quatre champs voisins.",
-        sections: [
-          ["Story", {
-            headingLevel: "h1",
-            layout: "overlap",
-            eyebrow: "Depuis 2022",
-            heading: "Une meule de 1931",
-            body: "La meule vient d'un moulin de la Gette arrêté en 1974. Anne l'a fait démonter, transporter et remonter rue du Moulin, à onze minutes de la gare.\n\nLes grains viennent de quatre fermes qu'on peut rejoindre à vélo. Michel sème le froment, Hélène l'épeautre, les Gilson le seigle ; le sarrasin pousse à Corroy.",
-            signature: "",
-            imageUrl: img(P.wheatGold, 1600),
-            imageAlt: "Champ de blé doré en fin d'été",
-            imageSide: "left",
-            tone: "default",
           }],
           ["Features", {
             layout: "ruled",
@@ -182,6 +152,37 @@ export const mouture: RestaurantSeed = {
             ],
           }],
           ["Gallery", {
+            tone: "muted",
+            frame: "hairline",
+            heading: "La fournée",
+            intro: "",
+            layout: "featured",
+            images: [
+              { url: img(P.loavesRack, 1200), caption: "Les miches de 11 h" },
+              { url: img(P.roundLoaf, 900), caption: "Le pain du moulin" },
+            ],
+          }],
+        ],
+      },
+      {
+        slug: "/histoire",
+        title: "Le carnet — Carnet de Mouture, Gembloux",
+        description: "Le Carnet de Mouture fait tourner depuis 2022 la meule de 1931 d'un ancien moulin de Gembloux, avec les grains de quatre champs voisins.",
+        sections: [
+          ["Story", {
+            tone: "default",
+            headingLevel: "h1",
+            layout: "overlap",
+            eyebrow: "Depuis 2022",
+            heading: "Une meule de 1931",
+            body: "La meule vient d'un moulin de la Gette arrêté en 1974. Anne l'a fait démonter, transporter et remonter rue du Moulin, à onze minutes de la gare.\n\nLes grains viennent de quatre fermes qu'on peut rejoindre à vélo. Michel sème le froment, Hélène l'épeautre, les Gilson le seigle ; le sarrasin pousse à Corroy.",
+            signature: "",
+            imageUrl: img(P.wheatGold, 1600),
+            imageAlt: "Champ de blé doré en fin d'été",
+            imageSide: "left",
+          }],
+          ["Gallery", {
+            tone: "muted",
             frame: "mount",
             heading: "Au moulin",
             intro: "",
@@ -191,7 +192,6 @@ export const mouture: RestaurantSeed = {
               { url: img(P.doughBall, 900), caption: "Le levain, mercredi 5 h" },
               { url: img(P.buckwheatGroats, 900), caption: "Sarrasin décortiqué" },
             ],
-            tone: "muted",
           }],
         ],
       },
@@ -201,8 +201,9 @@ export const mouture: RestaurantSeed = {
         description: "Commander un pain ou un sac de farine au Carnet de Mouture, rue du Moulin 18 à Gembloux, du mercredi au samedi.",
         sections: [
           ["ContactForm", {
-            layout: "specimen",
+            tone: "muted",
             headingLevel: "h1",
+            layout: "specimen",
             anchorId: "commander",
             heading: "Commander",
             intro: "Les commandes de la veille sont prêtes à 11 h, au nom donné. Les boulangeries et restaurants nous écrivent pour la farine en 25 kg.",
@@ -213,9 +214,9 @@ export const mouture: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer la commande",
-            tone: "muted",
           }],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "ruled",
             heading: "Rue du Moulin 18",
             note: "Onze minutes à pied de la gare de Gembloux. La porte verte, à côté de la roue.",
@@ -224,7 +225,6 @@ export const mouture: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
         ],
       },

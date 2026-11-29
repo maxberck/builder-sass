@@ -86,7 +86,16 @@ export const clos: RestaurantSeed = {
             ],
             tone: "default",
           }],
+          ["Armorial", {
+            tone: "default",
+            eyebrow: "L'armorial",
+            heading: "Les cuvées du clos",
+            intro: "Chaque cuvée porte ses armes : la partition dit la parcelle, les émaux la couleur du vin.",
+            cuvees: CUVEES,
+            footnote: "Bouteilles en vente à la cave. Expédition en Belgique dès six bouteilles.",
+          }],
           ["Story", {
+            tone: "muted",
             layout: "overlap",
             eyebrow: "Sous le beffroi",
             heading: "Des terrasses de 1650",
@@ -95,17 +104,9 @@ export const clos: RestaurantSeed = {
             imageUrl: img(P.grapesPicking, 1600),
             imageAlt: "Mains qui cueillent une grappe de raisin noir",
             imageSide: "left",
-            tone: "muted",
-          }],
-          ["Armorial", {
-            eyebrow: "L'armorial",
-            heading: "Les cuvées du clos",
-            intro: "Chaque cuvée porte ses armes : la partition dit la parcelle, les émaux la couleur du vin.",
-            cuvees: CUVEES,
-            footnote: "Bouteilles en vente à la cave. Expédition en Belgique dès six bouteilles.",
-            tone: "default",
           }],
           ["ContactForm", {
+            tone: "default",
             layout: "charter",
             anchorId: "visiter",
             heading: "Réserver une dégustation",
@@ -117,8 +118,7 @@ export const clos: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Sceller la demande",
-            tone: "muted",
-          }],
+            }],
         ],
       },
       {
@@ -128,6 +128,7 @@ export const clos: RestaurantSeed = {
         sections: [
           ["ShowcaseHero", STAGE("Les cuvées", "Au verre, à la cave", "Six vins des terrasses, servis au verre le vendredi soir et le week-end.", P.cellarVault, "Fûts de chêne alignés sous une voûte de cave")],
           ["Menu", {
+            tone: "default",
             eyebrow: "Vendredi – dimanche",
             heading: "Cuvées et planches",
             intro: "Prix au verre (12 cl) · à la bouteille. Les planches viennent de la Thudinie.",
@@ -141,7 +142,6 @@ export const clos: RestaurantSeed = {
               { section: "Planches", name: "Planche de la Thudinie", description: "Fromage de Thuin, jambon fumé, pain de seigle", price: "16 €", allergens: "lait, gluten", pairing: "", image: img(P.tastingFlight, 800) },
             ],
             footnote: "L'Écu, la vendange tardive, se sert au verre le dimanche seulement, 7 €.",
-            tone: "default",
           }],
         ],
       },
@@ -161,6 +161,7 @@ export const clos: RestaurantSeed = {
             ],
           }],
           ["Gallery", {
+            tone: "muted",
             frame: "plain",
             heading: "À la vendange",
             intro: "",
@@ -169,7 +170,6 @@ export const clos: RestaurantSeed = {
               { url: img(P.grapesHands, 1200), caption: "Le pinot noir, fin septembre" },
               { url: img(P.cellarCasks, 900), caption: "La cave voûtée, 11 °C" },
             ],
-            tone: "muted",
           }],
         ],
       },
@@ -180,6 +180,7 @@ export const clos: RestaurantSeed = {
         sections: [
           ["ShowcaseHero", STAGE("Visiter", "Rue des Vignes 27", "Neuf minutes à pied de la gare de Thuin, en montant vers le beffroi.", P.vineTerraces, "Vignes en terrasses sur un coteau")],
           ["ContactForm", {
+            tone: "muted",
             layout: "charter",
             anchorId: "visiter",
             heading: "La demande",
@@ -191,9 +192,9 @@ export const clos: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Sceller la demande",
-            tone: "muted",
           }],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "card",
             heading: "La cave",
             note: "La porte cochère verte, la cave est au fond de la cour. Les chiens restent dans la cour.",
@@ -202,7 +203,6 @@ export const clos: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
         ],
       },

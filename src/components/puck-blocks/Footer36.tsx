@@ -130,7 +130,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
         <footer className="bg-foreground text-background">
           <div aria-hidden className={`h-10 bg-primary text-foreground/40 ${SPEED}`} />
           <div className="mx-auto max-w-6xl px-6 py-14">
-            <p className="site-heading -skew-x-12 text-6xl font-extrabold uppercase italic sm:text-8xl">{brand}</p>
+            <p className="site-heading -skew-x-12 px-[0.12em] text-6xl font-extrabold uppercase italic sm:text-8xl">{brand}</p>
             {note && <p className="mt-4 max-w-xl italic opacity-85">{note}</p>}
             {address && <p className="mt-3 whitespace-pre-line">{address}</p>}
             {facts.length > 0 && (

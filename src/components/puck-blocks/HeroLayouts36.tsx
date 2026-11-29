@@ -178,7 +178,7 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
           <div aria-hidden className={`absolute inset-0 -z-10 text-white/15 ${SPEED}`} />
           <div className="mx-auto w-full max-w-6xl">
             {p.badge && <p className="w-fit bg-primary px-3 py-1 text-sm font-semibold tracking-[0.2em] text-primary-foreground uppercase italic">{p.badge}</p>}
-            <h1 className="mt-4 -skew-x-12 text-7xl leading-[0.85] font-extrabold break-words uppercase italic [text-shadow:6px_0_0_var(--primary)] sm:text-[9rem]">{p.heading}</h1>
+            <h1 className="mt-4 -skew-x-12 px-[0.12em] text-6xl leading-[0.85] font-extrabold break-words uppercase italic [text-shadow:6px_0_0_var(--primary)] sm:text-[9rem]">{p.heading}</h1>
             {p.subheading && <p className="mt-5 max-w-xl text-lg text-pretty">{p.subheading}</p>}
             <Ctas p={p} />
             {lines.length > 0 && (

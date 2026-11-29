@@ -77,6 +77,7 @@ export const pommeraie: RestaurantSeed = {
             tone: "default",
           }],
           ["Story", {
+            tone: "muted",
             layout: "split",
             eyebrow: "Au pressoir",
             heading: "Joseph presse en novembre",
@@ -85,16 +86,29 @@ export const pommeraie: RestaurantSeed = {
             imageUrl: img(P.barrelsCellar, 1400),
             imageAlt: "Rangée de fûts de chêne dans une cave",
             imageSide: "right",
-            tone: "default",
           }],
           ["Orchard", {
+            tone: "default",
             eyebrow: "Derrière la maison",
             heading: "Le plan du verger",
             intro: "Huit arbres sur quatre-vingt-quatorze, ceux qui font la carte. La lettre dit ce que devient le fruit.",
             trees: TREES,
             footnote: "Le verger se visite le samedi, de mai à octobre.",
-            tone: "muted",
           }],
+          ["Gallery", {
+            tone: "muted",
+            frame: "mount",
+            heading: "Une année au verger",
+            intro: "",
+            layout: "featured",
+            images: [
+              { url: img(P.appleBlossom, 1200), caption: "Avril, la floraison" },
+              { url: img(P.appleTree, 900), caption: "Septembre, les Cwastresses" },
+              { url: img(P.applesBasket, 900), caption: "La cueillette à la main" },
+              { url: img(P.redApples, 900), caption: "Belle-fleur, pour la planche" },
+              { url: img(P.barrelsClose, 900), caption: "Six mois en fût" },
+            ],
+            }],
           ["Features", {
             layout: "lead",
             heading: "Les samedis de dégustation",
@@ -112,6 +126,7 @@ export const pommeraie: RestaurantSeed = {
         description: "Cidres, poiré, jus et sirop de notre verger, fromages de Herve et planches chez La Pommeraie à Herve : prix et allergènes.",
         sections: [
           ["Menu", {
+            tone: "default",
             headingLevel: "h1",
             eyebrow: "Du jeudi au dimanche",
             heading: "La carte",
@@ -128,15 +143,14 @@ export const pommeraie: RestaurantSeed = {
               { section: "Sans alcool", name: "Jus de pomme pressé", description: "Non filtré", price: "3 € · 6 €", allergens: "", pairing: "", image: "" },
             ],
             footnote: "Le sirop de Herve en pot de 450 g : 7 €.",
-            tone: "default",
           }],
           ["Orchard", {
+            tone: "muted",
             eyebrow: "D'où vient le verre",
             heading: "Les arbres de la carte",
             intro: "",
             trees: TREES.slice(0, 6),
             footnote: "",
-            tone: "muted",
           }],
           ["Features", {
             layout: "ruled",
@@ -155,6 +169,7 @@ export const pommeraie: RestaurantSeed = {
         description: "Joseph Lejeune a replanté en 2008 le verger de hautes-tiges de son grand-père à Herve : l'histoire de La Pommeraie.",
         sections: [
           ["Story", {
+            tone: "muted",
             headingLevel: "h1",
             layout: "overlap",
             eyebrow: "Depuis 1786",
@@ -164,21 +179,6 @@ export const pommeraie: RestaurantSeed = {
             imageUrl: img(P.orchardOld, 1600),
             imageAlt: "Vieux verger en fleurs dans l'herbe haute",
             imageSide: "left",
-            tone: "default",
-          }],
-          ["Gallery", {
-            frame: "mount",
-            heading: "Une année au verger",
-            intro: "",
-            layout: "featured",
-            images: [
-              { url: img(P.appleBlossom, 1200), caption: "Avril, la floraison" },
-              { url: img(P.appleTree, 900), caption: "Septembre, les Cwastresses" },
-              { url: img(P.applesBasket, 900), caption: "La cueillette à la main" },
-              { url: img(P.redApples, 900), caption: "Belle-fleur, pour la planche" },
-              { url: img(P.barrelsClose, 900), caption: "Six mois en fût" },
-            ],
-            tone: "muted",
           }],
           ["Features", {
             layout: "chronology",
@@ -197,8 +197,9 @@ export const pommeraie: RestaurantSeed = {
         description: "Réserver une dégustation du samedi ou une table à la cave de La Pommeraie, rue du Moulin 14 à Herve.",
         sections: [
           ["ContactForm", {
-            layout: "printed",
+            tone: "muted",
             headingLevel: "h1",
+            layout: "printed",
             anchorId: "reserver",
             heading: "Réserver",
             intro: "La cave compte vingt places. Le jeudi et le vendredi, on vient sans réserver.",
@@ -209,9 +210,9 @@ export const pommeraie: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer",
-            tone: "muted",
           }],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "ruled",
             heading: "Rue du Moulin 14",
             note: "À cinq minutes de l'église de Herve, la maison aux volets verts. On se gare dans la cour, à côté du pressoir.",
@@ -220,7 +221,6 @@ export const pommeraie: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
         ],
       },

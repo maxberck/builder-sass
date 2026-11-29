@@ -115,7 +115,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
       return section(
         <div className={`mx-auto max-w-5xl p-3 sm:p-5 ${TILEWORK}`}>
           <div className="bg-card px-6 py-10 text-card-foreground sm:px-12">
-            <Heading level={p.headingLevel} className="site-heading text-center text-5xl text-balance text-primary sm:text-6xl">{heading}</Heading>
+            <Heading level={p.headingLevel} className="site-heading text-center text-4xl text-balance text-primary sm:text-6xl">{heading}</Heading>
             {intro && <p className="mx-auto mt-4 max-w-xl text-center text-pretty text-muted-foreground">{intro}</p>}
             {highlights.length > 0 && (
               <ul className="mt-8 grid border-t border-l border-primary/40 sm:grid-cols-3">
@@ -143,7 +143,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
           <div aria-hidden className={`h-6 bg-primary text-foreground/30 ${SPEED}`} />
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
             <div>
-              <Heading level={p.headingLevel} className="site-heading -skew-x-12 text-5xl font-extrabold uppercase italic sm:text-6xl">{heading}</Heading>
+              <Heading level={p.headingLevel} className="site-heading -skew-x-12 px-[0.12em] text-5xl font-extrabold uppercase italic sm:text-6xl">{heading}</Heading>
               {intro && <p className={`mt-5 max-w-md text-pretty ${t.muted}`}>{intro}</p>}
               {highlights.length > 0 && (
                 <ul className="mt-6 divide-y divide-current/20 border-y border-current/20">

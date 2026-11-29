@@ -72,15 +72,8 @@ export const bavard: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Cast", {
-            eyebrow: "Cette semaine",
-            heading: "La troupe",
-            intro: "Par ordre d'entrée en scène. Chaque légume vient du marché du samedi, place d'Armes.",
-            characters: CAST,
-            footnote: "Bol de 40 cl. Pain de seigle et beurre compris.",
-            tone: "default",
-          }],
           ["Menu", {
+            tone: "muted",
             eyebrow: "Avec la soupe",
             heading: "Tartines",
             intro: "",
@@ -91,7 +84,27 @@ export const bavard: RestaurantSeed = {
               { section: "Tartines", name: "Houmous de betterave, noix", description: "", price: "4,50 €", allergens: "gluten, sésame, fruits à coque", pairing: "", image: "" },
             ],
             footnote: "Formule bol + tartine : 9 €.",
+          }],
+          ["Cast", {
+            tone: "default",
+            eyebrow: "Cette semaine",
+            heading: "La troupe",
+            intro: "Par ordre d'entrée en scène. Chaque légume vient du marché du samedi, place d'Armes.",
+            characters: CAST,
+            footnote: "Bol de 40 cl. Pain de seigle et beurre compris.",
+          }],
+          ["Gallery", {
             tone: "muted",
+            frame: "hard",
+            heading: "En coulisses",
+            intro: "",
+            layout: "masonry",
+            images: [
+              { url: img(P.leeksCarrots, 900), caption: "Le samedi au marché, place d'Armes" },
+              { url: img(P.soupPot, 900), caption: "La marmite de 40 litres" },
+              { url: img(P.vegNet, 900), caption: "Les invendus d'Arnaud, maraîcher à Wépion" },
+              { url: img(P.pumpkinWindow, 900), caption: "Madame Potiron, saison 2025" },
+            ],
           }],
           ["Features", {
             layout: "ruled",
@@ -110,6 +123,7 @@ export const bavard: RestaurantSeed = {
         description: "Les quatre soupes de la semaine, les tartines et les bocaux à emporter chez Bavard à Namur, avec les allergènes.",
         sections: [
           ["Menu", {
+            tone: "default",
             headingLevel: "h1",
             eyebrow: "Semaine du lundi",
             heading: "La carte",
@@ -124,9 +138,9 @@ export const bavard: RestaurantSeed = {
               { section: "Desserts", name: "Compote de pommes tièdes", description: "Cannelle, crumble", price: "3,50 €", allergens: "gluten, lait", pairing: "", image: "" },
             ],
             footnote: "Bocal d'un litre à emporter : 9 €, le bocal consigné 1 €.",
-            tone: "default",
           }],
           ["Cast", {
+            tone: "muted",
             eyebrow: "La semaine prochaine",
             heading: "En répétition",
             intro: "",
@@ -135,7 +149,6 @@ export const bavard: RestaurantSeed = {
               { name: "Mme Carotte", role: "l'éternelle seconde", line: "Cumin, orange, et je passe en tête d'affiche.", dish: "Carotte, cumin, orange", price: "5,50 €", body: "long" },
             ],
             footnote: "",
-            tone: "muted",
           }],
         ],
       },
@@ -145,6 +158,7 @@ export const bavard: RestaurantSeed = {
         description: "Bavard a ouvert en 2022 rue des Brasseurs à Namur. Inès dessine les légumes, Thomas fait les soupes : l'histoire du comptoir.",
         sections: [
           ["Story", {
+            tone: "muted",
             headingLevel: "h1",
             layout: "split",
             eyebrow: "Inès et Thomas",
@@ -154,20 +168,6 @@ export const bavard: RestaurantSeed = {
             imageUrl: img(P.vegBasket, 1400),
             imageAlt: "Panier rempli de légumes du marché",
             imageSide: "left",
-            tone: "default",
-          }],
-          ["Gallery", {
-            frame: "hard",
-            heading: "En coulisses",
-            intro: "",
-            layout: "masonry",
-            images: [
-              { url: img(P.leeksCarrots, 900), caption: "Le samedi au marché, place d'Armes" },
-              { url: img(P.soupPot, 900), caption: "La marmite de 40 litres" },
-              { url: img(P.vegNet, 900), caption: "Les invendus d'Arnaud, maraîcher à Wépion" },
-              { url: img(P.pumpkinWindow, 900), caption: "Madame Potiron, saison 2025" },
-            ],
-            tone: "muted",
           }],
           ["Features", {
             layout: "chronology",
@@ -186,8 +186,9 @@ export const bavard: RestaurantSeed = {
         description: "Commander des bocaux de soupe ou une marmite pour un groupe chez Bavard, rue des Brasseurs 41 à Namur.",
         sections: [
           ["ContactForm", {
-            layout: "titlecard",
+            tone: "muted",
             headingLevel: "h1",
+            layout: "titlecard",
             anchorId: "commander",
             heading: "Commander",
             intro: "Pour plus de cinq bocaux ou une marmite entière, écrivez-nous la veille.",
@@ -198,9 +199,9 @@ export const bavard: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer la commande",
-            tone: "muted",
           }],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "board",
             heading: "Rue des Brasseurs 41",
             note: "À quatre minutes à pied de la place d'Armes. Le comptoir ferme quand la marmite est vide.",
@@ -209,7 +210,6 @@ export const bavard: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
         ],
       },

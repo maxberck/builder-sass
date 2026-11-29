@@ -74,14 +74,6 @@ export const gua: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Zine", {
-            eyebrow: "N° 14 · automne",
-            heading: "La carte en zine",
-            intro: "Six pages, six plats. Faites défiler.",
-            pages: PAGES,
-            footnote: "Tous nos bao sont vapeur, pâte levée la veille.",
-            tone: "muted",
-          }],
           ["Features", {
             layout: "numbered",
             heading: "À la fenêtre",
@@ -91,7 +83,16 @@ export const gua: RestaurantSeed = {
               { title: "Manger", description: "Sur les marches de la place, ou les cinq tabourets du fond." },
             ],
           }],
+          ["Zine", {
+            tone: "muted",
+            eyebrow: "N° 14 · automne",
+            heading: "La carte en zine",
+            intro: "Six pages, six plats. Faites défiler.",
+            pages: PAGES,
+            footnote: "Tous nos bao sont vapeur, pâte levée la veille.",
+          }],
           ["ContactForm", {
+            tone: "default",
             layout: "riso",
             anchorId: "plateau",
             heading: "Un plateau pour la fête",
@@ -102,8 +103,7 @@ export const gua: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Commander le plateau",
-            tone: "muted",
-          }],
+            }],
         ],
       },
       {
@@ -112,6 +112,7 @@ export const gua: RestaurantSeed = {
         description: "Gua bao, poulet frit de Taipei, thés aux perles et desserts chez Gua à Louvain-la-Neuve : prix et allergènes.",
         sections: [
           ["Menu", {
+            tone: "muted",
             headingLevel: "h1",
             eyebrow: "De 18 h à 2 h",
             heading: "La carte",
@@ -126,18 +127,6 @@ export const gua: RestaurantSeed = {
               { section: "Boire", name: "Thé vert au jasmin, glacé", description: "Sans sucre", price: "3,50 €", allergens: "", pairing: "", image: "" },
             ],
             footnote: "Les cinq tabourets du fond sont pour ceux qui commandent un plat chaud.",
-            tone: "default",
-          }],
-          ["Zine", {
-            eyebrow: "N° 13 · été",
-            heading: "Le numéro précédent",
-            intro: "",
-            pages: [
-              { title: "Bao aux crevettes", body: "Tempura, mangue verte. Revient en juin.", price: "7 €", image: "", imageAlt: "" },
-              { title: "Thé à la pastèque", body: "Glacé, perles de coco.", price: "5 €", image: "", imageAlt: "" },
-            ],
-            footnote: "",
-            tone: "muted",
           }],
           ["Features", {
             layout: "ruled",
@@ -148,6 +137,17 @@ export const gua: RestaurantSeed = {
               { title: "Gluten", description: "La pâte à bao est au blé : pas de version sans gluten." },
             ],
           }],
+          ["Zine", {
+            tone: "muted",
+            eyebrow: "N° 13 · été",
+            heading: "Le numéro précédent",
+            intro: "",
+            pages: [
+              { title: "Bao aux crevettes", body: "Tempura, mangue verte. Revient en juin.", price: "7 €", image: "", imageAlt: "" },
+              { title: "Thé à la pastèque", body: "Glacé, perles de coco.", price: "5 €", image: "", imageAlt: "" },
+            ],
+            footnote: "",
+          }],
         ],
       },
       {
@@ -155,19 +155,9 @@ export const gua: RestaurantSeed = {
         title: "Le zine — Gua, Louvain-la-Neuve",
         description: "Wen-Hui et Arno impriment un zine en risographie à chaque changement de carte : l'histoire de Gua à Louvain-la-Neuve.",
         sections: [
-          ["Story", {
-            headingLevel: "h1",
-            layout: "split",
-            eyebrow: "Depuis 2023",
-            heading: "Une fenêtre, une imprimante",
-            body: "Wen-Hui a grandi au-dessus d'un marché de nuit à Taichung. Arno, son associé, a fait les Beaux-Arts à La Cambre et récupéré une imprimante riso de l'école.\n\nLa fenêtre ouvre en 2023. Chaque trimestre, la carte change et un zine sort : deux encres, rose et bleu, tiré à 400 exemplaires.",
-            signature: "",
-            imageUrl: img(P.nightMarket, 1400),
-            imageAlt: "Marché de nuit avec lanternes et enseignes lumineuses",
-            imageSide: "right",
-            tone: "default",
-          }],
           ["Gallery", {
+            tone: "muted",
+            headingLevel: "h1",
             frame: "torn",
             heading: "Taichung, la nuit",
             intro: "",
@@ -177,7 +167,17 @@ export const gua: RestaurantSeed = {
               { url: img(P.steamerBuns, 900), caption: "Les paniers vapeur, en bambou" },
               { url: img(P.bunsColander, 900), caption: "La pâte, levée la veille" },
             ],
-            tone: "muted",
+          }],
+          ["Story", {
+            tone: "default",
+            layout: "split",
+            eyebrow: "Depuis 2023",
+            heading: "Une fenêtre, une imprimante",
+            body: "Wen-Hui a grandi au-dessus d'un marché de nuit à Taichung. Arno, son associé, a fait les Beaux-Arts à La Cambre et récupéré une imprimante riso de l'école.\n\nLa fenêtre ouvre en 2023. Chaque trimestre, la carte change et un zine sort : deux encres, rose et bleu, tiré à 400 exemplaires.",
+            signature: "",
+            imageUrl: img(P.nightMarket, 1400),
+            imageAlt: "Marché de nuit avec lanternes et enseignes lumineuses",
+            imageSide: "right",
           }],
         ],
       },
@@ -187,8 +187,9 @@ export const gua: RestaurantSeed = {
         description: "Commander un plateau de gua bao pour une fête, ou trouver la fenêtre de Gua place des Brabançons à Louvain-la-Neuve.",
         sections: [
           ["ContactForm", {
-            layout: "riso",
+            tone: "muted",
             headingLevel: "h1",
+            layout: "riso",
             anchorId: "commander",
             heading: "Commander",
             intro: "La fenêtre ne prend pas de réservations. Les plateaux, si.",
@@ -199,9 +200,9 @@ export const gua: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Envoyer",
-            tone: "muted",
           }],
           ["HoursAndAddress", {
+            tone: "default",
             layout: "board",
             heading: "Place des Brabançons 6",
             note: "La fenêtre jaune sous les arcades, à droite de la librairie. Quand la file dépasse la colonne, comptez dix minutes.",
@@ -210,7 +211,6 @@ export const gua: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
         ],
       },

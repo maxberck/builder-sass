@@ -148,6 +148,39 @@ for (const r of RESTAURANTS) {
   }
 }
 
+// Macro-architecture (2026-11-29 audit: sites 36-55 all ran hero > signature > 2 blocks, Menu > signature,
+// Story > Features > Gallery). Skeleton = block types without Navbar, Footer and the overlay page header, the site's
+// signature written SIG. From site 36 on: no shared /, /carte or /histoire skeleton within 5 consecutive sites,
+// neighbours differ in page lengths and in the signature's home slot, every 5 sites use 3+ home lengths.
+const ARCH_FROM = 35;
+const skeleton = (r: (typeof RESTAURANTS)[number], i: number) =>
+  r.pages[i].content
+    .filter((b) => b.type !== "Navbar" && b.type !== "Footer" && !(b.type === "ShowcaseHero" && b.props.layout === "overlay"))
+    .map((b) => (b.type === r.signature.split(":")[0] && (!r.signature.includes(":") || `${b.type}:${"layout" in b.props ? b.props.layout : ""}` === r.signature) ? "SIG" : b.type));
+const arch = RESTAURANTS.slice(ARCH_FROM).map((r) => ({ name: r.name, sk: r.pages.map((_, i) => skeleton(r, i)) }));
+for (let i = 0; i < arch.length; i++) {
+  for (let j = i + 1; j < Math.min(i + 5, arch.length); j++)
+    for (const [p, slug] of [[0, "/"], [1, "/carte"], [2, "/histoire"]] as const)
+      assert.notEqual(arch[i].sk[p].join(">"), arch[j].sk[p].join(">"), `macro-architecture: ${arch[i].name} / ${arch[j].name} share the ${slug} skeleton (${arch[j].sk[p].join(" > ")})`);
+  if (i > 0) {
+    const [a, b] = [arch[i - 1], arch[i]];
+    assert.notEqual(a.sk.map((s) => s.length).join(","), b.sk.map((s) => s.length).join(","), `macro-architecture: ${a.name} / ${b.name} share page lengths`);
+    assert.notEqual(a.sk[0].indexOf("SIG"), b.sk[0].indexOf("SIG"), `macro-architecture: ${a.name} / ${b.name} put the signature in the same home slot`);
+  }
+  // uxplanet-style-architect §4: adjacent sections never share a surface (heroes excepted; Features has no tone = default).
+  for (const p of RESTAURANTS[ARCH_FROM + i].pages) {
+    const body = p.content.filter((b) => b.type !== "Navbar" && b.type !== "Footer" && b.type !== "ShowcaseHero" && b.type !== "Manifesto");
+    for (let k = 1; k < body.length; k++) {
+      const tone = (b: (typeof body)[number]) => ("tone" in b.props && b.props.tone) || "default";
+      assert.notEqual(tone(body[k - 1]), tone(body[k]), `${arch[i].name} ${p.slug}: ${body[k - 1].type} and ${body[k].type} share the ${tone(body[k])} surface`);
+    }
+  }
+  if (i + 5 <= arch.length) {
+    const lens = new Set(arch.slice(i, i + 5).map((s) => s.sk[0].length));
+    assert.ok(lens.size >= 3, `macro-architecture: ${arch.slice(i, i + 5).map((s) => s.name).join(", ")} use only ${lens.size} home lengths`);
+  }
+}
+
 // Home pages must not share the same block sequence either (distinct rhythm per restaurant).
 assert.equal(new Set(RESTAURANTS.map((r) => r.pages[0].content.map((b) => b.type).join(">"))).size, N, `${N} distinct home compositions`);
 

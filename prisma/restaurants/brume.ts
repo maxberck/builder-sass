@@ -74,25 +74,17 @@ export const brume: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Features", {
-            layout: "numbered",
-            heading: "Comment se passe la soirée",
-            items: [
-              { title: "19 h 30", description: "Tout le monde s'assied en même temps, à la grande table de chêne." },
-              { title: "Sept services", description: "Environ deux heures et demie. On annonce chaque assiette, une phrase, pas plus." },
-              { title: "22 h", description: "Le café et la mignardise au salon, près du poêle." },
-            ],
-          }],
           ["Spectrum", {
+            tone: "muted",
             eyebrow: "Le menu d'automne",
             heading: "Sept couleurs",
             intro: "Chaque service a la couleur de son ingrédient principal. Le menu se lit de gauche à droite, du premier verre au dernier.",
             courses: COURSES,
             price: "95 € · accords 55 €",
             footnote: "Végétarien sur demande, à la réservation.",
-            tone: "muted",
           }],
           ["Story", {
+            tone: "default",
             layout: "split",
             eyebrow: "En cuisine",
             heading: "Hélène Dardenne, seule au passe",
@@ -101,7 +93,6 @@ export const brume: RestaurantSeed = {
             imageUrl: img(P.tweezersGreens, 1400),
             imageAlt: "Une cheffe dresse de petites feuilles vertes à la pince",
             imageSide: "right",
-            tone: "default",
           }],
         ],
       },
@@ -111,6 +102,7 @@ export const brume: RestaurantSeed = {
         description: "Le menu de sept services de Brume à Spa, les accords, l'alternative végétarienne et les allergènes.",
         sections: [
           ["Menu", {
+            tone: "muted",
             headingLevel: "h1",
             eyebrow: "Menu unique",
             heading: "Le menu",
@@ -128,16 +120,15 @@ export const brume: RestaurantSeed = {
               { section: "À côté", name: "Menu végétarien", description: "La truite et le pigeon remplacés", price: "85 €", allergens: "", pairing: "", image: "" },
             ],
             footnote: "Le menu change avec les producteurs, environ toutes les six semaines.",
-            tone: "default",
           }],
-          ["Spectrum", {
-            eyebrow: "En couleurs",
-            heading: "Le même menu",
-            intro: "",
-            courses: COURSES.slice(0, 5),
-            price: "",
-            footnote: "",
-            tone: "muted",
+          ["Features", {
+            layout: "numbered",
+            heading: "Comment se passe la soirée",
+            items: [
+              { title: "19 h 30", description: "Tout le monde s'assied en même temps, à la grande table de chêne." },
+              { title: "Sept services", description: "Environ deux heures et demie. On annonce chaque assiette, une phrase, pas plus." },
+              { title: "22 h", description: "Le café et la mignardise au salon, près du poêle." },
+            ],
           }],
         ],
       },
@@ -147,6 +138,7 @@ export const brume: RestaurantSeed = {
         description: "Brume occupe depuis 2024 la maison familiale d'Hélène Dardenne rue du Waux-Hall à Spa : une table, six producteurs, un service.",
         sections: [
           ["Story", {
+            tone: "default",
             headingLevel: "h1",
             layout: "quote",
             eyebrow: "Depuis 2024",
@@ -156,7 +148,18 @@ export const brume: RestaurantSeed = {
             imageUrl: "",
             imageAlt: "",
             imageSide: "left",
-            tone: "default",
+          }],
+          ["Gallery", {
+            tone: "muted",
+            frame: "hairline",
+            heading: "Les assiettes",
+            intro: "",
+            layout: "grid",
+            images: [
+              { url: img(P.pearsPlate, 900), caption: "Poires de Sart, assiette du fromage" },
+              { url: img(P.plateCandle, 900), caption: "Mignardise au miel des Fagnes" },
+              { url: img(P.platingHerbs, 900), caption: "Le passe, à 21 h" },
+            ],
           }],
           ["Features", {
             layout: "chronology",
@@ -167,18 +170,6 @@ export const brume: RestaurantSeed = {
               { title: "2024", description: "Brume ouvre, quatorze couverts, un seul service." },
             ],
           }],
-          ["Gallery", {
-            frame: "hairline",
-            heading: "Les assiettes",
-            intro: "",
-            layout: "grid",
-            images: [
-              { url: img(P.pearsPlate, 900), caption: "Poires de Sart, assiette du fromage" },
-              { url: img(P.plateCandle, 900), caption: "Mignardise au miel des Fagnes" },
-              { url: img(P.platingHerbs, 900), caption: "Le passe, à 21 h" },
-            ],
-            tone: "muted",
-          }],
         ],
       },
       {
@@ -187,8 +178,9 @@ export const brume: RestaurantSeed = {
         description: "Réserver une place à la table de Brume, rue du Waux-Hall 9 à Spa : un service à 19 h 30 du mercredi au samedi, le dimanche à midi.",
         sections: [
           ["HoursAndAddress", {
-            layout: "ruled",
+            tone: "default",
             headingLevel: "h1",
+            layout: "ruled",
             heading: "Rue du Waux-Hall 9",
             note: "À huit minutes à pied du Pouhon Pierre-le-Grand. Sonnez à la porte verte, pas à la grille.",
             hours: HOURS,
@@ -196,9 +188,9 @@ export const brume: RestaurantSeed = {
             mapUrl: MAP,
             phone: PHONE,
             email: EMAIL,
-            tone: "default",
           }],
           ["ContactForm", {
+            tone: "muted",
             layout: "veil",
             anchorId: "reserver",
             heading: "Réserver",
@@ -210,7 +202,6 @@ export const brume: RestaurantSeed = {
             ],
             showPhone: true,
             submitLabel: "Demander une place",
-            tone: "muted",
           }],
         ],
       },

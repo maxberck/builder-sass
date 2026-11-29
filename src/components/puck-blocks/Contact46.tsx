@@ -193,7 +193,7 @@ export function contact46(layout: ContactFormLayout, { p, t, btn, fields, sectio
         <div className="mx-auto max-w-6xl">
           <div className="relative overflow-hidden bg-foreground px-6 py-8 text-background sm:px-10">
             <div aria-hidden className={`absolute inset-0 opacity-15 ${GOUGE}`} />
-            <Heading level={p.headingLevel} className="site-heading relative text-5xl leading-none sm:text-6xl">{heading}</Heading>
+            <Heading level={p.headingLevel} className="site-heading relative text-4xl leading-none sm:text-6xl">{heading}</Heading>
             {intro && <p className="relative mt-3 max-w-lg opacity-90">{intro}</p>}
           </div>
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.3fr]">
