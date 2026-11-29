@@ -1,3 +1,10 @@
+---
+paths:
+  - "src/app/admin/scraper/**"
+  - "src/app/api/admin/scrape/**"
+  - "src/lib/scraper*"
+---
+
 # Admin B2B Lead Scraper Specification (100% Free Stack)
 
 ## Zero-Cost Discovery & Audit Pipeline

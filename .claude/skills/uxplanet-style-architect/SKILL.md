@@ -171,4 +171,4 @@ LayoutSpec:
 ```
 `motion` and `signature` go to the seed fields of the same name; `style` and `character` to `showcase` (`prisma/restaurants/kit.ts`).
 
-Handoff: designer owns style and rhythm; engineer writes the seed and never invents a variant inline: a missing one is added to the block (optional prop, old default unchanged) and to `components-astryx.md` + `variants.test.ts`. Next: **anti-slop-ui-auditor**.
+Handoff: designer owns style and rhythm; engineer writes the seed and never invents a variant inline: a missing one is added to the block (optional prop, old default unchanged) and to `block-catalog.md` + `variants.test.ts`. Next: **anti-slop-ui-auditor**.
