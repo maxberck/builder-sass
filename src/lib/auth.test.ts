@@ -22,6 +22,10 @@ assert.equal(safeNext("/admin/scraper"), "/admin/scraper");
 assert.equal(safeNext("//evil.com"), null);
 assert.equal(safeNext("/\\evil.com"), null);
 assert.equal(safeNext("https://evil.com"), null);
+for (const bad of ["http://evil.com", "javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "evil.com", "https:/evil.com"]) {
+  assert.equal(safeNext(bad), null, JSON.stringify(bad));
+}
+assert.equal(safeNext("/%2F/evil.com"), "/%2F/evil.com", "encoded slash stays a same-origin path");
 // Browsers strip tab/CR/LF from URLs, so "/\t/evil.com" would become "//evil.com".
 for (const bad of ["/\t/evil.com", "/\n/evil.com", "/\r//evil.com", "/\x00/evil.com", "/\\/evil.com"]) {
   assert.equal(safeNext(bad), null, JSON.stringify(bad));

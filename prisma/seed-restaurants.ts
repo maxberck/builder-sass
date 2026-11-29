@@ -6,6 +6,13 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { RESTAURANTS } from "./restaurants";
 import { DEMO_TAGS } from "./restaurants/tags";
+import { seedRefusal } from "./seed-guard";
+
+const refusal = seedRefusal(process.env, process.argv);
+if (refusal) {
+  console.error(refusal);
+  process.exit(1);
+}
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),

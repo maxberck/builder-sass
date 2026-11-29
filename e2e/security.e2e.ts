@@ -143,11 +143,20 @@ async function main() {
     for (const evil of ["javascript:alert(1)", " JaVaScRiPt:alert(1)", "data:text/html,<script>alert(1)</script>"]) {
       assert.match(await publish(a, (args) => (args[2].content[0].props.e2eLink = evil)), /Save failed/, `${evil} refused`);
     }
+    // Inline (contentEditable) edit in the canvas, with a <script> payload: saved as plain text, never executed.
+    const canvas = a.frameLocator("#preview-frame");
+    const inline = canvas.locator("[data-puck-overlay-portal][contenteditable]").first();
+    await inline.hover({ force: true }); // Puck turns contentEditable on while hovered/focused
+    await inline.and(canvas.locator('[contenteditable="plaintext-only"]')).waitFor();
+    const script = `<script>window.__xss=2</script>e2e-inline-${run}`;
+    await inline.fill(script);
+    assert.match(await publish(a), /Published/, "inline edit publishes");
+    assert.ok((await pageJson(siteA.siteId)).includes(`e2e-inline-${run}`), "inline edit stored");
     const marker = `<img src=x onerror="window.__xss=1">e2e-${run}`;
     assert.match(await publish(a, (args) => (args[2].root.props.title = marker)), /Published/, "HTML in text is stored as text");
     const stored = await pageJson(siteA.siteId);
     assert.ok(!/javascript:|data:text/i.test(stored), "no hostile URL stored");
-    step("owner publishes; reorder/delete/insert and javascript:/data: URLs refused server-side");
+    step("owner publishes and edits inline; reorder/delete/insert and javascript:/data: URLs refused server-side");
 
     // ---- 4. Preview tokens: live render, then real 404s ----
     const { previewToken } = await issuePreviewToken(siteA.siteId);
@@ -160,6 +169,7 @@ async function main() {
     const pa = await anon.newPage();
     await pa.goto(`${BASE}/preview/${previewToken}`);
     assert.equal(await pa.evaluate(() => (window as { __xss?: number }).__xss), undefined, "no script execution from stored HTML");
+    assert.ok(!html.includes(script) && html.includes(`&lt;script&gt;window.__xss=2&lt;/script&gt;e2e-inline-${run}`), "inline <script> rendered as inert text");
     await anon.close();
     assert.equal((await a.request.get(`${BASE}/preview/${"x".repeat(43)}`)).status(), 404, "junk token 404");
     assert.equal((await a.request.get(`${BASE}/preview/${previewToken}/nope`)).status(), 404, "unknown page 404");
@@ -175,12 +185,19 @@ async function main() {
     const oldCookie = (await ctxA.cookies()).find((c) => c.name === "session")!;
     const other = await browser.newContext();
     await other.addCookies([oldCookie]); // e.g. a second device, or a stolen cookie
+    const stale = await other.newPage(); // editor already open on the other device when the password changes
+    await stale.goto(`${BASE}/editor/${siteA.siteId}`);
+    await stale.getByText("Publish", { exact: true }).first().waitFor({ timeout: 120_000 });
     await a.goto(`${BASE}/change-password`);
     await submit(a, { current: PW_A, password: PW_A2, confirm: PW_A2 }, "Enregistrer");
     assert.equal(new URL(a.url()).pathname, "/dashboard", "password changed, this tab stays signed in");
     const op = await other.newPage();
     await op.goto(`${BASE}/dashboard`);
     assert.equal(new URL(op.url()).pathname, "/login", "old cookie rejected immediately (sessionVersion bump)");
+    const aBeforeStale = await pageJson(siteA.siteId);
+    await stale.getByText("Publish", { exact: true }).first().click({ force: true });
+    await stale.waitForURL(/\/login/, { timeout: 15_000 }); // requireUser() redirects the stale action to /login
+    assert.equal(await pageJson(siteA.siteId), aBeforeStale, "nothing written by the stale session");
     await other.close();
     await ctxA.clearCookies();
     await a.goto(`${BASE}/login`);
@@ -188,7 +205,7 @@ async function main() {
     assert.match(a.url(), /error=1/, "old password refused");
     await submit(a, { email: emailA, password: PW_A2 }, "Se connecter");
     assert.equal(new URL(a.url()).pathname, "/dashboard", "new password works");
-    step("password change kills the old cookie; old password refused; new one logs in");
+    step("password change kills the old cookie (pages and saves); old password refused; new one logs in");
 
     // ---- 6. Response headers ----
     const res = await a.request.get(`${BASE}/login`);
@@ -209,8 +226,8 @@ async function main() {
     await prisma.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } });
     const ips = ["-", "::1", "127.0.0.1", "::ffff:127.0.0.1"];
     const keys = [emailA, emailB, badEmail].flatMap((e) => [rateKey("signup:email", e), rateKey("login:email", e), ...ips.map((ip) => rateKey("login:email-ip", `${e}|${ip}`))]);
-    // The local signup:ip bucket (5/h) would otherwise block the next run; only loopback addresses are reset.
-    keys.push(...ips.slice(1).map((ip) => rateKey("signup:ip", ip)));
+    // The local signup:ip (5/h) and login:ip (30/15 min) buckets would otherwise block the next run; only loopback addresses are reset.
+    keys.push(...ips.slice(1).flatMap((ip) => [rateKey("signup:ip", ip), rateKey("login:ip", ip)]));
     await prisma.rateLimit.deleteMany({ where: { key: { in: keys } } });
     assert.equal(await prisma.user.count({ where: { email: { startsWith: `e2e-${run}-` } } }), 0, "cleanup: users");
     assert.equal(await prisma.site.count({ where: { name: { startsWith: `e2e-${run}-` } } }), 0, "cleanup: sites");
