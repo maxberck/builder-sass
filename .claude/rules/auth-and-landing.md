@@ -22,6 +22,10 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 - `src/lib/boundaries.test.ts` walks the import graph from every `"use client"` file (stops at `"use server"` action modules) and fails on a server-only module, `@prisma/*` / generated client, `next/headers`, `node:*`, or any `process.env` other than `NEXT_PUBLIC_*` / `NODE_ENV`. It also checks the `.gitignore` secret patterns and that no secret file is tracked.
 - Only `NEXT_PUBLIC_APP_DOMAIN` is public; `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `DNS_A_RECORD_IP` are server-only.
 
+## Security Headers & E2E Suite
+- `next.config.ts` sends CSP (no `'unsafe-eval'` / `ws:` in production), HSTS (`max-age=63072000`, no `includeSubDomains`: client domains' other subdomains may lack TLS), `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`. Asserted by `npx tsx src/lib/security-headers.test.ts`.
+- Live security lifecycle (app running on :3100): `npx tsx --conditions=react-server --env-file=.env e2e/security.e2e.ts` (Chromium via the `playwright` dep). Covers signup validation, cookie flags, forged `next`, client 404s on other tenants/templates, tampered server-action requests (retargeted siteId, reorder/insert/delete, `javascript:`/`data:`), preview 404s, password-change revocation, headers. Deletes its `e2e-<run>` users, sites and rate-limit rows.
+
 ## Session Revocation
 - The cookie payload carries `sv` = `User.sessionVersion` at issue time. `getCurrentSession()` rejects any cookie whose `sv` differs (also rejects deleted users and legacy cookies without `sv`).
 - `changePasswordAction` increments `sessionVersion` and re-issues the current tab's cookie: every other session for that user dies immediately. To revoke a user's access, increment their `sessionVersion`.

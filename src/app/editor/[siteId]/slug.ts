@@ -34,7 +34,21 @@ export function sameStructure(before: Block[], after: unknown, zones?: unknown) 
   );
 }
 
-export type EditorPermissions = { canInsert: boolean; canDelete: boolean; canReorder: boolean };
+/**
+ * First string anywhere in `v` that would run script as a link/src (javascript:, vbscript:, non-image data:), else null.
+ * React already neutralises javascript: hrefs; this keeps such payloads out of the DB (editor + preview render them on the app domain).
+ */
+export function unsafeUrl(v: unknown): string | null {
+  if (typeof v === "string") {
+    // Browsers drop leading spaces and tabs/newlines inside a scheme ("java\tscript:"), so strip them before matching.
+    const s = v.replace(/[\x00-\x20]/g, "");
+    return /^(javascript|vbscript|data):/i.test(s) && !/^data:image\//i.test(s) ? v : null;
+  }
+  if (v && typeof v === "object") for (const x of Object.values(v)) { const u = unsafeUrl(x); if (u !== null) return u; }
+  return null;
+}
+
+export type EditorPermissions ={ canInsert: boolean; canDelete: boolean; canReorder: boolean };
 /** Section order locked for every role (content-only editing); savePageAction enforces it too. */
 export const LOCKED_LAYOUT: EditorPermissions = { canInsert: false, canDelete: false, canReorder: false };
 

@@ -1,6 +1,6 @@
 // Run: npx tsx src/lib/scraper.test.ts
 import assert from "node:assert/strict";
-import { normalizeUrl, parsePage, scoreAudit } from "./scraper";
+import { fetchHtml, isPrivateAddress, normalizeUrl, parsePage, scoreAudit } from "./scraper";
 
 const modern = parsePage(`<html><head><title>Boulangerie</title>
 <meta name="viewport" content="width=device-width"><meta name="description" content="Pain frais"></head>
@@ -22,4 +22,36 @@ assert.equal(normalizeUrl("http://Example.com"), "http://example.com");
 assert.equal(normalizeUrl("localhost:3000"), null);
 assert.equal(normalizeUrl("http://169.254.169.254/latest"), null);
 assert.equal(normalizeUrl("ftp://example.com"), null);
-console.log("scraper tests passed");
+
+// SSRF: private targets refused by IP, by DNS answer, and after a redirect (OSM website tags are attacker-editable).
+for (const ip of ["127.0.0.1", "10.1.2.3", "172.31.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "::", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "::ffff:a9fe:a9fe"]) {
+  assert.ok(isPrivateAddress(ip), `${ip} is private`);
+}
+for (const ip of ["93.184.216.34", "8.8.8.8", "2606:4700::1111"]) assert.ok(!isPrivateAddress(ip), `${ip} is public`);
+
+const dns: Record<string, string> = { "public.example": "93.184.216.34", "rebind.example": "10.0.0.5" };
+const resolve = async (h: string) => [{ address: dns[h] ?? "93.184.216.34" }];
+const hits: string[] = [];
+const fake = (routes: Record<string, Response>) =>
+  (async (input: string | URL | Request) => { hits.push(String(input)); return routes[String(input)] ?? new Response("nope", { status: 404 }); }) as typeof fetch;
+const html = () => new Response("<title>ok</title>", { headers: { "content-type": "text/html" } });
+const to = (location: string) => new Response(null, { status: 302, headers: { location } });
+
+// CJS output (no top-level await), so the async checks run inside ssrf().
+async function ssrf() {
+  const ok = await fetchHtml("https://public.example/", resolve, fake({ "https://public.example/": to("/home"), "https://public.example/home": html() }));
+  assert.equal(ok?.finalUrl, "https://public.example/home", "same-site redirect followed");
+  for (const target of ["http://169.254.169.254/latest/meta-data/", "http://localhost:3100/admin", "https://rebind.example/", "file:///etc/passwd"]) {
+    hits.length = 0;
+    assert.equal(await fetchHtml("https://public.example/", resolve, fake({ "https://public.example/": to(target), [target]: html() })), null, `redirect to ${target} refused`);
+    assert.deepEqual(hits, ["https://public.example/"], `${target} never requested`);
+  }
+  hits.length = 0;
+  assert.equal(await fetchHtml("https://rebind.example/", resolve, fake({})), null, "DNS name pointing at a private IP refused");
+  assert.equal(hits.length, 0);
+  const loop = fake({ "https://public.example/": to("https://public.example/") });
+  assert.equal(await fetchHtml("https://public.example/", resolve, loop), null, "redirect loop stops");
+
+}
+
+ssrf().then(() => console.log("scraper tests passed"), (e) => { console.error(e); process.exit(1); });

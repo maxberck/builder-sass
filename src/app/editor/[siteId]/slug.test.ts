@@ -48,3 +48,19 @@ assert.ok(!sameStructure([{ type: "Hero", props: { id: "a:b" } }], [{ type: "Her
 assert.ok(!sameStructure(page, page.map((b) => ({ type: b.type }))), "missing props");
 assert.ok(!sameStructure([{ type: "Hero", props: {} }] as never, [{ type: "Hero", props: {} }]), "stored block without id");
 console.log("crafted payloads ok");
+
+// savePageAction refuses script-capable URL schemes anywhere in the Puck JSON (props, nested arrays, root).
+import { unsafeUrl } from "./slug";
+import { RESTAURANTS } from "../../../../prisma/restaurants";
+import { puckConfig } from "../../../config/puck.config";
+const linkPage = (href: unknown) => ({ root: { props: { title: "x" } }, content: [{ type: "Navbar", props: { id: "n", links: [{ label: "a", href }] } }] });
+for (const bad of ["javascript:alert(1)", "  JavaScript:alert(1)", "java\tscript:alert(1)", "\njavascript:x", "vbscript:msgbox", "data:text/html,<script>alert(1)</script>", "DATA:text/html;base64,PHNjcmlwdD4="]) {
+  assert.equal(unsafeUrl(linkPage(bad)), bad, `rejects ${JSON.stringify(bad)}`);
+}
+for (const ok of ["https://example.com", "/carte", "#contact", "mailto:a@b.be", "tel:+32", "data:image/png;base64,AAAA", "Le javascript: c'est pas pour ici", 42, null]) {
+  assert.equal(unsafeUrl(linkPage(ok)), null, `accepts ${JSON.stringify(ok)}`);
+}
+assert.equal(unsafeUrl({ root: { props: { image: "javascript:x" } }, content: [] }), "javascript:x", "root props are checked too");
+assert.equal(unsafeUrl(RESTAURANTS), null, "no seeded demo would be refused");
+assert.equal(unsafeUrl(Object.values(puckConfig.components).map((c) => c.defaultProps)), null, "no block default would be refused");
+console.log("unsafe url ok");

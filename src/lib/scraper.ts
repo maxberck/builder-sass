@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
-import { isIP } from "node:net";
+import { lookup } from "node:dns/promises";
+import { BlockList, isIP } from "node:net";
 
 const UA = "Mozilla/5.0 (compatible; LeadAudit/1.0)";
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
@@ -60,7 +61,7 @@ export function normalizeUrl(input: string): string | null {
     return null;
   }
   const h = url.hostname.replace(/^\[|\]$/g, "");
-  // shortcut: literal-host check only; DNS names resolving to private IPs still pass. Resolve + check IPs if this ever runs with untrusted input.
+  // Literal-host check only; fetchHtml also resolves DNS and re-checks every redirect hop.
   if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || !h.includes(".") || isIP(h)) return null;
   return url.origin;
 }
@@ -100,10 +101,34 @@ export function scoreAudit(hasHttps: boolean, s: PageSignals, now = new Date().g
   return { techScore: score, notes };
 }
 
-async function fetchHtml(url: string) {
-  const res = await fetch(url, { headers: { "User-Agent": UA }, redirect: "follow", signal: AbortSignal.timeout(8_000) });
-  if (!res.ok || !res.headers.get("content-type")?.includes("html")) return null;
-  return { html: await res.text(), finalUrl: res.url };
+// Unspecified, private, CGNAT, loopback, link-local (cloud metadata), multicast/reserved; IPv4-mapped IPv6 matches these too.
+const PRIVATE = new BlockList();
+for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.168.0.0", 16], ["224.0.0.0", 3]] as const) PRIVATE.addSubnet(net, bits, "ipv4");
+for (const [net, bits] of [["::", 127], ["fc00::", 7], ["fe80::", 10]] as const) PRIVATE.addSubnet(net, bits, "ipv6");
+export const isPrivateAddress = (ip: string) => PRIVATE.check(ip, isIP(ip) === 6 ? "ipv6" : "ipv4");
+
+type Resolve = (host: string) => Promise<{ address: string }[]>;
+const resolveAll: Resolve = (host) => lookup(host, { all: true });
+
+/**
+ * GET an HTML page. Website URLs come from OpenStreetMap (anyone can edit them), so every hop, redirects included,
+ * must pass normalizeUrl and resolve only to public IPs (SSRF guard).
+ */
+export async function fetchHtml(url: string, resolve = resolveAll, get: typeof fetch = fetch) {
+  for (let hop = 0; hop <= 5; hop++) {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol) || !normalizeUrl(url) || (await resolve(u.hostname)).some((a) => isPrivateAddress(a.address))) return null;
+    // shortcut: fetch resolves DNS again (rebinding window); pin the checked IP with an undici dispatcher if this runs next to sensitive services.
+    const res = await get(url, { headers: { "User-Agent": UA }, redirect: "manual", signal: AbortSignal.timeout(8_000) });
+    const location = res.headers.get("location");
+    if (res.status >= 300 && res.status < 400 && location) {
+      url = new URL(location, url).href;
+      continue;
+    }
+    if (!res.ok || !res.headers.get("content-type")?.includes("html")) return null;
+    return { html: await res.text(), finalUrl: url };
+  }
+  return null;
 }
 
 export async function auditSite(origin: string): Promise<Audit> {

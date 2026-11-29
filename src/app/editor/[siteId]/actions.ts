@@ -6,11 +6,12 @@ import { sitePageTag } from "@/lib/cache-tags";
 import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
-import { BLANK_PAGE, editorSlug, sameStructure } from "./slug";
+import { BLANK_PAGE, editorSlug, sameStructure, unsafeUrl } from "./slug";
 
 export async function savePageAction(siteId: string, slug: string, data: Data) {
   await requireSiteAccess(siteId);
   if (editorSlug(slug) !== slug || !Array.isArray(data?.content)) throw new Error("Invalid page payload");
+  if (unsafeUrl(data) !== null) throw new Error("Lien non autorisé (javascript:, data:…)");
 
   const site = await prisma.site.findUnique({
     where: { id: siteId },

@@ -1,0 +1,33 @@
+// Run: npx tsx src/lib/security-headers.test.ts
+// Production response headers from next.config.ts (live check: curl -sI on the running app).
+import assert from "node:assert/strict";
+
+async function main() {
+  (process.env as Record<string, string>).NODE_ENV = "production"; // before the import: the CSP is computed at load time
+  const config = (await import("../../next.config")).default;
+  const rules = await config.headers!();
+  const all = rules.find((r) => r.source === "/:path*");
+  assert.ok(all, "headers apply to every path");
+  const h = Object.fromEntries(all.headers.map((x) => [x.key.toLowerCase(), x.value]));
+
+  const csp = h["content-security-policy"];
+  assert.ok(csp, "CSP set");
+  assert.ok(!csp.includes("unsafe-eval"), "no 'unsafe-eval' in production");
+  assert.ok(!/\bwss?:/.test(csp), "no ws:/wss: in production");
+  for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'", "connect-src 'self'"]) {
+    assert.ok(csp.includes(d), `CSP has ${d}`);
+  }
+  assert.equal(h["x-content-type-options"], "nosniff");
+  assert.equal(h["x-frame-options"], "SAMEORIGIN");
+  assert.equal(h["referrer-policy"], "strict-origin-when-cross-origin");
+  assert.match(h["strict-transport-security"] ?? "", /max-age=(\d{8,})/, "HSTS >= 1 year");
+  assert.ok(!/includeSubDomains/i.test(h["strict-transport-security"]), "HSTS must not cover client domains' subdomains");
+  for (const f of ["camera=()", "microphone=()", "geolocation=()"]) assert.ok(h["permissions-policy"]?.includes(f), `Permissions-Policy ${f}`);
+  console.log("security headers ok");
+}
+
+// CJS output (no top-level await), so the test body runs inside main().
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
