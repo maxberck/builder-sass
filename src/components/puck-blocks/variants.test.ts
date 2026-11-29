@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Navbar, NavbarConfig, navbarVariant } from "./Navbar";
+import { Navbar, NavbarConfig, navbarVariant, type NavbarProps } from "./Navbar";
 import { Footer, FooterConfig, footerVariant } from "./Footer";
 import { ContactForm, ContactFormConfig, contactLayout, type ContactFormProps } from "./ContactForm";
 import { Features, FeaturesConfig, featuresLayout } from "./Features";
@@ -75,6 +75,27 @@ console.log("variants ok");
 const overlayNav = renderToStaticMarkup(createElement(Navbar, { variant: "overlay", brand: "B", links: [] }));
 assert.match(overlayNav, /bg-black\/55/, "overlay navbar has its own readable backing");
 console.log("overlay nav ok");
+
+// Mobile menu: every variant gets a burger + a native popover sheet (one list, each label once, so the inline-edit node
+// is never duplicated); the editor keeps the plain list (no popover, no burger) so labels stay editable at any width.
+{
+  const links = [{ label: "La carte", href: "/carte" }, { label: "Réserver", href: "/contact" }];
+  for (const variant of options(NavbarConfig.fields!.variant) as NavbarProps["variant"][]) {
+    const live = renderToStaticMarkup(createElement(Navbar, { variant, brand: "B", tagline: "T", links }));
+    assert.equal(live.match(/popover="auto"/g)?.length, 1, `${variant}: one popover sheet`);
+    assert.equal(live.match(/popovertarget="site-menu"/gi)?.length, 2, `${variant}: open + close triggers`);
+    assert.match(live, /popovertargetaction="hide"/i, `${variant}: close trigger`);
+    assert.match(live, /class="site-burger[^"]*lg:hidden/, `${variant}: burger hidden from lg`);
+    assert.match(live, /class="site-menu lg:contents"/, `${variant}: sheet becomes the inline list from lg`);
+    assert.equal(live.match(/La carte/g)?.length, 1, `${variant}: each label rendered once`);
+    assert.ok(/aria-label="Pages du site"/.test(live) || />Pages</.test(live), `${variant}: trigger has an accessible name`);
+    assert.ok(!/\bbg-white\b|#fff/i.test(live), `${variant}: no pure white surface`);
+    const edit = renderToStaticMarkup(createElement(Navbar, { variant, brand: "B", tagline: "T", links, puck: { isEditing: true } }));
+    assert.ok(!edit.includes("popover") && !edit.includes("site-burger"), `${variant}: editor keeps the plain list`);
+    assert.equal(edit.match(/La carte/g)?.length, 1, `${variant}: editor label once`);
+  }
+}
+console.log("mobile nav ok");
 
 // Page-level motion (root field): old pages have none and render no attribute; the editor never reveals.
 assert.equal(siteMotion(undefined), "none");

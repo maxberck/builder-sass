@@ -411,6 +411,44 @@
   .site-theme[data-motion="deco"] .motion-card:hover { border-color: var(--primary); }
 }
 
+/* Navbar mobile sheet (Navbar.tsx): below lg the links sit in a native popover (top layer: no z-index or overflow
+   ancestor can clip it). It is the full-screen scrim; the variant's panel sits at its top. From lg both are `lg:contents`.
+   In the components layer so the variant's utilities (surface, padding) win over these defaults. */
+@layer components {
+  .site-menu:popover-open {
+    display: block;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-width: 0;
+    padding: 0;
+    background: rgb(0 0 0 / 0.45);
+  }
+}
+/* The sheet enters with the site's motion preset (same vocabulary as the section reveals, no sideways move); it closes
+   instantly. Off under reduced motion and with no preset. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-theme[data-motion] .site-menu:popover-open {
+    transition-property: opacity, transform, filter, clip-path;
+    transition-duration: 280ms;
+    transition-timing-function: ease-out;
+  }
+  .site-theme[data-motion="brutal"] .site-menu:popover-open { transition-duration: 180ms; transition-timing-function: steps(3, end); }
+  .site-theme[data-motion="dramatic"] .site-menu:popover-open { transition-duration: 420ms; }
+  @starting-style {
+    .site-theme[data-motion="calm"] .site-menu:popover-open { opacity: 0; }
+    .site-theme[data-motion="warm"] .site-menu:popover-open { opacity: 0; transform: translateY(12px); }
+    .site-theme[data-motion="dramatic"] .site-menu:popover-open { opacity: 0; filter: brightness(0.4); }
+    .site-theme[data-motion="brutal"] .site-menu:popover-open { clip-path: inset(0 0 100% 0); }
+    .site-theme[data-motion="deco"] .site-menu:popover-open { opacity: 0; clip-path: inset(0 8% 0 8%); }
+  }
+}
+
 /* Postage-stamp edge (souvenir hero, postcard footer/form): holes punched along all four sides, interior solid. */
 .site-perforated {
   mask:

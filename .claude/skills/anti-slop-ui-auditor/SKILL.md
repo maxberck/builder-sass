@@ -47,6 +47,9 @@ Count headings checked and report the hits per viewport. Reels (`overflow-x-auto
 ## 2c. `skeleton` — page architecture side by side
 `restaurants.test.ts` enforces the §3b locks of `uxplanet-style-architect` from site 36 on. Also look at the result: list each site's four skeletons (types, signature = SIG) for the batch and its 4 neighbours each side; two sites whose pages differ only by which signature fills the same slots are a `skeleton-clone`, even when the test passes. Pages of 1 block are fine; pages that are all 2-3 blocks are not.
 
+## 2d. `nav` — mobile burger, every site, 390×844 and 844×390 (2026-11-29)
+Per home page: `.site-burger` visible and ≥ 44×44, no overflow, `nav` inside the viewport. Click it: `#site-menu` is `:popover-open`, its panel (`#site-menu > div`) starts at top 0 at full width, not pure white; 4 links, each row ≥ 44 px, link/panel contrast ≥ 4.5:1 (composite alpha), no word on 2 lines (Range rects), none past the right edge. `Escape` closes and focus returns to the burger; a tap on the scrim closes **without navigating** (the URL must not change: a native `::backdrop` passes the tap to the link under it, 2026-11-29); at 390, Enter on the burger then Tab ×2 lands on the first link. Follow one link (URL ends `/carte`) and an in-page `#anchor` (sheet closes). At 1440: no burger, `#site-menu` computes `display: contents`, 4 links inside the `nav` box. Under `reducedMotion: "reduce"` the open panel has `transition-duration: 0s`. Editor (`/editor/<seed id>`): no `.site-burger`, labels inline-editable.
+
 ## 3. `openings` + `signatures` — side by side, 1440
 First viewport of every home page together: no shared silhouette. Each site's `signature` screenshotted: unlike every other site's sections and unlike a card grid.
 
@@ -86,7 +89,7 @@ Editor driving notes (Puck): field ids are `<blockId>_<type>_<prop>` (`#volute-c
 | slop-copy | banned phrase; a claim without a concrete noun; English filler in French copy |
 | contrast | any pair < 4.5:1 (display ≥ 24 px: < 3:1); white text on a photo without scrim |
 | broken-image | `brokenImages` non-empty, wrong subject, missing alt |
-| overflow | `overflow: true`, clipped text, nav unreachable at 390 px, a heading spilling past its padding (§2b) |
+| overflow | `overflow: true`, clipped text, nav unreachable at 390 px, no burger or a burger < 44 px below lg, a sheet that does not open / close on Escape / closes by navigating, a heading spilling past its padding (§2b) |
 | wrap | a word split mid-word, a widow or a dangling « de / la » on an h1-h2 at any of the three viewports (§2b) |
 | skeleton-clone | the macro-architecture test fails, or two sites in a window of 5 share their page cadence with only the signature swapped (§2c) |
 | cookie-cutter | hero → 3 icon cards → testimonial → CTA; centered-everything; gradients/blobs/glass |
@@ -102,7 +105,7 @@ Non-blocking (`severity: minor`): spacing drift, one weak crop, copy that could 
 AuditVerdict:
   scope: [l-atelier-nordique, ..., landing]
   viewports: [390x844, 844x390, 1440x900]
-  checks: [gates, rendered, wrap, skeleton, openings, signatures, template-fatigue, motion, reduced-motion, editor]
+  checks: [gates, rendered, wrap, nav, skeleton, openings, signatures, template-fatigue, motion, reduced-motion, editor]
   status: pass            # pass | block
   findings:
     - { severity: block, where: "kuro-izakaya /carte 390", rule: overflow, fix: "Menu cards → 1 col below sm" }

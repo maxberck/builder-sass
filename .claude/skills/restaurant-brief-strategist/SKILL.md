@@ -32,6 +32,8 @@ Input: a description of the restaurant, or an existing `prisma/restaurants/<slug
 
 **Pacing**: home tells who cooks before the full menu (story → menu) and ends on a second concrete CTA before the footer. Give every `practical` list a page and a neighbour: how to order sits next to the form (« Comment ça se passe » on `/contact`), the spice scale next to the menu, the dates next to the story (open-design.ai's restaurant case, 2026-11-29: practical info beside the booking action). The layout step moves blocks between pages to vary page length (`uxplanet-style-architect` §3b), so write each block to stand on its own, with no « ci-dessus » and no reference to the block before it.
 
+**Navigation labels**: 4 links mapped 1:1 to the pages (`/`, `/carte`, `/histoire`, `/contact`), ≤ 18 characters, in the house voice (« Le comptoir », « Au poids », « Commander »); they become both the desktop row and the mobile sheet. The burger reads « Pages » / « Fermer », never « Menu » (the food page is often « Le menu »).
+
 **Headings**: short and concrete (« Place des Brabançons 6 », « Le piment, de 1 à 5 »). Wrapping is solved in CSS (balanced headings): never shorten or reword a heading to fix a line break.
 
 ## Banned phrases (always, case-insensitive)
