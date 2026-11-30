@@ -20,7 +20,6 @@ AuditVerdict:
     reduced-motion: "65 homes: 0 section with opacity, transform or animation"
     photos: "assigned dish photos seen on contact sheets; dropped for labels or wrong subject: sojuStack, sojuShelf, cheeseWheels, ciderGlass, cheeseBoard, blackPlateDish, steelBowls, milkFlip, plateRed"
     editor: "24 /editor homes: 49-96 inline fields, item controls, no burger, no hidden section, no [object Object], 0 console errors; Kogut: Dossier item added (6 -> 7) and undone, a drag leaves the order unchanged. Nothing published"
-    skills: "fresh Sonnet agents, same prompts before and after (one run each): auditor blocked 1 of 5 planted defects -> 5 of 5; architect answered a carousel + kawaii request with a reel and chronology -> static row, carriers, sentence dates; color picked red on cream -> basil green"
   findings:
     - { severity: minor, where: "le-peristyle / 390, pommeraie /histoire 390, maison-marais /histoire 1440", rule: wrap, fix: "one-word last line at one viewport" }
     - { severity: minor, where: "maison-marais, lierre, clos-des-vignes, l-edition, liboke, le-gueridon, gua", rule: wrap, fix: "a short word ends a line because the tie is longer than 13 characters" }

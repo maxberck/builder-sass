@@ -70,7 +70,8 @@ const ignored = (p: string) => {
     return false;
   }
 };
-for (const p of [".env", ".env.local", ".env.production", ".env.bak", "a.pem", "a.key", "a.p12", "a.pfx", "a.sqlite", "a.db", "a.dump", ".vercel/x", "playwright-report/x", "test-results/x", "src/x/test-results/y"])
+for (const p of [".claude/rules/x.md", ".claude/skills/x/SKILL.md", "docs/x.md", "prisma/migrations/0/migration.sql"]) assert.ok(!ignored(p), `${p} stays committable`);
+for (const p of [".env", ".env.local", ".env.production", ".env.bak", "a.pem", "a.key", "a.p12", "a.pfx", "a.sqlite", "a.db", "a.dump", "a.sql", "a.jks", "id_rsa", ".netrc", ".pgpass", "credentials.json", "service-account.json", ".claude/settings.local.json", "CLAUDE.local.md", ".vercel/x", "playwright-report/x", "test-results/x", "src/x/test-results/y"])
   assert.ok(ignored(p), `.gitignore covers ${p}`);
 assert.ok(!ignored(".env.example"), ".env.example stays committable");
 const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).split("\n");

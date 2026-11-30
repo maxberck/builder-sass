@@ -14,7 +14,7 @@
 - **Modular Puck Blocks**: Every visual component lives in its own file inside `src/components/puck-blocks/[ComponentName].tsx` and is registered in `src/config/puck.config.tsx` with full `fields` configuration. Block catalog and conversion rules: `.claude/rules/components-astryx.md` (loads with block, Puck config and demo files).
 
 ## Auth & Landing Rules
-- Follow `.claude/rules/auth-and-landing.md` for admin bootstrap (`maxence@ipn.be` / `password` with forced first-login password change), and protected routes; landing page design rules are in `.claude/rules/landing.md` (loads with `src/app/page.tsx`).
+- Follow `.claude/rules/auth-and-landing.md` for admin bootstrap (`<bootstrap-admin-email>` / `<bootstrap-admin-password>` with forced first-login password change), and protected routes; landing page design rules are in `.claude/rules/landing.md` (loads with `src/app/page.tsx`).
 
 ## Design Pipeline (restaurant / client sites)
 - Follow `.claude/rules/design-pipeline.md` (loads with demo, block and skill files): run the project skills `restaurant-brief-strategist` → `brand-color-typography-director` → `uxplanet-style-architect` → `anti-slop-ui-auditor` (in `.claude/skills/`) for any new or reworked site design, including its root `motion` preset and the editor-usability check.
@@ -27,6 +27,6 @@
 - **Superpowers Discipline**: Invoke `superpowers:brainstorming`, `superpowers:writing-plans`, and `superpowers:test-driven-development` **only** for new features, Prisma/schema changes, auth/security logic, or API endpoints — never for minor CSS/UI or copy adjustments.
 - **Verification & Browser Checks**: Enforce `superpowers:verification-before-completion` (`npx tsx --conditions=react-server src/lib/auth.test.ts`, `npx tsx src/lib/hosts.test.ts`, `npx tsx --conditions=react-server --env-file=.env src/lib/rate-limit.test.ts` (real DB), `npx tsx src/lib/contact.test.ts`, `npx tsx --conditions=react-server --env-file=.env src/lib/contact-messages.test.ts` (real DB), `npx tsx src/components/puck-blocks/themes.test.ts`, `npx tsx src/components/puck-blocks/Menu.test.ts`, `npx tsx src/components/puck-blocks/variants.test.ts`, `npx tsx src/components/puck-blocks/signatures.test.ts`, `npx tsx src/components/puck-blocks/editing.test.ts`, `npx tsx src/lib/demo.test.ts`, `npx tsx src/lib/boundaries.test.ts`, `npx tsx "src/app/editor/[siteId]/slug.test.ts"`, `npx tsx prisma/restaurants/restaurants.test.ts`, `npx tsx src/lib/catalog.test.ts`, `npx tsx --conditions=react-server --env-file=.env src/lib/site-admin.test.ts` (real DB), `npx tsc --noEmit`, `npm run lint`) before concluding any task, and use the `playwright` MCP to verify visual/interactive changes on `http://localhost:3100`.
 - **Graphify Hygiene**: Remind the user to run `/graphify` and `/clear` after structural code, schema or route updates. Never load `graphify-out/graph.json` directly (consult `graphify-out/GRAPH_REPORT.md` instead).
-- **Tool & Skill Noise Filtering**: Ignore all unauthenticated/unconfigured plugin MCPs (`figma`, `linear`, `notion`, `slack`, `gmail`, `google calendar`, `atlassian`, `datadog`, etc.).
+- **Tool & Skill Noise Filtering**: Ignore all unauthenticated/unconfigured plugin MCPs.
 
 @AGENTS.md

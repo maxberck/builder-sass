@@ -33,10 +33,20 @@ playwright-report/
 *.p12
 *.pfx
 *.crt
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+.netrc
+.pgpass
+credentials*.json
+service-account*.json
 *.sqlite
 *.sqlite3
 *.db
 *.dump
+*.sql
+!/prisma/migrations/**/*.sql
 *.sql.gz
 /secrets
 
@@ -66,7 +76,19 @@ next-env.d.ts
 # playwright MCP inspection output
 /.playwright-mcp
 
+# local tool and editor state
+.claude/*.local.*
+.claude/worktrees/
+CLAUDE.local.md
+.direnv/
+.idea/
+.vscode/
+/supabase/.temp/
+/supabase/.branches/
+
 # local caches / scratch
+*.bak
+*.swp
 *.log
 .cache/
 .eslintcache

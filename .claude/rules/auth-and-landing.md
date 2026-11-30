@@ -4,8 +4,8 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 
 ## Bootstrap Admin Account
 - Initial admin user (created/ensured via seed or first-run bootstrap):
-  - Email: `maxence@ipn.be`
-  - Initial password: `password` (hashed with `scrypt` / `crypto.scryptSync` + per-user random salt, never stored in plain text)
+  - Email: `<bootstrap-admin-email>`
+  - Initial password: `<bootstrap-admin-password>` (hashed with `scrypt` / `crypto.scryptSync` + per-user random salt, never stored in plain text)
   - Flag: `mustChangePassword: true` on initial creation.
 - Forced password change flow:
   - When a user with `mustChangePassword === true` logs in, redirect them to `/change-password` and block access to `/admin`, `/dashboard`, and `/editor` until they set a new password (updating `passwordHash` and setting `mustChangePassword: false`).
