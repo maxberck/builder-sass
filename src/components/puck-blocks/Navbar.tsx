@@ -279,15 +279,15 @@ export const NavbarConfig: ComponentConfig<NavbarProps> = {
   fields: {
     variant: { type: "select", label: "Style", options: variantOptions(VARIANTS) },
     brand: { type: "text", label: "Brand", contentEditable: true },
-    tagline: { type: "text", label: "Tagline (centered, ribbon, stacked, rail)", contentEditable: true },
+    tagline: { type: "text", label: "Slogan", contentEditable: true },
     links: {
       type: "array",
       label: "Links",
       arrayFields: { label: { type: "text", contentEditable: true }, href: { type: "text" } },
       getItemSummary: (item) => item.label || "Link",
     },
-    actionLabel: { type: "text", label: "Button label (action, rail)", contentEditable: true },
-    actionHref: { type: "text", label: "Button link (action, rail)" },
+    actionLabel: { type: "text", label: "Texte du bouton", contentEditable: true },
+    actionHref: { type: "text", label: "Lien du bouton" },
   },
   defaultProps: { variant: "bar", brand: "My Business", links: [{ label: "Contact", href: "#contact" }] },
   render: Navbar,

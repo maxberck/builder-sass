@@ -4,7 +4,6 @@ import { Puck, useGetPuck, type Data, type Overrides } from "@measured/puck";
 // no-external: puck.css @imports rsms.me/inter, which the CSP blocks (chunk load rejects with an Event).
 import "@measured/puck/no-external.css";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
-import { Modal } from "@/components/app/Modal";
 import { chipState, Fill, link } from "@/components/landing/ui";
 import { Button } from "@/components/ui/button";
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
@@ -50,20 +49,37 @@ const lockedDrawer: Overrides["drawer"] = () => (
   </p>
 );
 
+// What publishing would store. Puck also fires onChange when nothing differs (block selected, data resolved on load).
+// Keys sorted: jsonb stores them in its own order.
+const content = (d: Data) =>
+  JSON.stringify([d.content, d.root.props], (_, v) =>
+    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v,
+  );
+
+/** Edits kept by switchPage, unless the stored page changed since. */
+function keptDraft(key: string, saved: string): Data | null {
+  if (typeof window === "undefined") return null;
+  const draft = JSON.parse(sessionStorage.getItem(key) ?? "null") as { saved: string; data: Data } | null;
+  return draft?.saved === saved ? draft.data : null;
+}
+
 const overrides = { header, headerActions };
 const lockedOverrides = { ...overrides, drawer: lockedDrawer };
 
 export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories }: Props) {
-  const [status, setStatus] = useState<string | null>(null);
-  const [leaving, setLeaving] = useState<string | null>(null); // href the user asked for
-  // Last edit not published yet, null when there is none. A ref: re-rendering on the first keystroke would disturb inline editing.
-  const unsaved = useRef<Data | null>(null);
+  const draftKey = `draft:${siteId}:${slug}`;
+  const [draft] = useState(() => keptDraft(draftKey, content(initialData)));
+  const [status, setStatus] = useState(draft && "Vos modifications non publiées ont été retrouvées.");
+  // Refs: re-rendering on the first keystroke would disturb inline editing.
+  const edited = useRef(draft ?? initialData);
+  const saved = useRef(content(initialData));
   // Puck seeds its sidebar state from window.matchMedia, so its SSR markup never matches on mobile: render it client-only.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
 
   useEffect(() => {
+    sessionStorage.removeItem(draftKey);
     const warn = (e: BeforeUnloadEvent) => {
-      if (unsaved.current) e.preventDefault();
+      if (content(edited.current) !== saved.current) e.preventDefault();
     };
     // A page restored by Back holds an old tree: publishing it would overwrite what was saved since.
     const fresh = (e: PageTransitionEvent) => {
@@ -75,7 +91,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
       window.removeEventListener("beforeunload", warn);
       window.removeEventListener("pageshow", fresh);
     };
-  }, []);
+  }, [draftKey]);
 
   // Hide every drawer category the role isn't allowed to insert from (incl. uncategorized "other").
   const config = {
@@ -92,24 +108,23 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
   } as typeof puckConfig;
 
   async function publish(data: Data) {
-    const edit = unsaved.current;
     setStatus("Publication…");
     try {
       await savePageAction(siteId, slug, data);
     } catch {
       setStatus("La page n’a pas été publiée. Vos modifications sont toujours à l’écran : réessayez.");
-      return false;
+      return;
     }
-    // Edits made while the request was running are still to publish.
-    if (unsaved.current === edit) unsaved.current = null;
+    saved.current = content(data);
     setStatus("Page publiée");
-    return true;
   }
 
-  const guard = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!unsaved.current || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    setLeaving(e.currentTarget.href);
+  // No prompt: the edits wait in this tab until the page is opened again. If storage throws, the browser warning still applies.
+  const switchPage = (e: MouseEvent<HTMLAnchorElement>) => {
+    const now = content(edited.current);
+    if (now === saved.current || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    sessionStorage.setItem(draftKey, JSON.stringify({ saved: saved.current, data: edited.current }));
+    saved.current = now;
   };
 
   if (!mounted) return null;
@@ -117,7 +132,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
   // Plain <a>: see PageLinks.
   const bar = (
     <nav aria-label={`Pages de ${siteName}`} className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-foreground bg-background px-4 py-2 text-foreground">
-      <a href={back.href} onClick={guard} className={`${link} font-mono text-xs`}><span aria-hidden>← </span>{back.label}</a>
+      <a href={back.href} className={`${link} font-mono text-xs`}><span aria-hidden>← </span>{back.label}</a>
       <p className="max-w-full truncate text-sm font-bold tracking-tight">{siteName}</p>
       <ul className="flex flex-wrap gap-2">
         {slugs.map((s) => (
@@ -125,7 +140,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
             {s === slug ? (
               <span aria-current="page" className={chipState}>{pageLabel(s)}</span>
             ) : (
-              <a href={editorHref(siteId, s)} onClick={guard} className={chipState}><Fill>{pageLabel(s)}</Fill></a>
+              <a href={editorHref(siteId, s)} onClick={switchPage} className={chipState}><Fill>{pageLabel(s)}</Fill></a>
             )}
           </li>
         ))}
@@ -137,40 +152,13 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
     <Editor value={{ bar, publish }}>
       <Puck
         config={config}
-        data={initialData}
+        data={draft ?? initialData}
         permissions={puckPermissions(permissions)}
         overrides={permissions.canInsert ? overrides : lockedOverrides}
         onChange={(data) => {
-          unsaved.current = data;
+          edited.current = data;
         }}
       />
-      {leaving && (
-        <Modal title="Modifications non publiées" closeLabel="Rester ici" onClose={() => setLeaving(null)}>
-          <p className="leading-relaxed">
-            La page « {pageLabel(slug)} » a été modifiée. Sans publication, ces modifications seront perdues.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              onClick={async () => {
-                setLeaving(null); // the status message would sit under the dialog
-                if (unsaved.current && !(await publish(unsaved.current))) return;
-                location.assign(leaving);
-              }}
-            >
-              Publier et continuer
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                unsaved.current = null;
-                location.assign(leaving);
-              }}
-            >
-              Continuer sans publier
-            </Button>
-          </div>
-        </Modal>
-      )}
       {status && (
         <div role="status" className="fixed bottom-4 right-4 left-4 z-50 ml-auto w-fit border border-background bg-foreground px-4 py-2 text-sm text-background">
           {status}

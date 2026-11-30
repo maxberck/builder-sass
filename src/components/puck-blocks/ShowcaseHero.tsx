@@ -558,19 +558,19 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
     secondaryHref: { type: "text", label: "Secondary button link" },
     images: {
       type: "array",
-      label: "Images (1 = wide banner, 2+ = gallery)",
+      label: "Images",
       arrayFields: { url: { type: "text", label: "Image URL" }, alt: { type: "text", label: "Description (alt)" } },
       getItemSummary: (item) => item.alt || "Image",
     },
-    boardTitle: { type: "text", label: "Lines title (chalkboard, horizon, vitrail, plank, cameo, porthole, sketch, souvenir postmark, lace card, cartouche tiers, rebus times, tilework card, plate label)", contentEditable: true },
+    boardTitle: { type: "text", label: "Titre de la liste", contentEditable: true },
     board: {
       type: "array",
-      label: "Lines (chalkboard, horizon, sheet, pane, vitrail case, label fields, raster index, collage, plank times, cameo bill, porthole plate, colonnade, sketch callouts, souvenir postmark, construct rows, pasted strips, lace card, cartouche tiers, arcade HUD, easel line, rebus times, initial offices, gilt acts, panel caption, wall stencils, bubble chips, corners stops, haze seasons, iris chips, montage plates, tilework oven times, velocity times, riso chips, papercut orders, wallpaper bottles, swirl chips, cubist tags, fauve awnings, plate label, miniature list, moire tabs, cyanotype glasses, woodblock dates, linocut chips, toile milkings, sachplakat departures, blazon tinctures, witness caption facts, micro metadata, field facts, scan captions, concrete recipe words, masthead contents, utility spec table, flash hours, stretch big facts, specimen captions)",
+      label: "Lignes de la liste",
       arrayFields: { name: { type: "text", label: "Dish / label", contentEditable: true }, price: { type: "textarea", label: "Price / time / value", contentEditable: true } },
       defaultItemProps: blankLine,
       getItemSummary: (item) => item.name || "Line",
     },
-    note: { type: "textarea", label: "Note (pane address, collage sticker, plate n°, plank tag, porthole dial, sketch dimension, souvenir stamp, construct square, pasted ticket, easel caption, rebus stamp, witness caption, micro figure label, scan line, masthead dateline, flash date stamp)", contentEditable: true },
+    note: { type: "textarea", label: "Note", contentEditable: true },
     tone: toneField,
   },
   defaultProps: {

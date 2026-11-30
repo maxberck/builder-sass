@@ -24,6 +24,7 @@ When importing any component (from Astryx or other sources):
 
 8. Structural variants: `variant` (Navbar, Footer) / `layout` (ShowcaseHero, Story, Gallery, ContactForm, Features, HoursAndAddress) are optional; each block exports a picker (`navbarVariant`, `footerVariant`, `heroLayout`, `storyLayout`, `galleryLayout`, `contactLayout`, `featuresLayout`, `hoursLayout`, via `pickVariant` in `tones.ts`) that maps missing/unknown values to the first (pre-variant) layout, so old pages render unchanged. Add a value = add it to the block's `VARIANTS`/`LAYOUTS` list (it feeds the Puck field) and to `variants.test.ts`. Display text outside `h1-h3` uses the `site-heading` class to get the theme's heading font.
 9. One `h1` per page: heroes / `Manifesto` render it; `Story`, `Menu`, `Gallery`, `HoursAndAddress`, `ContactForm` take `headingLevel: "h1"` (Puck radio, default h2, via `Heading` in `tones.ts`, same classes) when they open a page without a hero. `editing.test.ts` asserts exactly one `h1` on every demo page.
+10. Field labels are client-facing: new ones are short French, and never list in parentheses the layouts/variants that use the field (`boundaries.test.ts`).
 
 ## Active Blocks Inventory
 Lives in `.claude/skills/uxplanet-style-architect/block-catalog.md` (not auto-loaded). Before editing or placing a block, grep its entry there (``grep -n '^- `Menu`'``); update that entry after each import or prop/variant change. Do not read the whole file.

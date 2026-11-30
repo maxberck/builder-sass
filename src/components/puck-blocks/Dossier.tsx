@@ -430,14 +430,14 @@ export const DossierConfig: ComponentConfig<DossierProps> = {
     intro: { type: "textarea", label: "Intro", contentEditable: true },
     items: {
       type: "array",
-      label: "Items (dish, measure, photo)",
+      label: "Éléments",
       arrayFields: {
         name: { type: "text", label: "Name", contentEditable: true },
         note: { type: "textarea", label: "Note", contentEditable: true },
         price: { type: "text", label: "Price", contentEditable: true },
         value: { type: "text", label: "Measure (number)" },
         unit: { type: "text", label: "Unit" },
-        group: { type: "text", label: "Group (hour, farm, month, code)" },
+        group: { type: "text", label: "Groupe" },
         image: { type: "text", label: "Photo URL" },
         imageAlt: { type: "text", label: "Photo alt" },
       },

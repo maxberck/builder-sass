@@ -516,8 +516,8 @@ export const ContactFormConfig: ComponentConfig<ContactFormProps> = {
     submitLabel: { type: "text", label: "Submit label", contentEditable: true },
     tone: toneField,
     headingLevel: headingField,
-    image: { type: "text", label: "Photo URL (photo layout)" },
-    imageAlt: { type: "text", label: "Photo alt (photo layout)" },
+    image: { type: "text", label: "URL de la photo" },
+    imageAlt: { type: "text", label: "Description de la photo" },
   },
   defaultProps: {
     layout: "stacked",

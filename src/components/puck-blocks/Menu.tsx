@@ -252,7 +252,7 @@ export const MenuConfig: ComponentConfig<MenuProps> = {
         price: { type: "text", label: "Price (e.g. 24 €)", contentEditable: true },
         allergens: { type: "text", label: "Allergens", contentEditable: true },
         pairing: { type: "text", label: "Wine / drink pairing", contentEditable: true },
-        image: { type: "text", label: "Image URL (cards, lead, gazette)" },
+        image: { type: "text", label: "URL de l’image" },
       },
       defaultItemProps: blankDish,
       getItemSummary: (item) => [item.section, item.name].filter(Boolean).join(" · ") || "Plat",

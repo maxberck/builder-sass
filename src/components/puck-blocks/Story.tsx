@@ -141,7 +141,7 @@ export const StoryConfig: ComponentConfig<StoryProps> = {
     imageAlt: { type: "text", label: "Image description (alt)" },
     imageSide: {
       type: "radio",
-      label: "Image side (split)",
+      label: "Côté de l’image",
       options: [
         { label: "Left", value: "left" },
         { label: "Right", value: "right" },

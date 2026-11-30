@@ -207,14 +207,14 @@ export const GalleryConfig: ComponentConfig<GalleryProps> = {
     heading: { type: "text", label: "Heading", contentEditable: true },
     intro: { type: "textarea", label: "Intro", contentEditable: true },
     layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
-    frame: { type: "radio", label: "Photo frame (all but notebook)", options: variantOptions(FRAMES) },
+    frame: { type: "radio", label: "Cadre des photos", options: variantOptions(FRAMES) },
     images: {
       type: "array",
       label: "Images",
       arrayFields: {
         url: { type: "text", label: "Image URL" },
         caption: { type: "text", label: "Caption", contentEditable: true },
-        note: { type: "textarea", label: "Handwritten note (notebook layout)", contentEditable: true },
+        note: { type: "textarea", label: "Note manuscrite", contentEditable: true },
       },
       defaultItemProps: { url: "", caption: "", note: "" },
       getItemSummary: (item) => item.caption || "Image",

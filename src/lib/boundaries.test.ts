@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { puckConfig } from "../config/puck.config";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const SRC = join(ROOT, "src");
@@ -106,3 +107,23 @@ assert.match(readFileSync(join(ROOT, "prisma/seed-restaurants.ts"), "utf8"), /wh
 for (const line of ['BOOTSTRAP_ADMIN_EMAIL="admin@example.com"', 'BOOTSTRAP_ADMIN_PASSWORD="change-me-before-seeding"'])
   assert.ok(readFileSync(join(ROOT, ".env.example"), "utf8").split("\n").includes(line), `.env.example: ${line}`);
 console.log("seed credentials ok");
+
+// Puck field labels are read by restaurant owners: no parenthesis naming the layouts/variants that show the field.
+type Field = { label?: string; options?: { value: unknown }[]; arrayFields?: Fields; objectFields?: Fields };
+type Fields = Record<string, Field>;
+const labelsOf = (fields: Fields = {}): string[] => Object.values(fields).flatMap((f) => [f.label ?? "", ...labelsOf(f.arrayFields), ...labelsOf(f.objectFields)]);
+const leaks = (label: string, variants: string[]) => {
+  const words: string[] = [...label.matchAll(/\(([^)]*)\)?/g)].flatMap((m) => m[1].toLowerCase().match(/[\p{L}\d-]+/gu) ?? []);
+  return words.some((w) => ["layout", "variant", "but"].includes(w) || variants.some((v) => w === v || w === `${v}s`));
+};
+assert.ok(leaks("Lines (chalkboard, horizon)", ["horizon"]) && leaks("Brand (all but simple)", []) && !leaks("Prix (24 €)", ["horizon"]));
+let labelCount = 0;
+for (const [name, c] of [["root", puckConfig.root], ...Object.entries(puckConfig.components)] as [string, { fields?: Fields }][]) {
+  const variants = ["layout", "variant"].flatMap((k) => c.fields?.[k]?.options ?? []).map((o) => String(o.value).toLowerCase());
+  for (const label of labelsOf(c.fields)) {
+    labelCount++;
+    assert.ok(!leaks(label, variants), `${name}: field label lists internal variants: "${label}"`);
+  }
+}
+assert.ok(labelCount > 500, "walked every block's fields");
+console.log(`field labels ok (${labelCount})`);

@@ -224,7 +224,7 @@ export const FeaturesConfig: ComponentConfig<FeaturesProps> = {
     items: {
       type: "array",
       label: "Features",
-      arrayFields: { title: { type: "text", contentEditable: true }, description: { type: "textarea", contentEditable: true }, image: { type: "text", label: "Photo URL (years with photos)" }, imageAlt: { type: "text", label: "Photo alt" } },
+      arrayFields: { title: { type: "text", contentEditable: true }, description: { type: "textarea", contentEditable: true }, image: { type: "text", label: "URL de la photo" }, imageAlt: { type: "text", label: "Photo alt" } },
       defaultItemProps: blankFeature,
       getItemSummary: (item) => item.title || "Feature",
     },

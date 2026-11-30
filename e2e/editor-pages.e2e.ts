@@ -1,9 +1,10 @@
 // Run (app on :3100 first, e.g. `npm run dev`): npx tsx --conditions=react-server --env-file=.env e2e/editor-pages.e2e.ts
-// Page switcher of the editor in a real browser, as a client on a cloned site: every page opens its own tree, unsaved edits are
-// never dropped silently, publishing one page leaves the others untouched. Synthetic user/site are deleted at the end (finally).
+// Page switcher of the editor in a real browser, as a client on a cloned site: every page opens its own tree, switching never
+// asks and keeps unsaved edits in the tab, publishing one page leaves the others untouched. Synthetic user/site are deleted at the end (finally).
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { chromium, type Page } from "playwright";
+import { savePage } from "../src/app/editor/[siteId]/pages";
 import { encodeSession, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { cloneSite } from "../src/lib/site-admin";
@@ -63,102 +64,103 @@ async function main() {
       const shown = await p.frameLocator("#preview-frame").locator("[data-puck-component]").evaluateAll((els) => els.map((e) => e.getAttribute("data-puck-component")));
       assert.deepEqual(shown.filter((x) => want.includes(x!)), want, `${slug}: shows its own blocks`);
     }
-    // Selecting a block is not an edit.
+    // Selecting a block is not an edit (reload: the browser would warn).
     await p.frameLocator("#preview-frame").locator("[data-puck-component]").nth(1).click({ force: true, position: { x: 5, y: 5 } });
+    await p.waitForTimeout(500);
+    await p.reload();
+    await ready(p);
     await open(p, "/carte");
     await p.waitForURL(url(id, "/carte"));
     await ready(p);
     assert.deepEqual(unload, [], "no warning without an edit");
     step("client reaches all 4 pages from the editor, each with its own blocks, no prompt without an edit");
 
-    // ---- 2. Unsaved edits: stay, leave without publishing, publish and continue ----
+    // ---- 2. Unsaved edits: switching asks nothing and writes nothing; the edit is back with the page ----
     const before = await pages();
-    const dialog = p.getByRole("dialog", { name: "Modifications non publiées" });
+    const canvas = p.frameLocator("#preview-frame");
+    const kept = p.getByRole("status").filter({ hasText: "retrouvées" });
+    /** Switches to another page: no in-page dialog, no browser prompt, nothing stored. */
+    const go = async (label: string) => {
+      await open(p, label);
+      assert.equal(await p.getByRole("dialog").count(), 0, "no confirmation dialog");
+      await p.waitForURL(url(id, label === "accueil" ? "/" : label));
+      await ready(p);
+      assert.deepEqual(unload, [], "no browser prompt");
+    };
     await edit(p, `draft-${run}`);
-    await open(p, "/contact");
-    await dialog.waitFor();
-    await dialog.getByRole("button", { name: "Rester ici" }).click();
-    await dialog.waitFor({ state: "detached" });
-    assert.ok(url(id, "/carte")(new URL(p.url())), "stays on the page");
-    await p.frameLocator("#preview-frame").getByText(`draft-${run}`).first().waitFor();
-    await open(p, "/contact");
-    await dialog.getByRole("button", { name: "Continuer sans publier" }).click();
-    await p.waitForURL(url(id, "/contact"));
-    await ready(p);
+    await go("/contact");
+    assert.equal(await kept.count(), 0);
     assert.deepEqual(await pages(), before, "nothing written");
-    assert.deepEqual(unload, [], "one prompt is enough: no browser warning on top");
+    await go("/carte");
+    await canvas.getByText(`draft-${run}`).first().waitFor();
+    await kept.waitFor();
+    await go("/histoire");
     await p.goBack();
     await ready(p);
-    assert.equal(await p.frameLocator("#preview-frame").getByText(`draft-${run}`).count(), 0, "Back reloads the stored page");
-    step("switching with unsaved edits asks first: stay keeps them, leaving writes nothing");
+    await canvas.getByText(`draft-${run}`).first().waitFor();
+    assert.deepEqual(unload, [], "Back asks nothing");
+    step("switching with unsaved edits: no prompt, nothing written, the edit comes back (bar and Back)");
 
-    await edit(p, `carte-${run}`);
-    await open(p, "/histoire");
-    await dialog.getByRole("button", { name: "Publier et continuer" }).click();
-    await p.waitForURL(url(id, "/histoire"));
-    await ready(p);
-    const saved = await pages();
-    assert.ok(has(saved["/carte"], `carte-${run}`), "edited page saved");
-    for (const s of ["/", "/contact", "/histoire"]) assert.equal(saved[s], before[s], `${s} untouched`);
-    await open(p, "/carte");
-    await p.waitForURL(url(id, "/carte"));
-    await ready(p);
-    await p.frameLocator("#preview-frame").getByText(`carte-${run}`).first().waitFor();
-    step("publish and continue saves the edited page only; it reloads with the edit");
-
-    // ---- 3. Publish button, then a clean switch; the browser warns on reload while unsaved ----
-    await open(p, "accueil");
-    await p.waitForURL(url(id, "/"));
-    await ready(p);
-    await edit(p, `home-${run}`);
     await p.getByRole("button", { name: "Publier" }).first().click();
     await p.getByRole("status").filter({ hasText: "Page publiée" }).waitFor();
-    await open(p, "/contact");
-    await p.waitForURL(url(id, "/contact"));
-    await ready(p);
-    const after = await pages();
-    assert.ok(has(after["/"], `home-${run}`));
-    for (const s of ["/carte", "/contact", "/histoire"]) assert.equal(after[s], saved[s], `${s} untouched`);
-    assert.deepEqual(unload, []);
+    const saved = await pages();
+    assert.ok(has(saved["/carte"], `draft-${run}`), "kept edit published");
+    for (const s of ["/", "/contact", "/histoire"]) assert.equal(saved[s], before[s], `${s} untouched`);
+    await go("/contact");
+    await go("/carte");
+    await canvas.getByText(`draft-${run}`).first().waitFor();
+    assert.equal(await kept.count(), 0, "published: no draft left");
+    // jsonb reorders keys: an item added, published, then a new edit in the same visit must still come back.
+    await canvas.getByRole("button", { name: /^\+ Ajouter/ }).first().click({ force: true });
+    await p.getByRole("button", { name: "Publier" }).first().click();
+    await p.getByRole("status").filter({ hasText: "Publication…" }).waitFor();
+    await p.getByRole("status").filter({ hasText: "Page publiée" }).waitFor();
+    assert.notEqual((await pages())["/carte"], saved["/carte"], "the added item is stored");
+    await edit(p, `again-${run}`);
+    await go("/contact");
+    await go("/carte");
+    await canvas.getByText(`again-${run}`).first().waitFor({ timeout: 10_000 });
+    step("publishing a kept edit saves that page only");
+
+    // ---- 3. A draft never overrides a page saved since; the browser still warns on reload ----
+    await edit(p, `stale-${run}`);
+    await go("/contact");
+    await savePage(id, "/carte", JSON.parse(before["/carte"]).puckData);
+    await go("/carte");
+    assert.equal(await canvas.getByText(`stale-${run}`).count(), 0, "draft of an older version dropped");
+    assert.equal(await kept.count(), 0);
     await edit(p, `lost-${run}`);
     await p.reload();
-    assert.deepEqual(unload, ["beforeunload"], "reload with unsaved edits warns");
+    assert.deepEqual(unload.splice(0), ["beforeunload"], "reload with unsaved edits warns");
     await ready(p);
-    step("a published page switches without a prompt; reloading with unsaved edits warns");
+    assert.equal(await canvas.getByText(`lost-${run}`).count(), 0);
+    step("stale draft dropped; reloading with unsaved edits warns");
 
     // ---- 4. A failed save keeps the edit and the page ----
     await edit(p, `retry-${run}`);
     await p.route("**/editor/**", (r) => (r.request().method() === "POST" ? r.abort() : r.continue()));
-    await open(p, "/carte");
-    await dialog.getByRole("button", { name: "Publier et continuer" }).click();
+    await p.getByRole("button", { name: "Publier" }).first().click();
     await p.getByRole("status").filter({ hasText: "pas été publiée" }).waitFor();
-    assert.ok(url(id, "/contact")(new URL(p.url())), "stays on the unsaved page");
     await p.unroute("**/editor/**");
-    await open(p, "/carte");
-    await dialog.getByRole("button", { name: "Publier et continuer" }).click();
-    await p.waitForURL(url(id, "/carte"));
-    assert.ok(has((await pages())["/contact"], `retry-${run}`));
+    await p.getByRole("button", { name: "Publier" }).first().click();
+    await p.getByRole("status").filter({ hasText: "Page publiée" }).waitFor();
+    assert.ok(has((await pages())["/carte"], `retry-${run}`));
     step("a failed publish keeps the edit on screen; retrying saves it");
 
-    // ---- 5. Keyboard: Escape closes the dialog; narrow screen: no sideways scroll ----
-    await ready(p);
-    await edit(p, `esc-${run}`);
-    await open(p, "/contact");
-    await dialog.waitFor();
-    await p.keyboard.press("Escape");
-    await dialog.waitFor({ state: "detached" });
+    // ---- 5. Sidebar labels: clean French, no layout list ----
+    await go("accueil");
+    await canvas.locator('[data-puck-component]').last().click({ force: true, position: { x: 5, y: 5 } });
+    await p.getByText("Informations pratiques", { exact: true }).first().waitFor();
+    assert.equal(await p.getByText(/\((all but|photo band|chalkboard|pane address)/).count(), 0);
+    if (process.env.E2E_SHOTS) await p.screenshot({ path: `${process.env.E2E_SHOTS}/desktop.png` });
+    step("footer fields show clean labels");
+
+    // ---- 6. Narrow screen: no sideways scroll ----
     await p.setViewportSize({ width: 375, height: 800 });
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scroll at 375px");
     for (const a of await bar(p).getByRole("link").all()) assert.ok(await a.isVisible(), "every page link visible at 375px");
-    if (process.env.E2E_SHOTS) {
-      await p.screenshot({ path: `${process.env.E2E_SHOTS}/mobile.png` });
-      await p.setViewportSize({ width: 1400, height: 900 });
-      await p.screenshot({ path: `${process.env.E2E_SHOTS}/desktop.png` });
-      await open(p, "/contact");
-      await dialog.waitFor();
-      await p.screenshot({ path: `${process.env.E2E_SHOTS}/dialog.png` });
-    }
-    step("Escape stays on the page; the bar fits 375px");
+    if (process.env.E2E_SHOTS) await p.screenshot({ path: `${process.env.E2E_SHOTS}/mobile.png` });
+    step("the bar fits 375px");
   } finally {
     await browser.close();
     await prisma.site.deleteMany({ where: { name: `e2e-${run}` } }); // pages cascade

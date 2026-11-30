@@ -264,12 +264,12 @@ export const CodaConfig: ComponentConfig<CodaProps> = {
     body: { type: "textarea", label: "Text", contentEditable: true },
     items: {
       type: "array",
-      label: "Items (days, time slots, rules, facts)",
+      label: "Éléments",
       arrayFields: {
-        label: { type: "text", label: "Label (day, time, rule)" },
-        value: { type: "textarea", label: "Value (« Fermé » dims a calendar day)" },
+        label: { type: "text", label: "Intitulé" },
+        value: { type: "textarea", label: "Valeur (« Fermé » grise le jour)" },
         note: { type: "text", label: "Note" },
-        level: { type: "number", label: "Level 0-100 (affluence bars)", min: 0, max: 100 },
+        level: { type: "number", label: "Niveau (0 à 100)", min: 0, max: 100 },
       },
       defaultItemProps: blankItem,
       getItemSummary: (item) => item.label || "Item",
