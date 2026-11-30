@@ -20,8 +20,8 @@ export const bulle: RestaurantSeed = {
     style: "Supergraphics",
     city: "Bruxelles",
     concept: "Comptoir à croques, rue de la BD",
-    layers: ["un champ plein, le mot d'un bord à l'autre", "jaune presse et bleu", "Bangers en capitales, minutes en grand"],
-    character: "Le nom énorme sur un champ bleu, la photo du croque dans l'angle, les horaires en pied ; puis le gril, chaque croque avec ses minutes.",
+    layers: ["un champ plein, le nom en haut à gauche", "jaune presse et bleu", "Bangers en capitales, minutes en grand"],
+    character: "Le nom en capitales jaunes sur un champ bleu, la photo du croque dans l'angle, les horaires en pied ; puis le gril, chaque croque avec ses minutes.",
     heroImage: img(P.cheesePull, 900),
   },
   pages: sitePages(

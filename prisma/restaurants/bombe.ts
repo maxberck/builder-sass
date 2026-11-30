@@ -30,7 +30,7 @@ export const bombe: RestaurantSeed = {
     city: "Anderlecht",
     concept: "Grill au charbon de nuit",
     layers: ["photo plein cadre, lignes de comptage", "béton sombre, angles vifs", "Sedgwick Ave, Barlow, capitales mono"],
-    character: "Le nom en géant sur la photo du tunnel, les heures en capitales ; puis les brochettes qui restent cette nuit, comptées une par une.",
+    character: "Le nom en grand sur la photo du tunnel, les heures en capitales ; puis les brochettes qui restent cette nuit, comptées une par une.",
     heroImage: img(P.graffitiTunnel, 900),
   },
   pages: sitePages(

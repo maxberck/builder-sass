@@ -1,4 +1,4 @@
-// Seeds the 5 restaurant demo sites (prisma/restaurants/*). Idempotent: fixed site ids, upserts everywhere.
+// Seeds the 65 restaurant demo sites (prisma/restaurants/*). Idempotent: fixed site ids, upserts everywhere.
 // Run after prisma/seed.ts (needs the admin user): npm run seed:restaurants
 // Re-running OVERWRITES these demo pages, so edits made to them in the editor are lost (demo content by design).
 import "dotenv/config";

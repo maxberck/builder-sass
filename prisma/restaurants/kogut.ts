@@ -22,8 +22,8 @@ export const kogut: RestaurantSeed = {
     style: "Organic Modern",
     city: "Charleroi",
     concept: "Boulangerie-pâtisserie polonaise",
-    layers: ["le nom d'un bord à l'autre, photo en bande", "sapin sombre, rose de confiture", "Yeseva One, Cabin, heures de délai"],
-    character: "Le nom sur toute la largeur, une bande de gâteau, les délais en colonne ; puis six gâteaux à commander, une barre aussi longue que l'attente.",
+    layers: ["le nom en très grand, photo en bande", "sapin sombre, rose de confiture", "Yeseva One, Cabin, heures de délai"],
+    character: "Le nom en très grand, une bande de gâteau, les délais en colonne ; puis six gâteaux à commander, une barre aussi longue que l'attente.",
     heroImage: img(P.cheesecake, 900),
   },
   pages: sitePages(

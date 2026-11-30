@@ -11,14 +11,14 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
   - When a user with `mustChangePassword === true` logs in, redirect them to `/change-password` and block access to `/admin`, `/dashboard`, and `/editor` until they set a new password (updating `passwordHash` and setting `mustChangePassword: false`).
 
 ## Session & Route Protection
-- Use an HTTP-only, `SameSite=Lax`, signed session cookie (`AUTH_SECRET` from env with a safe dev fallback only if needed, clearly marked with `shortcut:`).
+- Use an HTTP-only, `SameSite=Lax`, signed session cookie, 7 days, `Secure` in production. `AUTH_SECRET` has a dev-only fallback (`shortcut:` comment); production refuses a missing, < 32-char or placeholder secret (`authSecretProblem`).
 - Protect `/admin`, `/dashboard`, and `/editor` (plus their mutations/server actions). Keep `/_sites/[domain]` public for rendered client sites.
 - `/login` (sign in + sign up) and logout via the `logoutAction` server action (`src/app/login/actions.ts`).
 - `src/lib/auth.ts` holds Prisma-free helpers only (crypto, cookie encode/decode, validation) because `src/proxy.ts` imports it. The proxy redirect is a fast cookie-only check; the real gate is server-side.
 - DB-backed guards in `src/lib/authorization.ts`: `getCurrentSession()` (cookie + `User.sessionVersion` match, `role` / `mustChangePassword` re-read from the DB, deduped per request with React `cache`), `requireUser()` (redirects to `/login`, or `/change-password` while `mustChangePassword`), `requireAdmin()` (CLIENT -> `/dashboard`), `requireSiteAccess()` (see `architecture.md`). Pages, server actions and `/api` routes must use these, never `getSession()` directly.
 
 ## Server/Client Boundary
-- `src/lib/{auth,authorization,prisma,rate-limit,contact-messages}.ts` start with `import "server-only"`: `next build` fails if a client component imports them. Scripts that import them run with `tsx --conditions=react-server` (the `server-only` package throws under the default condition): `auth.test.ts`, `rate-limit.test.ts`, `contact-messages.test.ts`, `prisma/seed.ts` (via `prisma.config.ts`).
+- `src/lib/{auth,authorization,prisma,rate-limit,contact-messages,site-admin}.ts` start with `import "server-only"`: `next build` fails if a client component imports them. Scripts that import them run with `tsx --conditions=react-server` (the `server-only` package throws under the default condition): `auth.test.ts`, `rate-limit.test.ts`, `contact-messages.test.ts`, `site-admin.test.ts`, `prisma/seed.ts` (via `prisma.config.ts`).
 - `src/lib/boundaries.test.ts` walks the import graph from every `"use client"` file (stops at `"use server"` action modules) and fails on a server-only module, `@prisma/*` / generated client, `next/headers`, `node:*`, or any `process.env` other than `NEXT_PUBLIC_*` / `NODE_ENV`. It also checks the `.gitignore` secret patterns and that no secret file is tracked.
 - Only `NEXT_PUBLIC_APP_DOMAIN` is public; `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `DNS_A_RECORD_IP` are server-only.
 
@@ -45,18 +45,20 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 |--------|-----------------|
 | `loginAction` (`loginChecks`) | `login:email-ip` 10 / 15 min, `login:email` 100 / 15 min, `login:ip` 30 / 15 min |
 | `signupAction` (`signupChecks`) | `signup:email` 3 / 1 h, `signup:ip` 5 / 1 h |
-| `changePasswordAction` | `pwchange:uid` 5 / 15 min |
-- Throttled requests redirect with `?error=rate` and show the generic French message: "Trop de tentatives. Réessayez dans quelques minutes."
+| `changePasswordAction` (`rateKey` inline) | `pwchange:uid` 5 / 15 min |
+| `POST /api/contact` (`contactChecks`) | see `demo-and-contact.md` |
+- Throttled auth actions redirect with `?error=rate` (contact answers 429) and show the generic French message: "Trop de tentatives. Réessayez dans quelques minutes."
 - `clientIp()` trusts the first `x-forwarded-for` hop (then `x-real-ip`): only sound behind a proxy that overwrites these headers (Vercel, a reverse proxy). Email/uid keys still hold if the IP is spoofed. It returns `null` when neither header exists, and IP-only buckets are then skipped (never one shared global bucket).
 - Deploy order: run `npx prisma db push` (no migrations folder) before deploying code that reads `sessionVersion` / `RateLimit`, otherwise every protected page and login returns 500.
 - Expired rows are reused on the next hit but never swept (`shortcut:` comment in code).
 
 ## Account Creation Paths
-Both create `role: "CLIENT"`; `ADMIN` is only ever created by the seed.
+All create `role: "CLIENT"`; `ADMIN` is only ever created by the seed.
 | Path | Who | Password | `mustChangePassword` |
 |------|-----|----------|----------------------|
 | `/login?mode=signup` (`signupAction`) | Public visitor | Chosen by user, min 8 chars | `false`; session issued, redirect to `/dashboard` (or safe `next`) |
 | `/admin/clients` (`createClientAction`) | Admin | Temporary, min 8 chars | `true`; forced change on first login |
-- Email is trimmed, lowercased and regex-checked. Duplicates (unique constraint `P2002`) return a generic "cannot create an account with this address" message.
+| `/admin/sites` (`cloneSiteForClientAction`, owner « new ») | Admin | Temporary, min 8 chars | `true`; same transaction as the clone |
+- Email is trimmed, lowercased and regex-checked. Duplicates (unique constraint `P2002`) return a generic message on public signup; the admin forms say « Un compte existe déjà avec cette adresse ».
 - `/change-password` requires the current password and a new one of min 10 chars, different from the current one.
 - Signup and login are rate limited (see Rate Limiting). No email verification yet.

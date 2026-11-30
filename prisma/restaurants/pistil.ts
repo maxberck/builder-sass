@@ -22,7 +22,7 @@ export const pistil: RestaurantSeed = {
     city: "Ixelles, Bruxelles",
     concept: "Glacier artisanal",
     layers: ["photo carrée à fond perdu, texte aligné à droite", "papier pistache, aucune bordure", "Fredoka, Nunito"],
-    character: "Un grand carré de glace à gauche, le nom immense aligné à droite ; puis les douze parfums placés sur deux axes, de l'acidulé au crémeux.",
+    character: "Un grand carré de glace à gauche, le nom aligné à droite ; puis les douze parfums placés sur deux axes, de l'acidulé au crémeux.",
     heroImage: img(P.strawberryCones, 900),
   },
   pages: sitePages(

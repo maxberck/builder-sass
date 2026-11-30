@@ -170,7 +170,7 @@ export const peristyle: RestaurantSeed = {
       {
         slug: "/histoire",
         title: "1903 — Le Péristyle, Bruxelles",
-        description: "Un café ouvert en 1903 à deux pas de la Bourse de Bruxelles : le plafond peint, le comptoir en marbre, les patrons successifs.",
+        description: "Un café ouvert en 1903 face à la Bourse de Bruxelles : le plafond peint, le comptoir en marbre, les patrons successifs.",
         sections: [
           ["ShowcaseHero", {
             layout: "split",

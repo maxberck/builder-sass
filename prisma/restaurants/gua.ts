@@ -30,7 +30,7 @@ export const gua: RestaurantSeed = {
     style: "Risograph",
     city: "Louvain-la-Neuve",
     concept: "Comptoir de gua bao, ouvert tard",
-    layers: ["fanzine agrafé : pages en rangée horizontale, une par plat", "papier riso, deux encres décalées, photos en une encre, tampons", "Rubik Mono One, Rubik, folios en mono"],
+    layers: ["fanzine agrafé : quatre pages par rangée, une par plat", "papier riso, deux encres décalées, photos en une encre", "Rubik Mono One, Rubik, folios en mono"],
     character: "La photo imprimée en une encre rose avec sa copie bleue décalée, le nom surimprimé ; puis la carte comme un fanzine agrafé, un bao par page.",
     heroImage: img(P.guaBaoHand, 900),
   },

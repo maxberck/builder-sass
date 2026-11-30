@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { canAccessSite, getSession, isSessionCurrent, type Session } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-// DB-backed guards. Kept out of auth.ts so src/proxy.ts (which imports auth.ts) never bundles Prisma.
+// DB-backed guards. Kept out of auth.ts, which src/proxy.ts uses for its cookie-only gate (the proxy's one DB call is the /preview check).
 
 /**
  * Signed cookie that still matches the user's `sessionVersion`, with `role` / `mcp` refreshed from the DB.

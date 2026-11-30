@@ -44,7 +44,7 @@ export const velocita: RestaurantSeed = {
     city: "Malines",
     concept: "Bar à espresso debout et aperitivo",
     layers: ["plein cadre, obliques : la vitesse avant la grille", "aluminium et bleu de course, 0 px", "Exo 2 oblique extra-gras, Public Sans, secondes en mono"],
-    character: "La photo du comptoir sous des lignes de vitesse, le nom oblique et énorme ; puis chaque boisson chronométrée sur un cadran, en secondes.",
+    character: "La photo de l'extraction en plein cadre, le nom oblique et énorme ; puis chaque boisson chronométrée sur un cadran, en secondes.",
     heroImage: img(P.espressoMachine, 900),
   },
   pages: sitePages(

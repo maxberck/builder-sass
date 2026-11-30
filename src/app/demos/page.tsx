@@ -6,7 +6,7 @@ import { RESTAURANTS } from "../../../prisma/restaurants";
 
 export const metadata: Metadata = {
   title: "Les 65 démos",
-  description: "Cinquante-cinq sites de restaurant construits avec la même bibliothèque de blocs, chacun dans un style différent.",
+  description: "Soixante-cinq sites de restaurant construits avec la même bibliothèque de blocs, chacun dans un style différent.",
 };
 
 // Every seeded demo, in RESTAURANTS order (the order the no-clone rules are checked in).

@@ -36,7 +36,7 @@ No client restaurant site is done until all four specs exist and the `AuditVerdi
 | Galleries: every `Gallery` but `notebook` names a `frame`; captions are numbered by the block; nothing scrolls sideways | `restaurants.test.ts`, `signatures.test.ts` |
 | Every seeded prop is a Puck field | `restaurants.test.ts`: fix the block, never the test |
 | Section order is locked, clients insert nothing | `editor-permissions.md` |
-| Mobile burger popover | `block-catalog.md` (Navbar), auditor §2d |
+| Mobile burger popover | `.claude/skills/uxplanet-style-architect/block-catalog.md` (Navbar), auditor §2d |
 
 **Backward compatibility.** Client clones keep their look: a new look is an optional value whose absence renders the old markup. Shared fixes that do reach clones: the 120 px reveal, static photo rows, reserved photo ratios, 0-blur shadows, ruled rows for dishes without a photo.
 

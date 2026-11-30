@@ -12,7 +12,8 @@ const lora = Lora({ variable: "--font-lora", subsets: ["latin"], preload: false 
 const mincho = Zen_Old_Mincho({ variable: "--font-mincho", subsets: ["latin"], weight: ["400", "700"], preload: false });
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], preload: false });
 const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", subsets: ["latin"], weight: "400", preload: false });
-const bigShoulders = Big_Shoulders({ variable: "--font-big-shoulders", subsets: ["latin"], preload: false });
+// next/font has no override metrics for this family. Turbopack warns even with adjustFontFallback: false; an explicit `fallback` skips its lookup.
+const bigShoulders = Big_Shoulders({ variable: "--font-big-shoulders", subsets: ["latin"], preload: false, adjustFontFallback: false, fallback: ["Impact", "sans-serif"] });
 const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin"], weight: ["300", "400", "600"], style: ["normal", "italic"], preload: false });
 const ebGaramond = EB_Garamond({ variable: "--font-eb-garamond", subsets: ["latin"], style: ["normal", "italic"], preload: false });
 const gloock = Gloock({ variable: "--font-gloock", subsets: ["latin"], weight: "400", preload: false });

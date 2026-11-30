@@ -30,7 +30,7 @@ model Site {
 
 model CustomDomain {
   id       String  @id @default(cuid())
-  domain   String  @unique // stored lowercase; middleware matches on cleaned host
+  domain   String  @unique // stored lowercase; src/proxy.ts matches on cleaned host
   verified Boolean @default(false)
   siteId   String
   site     Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
@@ -78,7 +78,7 @@ model User {
   sites              Site[]
 }
 
-// Fixed-window counters for login/signup/password-change throttling. `key` = "<scope>:<sha256(value)>", never raw emails/IPs.
+// Fixed-window counters for login/signup/password-change/contact throttling. `key` = "<scope>:<sha256(value)>", never raw emails/IPs.
 model RateLimit {
   key     String   @id
   count   Int

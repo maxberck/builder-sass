@@ -30,7 +30,7 @@ export const verre: RestaurantSeed = {
     city: "Seraing",
     concept: "Bar à vins nature dans un ancien atelier de taille",
     layers: ["une bande d'exposition graduée et une liste numérotée dessous", "champ bleu de Prusse, tirages papier, photos en cyanotype, rayon 2 px", "Old Standard TT italique, Red Hat Text, jours en mono"],
-    character: "La photo tirée en bleu de Prusse sur une feuille épinglée avec son temps de pose ; puis les vins au verre placés sur une bande d'essai, du blanc papier au bleu profond, selon leurs jours sur peaux.",
+    character: "La photo tirée en bleu de Prusse sur une feuille de papier, son temps de pose dessous ; puis les vins au verre placés sur une bande d'essai, du blanc papier au bleu profond, selon leurs jours sur peaux.",
     heroImage: img(P.hangingGlasses, 900),
   },
   pages: sitePages(

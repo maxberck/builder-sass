@@ -23,7 +23,7 @@ export const liboke: RestaurantSeed = {
     city: "Ixelles, Bruxelles",
     concept: "Cuisine congolaise",
     layers: ["deux lignes de titre à côté d'une photo", "champ noir, encadrés pleins", "capitales d'affiche, prix en mono"],
-    character: "Le nom en deux lignes énormes à côté du capitaine, les prix du jour ; puis la ligne de Matadi à Lubumbashi, un plat par arrêt.",
+    character: "Le nom en deux lignes de capitales à côté du poisson, les prix du jour ; puis la ligne de Matadi à Lubumbashi, un plat par arrêt.",
     heroImage: img(P.grilledFishRed, 900),
   },
   pages: sitePages(

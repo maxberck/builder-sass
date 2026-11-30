@@ -31,7 +31,7 @@ export const bavard: RestaurantSeed = {
       variant: "stacked",
       brand: "Bavard",
       tagline: "Quatre soupes par semaine, servies en trois minutes",
-      links: [{ label: "Le comptoir", href: "/" }, { label: "La carte", href: "/carte" }, { label: "La semaine", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+      links: [{ label: "Le comptoir", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Inès et Thomas", href: "/histoire" }, { label: "Commander", href: "/contact" }],
     },
     {
       variant: "lowright",
@@ -52,7 +52,7 @@ export const bavard: RestaurantSeed = {
             layout: "tower",
             badge: "Namur · le midi",
             heading: "Bavard",
-            subheading: "Quatre soupes par semaine, chacune avec son légume vedette. Un bol, une tartine, servis en trois minutes au comptoir.",
+            subheading: "Quatre soupes par semaine, un légume chacune. Un bol, une tartine, servis en trois minutes au comptoir.",
             primaryLabel: "La carte de la semaine",
             primaryHref: "/carte",
             secondaryLabel: "Commander un bocal",
@@ -102,7 +102,7 @@ export const bavard: RestaurantSeed = {
               { url: img(P.leeksCarrots, 900), caption: "Le samedi au marché, place d'Armes" },
               { url: img(P.soupPot, 900), caption: "La marmite de 40 litres" },
               { url: img(P.vegNet, 900), caption: "Les invendus d'Arnaud, maraîcher à Wépion" },
-              { url: img(P.pumpkinWindow, 900), caption: "Madame Potiron, saison 2025" },
+              { url: img(P.pumpkinWindow, 900), caption: "Les potirons, octobre 2025" },
             ],
           }],
           ["Features", {
@@ -111,7 +111,7 @@ export const bavard: RestaurantSeed = {
             items: [
               { title: "On ne réchauffe pas", description: "La soupe sort de la marmite, à 75 °C. Soufflez." },
               { title: "Le bocal revient", description: "Rapportez-le propre : 1 € de moins sur le suivant." },
-              { title: "Pas de carte, pas de souci", description: "On prend les pièces, la carte et le virement." },
+              { title: "On paie en commandant", description: "Pièces ou carte au comptoir, virement pour une marmite." },
             ],
           }],
         ],
@@ -126,28 +126,29 @@ export const bavard: RestaurantSeed = {
             headingLevel: "h1",
             eyebrow: "Semaine du lundi",
             heading: "La carte",
-            intro: "Quatre soupes, trois tartines, deux desserts. Tout est végétarien sauf ce qui est marqué.",
+            intro: "Quatre soupes, trois tartines, un dessert. Tout est végétarien sauf ce qui est marqué.",
             layout: "cards",
             items: [
-              { section: "Soupes", name: "Velouté poireau-pomme de terre", description: "Monsieur Poireau, crème crue", price: "5,50 €", allergens: "lait, céleri", pairing: "", image: img(P.soupBowlBlue, 800) },
-              { section: "Soupes", name: "Potiron, lait de coco", description: "Madame Potiron, graines grillées", price: "6 €", allergens: "", pairing: "", image: img(P.pumpkinBowls, 800) },
-              { section: "Soupes", name: "Soupe paysanne au chou", description: "Le Chou Frisé, lard fumé (viande)", price: "6,50 €", allergens: "céleri", pairing: "", image: img(P.vegPot, 800) },
+              { section: "Soupes", name: "Velouté poireau-pomme de terre", description: "Poireau de Wépion, beurre, bouillon de légumes", price: "5,50 €", allergens: "lait, céleri", pairing: "", image: img(P.vegPot, 800) },
+              { section: "Soupes", name: "Potiron, lait de coco", description: "Graines grillées, muscade à la fin", price: "6 €", allergens: "céleri", pairing: "", image: img(P.pumpkinBowls, 800) },
+              { section: "Soupes", name: "Soupe paysanne au chou", description: "Chou en morceaux, lard fumé (viande)", price: "6,50 €", allergens: "céleri", pairing: "", image: img(P.soupBowlBlue, 800) },
+              { section: "Soupes", name: "Bortsch clair, crème aigre", description: "Servi froid, avec de l'aneth", price: "6 €", allergens: "lait, céleri", pairing: "", image: "" },
               { section: "Tartines", name: "Fromage blanc, radis", description: "Seigle de Jambes", price: "4,50 €", allergens: "gluten, lait", pairing: "", image: img(P.tartinesTomato, 800) },
               { section: "Tartines", name: "Pâté de campagne", description: "Cornichons, moutarde", price: "5 €", allergens: "gluten, moutarde, sulfites", pairing: "", image: img(P.tartinesBoard, 800) },
-              { section: "Desserts", name: "Compote de pommes tièdes", description: "Cannelle, crumble", price: "3,50 €", allergens: "gluten, lait", pairing: "", image: "" },
+              { section: "Tartines", name: "Houmous de betterave, noix", description: "Seigle de Jambes", price: "4,50 €", allergens: "gluten, sésame, fruits à coque", pairing: "", image: "" },
+              { section: "Desserts", name: "Compote de pommes tiède", description: "Cannelle, crumble", price: "3,50 €", allergens: "gluten, lait", pairing: "", image: "" },
             ],
             footnote: "Bocal d'un litre à emporter : 9 €, le bocal consigné 1 €.",
           }],
           ["Dossier", {
             layout: "rows",
             tone: "muted",
-            eyebrow: "Cette semaine",
-            heading: "Aussi au comptoir",
-            intro: "",
+            eyebrow: "La semaine prochaine",
+            heading: "Dès lundi dans la marmite",
+            intro: "Le chiffre, c'est la cuisson.",
             items: [
-              { name: "Velouté poireau-pomme de terre", note: "Poireau de Wépion, beurre, bouillon de légumes. Lait, céleri.", price: "5,50 €", value: "20", unit: "min", group: "", image: img(P.leeksCarrots, 900), imageAlt: "Poireaux et carottes sur un étal" },
-              { name: "Potiron, lait de coco, graines grillées", note: "Un peu de muscade à la fin. Céleri.", price: "6 €", value: "35", unit: "min", group: "", image: img(P.pumpkinBowls, 900), imageAlt: "Deux bols de soupe de potiron" },
-              { name: "Soupe paysanne au chou et lard fumé", note: "Le chou reste en morceaux, on ne le mixe pas. Céleri.", price: "6,50 €", value: "50", unit: "min", group: "", image: img(P.soupBowlBlue, 900), imageAlt: "Bol de soupe claire aux légumes" },
+              { name: "Velouté de panais, noisette", note: "Panais rôti avant d'être mixé. Lait, céleri, fruits à coque.", price: "6 €", value: "45", unit: "min", group: "", image: "", imageAlt: "" },
+              { name: "Carotte, cumin, orange", note: "Jus d'orange hors du feu. Céleri.", price: "5,50 €", value: "25", unit: "min", group: "", image: img(P.leeksCarrots, 900), imageAlt: "Poireaux et carottes sur un étal" },
             ],
             footnote: "",
           }],
@@ -155,7 +156,7 @@ export const bavard: RestaurantSeed = {
       },
       {
         slug: "/histoire",
-        title: "La semaine — Bavard, Namur",
+        title: "Inès et Thomas — Bavard, Namur",
         description: "Bavard a ouvert en 2022 rue des Brasseurs à Namur. Inès choisit les légumes, Thomas fait les soupes : l'histoire du comptoir.",
         sections: [
           ["Story", {
@@ -172,7 +173,7 @@ export const bavard: RestaurantSeed = {
           }],
           ["Features", {
             layout: "years",
-            heading: "Les saisons",
+            heading: "Depuis 2022",
             items: [
               { title: "2022", description: "Ouverture, avec trois soupes et quatre tabourets." },
               { title: "2023", description: "Le bocal consigné, pour le soir." },
@@ -196,7 +197,7 @@ export const bavard: RestaurantSeed = {
             highlights: [
               { title: "Bocaux", description: "5 à 20 litres, prêts à 11 h 30 le lendemain." },
               { title: "La marmite", description: "15 litres pour un bureau, livrée à vélo dans Namur, 85 €." },
-              { title: "Le dessin", description: "Inès dessine votre légume préféré, 48 h à l'avance." },
+              { title: "Votre légume", description: "Inès l'achète au marché du samedi, demandez-le 48 h avant." },
             ],
             showPhone: true,
             submitLabel: "Envoyer la commande",

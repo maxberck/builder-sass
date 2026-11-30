@@ -47,7 +47,7 @@ export const volute: RestaurantSeed = {
     [
       {
         slug: "/",
-        title: "Volute — table de dégustation baroque, Anvers",
+        title: "Volute — dégustation en sept tableaux, Anvers",
         description: "Table de dégustation face à l'église Saint-Charles-Borromée à Anvers : sept tableaux, 18 couverts, un seul service à 19 h 30, menu 145 €.",
         sections: [
           ["ShowcaseHero", {

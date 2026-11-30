@@ -22,8 +22,8 @@ export const lierre: RestaurantSeed = {
     style: "Photos in Custom Shapes",
     city: "Saint-Gilles, Bruxelles",
     concept: "Pâtisserie et salon de thé",
-    layers: ["axe centré, vitrine par étagères", "photo à coins ronds, filets fins", "serif ornemental et Garamond"],
-    character: "Le nom à gauche, la vitrine dans un grand cadre à droite, les pâtisseries du jour ; puis le comptoir rangé par étagère, avec les prix.",
+    layers: ["axe centré, vitrine par étagères", "photo en arche, filets fins", "serif ornemental et Garamond"],
+    character: "Le nom à gauche, la vitrine dans une arche à droite, les pâtisseries du jour ; puis le comptoir rangé par étagère, avec les prix.",
     heroImage: img(P.pastryCase, 900),
   },
   pages: sitePages(

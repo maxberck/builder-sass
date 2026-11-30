@@ -67,7 +67,7 @@ const LANDING_CONTENT: LandingContent = {
   },
   slogan: "Leur domaine. Vos blocs.",
   templates: {
-    heading: "Cinquante-cinq restaurants, cinquante-cinq structures",
+    heading: "Soixante-cinq restaurants, soixante-cinq structures",
     tail: "même bibliothèque.",
     body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Cinq d’entre eux ci-dessous, chacun en lecture seule avec ses quatre pages.",
     all: { label: "Voir les 65 démos", href: "/demos" },
@@ -88,15 +88,15 @@ const LANDING_CONTENT: LandingContent = {
         ],
       },
       {
-        kicker: "Éditeur · glisser-déposer encadré",
+        kicker: "Éditeur · mise en page verrouillée",
         title: "Votre client peut-il modifier sans tout casser ?",
-        body: "En-tête et pied de page sont verrouillés : on modifie leurs liens, on ne les supprime pas. Les sections se déplacent librement, mais l’ajout se limite aux catégories de blocs que vous avez autorisées.",
+        body: "L’ordre des sections est verrouillé, en-tête et pied de page compris. Votre client modifie les textes, les photos et les listes (plats, horaires) ; il n’ajoute, ne déplace et ne supprime aucune section.",
         cta: { label: "éditeur démo", href: "/editor/demo-site" },
         diagram: [
-          { text: "Navbar        verrouillé", strong: true },
-          { text: "Hero          déplaçable" },
-          { text: "Galerie       déplaçable" },
-          { text: "Footer        verrouillé", strong: true },
+          { text: "Ordre         verrouillé", strong: true },
+          { text: "Hero          textes, photos" },
+          { text: "Galerie       photos, légendes" },
+          { text: "Sections      ni ajout ni retrait", strong: true },
         ],
       },
       {
@@ -129,7 +129,7 @@ const LANDING_CONTENT: LandingContent = {
     tail: "en trois étapes.",
     items: [
       { title: "Repérer", body: "Lancez une recherche par secteur et par ville, puis triez les entreprises par note technique." },
-      { title: "Construire", body: "Assemblez le site à partir de la bibliothèque de blocs, aux couleurs du client." },
+      { title: "Construire", body: "Dupliquez l’un des 65 modèles, puis remplacez ses textes et ses photos." },
       { title: "Livrer", body: "Connectez le domaine du client et donnez-lui un accès limité à l’éditeur." },
     ],
   },
@@ -157,7 +157,7 @@ const LANDING_CONTENT: LandingContent = {
     tail: "fréquentes.",
     items: [
       { q: "Pourquoi pas de sous-domaine ?", a: "Un sous-domaine de plateforme affaiblit la marque de votre client et son référencement. Ici, chaque site est servi uniquement sur le domaine qui lui appartient." },
-      { q: "Mon client peut-il casser la mise en page ?", a: "Non. L’en-tête et le pied de page ne peuvent être ni supprimés ni déplacés, et seuls les blocs que vous avez autorisés apparaissent dans le panneau d’ajout." },
+      { q: "Mon client peut-il casser la mise en page ?", a: "Non. L’ordre des sections est verrouillé : il modifie les textes, les photos et les listes, mais n’ajoute, ne déplace et ne supprime aucune section." },
       { q: "D’où viennent les données de prospection ?", a: "D’OpenStreetMap et des pages publiques des sites audités. Aucune API payante, aucune donnée privée." },
       { q: "Qui héberge les sites ?", a: "La plateforme. Votre client garde la propriété de son nom de domaine et peut le rediriger ailleurs à tout moment." },
     ],

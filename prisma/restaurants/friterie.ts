@@ -22,7 +22,7 @@ export const friterie: RestaurantSeed = {
     style: "Mid-Century",
     city: "Liège",
     concept: "Friterie belge",
-    layers: ["carte de commande et photo", "pilules, formes organiques", "lettres d'enseigne, prix tabulaires"],
+    layers: ["carte de commande et photo", "double filet, coins ronds", "lettres d'enseigne, prix tabulaires"],
     character: "Une fiche de commande encadrée avec les temps d'attente, la photo du cornet avec « ouvert jusqu'à 1 h », puis le nuancier des sauces.",
     heroImage: img(P.friesCup, 900),
   },
