@@ -79,6 +79,18 @@ assert.deepEqual(tracked.filter((f) => /(^|\/)\.env(?!\.example$)|\.(pem|key|p12
 assert.ok(!/^NEXT_PUBLIC_(?!APP_DOMAIN=)/m.test(readFileSync(join(ROOT, ".env.example"), "utf8")), ".env.example: NEXT_PUBLIC_APP_DOMAIN is the only public var");
 console.log("gitignore ok");
 
+// Fonts are self-hosted: one next/font/google call or remote font URL makes every cold build depend on the network again.
+for (const f of [...files(SRC), join(SRC, "app/globals.css"), join(SRC, "app/fonts/extended.css")])
+  assert.doesNotMatch(readFileSync(f, "utf8"), /["']next\/font\/google["']|fonts\.(googleapis|gstatic)\.com/, `${relative(ROOT, f)}: self-hosted fonts only`);
+const fontCode = readFileSync(join(SRC, "app/layout.tsx"), "utf8") + readFileSync(join(SRC, "app/fonts/extended.css"), "utf8");
+const fontRefs = new Set([...fontCode.matchAll(/([\w-]+\.woff2)/g)].map((m) => m[1]));
+assert.deepEqual(readdirSync(join(SRC, "app/fonts")).filter((f) => f.endsWith(".woff2")).sort(), [...fontRefs].sort(), "every font file is declared, every declared file exists");
+// extended.css joins a localFont family by name: a typo would silently drop its accents and kanji.
+const families = new Set([...fontCode.matchAll(/prop: "font-family", value: "(\w+)"/g)].map((m) => m[1]));
+for (const [, family] of fontCode.matchAll(/@font-face \{ font-family: "?(\w+)/g)) assert.ok(families.has(family), `extended.css: no localFont declares "${family}"`);
+for (const [, family] of fontCode.matchAll(/fallback: \["(\w+) Fallback"\]/g)) assert.ok(fontCode.includes(`font-family: "${family} Fallback";`), `extended.css: no fallback face for "${family}"`);
+console.log(`fonts ok (${families.size} families, ${fontRefs.size} files)`);
+
 // Bootstrap admin credentials come from the environment only: no email, password literal or literal fallback in the seeds.
 for (const f of ["prisma/seed.ts", "prisma/seed-restaurants.ts", "prisma/seed-guard.ts"]) {
   const src = readFileSync(join(ROOT, f), "utf8");
