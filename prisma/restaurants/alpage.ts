@@ -120,7 +120,7 @@ export const alpage: RestaurantSeed = {
             tone: "default",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "À la fromagerie",
             items: [
               { title: "Coupe", description: "À la demande, à partir de 100 g. Sous vide sur simple demande." },
@@ -136,7 +136,7 @@ export const alpage: RestaurantSeed = {
         description: "Une cave voûtée sous la rue Lesbroussart, 380 meules et douze fromages affinés sur place.",
         sections: [
           ["Story", { headingLevel: "h1",
-            layout: "overlap",
+            layout: "columns",
             eyebrow: "Sous la rue Lesbroussart",
             heading: "Une ancienne cave à charbon.",
             body: "La cave voûtée servait à stocker le charbon de l'immeuble jusqu'en 1962. Elle tient naturellement 11 °C ; on a seulement ajouté un humidificateur et des planches d'épicéa brut.\n\nLes meules y restent de deux semaines à deux ans. Chaque mardi, elles sont retournées et frottées à l'eau salée, une à une.",

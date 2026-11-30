@@ -10,37 +10,32 @@ const HOURS = [
   { days: "Dimanche – Mardi", time: "Fermé (on moud)" },
 ];
 
-const GRAINS = [
-  { common: "Froment", latin: "Triticum aestivum", field: "Lonzée, chez Michel Dethier", harvest: "Juillet 2026", grind: "T80, meule de pierre", bread: "Le pain du moulin", ear: "froment" as const },
-  { common: "Épeautre", latin: "Triticum spelta", field: "Sauvenière, chez Hélène", harvest: "Août 2026", grind: "T110, mouture fraîche", bread: "Le pain d'épeautre", ear: "epeautre" as const },
-  { common: "Seigle", latin: "Secale cereale", field: "Bossière, chez les Gilson", harvest: "Juillet 2026", grind: "T130, intégrale", bread: "Le seigle de quatre jours", ear: "seigle" as const },
-  { common: "Sarrasin", latin: "Fagopyrum esculentum", field: "Corroy-le-Château", harvest: "Septembre 2026", grind: "Farine blanche, tamisée", bread: "Les galettes du samedi", ear: "sarrasin" as const },
-];
-
 export const mouture: RestaurantSeed = {
   id: "demo-resto-mouture",
   name: "Carnet de Mouture",
   domain: "carnet-de-mouture.localhost",
   theme: "mouture",
   motion: "calm",
-  signature: "Herbier",
+  signature: "Dossier:extraction",
   showcase: {
-    style: "Botanical illustration",
+    style: "Tactile Design",
     city: "Gembloux",
     concept: "Moulin-boulangerie, quatre farines du village",
-    layers: ["planches d'herbier alternées, dessin à gauche puis à droite", "papier d'herbier, filets fins, étiquettes réglées, rayon 2 px", "Libre Baskerville et son italique latine, Raleway, numéros de planche romains"],
-    character: "La photo montée comme une planche d'herbier numérotée, un épi dessiné à la plume à côté du nom ; puis chaque farine en spécimen, avec son nom latin, son champ et sa mouture.",
+    layers: ["photo large, panneau plein posé dessus", "papier paille, aucune ombre", "Baskerville et noms latins, pourcentages géants"],
+    character: "La meule en grand, un panneau posé dessus avec les heures ; puis quatre grains et leur taux d'extraction, de 65 à 98 %.",
     heroImage: img(P.millstone, 900),
   },
   pages: sitePages(
     "mouture",
     {
-      variant: "centered",
+      variant: "action",
       brand: "Carnet de Mouture",
       links: [{ label: "Le moulin", href: "/" }, { label: "Les pains", href: "/carte" }, { label: "Le carnet", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+      actionLabel: "Commander un pain",
+      actionHref: "/contact",
     },
     {
-      variant: "herbarium",
+      variant: "grid",
       brand: "Carnet de Mouture",
       address: ADDRESS,
       facts: [{ label: "Meule", value: "pierre de La Ferté, 1,2 m" }, { label: "Moulu", value: "le lundi et le mardi" }, { label: "Champs", value: "quatre, à moins de 9 km" }, { label: "Gare", value: "Gembloux, 11 min à pied" }],
@@ -55,7 +50,7 @@ export const mouture: RestaurantSeed = {
         description: "Moulin-boulangerie à Gembloux : quatre farines moulues sur meule de pierre avec les grains de quatre champs voisins, pains au levain du mercredi au samedi.",
         sections: [
           ["ShowcaseHero", {
-            layout: "plate",
+            layout: "inlay",
             badge: "Moulin-boulangerie, Gembloux",
             heading: "Carnet de Mouture",
             subheading: "Quatre grains de quatre champs à moins de neuf kilomètres, moulus le lundi sur une meule de pierre, cuits au levain du mercredi au samedi.",
@@ -84,16 +79,22 @@ export const mouture: RestaurantSeed = {
             imageAlt: "Mains qui pétrissent une pâte dans la farine",
             imageSide: "left",
           }],
-          ["Herbier", {
+          ["Dossier", {
+            layout: "extraction",
             tone: "muted",
             eyebrow: "Le carnet",
-            heading: "Les grains du moulin",
-            intro: "Une planche par farine, comme dans les herbiers de la faculté d'agronomie, au bout de la rue.",
-            grains: GRAINS,
+            heading: "Ce qui reste du grain",
+            intro: "Le chiffre est le taux d'extraction : la part du grain qui finit dans le sac de farine.",
+            items: [
+              { name: "Froment", note: "Lonzée, chez Michel Dethier, juillet 2026. Pour le pain du moulin.", price: "2,80 € le kilo", value: "80", unit: "%", group: "Triticum aestivum", image: img(P.wheatGold, 900), imageAlt: "Champ de blé doré" },
+              { name: "Épeautre", note: "Sauvenière, chez Hélène, août 2026. Pour le pain d'épeautre.", price: "3,20 € le kilo", value: "90", unit: "%", group: "Triticum spelta", image: img(P.speltEars, 900), imageAlt: "Épis d'épeautre" },
+              { name: "Seigle", note: "Bossière, chez les Gilson, juillet 2026. Pour le seigle de quatre jours.", price: "2,60 € le kilo", value: "98", unit: "%", group: "Secale cereale", image: img(P.ryeLoaves, 900), imageAlt: "Miches de seigle" },
+              { name: "Sarrasin", note: "Corroy-le-Château, septembre 2026. Pour les galettes du samedi.", price: "3,60 € le kilo", value: "65", unit: "%", group: "Fagopyrum esculentum", image: img(P.buckwheatGroats, 900), imageAlt: "Grains de sarrasin décortiqué" },
+            ],
             footnote: "Le sarrasin n'est pas un blé : il ne contient pas de gluten, le moulin, si.",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "La semaine du moulin",
             items: [
               { title: "Lundi", description: "On moud le froment et l'épeautre." },
@@ -103,15 +104,11 @@ export const mouture: RestaurantSeed = {
           }],
           ["ContactForm", {
             tone: "muted",
-            layout: "specimen",
+            layout: "footnotes",
             anchorId: "commander",
             heading: "Commander pour demain",
             intro: "Les grandes miches se commandent la veille avant 16 h. On les met de côté, à votre nom.",
-            highlights: [
-              { title: "Miche de 2 kg", description: "la veille, 16 h." },
-              { title: "Farine en sac", description: "1 ou 5 kg, moulue le lundi." },
-              { title: "Galettes", description: "le samedi seulement." },
-            ],
+            highlights: [{ title: "Miche de 2 kg", description: "la veille, 16 h." }, { title: "Farine en sac", description: "1 ou 5 kg, moulue le lundi." }],
             showPhone: true,
             submitLabel: "Mettre de côté",
           }],
@@ -128,22 +125,22 @@ export const mouture: RestaurantSeed = {
             eyebrow: "Mercredi – samedi",
             heading: "Les pains",
             intro: "Tout est au levain, sauf le cramique. Les prix au kilo sont pesés devant vous.",
-            layout: "columns",
+            layout: "lead",
             items: [
-              { section: "Pains", name: "Pain du moulin", description: "Froment T80, levain de trois jours", price: "4,80 € le kilo", allergens: "gluten", pairing: "", image: "" },
+              { section: "Pains", name: "Pain du moulin", description: "Froment T80, levain de trois jours", price: "4,80 € le kilo", allergens: "gluten", pairing: "", image: img(P.roundLoaf, 900) },
               { section: "Pains", name: "Pain d'épeautre", description: "Épeautre T110, graines de lin", price: "5,60 € le kilo", allergens: "gluten", pairing: "", image: "" },
               { section: "Pains", name: "Seigle de quatre jours", description: "Seigle intégral, moulé, se garde une semaine", price: "5,20 € la pièce", allergens: "gluten", pairing: "", image: "" },
               { section: "Pains", name: "Petit pain au sésame", description: "Froment, sésame torréfié", price: "2 €", allergens: "gluten, sésame", pairing: "", image: "" },
               { section: "Douceurs", name: "Cramique", description: "Raisins, beurre, sucre perlé", price: "4,50 €", allergens: "gluten, œufs, lait", pairing: "", image: "" },
               { section: "Douceurs", name: "Galette de sarrasin", description: "Le samedi, beurre salé", price: "3 €", allergens: "lait", pairing: "", image: "" },
-              { section: "Douceurs", name: "Croissant", description: "Farine du moulin, beurre de Sauvenière", price: "2 €", allergens: "gluten, lait", pairing: "", image: "" },
+              { section: "Douceurs", name: "Croissant", description: "Farine du moulin, beurre de Sauvenière", price: "2 €", allergens: "gluten, lait", pairing: "", image: img(P.croissant, 900) },
               { section: "Farines", name: "Froment T80", description: "Sac de 1 kg", price: "2,80 €", allergens: "gluten", pairing: "", image: "" },
               { section: "Farines", name: "Sarrasin", description: "Sac de 1 kg, atelier sans tri séparé", price: "3,60 €", allergens: "traces de gluten", pairing: "", image: "" },
             ],
             footnote: "Le pain d'hier se vend moitié prix, sur l'étagère du bas.",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "Ce que dit le carnet",
             items: [
               { title: "Le champ", description: "Chaque sac porte le nom de la ferme et la parcelle." },
@@ -172,7 +169,7 @@ export const mouture: RestaurantSeed = {
           ["Story", {
             tone: "default",
             headingLevel: "h1",
-            layout: "overlap",
+            layout: "columns",
             eyebrow: "Depuis 2022",
             heading: "Une meule de 1931",
             body: "La meule vient d'un moulin de la Gette arrêté en 1974. Anne l'a fait démonter, transporter et remonter rue du Moulin, à onze minutes de la gare.\n\nLes grains viennent de quatre fermes qu'on peut rejoindre à vélo. Michel sème le froment, Hélène l'épeautre, les Gilson le seigle ; le sarrasin pousse à Corroy.",
@@ -203,15 +200,11 @@ export const mouture: RestaurantSeed = {
           ["ContactForm", {
             tone: "muted",
             headingLevel: "h1",
-            layout: "specimen",
+            layout: "footnotes",
             anchorId: "commander",
             heading: "Commander",
             intro: "Les commandes de la veille sont prêtes à 11 h, au nom donné. Les boulangeries et restaurants nous écrivent pour la farine en 25 kg.",
-            highlights: [
-              { title: "Miche de 2 kg", description: "la veille, 16 h." },
-              { title: "Farine en 25 kg", description: "une semaine, livrée le jeudi." },
-              { title: "Visite du moulin", description: "le premier samedi du mois, 10 h." },
-            ],
+            highlights: [{ title: "Miche de 2 kg", description: "la veille, 16 h." }, { title: "Farine en 25 kg", description: "une semaine, livrée le jeudi." }],
             showPhone: true,
             submitLabel: "Envoyer la commande",
           }],

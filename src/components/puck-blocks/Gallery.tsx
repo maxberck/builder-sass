@@ -1,17 +1,16 @@
 import type { ComponentConfig } from "@measured/puck";
-import { GalleryReel } from "./GalleryReel";
 import { ItemActions, type Editable } from "./editing";
 import { pickVariant, TONES, toneField, headingField, Heading, variantOptions, type Tone } from "./tones";
 
 // Adapted from Astryx "classic-gallery" (uniform grid) and "mixed-gallery" (featured: first tile spans 2 columns).
 // shortcut: classic-gallery's category filter tabs are omitted, add a client component if clients ask for filtering.
-// "masonry": CSS columns, natural image ratios. "strip": editorial reel (GalleryReel: 01 / 05 counter, prev/next, arrow keys, scroll-snap, aligned to the heading column).
+// "masonry": CSS columns, a cycle of reserved ratios. "strip": static row of unequal photos (no scroller, no controls).
 // "notebook": kitchen notebook — 5-print size cycle (large, small, tall, two small), slight tilts, `note` paper slips taped on a top corner.
 const LAYOUTS = [
   ["grid", "Uniform grid"],
   ["featured", "Featured first image"],
   ["masonry", "Masonry columns"],
-  ["strip", "Horizontal strip"],
+  ["strip", "Static row (unequal widths)"],
   ["notebook", "Kitchen notebook"],
 ] as const;
 
@@ -58,6 +57,26 @@ export type GalleryProps = {
 export const galleryLayout = (p: Pick<GalleryProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 export const galleryFrame = (p: Pick<GalleryProps, "frame">) => pickVariant(p.frame, FRAMES.map((f) => f[0]));
 
+// Masonry: a ratio is always reserved so a lazy photo never opens an empty gap or shifts the page while scrolling.
+const MASONRY = ["aspect-[4/5]", "aspect-[3/2]", "aspect-square", "aspect-[3/4]", "aspect-[4/3]"];
+// Static row: 12 columns from lg, 6 from sm, 2 below. Full rows only: the last photo of an odd count takes the whole row on a phone.
+const LG: Record<number, string[]> = {
+  1: ["lg:col-span-12"],
+  2: ["lg:col-span-7", "lg:col-span-5"],
+  3: ["lg:col-span-5", "lg:col-span-3", "lg:col-span-4"],
+  4: ["lg:col-span-4", "lg:col-span-2", "lg:col-span-3", "lg:col-span-3"],
+  5: ["lg:col-span-3", "lg:col-span-2", "lg:col-span-3", "lg:col-span-2", "lg:col-span-2"],
+};
+export function stripSpan(i: number, n: number): string {
+  const row = Math.floor(i / 5);
+  const size = Math.min(5, n - row * 5);
+  const last = i === n - 1;
+  const phone = last && n % 2 === 1 ? "col-span-2" : "";
+  // sm: pairs 4/2 then 2/4; an odd last photo spans the row.
+  const sm = last && n % 2 === 1 ? "sm:col-span-6" : Math.floor(i / 2) % 2 === i % 2 ? "sm:col-span-4" : "sm:col-span-2";
+  return [phone, sm, LG[size][i % 5]].filter(Boolean).join(" ");
+}
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Numbered caption: « 01 » in the heading font, tabular, then the caption text. */
@@ -90,13 +109,13 @@ export function Gallery(props: GalleryProps) {
           <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-x-4 gap-y-10 lg:auto-rows-[12rem] lg:grid-cols-6 lg:gap-x-8 lg:gap-y-12">
             {shown.map((img, i) => (
               <figure key={i} className={`relative flex flex-col ${PRINTS[i % PRINTS.length]} ${TILTS[i % TILTS.length]}`}>
-                <div className="motion-media min-h-0 flex-1 overflow-hidden border-[6px] border-card bg-card shadow-md">
+                <div className="motion-media min-h-0 flex-1 overflow-hidden border-[6px] border-card bg-card ring-1 ring-foreground/15">
                   {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
                   <img src={img.url} alt={alt(img)} loading="lazy" className="aspect-[4/3] size-full object-cover lg:aspect-auto" />
                 </div>
                 {img.caption && <figcaption className={`mt-2 text-xs ${t.muted}`}>{img.caption}</figcaption>}
                 {img.note && (
-                  <p data-note className="site-heading absolute -top-5 right-2 z-10 max-w-[85%] rotate-2 bg-card px-3 py-2 text-sm leading-snug text-card-foreground whitespace-pre-line italic shadow-md sm:text-base">
+                  <p data-note className="site-heading absolute -top-5 right-2 z-10 max-w-[85%] rotate-2 bg-card px-3 py-2 text-sm leading-snug text-card-foreground whitespace-pre-line italic ring-1 ring-foreground/15 sm:text-base">
                     {img.note}
                   </p>
                 )}
@@ -117,23 +136,27 @@ export function Gallery(props: GalleryProps) {
     </>
   );
   const photo = (img: GalleryProps["images"][number], ratio: string, lazy = true) => (
-    <div className={`motion-media overflow-hidden ${FRAME_CLASS[frame]}`}>
+    <div data-ornament="shape" className={`motion-media overflow-hidden bg-muted ${FRAME_CLASS[frame]}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
       <img src={img.url} alt={alt(img)} loading={lazy ? "lazy" : undefined} className={`w-full object-cover ${ratio} ${IMG_CLASS[frame]}`} />
     </div>
   );
   if (layout === "strip") {
     return (
-      <section className={`py-16 sm:py-20 ${t.section}`}>
-        <GalleryReel label={(typeof heading === "string" && heading) || "Galerie"} count={shown.length} header={header}>
-          {shown.map((img, i) => (
-            <figure key={i} className="w-[78vw] max-w-md shrink-0 snap-start" aria-label={`${pad(i + 1)} / ${pad(shown.length)}`}>
-              {photo(img, "aspect-[4/5]")}
-              <Caption i={i} text={img.caption} muted={t.muted} />
-              {edit(img)}
-            </figure>
-          ))}
-        </GalleryReel>
+      <section className={`px-6 py-16 sm:py-20 ${t.section}`}>
+        <div className="mx-auto max-w-6xl">
+          {header}
+          {/* One static row of unequal widths (rows of 5 from lg, pairs below): nothing scrolls sideways. */}
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-6 lg:grid-cols-12">
+            {shown.map((img, i) => (
+              <figure key={i} className={stripSpan(i, shown.length)}>
+                {photo(img, "h-44 sm:h-64 lg:h-80")}
+                <Caption i={i} text={img.caption} muted={t.muted} />
+                {edit(img)}
+              </figure>
+            ))}
+          </div>
+        </div>
         {add}
       </section>
     );
@@ -146,7 +169,7 @@ export function Gallery(props: GalleryProps) {
           <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
             {shown.map((img, i) => (
               <figure key={i} className="mb-8 break-inside-avoid">
-                {photo(img, "")}
+                {photo(img, MASONRY[i % MASONRY.length])}
                 <Caption i={i} text={img.caption} muted={t.muted} />
                 {edit(img)}
               </figure>

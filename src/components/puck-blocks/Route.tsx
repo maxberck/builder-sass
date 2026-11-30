@@ -1,6 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ItemActions, type Editable } from "./editing";
-import { TONES, toneField, type Tone } from "./tones";
+import { glue, TONES, toneField, type Tone } from "./tones";
 
 // The route (Liboké signature): the menu as one metro-style line from city to city, one dish per stop.
 // Vertical line below lg; at lg a horizontal line with the city names set at an angle above each station (metro-map labels)
@@ -18,7 +18,7 @@ export function Route({ eyebrow, heading, intro, line, stops, footnote, tone, pu
     <section className={`overflow-hidden px-6 py-20 sm:py-24 ${t.section}`}>
       <header className="mx-auto max-w-6xl">
         {eyebrow && <p className="font-mono text-xs uppercase">{eyebrow}</p>}
-        {heading && <h2 className="mt-2 text-5xl uppercase text-balance sm:text-6xl">{heading}</h2>}
+        {heading && <h2 className="mt-2 text-5xl uppercase text-balance sm:text-6xl">{glue(heading)}</h2>}
         {line && <p className="mt-4 inline-block rounded-full bg-primary px-4 py-1 font-bold text-primary-foreground">{line}</p>}
         {intro && <p className={`mt-4 max-w-2xl text-pretty ${t.muted}`}>{intro}</p>}
       </header>
@@ -32,7 +32,7 @@ export function Route({ eyebrow, heading, intro, line, stops, footnote, tone, pu
                 <p className="site-heading text-2xl uppercase lg:flex lg:h-28 lg:items-end lg:justify-center lg:text-xl">
                   <span className="inline-block lg:origin-bottom-left lg:translate-x-1/2 lg:-rotate-[35deg] lg:whitespace-nowrap">{s.city}</span>
                 </p>
-                <span aria-hidden className={`absolute top-1 left-0 size-6 rounded-full border-4 border-primary lg:static lg:mx-auto lg:mt-0 lg:block ${terminus ? "bg-primary" : "bg-background"}`} />
+                <span aria-hidden data-mark="" className={`absolute top-1 left-0 size-6 rounded-full border-4 border-primary lg:static lg:mx-auto lg:mt-0 lg:block ${terminus ? "bg-primary" : "bg-background"}`} />
                 <div className="mt-1 lg:mt-4 lg:px-2">
                   <p className="font-bold">{s.dish}</p>
                   {s.note && <p className={`mt-1 text-sm text-pretty ${t.muted}`}>{s.note}</p>}

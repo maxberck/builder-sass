@@ -10,40 +10,33 @@ const HOURS = [
   { days: "Lundi – Mardi", time: "Fermé" },
 ];
 
-const COURSES = [
-  { act: "I", name: "Huître de Zélande", note: "Pomme Jonagold, raifort, glace d'eau de mer.", image: img(P.oysterBlack, 900), imageAlt: "Huître ouverte posée sur un fond noir", size: "grand" as const },
-  { act: "II", name: "Homard de l'Oosterschelde", note: "Beurre noisette, chou-rave, corail.", image: img(P.lobsterButter, 900), imageAlt: "Deux moitiés de homard cuit nappées de beurre", size: "petit" as const },
-  { act: "III", name: "Céleri en croûte de sel", note: "Truffe de Bourgogne, jaune confit.", image: "", imageAlt: "", size: "petit" as const },
-  { act: "IV", name: "Turbot", note: "Sauce mousseline, salicorne.", image: img(P.plateRed, 900), imageAlt: "Assiette gastronomique dressée sur fond sombre", size: "moyen" as const },
-  { act: "V", name: "Pigeonneau de Bresse", note: "Grenade, betterave, jus au genièvre.", image: img(P.pomegranateBlack, 900), imageAlt: "Grenade ouverte, graines rouges sur fond noir", size: "moyen" as const },
-  { act: "VI", name: "Herve affiné huit semaines", note: "Pain d'épices d'Anvers.", image: "", imageAlt: "", size: "petit" as const },
-  { act: "VII", name: "Grenade et chocolat", note: "Callebaut 70 %, glace au lait d'amande.", image: img(P.pomegranateSpoon, 900), imageAlt: "Graines de grenade versées d'une cuillère en argent sur du velours", size: "grand" as const },
-];
-
 export const volute: RestaurantSeed = {
   id: "demo-resto-volute",
   name: "Volute",
   domain: "volute.localhost",
   theme: "volute",
   motion: "deco",
-  signature: "Salon",
+  signature: "Dossier:sequence",
   showcase: {
-    style: "Baroque",
+    style: "Luxury Minimal",
     city: "Anvers",
     concept: "Table de dégustation en sept tableaux",
-    layers: ["accrochage de salon, cadres de tailles mêlées sur un axe centré", "cadres dorés sculptés, mur damassé, velours cramoisi", "Caslon display et texte, petites capitales, chiffres romains"],
-    character: "La photo accrochée dans un cadre doré sculpté sur un mur damassé, le nom entre deux volutes ; puis le menu accroché comme une galerie du XVIIe, un tableau par plat avec son cartel.",
+    layers: ["photo aux trois cinquièmes, panneau plein", "panneau grenat, colonne fixe à gauche", "Caslon, chiffres romains"],
+    character: "La nature morte sur trois cinquièmes, le nom sur un panneau grenat ; puis sept plats numérotés, en deux colonnes décalées.",
     heroImage: img(P.stillLifeFruit, 900),
   },
   pages: sitePages(
     "volute",
     {
-      variant: "centered",
+      variant: "rail",
       brand: "Volute",
       links: [{ label: "La table", href: "/" }, { label: "Le menu", href: "/carte" }, { label: "La maison", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
+      tagline: "Dix-huit couverts\nun service à 19 h 30",
+      actionLabel: "Réserver la table",
+      actionHref: "/contact",
     },
     {
-      variant: "velvet",
+      variant: "spinefoot",
       brand: "Volute",
       address: ADDRESS,
       facts: [{ label: "Dîner", value: "mercredi – samedi, 19 h 30" }, { label: "Déjeuner", value: "dimanche, 12 h 30" }, { label: "Menu", value: "sept tableaux, 145 €" }, { label: "Couverts", value: "18" }],
@@ -58,7 +51,7 @@ export const volute: RestaurantSeed = {
         description: "Table de dégustation face à l'église Saint-Charles-Borromée à Anvers : sept tableaux, 18 couverts, un seul service à 19 h 30, menu 145 €.",
         sections: [
           ["ShowcaseHero", {
-            layout: "gilt",
+            layout: "panelright",
             badge: "Table de dégustation · Anvers",
             heading: "Volute",
             subheading: "Sept plats servis comme on accroche une galerie, face à l'église Saint-Charles-Borromée. Dix-huit couverts, un seul service à 19 h 30.",
@@ -74,15 +67,6 @@ export const volute: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Salon", {
-            eyebrow: "Le menu",
-            heading: "Sept tableaux",
-            intro: "On les sert dans l'ordre de l'accrochage, de l'huître au chocolat. Comptez trois heures.",
-            courses: COURSES,
-            price: "145 € · accords 75 €",
-            footnote: "Le menu change avec la marée de Zélande et la chasse ; le prix, non.",
-            tone: "muted",
-          }],
           ["Story", {
             eyebrow: "En cuisine",
             heading: "Joris peint avec un pinceau à pâtisserie.",
@@ -93,16 +77,29 @@ export const volute: RestaurantSeed = {
             imageSide: "left",
             tone: "default",
           }],
+          ["Dossier", {
+            layout: "sequence",
+            tone: "muted",
+            eyebrow: "Le menu",
+            heading: "Sept plats, trois heures",
+            intro: "Servis dans cet ordre, de l'huître au chocolat. 145 €, accords 75 €.",
+            items: [
+              { name: "Huître de Zélande", note: "Pomme Jonagold, raifort, glace d'eau de mer. Mollusques.", price: "", value: "", unit: "", group: "I", image: img(P.oysterBlack, 900), imageAlt: "Huître ouverte sur fond noir" },
+              { name: "Homard de l'Oosterschelde", note: "Beurre noisette, chou-rave, corail. Crustacés, lait.", price: "", value: "", unit: "", group: "II", image: img(P.lobsterButter, 900), imageAlt: "Homard nappé de beurre" },
+              { name: "Céleri en croûte de sel", note: "Truffe de Bourgogne, jaune confit. Céleri, œuf.", price: "", value: "3 h", unit: "au four", group: "III", image: "", imageAlt: "" },
+              { name: "Turbot", note: "Sauce mousseline, salicorne. Poisson, œuf, lait.", price: "", value: "", unit: "", group: "IV", image: "", imageAlt: "" },
+              { name: "Pigeonneau de Bresse", note: "Grenade, betterave, jus au genièvre.", price: "", value: "", unit: "", group: "V", image: img(P.pomegranateBlack, 900), imageAlt: "Grenade ouverte sur fond noir" },
+              { name: "Herve affiné", note: "Pain d'épices d'Anvers. Lait, gluten.", price: "", value: "8", unit: "semaines", group: "VI", image: "", imageAlt: "" },
+              { name: "Grenade et chocolat", note: "Chocolat 70 %, glace au lait d'amande. Fruits à coque, soja.", price: "", value: "", unit: "", group: "VII", image: img(P.pomegranateSpoon, 900), imageAlt: "Graines de grenade sur une cuillère" },
+            ],
+            footnote: "Le menu change avec la marée de Zélande et la chasse ; le prix, non.",
+          }],
           ["ContactForm", {
-            layout: "gilt",
+            layout: "spine",
             anchorId: "table",
             heading: "Réserver la table",
             intro: "Les réservations ouvrent le 1er du mois pour le mois suivant. Dites-nous la date et ce que vous ne mangez pas.",
-            highlights: [
-              { title: "Le 1er du mois", description: "ouverture des réservations du mois suivant." },
-              { title: "Allergies", description: "à la réservation, pas à table." },
-              { title: "La table entière", description: "18 personnes, le mardi." },
-            ],
+            highlights: [{ title: "Le 1er du mois", description: "ouverture des réservations du mois suivant." }, { title: "Allergies", description: "à la réservation, pas à table." }],
             showPhone: true,
             submitLabel: "Demander une table",
             tone: "muted",
@@ -119,10 +116,10 @@ export const volute: RestaurantSeed = {
             eyebrow: "145 € · accords 75 €",
             heading: "Le menu en sept tableaux",
             intro: "Un seul menu pour toute la salle. Les allergies se signalent à la réservation, pas à table.",
-            layout: "columns",
+            layout: "lead",
             items: [
-              { section: "Le premier mur", name: "I · Huître de Zélande", description: "Pomme Jonagold, raifort, glace d'eau de mer", price: "", allergens: "mollusques", pairing: "", image: "" },
-              { section: "Le premier mur", name: "II · Homard de l'Oosterschelde", description: "Beurre noisette, chou-rave, corail", price: "", allergens: "crustacés, lait", pairing: "", image: "" },
+              { section: "Le premier mur", name: "I · Huître de Zélande", description: "Pomme Jonagold, raifort, glace d'eau de mer", price: "", allergens: "mollusques", pairing: "", image: img(P.oysterBlack, 900) },
+              { section: "Le premier mur", name: "II · Homard de l'Oosterschelde", description: "Beurre noisette, chou-rave, corail", price: "", allergens: "crustacés, lait", pairing: "", image: img(P.lobsterButter, 900) },
               { section: "Le premier mur", name: "III · Céleri en croûte de sel", description: "Truffe de Bourgogne, jaune confit", price: "", allergens: "céleri, œufs", pairing: "", image: "" },
               { section: "Le second mur", name: "IV · Turbot", description: "Sauce mousseline, salicorne", price: "", allergens: "poisson, œufs, lait", pairing: "", image: "" },
               { section: "Le second mur", name: "V · Pigeonneau de Bresse", description: "Grenade, betterave, jus au genièvre", price: "", allergens: "sulfites", pairing: "", image: "" },
@@ -132,17 +129,21 @@ export const volute: RestaurantSeed = {
             footnote: "Menu 145 €. Accords en sept verres 75 €, sans alcool 45 €.",
             tone: "default",
           }],
-          ["Salon", {
-            eyebrow: "Accrochage",
-            heading: "Dans l'ordre",
-            intro: "",
-            courses: COURSES.slice(0, 4),
-            price: "",
-            footnote: "",
+          ["Dossier", {
+            layout: "sequence",
             tone: "muted",
+            eyebrow: "Le menu",
+            heading: "En trois plats",
+            intro: "",
+            items: [
+              { name: "Huître de Zélande", note: "Pomme Jonagold, raifort, glace d'eau de mer. Mollusques.", price: "", value: "", unit: "", group: "I", image: img(P.oysterBlack, 900), imageAlt: "Huître ouverte sur fond noir" },
+              { name: "Homard de l'Oosterschelde", note: "Beurre noisette, chou-rave, corail. Crustacés, lait.", price: "", value: "", unit: "", group: "II", image: img(P.lobsterButter, 900), imageAlt: "Homard nappé de beurre" },
+              { name: "Céleri en croûte de sel", note: "Truffe de Bourgogne, jaune confit. Céleri, œuf.", price: "", value: "3 h", unit: "au four", group: "III", image: "", imageAlt: "" },
+            ],
+            footnote: "",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "À table",
             items: [
               { title: "Un service", description: "Toute la salle commence à 19 h 30 ; les retardataires prennent le menu là où il en est." },
@@ -169,7 +170,7 @@ export const volute: RestaurantSeed = {
             tone: "default",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "Les dates",
             items: [
               { title: "1621", description: "Fin du chantier de l'église Saint-Charles-Borromée." },
@@ -200,16 +201,12 @@ export const volute: RestaurantSeed = {
         description: "Réserver une table chez Volute, Hendrik Conscienceplein 6 à Anvers : dîner du mercredi au samedi, déjeuner le dimanche, ouverture des réservations le 1er du mois.",
         sections: [
           ["ContactForm", {
-            layout: "gilt",
+            layout: "spine",
             headingLevel: "h1",
             anchorId: "reserver",
             heading: "Réserver",
             intro: "Les réservations ouvrent le 1er du mois pour le mois suivant. Pour la table entière, écrivez-nous trois semaines avant.",
-            highlights: [
-              { title: "Dîner", description: "mercredi – samedi, 19 h 30." },
-              { title: "Dimanche", description: "déjeuner à 12 h 30." },
-              { title: "La table entière", description: "18 personnes, le mardi." },
-            ],
+            highlights: [{ title: "Dîner", description: "mercredi – samedi, 19 h 30." }, { title: "Dimanche", description: "déjeuner à 12 h 30." }],
             showPhone: true,
             submitLabel: "Demander une table",
             tone: "default",

@@ -39,7 +39,7 @@ export function Strata({ eyebrow, heading, intro, pralines, footnote, tone, puck
             const shares = strataShares(layers);
             return (
               <li key={i} className="grid grid-cols-[7rem_1fr] items-start gap-6 sm:grid-cols-[9rem_1fr]">
-                <div aria-hidden className="flex aspect-[3/2] w-full flex-col overflow-hidden rounded-t-full border-2 border-foreground">
+                <div aria-hidden data-ornament="shape" className="flex aspect-[3/2] w-full flex-col overflow-hidden rounded-t-full border-2 border-foreground">
                   {layers.map((l, j) => shares[j] > 0 && <span key={j} className={FILLS[j % FILLS.length]} style={{ height: `${shares[j]}%` }} />)}
                 </div>
                 <div className="min-w-0">

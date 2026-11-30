@@ -28,11 +28,11 @@ export const brume: RestaurantSeed = {
   motion: "warm",
   signature: "Spectrum",
   showcase: {
-    style: "Ethereal",
+    style: "Architectural Minimalism",
     city: "Spa",
     concept: "Table de dégustation, 14 couverts",
-    layers: ["colonne centrée, beaucoup d'air, une idée par écran", "brume pâle sans cadre, lavis de couleur, coins doux", "Italiana fine à grande taille, Manrope, petites capitales espacées"],
-    character: "La photo se dissout dans une brume de papier, le nom flotte au-dessus ; puis le menu comme un nuancier de lavis pâles, une couleur par service, prise à son ingrédient.",
+    layers: ["colonne centrée, une idée par écran", "papier brume, aplats pâles, aucun cadre", "Italiana à grande taille, Manrope"],
+    character: "La forêt en large, le nom seul au-dessous ; puis le menu, une teinte par service, prise à l'ingrédient.",
     heroImage: img(P.mistForest, 900),
   },
   pages: sitePages(
@@ -180,7 +180,7 @@ export const brume: RestaurantSeed = {
           ["HoursAndAddress", {
             tone: "default",
             headingLevel: "h1",
-            layout: "ruled",
+            layout: "address",
             heading: "Rue du Waux-Hall 9",
             note: "À huit minutes à pied du Pouhon Pierre-le-Grand. Sonnez à la porte verte, pas à la grille.",
             hours: HOURS,

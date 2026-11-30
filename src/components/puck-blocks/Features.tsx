@@ -8,10 +8,14 @@ const LAYOUTS = [
   ["numbered", "Numbered index (01, 02…)"],
   ["chronology", "Chronology (titles as large dates)"],
   ["lead", "Lead + list (first item large)"],
+  ["sentence", "Sentence (dates run on in one paragraph)"],
+  ["years", "Years (large dates in a left column)"],
+  ["photos", "Years with photos (one photo per date)"],
+  ["margin", "Margin notes (titles in the margin, text in a measure)"],
 ] as const;
 export type FeaturesLayout = (typeof LAYOUTS)[number][0];
 
-export type FeaturesProps = { layout?: FeaturesLayout; heading: string; items: { title: string; description: string }[] } & Editable;
+export type FeaturesProps = { layout?: FeaturesLayout; heading: string; items: { title: string; description: string; image?: string; imageAlt?: string }[] } & Editable;
 
 const blankFeature = { title: "Nouveau point", description: "" };
 
@@ -73,13 +77,94 @@ export function Features(props: FeaturesProps) {
             <ol className="mt-12 space-y-10 border-l border-foreground/30 pl-6 lg:flex lg:space-y-0 lg:border-t lg:border-l-0 lg:pl-0">
               {items.map((f, i) => (
                 <li key={i} className="relative lg:flex-1 lg:px-6 lg:pt-8 lg:text-center">
-                  <span aria-hidden className="absolute top-2 -left-[1.8rem] size-2.5 rotate-45 bg-primary lg:top-[-0.35rem] lg:left-1/2 lg:-translate-x-1/2" />
+                  <span aria-hidden data-ornament="" className="absolute top-2 -left-[1.8rem] size-2.5 rotate-45 bg-primary lg:top-[-0.35rem] lg:left-1/2 lg:-translate-x-1/2" />
                   <h3 className="site-heading text-5xl leading-none tabular-nums sm:text-6xl">{f.title}</h3>
                   <p className="mt-3 text-muted-foreground text-pretty lg:mx-auto lg:max-w-xs">{f.description}</p>
                   {edit(i)}
                 </li>
               ))}
             </ol>
+            {add}
+          </div>
+        </section>
+      );
+    case "sentence":
+      // The dates run on as one display paragraph: no rail, no markers.
+      return (
+        <section className={`${wrap} py-20`}>
+          <div className="mx-auto max-w-5xl">
+            <h2 className="text-sm font-medium tracking-[0.2em] text-muted-foreground uppercase">{glue(heading)}</h2>
+            <ol className="site-heading mt-6 text-2xl leading-snug text-pretty sm:text-4xl">
+              {items.map((f, i) => (
+                <li key={i} className="inline">
+                  <strong className="font-semibold text-primary tabular-nums">{f.title}</strong> <span>{f.description}</span>{" "}
+                  {edit(i)}
+                </li>
+              ))}
+            </ol>
+            {add}
+          </div>
+        </section>
+      );
+    case "years":
+      return (
+        <section className={`${wrap} py-20`}>
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-3xl text-balance sm:text-4xl">{glue(heading)}</h2>
+            <ol className="mt-10">
+              {items.map((f, i) => (
+                <li key={i} className="grid gap-x-10 border-t border-foreground/25 py-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-baseline">
+                  <h3 className="site-heading text-5xl leading-none tabular-nums sm:text-7xl">{f.title}</h3>
+                  <div>
+                    <p className="mt-2 max-w-prose text-lg text-pretty text-muted-foreground sm:mt-0">{f.description}</p>
+                    {edit(i)}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {add}
+          </div>
+        </section>
+      );
+    case "photos":
+      return (
+        <section className={`${wrap} py-20`}>
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-3xl text-balance sm:text-4xl">{glue(heading)}</h2>
+            <ol className="mt-10 space-y-10">
+              {items.map((f, i) => (
+                <li key={i} className={`grid items-end gap-6 ${f.image ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : ""}`}>
+                  {f.image && (
+                    <div className={`motion-media overflow-hidden rounded-[var(--radius)] bg-muted ${i % 2 ? "sm:order-2" : ""}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                      <img src={f.image} alt={f.imageAlt ?? ""} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+                    </div>
+                  )}
+                  <div>
+                    <h3 className="site-heading text-4xl leading-none tabular-nums sm:text-6xl">{f.title}</h3>
+                    <p className="mt-3 max-w-prose text-pretty text-muted-foreground">{f.description}</p>
+                    {edit(i)}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {add}
+          </div>
+        </section>
+      );
+    case "margin":
+      return (
+        <section className={`${wrap} py-20`}>
+          <div className="mx-auto max-w-4xl">
+            <h2 className="text-3xl text-balance sm:text-5xl">{glue(heading)}</h2>
+            <dl className="mt-10 space-y-8">
+              {items.map((f, i) => (
+                <div key={i} className="grid gap-x-8 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                  <dt className="site-heading text-lg text-primary sm:text-right">{f.title}</dt>
+                  <dd className="max-w-prose text-lg text-pretty">{f.description}{edit(i)}</dd>
+                </div>
+              ))}
+            </dl>
             {add}
           </div>
         </section>
@@ -139,7 +224,7 @@ export const FeaturesConfig: ComponentConfig<FeaturesProps> = {
     items: {
       type: "array",
       label: "Features",
-      arrayFields: { title: { type: "text", contentEditable: true }, description: { type: "textarea", contentEditable: true } },
+      arrayFields: { title: { type: "text", contentEditable: true }, description: { type: "textarea", contentEditable: true }, image: { type: "text", label: "Photo URL (years with photos)" }, imageAlt: { type: "text", label: "Photo alt" } },
       defaultItemProps: blankFeature,
       getItemSummary: (item) => item.title || "Feature",
     },

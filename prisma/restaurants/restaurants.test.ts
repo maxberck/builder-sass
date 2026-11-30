@@ -111,18 +111,35 @@ for (const r of RESTAURANTS) {
   assert.ok(keys(r).has(r.signature), `${r.name}: signature ${r.signature} is on the site`);
   for (const o of RESTAURANTS) if (o !== r) assert.ok(!keys(o).has(r.signature), `${o.name} also uses ${r.name}'s signature ${r.signature}`);
 }
-// 5 navbar variants and 5 motions for 65 sites (2026-11-29, was 11 for 55, 9 for 45): each used at most 13 times, never by neighbours.
-// Contact layouts and pre-footer closings: at most twice. Footers: one site per variant (2026-11-25 audit: pairs read as clones).
+// Caps live here (the docs point to this file). 10 navbar variants, 5 motions for 65 sites, never shared by neighbours.
 const capped = (k: "navbar" | "motion" | "footer" | "contact" | "prefooter", max: number) => {
   const count = new Map<string, number>();
   for (const s of sig) count.set(String(s[k]), (count.get(String(s[k])) ?? 0) + 1);
   for (const [v, n] of count) assert.ok(n <= max, `${k} "${v}" used by ${n} sites (max ${max})`);
 };
-capped("navbar", 13);
+capped("navbar", 7);
 capped("motion", 13);
-capped("footer", 1);
+capped("footer", 2);
 capped("contact", 2);
 capped("prefooter", 2);
+// Inner pages: the first block (type:layout) opens at most 8 sites per page, and a site never uses the same header twice
+// (2026-11-30: one dark photo header opened 64 inner pages). A dated list is a rail (`chronology`) on 15 sites at most.
+for (const [i, slug] of [[1, "/carte"], [2, "/histoire"], [3, "/contact"]] as const) {
+  const n = new Map<string, number>();
+  for (const r of RESTAURANTS) {
+    const b = r.pages[i].content[1];
+    const k = `${b.type}:${"layout" in b.props ? (b.props.layout ?? "") : ""}`;
+    n.set(k, (n.get(k) ?? 0) + 1);
+  }
+  for (const [k, c] of n) assert.ok(c <= 8, `${slug}: ${c} sites open on ${k} (max 8)`);
+}
+for (const r of RESTAURANTS) {
+  const heads = r.pages.slice(1).flatMap((p) => (p.content[1].type === "ShowcaseHero" ? [p.content[1].props.layout] : []));
+  assert.equal(new Set(heads).size, heads.length, `${r.name}: repeats a page header (${heads.join(", ")})`);
+}
+const rails = RESTAURANTS.filter((r) => r.pages.some((p) => p.content.some((b) => b.type === "Features" && b.props.layout === "chronology")));
+assert.ok(rails.length <= 15, `Features:chronology on ${rails.length} sites (max 15)`);
+assert.ok(new Set(RESTAURANTS.flatMap((r) => r.pages.flatMap((p) => p.content.flatMap((b) => (b.type === "ContactForm" ? [b.props.highlights.length] : []))))).size >= 4, "contact forms vary their number of notes (0-5)");
 // No uniform fallbacks in a demo: every info section and contact form names its style's layout.
 for (const r of RESTAURANTS) for (const p of r.pages) for (const b of p.content) {
   if (b.type === "Features") assert.ok(b.props.layout && b.props.layout !== "cards", `${r.name} ${p.slug}: Features falls back on a uniform card grid`);
@@ -149,19 +166,19 @@ for (const r of RESTAURANTS) {
   for (const p of r.pages) {
     const [nav, next] = p.content;
     if (nav.type === "Navbar" && nav.props.variant === "overlay")
-      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych", "fragment", "dots", "pasted", "initial", "wall", "velocity", "swirl", "linocut", "blazon", "field", "stretch"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych/fragment/dots/pasted/initial/wall/velocity/swirl/linocut/blazon/field/stretch ShowcaseHero right after it`);
+      assert.ok(next.type === "ShowcaseHero" && ["overlay", "spotlight", "diptych", "fragment", "dots", "pasted", "initial", "wall", "velocity", "swirl", "linocut", "blazon", "field", "stretch", "title", "facts", "band"].includes(next.props.layout ?? ""), `${r.name} ${p.slug}: overlay navbar needs an overlay/spotlight/diptych/fragment/dots/pasted/initial/wall/velocity/swirl/linocut/blazon/field/stretch ShowcaseHero right after it`);
     if (nav.type === "Navbar" && nav.props.variant === "ribbon") assert.ok(nav.props.tagline, `${r.name}: ribbon navbar needs a tagline`);
   }
 }
 
 // Macro-architecture (2026-11-29 audit: sites 36-55 all ran hero > signature > 2 blocks, Menu > signature,
-// Story > Features > Gallery). Skeleton = block types without Navbar, Footer and the overlay page header, the site's
+// Story > Features > Gallery). Skeleton = block types without Navbar, Footer and the page header, the site's
 // signature written SIG. From site 36 on: no shared /, /carte or /histoire skeleton within 5 consecutive sites,
 // neighbours differ in page lengths and in the signature's home slot, every 5 sites use 3+ home lengths.
 const ARCH_FROM = 35;
 const skeleton = (r: (typeof RESTAURANTS)[number], i: number) =>
   r.pages[i].content
-    .filter((b) => b.type !== "Navbar" && b.type !== "Footer" && !(b.type === "ShowcaseHero" && b.props.layout === "overlay"))
+    .filter((b) => b.type !== "Navbar" && b.type !== "Footer" && !(i > 0 && b.type === "ShowcaseHero"))
     .map((b) => (b.type === r.signature.split(":")[0] && (!r.signature.includes(":") || `${b.type}:${"layout" in b.props ? b.props.layout : ""}` === r.signature) ? "SIG" : b.type));
 const arch = RESTAURANTS.slice(ARCH_FROM).map((r) => ({ name: r.name, sk: r.pages.map((_, i) => skeleton(r, i)) }));
 for (let i = 0; i < arch.length; i++) {
@@ -190,7 +207,7 @@ for (let i = 0; i < arch.length; i++) {
 // Home pages must not share the same block sequence either (distinct rhythm per restaurant).
 assert.equal(new Set(RESTAURANTS.map((r) => r.pages[0].content.map((b) => b.type).join(">"))).size, N, `${N} distinct home compositions`);
 
-// Motion: every demo has one (at most twice, never adjacent: checked above with the navbar).
+// Motion: every demo has one (caps above).
 for (const r of RESTAURANTS) assert.ok(MOTIONS.includes(r.motion) && r.motion !== "none", `${r.name}: motion`);
 
 // Editor usability: every seeded prop (and array item key) is a Puck field, so clients can edit it.

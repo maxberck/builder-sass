@@ -108,14 +108,14 @@ export const osteria: RestaurantSeed = {
             eyebrow: "La carta",
             heading: "Antipasti, primi, secondi, dolci.",
             intro: "Toutes nos pâtes sont fraîches, faites le matin même. Pizzas uniquement le soir.",
-            layout: "columns",
+            layout: "gazette",
             items: [
               { section: "Antipasti", name: "Burrata des Pouilles", description: "Tomates anciennes, huile d'olive de Ligurie, basilic.", price: "14 €", allergens: "lait", pairing: "" },
               { section: "Antipasti", name: "Vitello tonnato", description: "Veau rosé, sauce au thon et câpres.", price: "15 €", allergens: "poisson, œuf", pairing: "" },
               { section: "Antipasti", name: "Carciofi alla romana", description: "Artichauts braisés à la menthe et à l'ail.", price: "12 €", allergens: "", pairing: "" },
               { section: "Primi", name: "Spaghetti cacio e pepe", description: "Pecorino romano, poivre noir torréfié.", price: "17 €", allergens: "gluten, lait", pairing: "Frascati Superiore" },
-              { section: "Primi", name: "Rigatoni alla carbonara", description: "Guanciale, jaune d'œuf, pecorino. Sans crème, jamais.", price: "18 €", allergens: "gluten, œuf, lait", pairing: "Cesanese del Piglio" },
-              { section: "Primi", name: "Linguine alle vongole", description: "Palourdes, ail, piment, bottarga.", price: "22 €", allergens: "gluten, mollusques, poisson", pairing: "Vermentino di Gallura" },
+              { section: "Primi", name: "Rigatoni alla carbonara", description: "Guanciale, jaune d'œuf, pecorino. Sans crème, jamais.", price: "18 €", allergens: "gluten, œuf, lait", pairing: "Cesanese del Piglio", image: img(P.carbonara, 900) },
+              { section: "Primi", name: "Linguine alle vongole", description: "Palourdes, ail, piment, bottarga.", price: "22 €", allergens: "gluten, mollusques, poisson", pairing: "Vermentino di Gallura", image: img(P.vongole, 900) },
               { section: "Secondi", name: "Saltimbocca alla romana", description: "Escalope de veau, jambon de Parme, sauge, vin blanc.", price: "26 €", allergens: "lait", pairing: "Montepulciano d'Abruzzo" },
               { section: "Secondi", name: "Pizza margherita (le soir)", description: "Fior di latte, San Marzano, basilic. Pâte 48 h.", price: "14 €", allergens: "gluten, lait", pairing: "" },
               { section: "Dolci", name: "Tiramisù di Lina", description: "Mascarpone, savoiardi, café serré, cacao amer.", price: "9 €", allergens: "gluten, œuf, lait", pairing: "Marsala Superiore" },
@@ -144,7 +144,7 @@ export const osteria: RestaurantSeed = {
         description: "De Testaccio à Oberkampf : l'histoire de la famille Rinaldi et de l'Osteria Vecchia.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "band",
             badge: "Dal 1968",
             heading: "De Testaccio à Oberkampf.",
             subheading: "L'histoire d'un rouleau à pâtes qui a traversé les Alpes.",
@@ -182,7 +182,7 @@ export const osteria: RestaurantSeed = {
         title: "Réserver — Osteria Vecchia",
         description: "Réservez votre table à l'Osteria Vecchia, 41 rue de la Folie-Méricourt, Paris 11e.",
         sections: [
-          ["HoursAndAddress", { headingLevel: "h1", layout: "card",
+          ["HoursAndAddress", { headingLevel: "h1", layout: "halves",
             heading: "Vieni a trovarci",
             note: "Métro Oberkampf (lignes 5 et 9) ou Parmentier (ligne 3). Terrasse chauffée d'octobre à mars.",
             hours: HOURS,

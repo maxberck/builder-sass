@@ -29,8 +29,8 @@ export function footer31(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "velvet":
       return (
         <footer className="bg-foreground text-background">
-          <div aria-hidden className={FOLDS} />
-          <div aria-hidden className={FRINGE} />
+          <div aria-hidden data-ornament="" className={FOLDS} />
+          <div aria-hidden data-ornament="" className={FRINGE} />
           <div className="mx-auto max-w-5xl px-6 py-14 text-center">
             <Scroll className="mx-auto h-6 w-28 text-ring" />
             <p className="site-heading mt-2 text-5xl">{brand}</p>
@@ -60,7 +60,7 @@ export function footer31(variant: FooterVariant, p: FooterProps, mail: ReactNode
           <div className="mx-auto grid max-w-6xl gap-3 border-4 border-foreground bg-foreground p-3 lg:grid-cols-[1fr_2fr]">
             <div className="grid place-items-center bg-muted p-8 text-foreground">
               <div className="relative grid place-items-center">
-                <span aria-hidden className={`absolute -inset-6 bg-primary ${BURST}`} />
+                <span aria-hidden data-ornament="" className={`absolute -inset-6 bg-primary ${BURST}`} />
                 <p className="site-heading relative text-5xl text-primary-foreground uppercase">{brand}</p>
               </div>
               <p className="site-heading mt-8 text-2xl tracking-widest uppercase">Fin</p>
@@ -120,7 +120,7 @@ export function footer31(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "mascot":
       return (
         <footer className="bg-muted text-foreground">
-          <div aria-hidden className={WAVE} />
+          <div aria-hidden data-ornament="" className={WAVE} />
           <div className="mx-auto max-w-5xl px-6 py-12 text-center">
             <span aria-hidden className="mx-auto grid size-20 place-items-center rounded-full border-4 border-background bg-card">
               <Face mood="wink" />
@@ -148,7 +148,7 @@ export function footer31(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "endpaper":
       return (
         <footer className="bg-background text-foreground">
-          <div aria-hidden className={MARBLE} />
+          <div aria-hidden data-ornament="" className={MARBLE} />
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 lg:grid-cols-[1fr_2fr]">
             <div>
               <p className="site-heading text-4xl">{brand}</p>

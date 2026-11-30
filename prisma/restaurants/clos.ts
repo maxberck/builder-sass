@@ -10,15 +10,6 @@ const HOURS = [
   { days: "Lundi – Jeudi", time: "Sur rendez-vous" },
 ];
 
-const CUVEES = [
-  { name: "Les Terrasses", blazon: "Parti d'or et de gueules", division: "parti" as const, plot: "Terrasses II et III", grape: "Solaris", vintage: "2024", price: "9 € le verre · 19 € la bouteille" },
-  { name: "Le Rempart", blazon: "Écartelé de gueules et d'argent", division: "ecartele" as const, plot: "Sous le beffroi", grape: "Pinot noir", vintage: "2023", price: "11 € · 26 €" },
-  { name: "La Sambre", blazon: "Coupé d'argent et d'or", division: "coupe" as const, plot: "Bas des terrasses", grape: "Johanniter", vintage: "2024", price: "8 € · 17 €" },
-  { name: "Le Chevron", blazon: "D'or au chevron de gueules", division: "chevron" as const, plot: "Terrasse I, la plus raide", grape: "Pinot gris", vintage: "2023", price: "10 € · 23 €" },
-  { name: "Le Bourgmestre", blazon: "Tranché de gueules et d'argent", division: "tranche" as const, plot: "Assemblage", grape: "Méthode traditionnelle", vintage: "2022", price: "12 € · 29 €" },
-  { name: "L'Écu", blazon: "D'or plein", division: "plein" as const, plot: "Vendange tardive", grape: "Solaris", vintage: "2022", price: "37,5 cl · 21 €" },
-];
-
 const STAGE = (label: string, heading: string, sub: string, photo: string, alt: string) => ({
   layout: "overlay" as const,
   badge: label,
@@ -38,28 +29,30 @@ export const clos: RestaurantSeed = {
   domain: "clos-des-vignes.localhost",
   theme: "clos",
   motion: "dramatic",
-  signature: "Armorial",
+  signature: "Dossier:parcels",
   showcase: {
-    style: "Heraldry",
+    style: "Monolithic",
     city: "Thuin",
     concept: "Domaine en terrasses, cave et dégustation",
-    layers: ["un rôle d'armes centré, écus en rangée, axe symétrique", "champ de sable, émaux or et gueules, partitions nettes, banderoles, 0 px", "Almendra, Gelasio, blasons écrits en italique"],
-    character: "La photo tenue dans un écu sur un champ de sable, le nom sur une banderole d'or ; puis chaque cuvée blasonnée comme un écu, sa partition et ses émaux lus comme le ferait un héraut.",
+    layers: ["panorama, texte en quatre colonnes", "ardoise pâle, azur", "Almendra, Gelasio, altitudes tabulaires"],
+    character: "Les terrasses en panorama, le nom sur deux colonnes ; puis six cuvées, leur parcelle et son altitude.",
     heroImage: img(P.vineTerraces, 900),
   },
   pages: sitePages(
     "clos",
     {
-      variant: "overlay",
+      variant: "action",
       brand: "Clos des Vignes",
       links: [{ label: "Le clos", href: "/" }, { label: "Les cuvées", href: "/carte" }, { label: "Les terrasses", href: "/histoire" }, { label: "Visiter", href: "/contact" }],
+      actionLabel: "Réserver une visite",
+      actionHref: "/contact",
     },
     {
-      variant: "heraldic",
+      variant: "statement",
       brand: "Clos des Vignes",
       address: ADDRESS,
       facts: [{ label: "Terrasses", value: "trois, 1,8 hectare" }, { label: "Cuvées", value: "six" }, { label: "Gare", value: "Thuin, 9 min à pied" }, { label: "Cave", value: "voûtée, 11 °C" }],
-      note: "Chaque cuvée a ses armes. La devise de la maison est restée en latin : Lente sed certe.",
+      note: "La terrasse la plus raide se vendange à la corde, le dernier samedi de septembre.",
       text: "© 2026 Clos des Vignes",
       email: EMAIL,
     },
@@ -70,7 +63,7 @@ export const clos: RestaurantSeed = {
         description: "Domaine viticole en terrasses à Thuin : six cuvées de la Sambre, une cave voûtée, dégustations le vendredi soir et le week-end.",
         sections: [
           ["ShowcaseHero", {
-            layout: "blazon",
+            layout: "skyline",
             badge: "Thuin · terrasses de la Sambre",
             heading: "Clos des Vignes",
             subheading: "Trois terrasses sous le beffroi de Thuin, six cuvées, et une cave voûtée où l'on goûte le vendredi soir et le week-end.",
@@ -80,19 +73,27 @@ export const clos: RestaurantSeed = {
             secondaryHref: "/carte",
             images: [{ url: img(P.vineTerraces, 1200), alt: "Vignes en terrasses sur un coteau" }],
             board: [
-              { name: "Or", price: "les blancs" },
-              { name: "Gueules", price: "le pinot noir" },
-              { name: "Argent", price: "les bulles" },
+              { name: "Solaris, johanniter", price: "les blancs" },
+              { name: "Pinot noir", price: "le rouge" },
+              { name: "Méthode traditionnelle", price: "les bulles" },
             ],
             tone: "default",
           }],
-          ["Armorial", {
+          ["Dossier", {
+            layout: "parcels",
             tone: "default",
-            eyebrow: "L'armorial",
-            heading: "Les cuvées du clos",
-            intro: "Chaque cuvée porte ses armes : la partition dit la parcelle, les émaux la couleur du vin.",
-            cuvees: CUVEES,
-            footnote: "Bouteilles en vente à la cave. Expédition en Belgique dès six bouteilles.",
+            eyebrow: "Les cuvées",
+            heading: "Six vins, trois terrasses",
+            intro: "Chaque cuvée vient d'une parcelle ; on note l'altitude, le cépage et le millésime.",
+            items: [
+              { name: "Les Terrasses", note: "Solaris, 2024", price: "9 € · 19 €", value: "172", unit: "m", group: "Terrasses II et III", image: img(P.whiteWineStem, 900), imageAlt: "Verre de vin blanc" },
+              { name: "Le Rempart", note: "Pinot noir, 2023", price: "11 € · 26 €", value: "180", unit: "m", group: "Sous le beffroi", image: img(P.grapesHands, 900), imageAlt: "Grappes de pinot noir dans les mains" },
+              { name: "La Sambre", note: "Johanniter, 2024", price: "8 € · 17 €", value: "140", unit: "m", group: "Bas des terrasses", image: img(P.cellarCasks, 900), imageAlt: "Fûts de la cave voûtée" },
+              { name: "Le Chevron", note: "Pinot gris, 2023", price: "10 € · 23 €", value: "188", unit: "m", group: "Terrasse I, la plus raide", image: "", imageAlt: "" },
+              { name: "Le Bourgmestre", note: "Méthode traditionnelle, 2022", price: "12 € · 29 €", value: "165", unit: "m", group: "Assemblage", image: "", imageAlt: "" },
+              { name: "L'Écu", note: "Solaris, vendange tardive 2022, 37,5 cl", price: "21 €", value: "172", unit: "m", group: "Terrasse II", image: "", imageAlt: "" },
+            ],
+            footnote: "Au verre, puis à la bouteille. Expédition en Belgique dès six bouteilles.",
           }],
           ["Story", {
             tone: "muted",
@@ -107,7 +108,7 @@ export const clos: RestaurantSeed = {
           }],
           ["ContactForm", {
             tone: "default",
-            layout: "charter",
+            layout: "spine",
             anchorId: "visiter",
             heading: "Réserver une dégustation",
             intro: "La dégustation se fait dans la cave voûtée, cinq vins, une heure. On réserve au moins deux jours avant.",
@@ -126,7 +127,7 @@ export const clos: RestaurantSeed = {
         title: "Les cuvées — Clos des Vignes, Thuin",
         description: "Les six cuvées du Clos des Vignes à Thuin, au verre et à la bouteille, et les planches servies à la cave.",
         sections: [
-          ["ShowcaseHero", STAGE("Les cuvées", "Au verre, à la cave", "Six vins des terrasses, servis au verre le vendredi soir et le week-end.", P.cellarVault, "Fûts de chêne alignés sous une voûte de cave")],
+          ["ShowcaseHero", { ...STAGE("Les cuvées", "Au verre, à la cave", "Six vins des terrasses, servis au verre le vendredi soir et le week-end.", P.cellarVault, "Fûts de chêne alignés sous une voûte de cave"), layout: "centered" }],
           ["Menu", {
             tone: "default",
             eyebrow: "Vendredi – dimanche",
@@ -150,9 +151,9 @@ export const clos: RestaurantSeed = {
         title: "Les terrasses — Clos des Vignes, Thuin",
         description: "Les terrasses du Clos des Vignes, montées au XVIIe siècle sous le beffroi de Thuin et replantées en 2014 par Bénédicte et Olivier Hanset.",
         sections: [
-          ["ShowcaseHero", STAGE("Depuis 2014", "Les terrasses", "Trois murets de pierre, 1,8 hectare, une pente de 45 % au plus raide.", P.vineHills, "Collines couvertes de vignes sous un ciel bleu")],
+          ["ShowcaseHero", { ...STAGE("Depuis 2014", "Les terrasses", "Trois murets de pierre, 1,8 hectare, une pente de 45 % au plus raide.", P.vineHills, "Collines couvertes de vignes sous un ciel bleu"), layout: "split" }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "Le clos",
             items: [
               { title: "1650", description: "Les moines montent les murets." },
@@ -178,10 +179,10 @@ export const clos: RestaurantSeed = {
         title: "Visiter — Clos des Vignes, Thuin",
         description: "Réserver une dégustation ou une visite des terrasses au Clos des Vignes, rue des Vignes 27 à Thuin.",
         sections: [
-          ["ShowcaseHero", STAGE("Visiter", "Rue des Vignes 27", "Neuf minutes à pied de la gare de Thuin, en montant vers le beffroi.", P.vineTerraces, "Vignes en terrasses sur un coteau")],
+          ["ShowcaseHero", { ...STAGE("Visiter", "Rue des Vignes 27", "Neuf minutes à pied de la gare de Thuin, en montant vers le beffroi.", P.vineTerraces, "Vignes en terrasses sur un coteau"), layout: "overlay" }],
           ["ContactForm", {
             tone: "muted",
-            layout: "charter",
+            layout: "spine",
             anchorId: "visiter",
             heading: "La demande",
             intro: "On répond le jour même, sauf pendant les vendanges.",

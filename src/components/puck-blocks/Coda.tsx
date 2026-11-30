@@ -1,7 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { ItemActions, type Editable } from "./editing";
-import { TONES, toneField, pickVariant, variantOptions, type Tone } from "./tones";
+import { glue, TONES, toneField, pickVariant, variantOptions, type Tone } from "./tones";
 
 // Pre-footer zone (uxplanet-style-architect §4e): the last section before the Footer, staged by its role.
 // calendar  = order lead times by weekday ("Fermé" dims the day)          → role plan
@@ -62,7 +62,7 @@ export function Coda(props: CodaProps) {
   const head = (cls = "") => (
     <div className={cls}>
       {eyebrow && <p className={`text-xs tracking-[0.25em] uppercase ${t.muted}`}>{eyebrow}</p>}
-      {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</h2>}
+      {heading && <h2 className="mt-3 text-4xl text-balance sm:text-5xl">{glue(heading)}</h2>}
       {body && <p className={`mt-4 max-w-xl text-pretty whitespace-pre-line ${t.muted}`}>{body}</p>}
     </div>
   );
@@ -81,7 +81,7 @@ export function Coda(props: CodaProps) {
                     <li key={i} className="flex h-full min-w-0 flex-1 flex-col justify-end text-center">
                       <span className="sr-only">{`${it.label} : ${it.value || `${lv} %`}${it.note ? `. ${it.note}` : ""}`}</span>
                       {it.value && <span aria-hidden className="mb-1 text-[0.55rem] leading-none font-bold break-all uppercase sm:text-xs">{it.value}</span>}
-                      <span aria-hidden className={`motion-card block rounded-t-[var(--radius)] border-[3px] border-b-0 border-current ${lv >= 70 ? "bg-primary" : lv >= 40 ? "bg-muted" : "bg-card"}`} style={{ height: `${lv}%` }} />
+                      <span aria-hidden data-mark="" className={`motion-card block rounded-t-[var(--radius)] border-[3px] border-b-0 border-current ${lv >= 70 ? "bg-primary" : lv >= 40 ? "bg-muted" : "bg-card"}`} style={{ height: `${lv}%` }} />
                       <span aria-hidden className="mt-2 -mb-7 font-mono text-[0.65rem] tabular-nums sm:text-xs">{it.label}</span>
                     </li>
                   );
@@ -98,7 +98,7 @@ export function Coda(props: CodaProps) {
         <section className={`px-6 py-24 sm:py-32 ${t.section}`}>
           <div className="mx-auto max-w-6xl">
             {eyebrow && <p className="text-sm font-bold"><span aria-hidden className="text-primary">● </span>{eyebrow}</p>}
-            {heading && <h2 className="mt-4 text-[clamp(2.75rem,9vw,8rem)] leading-[0.88] font-bold tracking-[-0.03em] text-balance">{heading}</h2>}
+            {heading && <h2 className="mt-4 text-[clamp(2.75rem,9vw,8rem)] leading-[0.88] font-bold tracking-[-0.03em] text-balance">{glue(heading)}</h2>}
             <div className="mt-10 grid gap-8 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 {body && <p className="text-lg text-pretty whitespace-pre-line">{body}</p>}
@@ -149,7 +149,7 @@ export function Coda(props: CodaProps) {
           <div className="mx-auto max-w-5xl">
             <div className="max-w-lg">
               {eyebrow && <p className={`text-sm ${t.muted}`}>{eyebrow}</p>}
-              {heading && <h2 className="mt-4 text-3xl leading-snug text-pretty sm:text-4xl">{heading}</h2>}
+              {heading && <h2 className="mt-4 text-3xl leading-snug text-pretty sm:text-4xl">{glue(heading)}</h2>}
               {body && <p className={`mt-6 leading-relaxed text-pretty whitespace-pre-line ${t.muted}`}>{body}</p>}
               {ctaLabel && (
                 <a href={ctaHref} className="motion-cta mt-8 inline-flex items-center gap-2 border-b border-primary pb-1 hover:text-primary">
@@ -238,7 +238,7 @@ export function Coda(props: CodaProps) {
             {items.length > 0 && (
               <ol className="mt-12 border-y border-current/30 lg:flex lg:divide-x lg:divide-current/30">
                 {items.map((it, i) => (
-                  <li key={i} className={`grid grid-cols-[6rem_1fr] gap-3 border-b border-current/30 py-4 last:border-b-0 lg:flex-1 lg:grid-cols-1 lg:border-b-0 lg:px-4 lg:py-6 lg:text-center ${closed(it.value) ? "opacity-60" : ""}`}>
+                  <li key={i} className={`grid grid-cols-[6rem_1fr] gap-3 border-b border-current/30 py-4 last:border-b-0 lg:flex-1 lg:grid-cols-1 lg:border-b-0 lg:px-4 lg:py-6 lg:text-center ${closed(it.value) ? "opacity-95" : ""}`}>
                     <span className="site-heading text-xl">{it.label}</span>
                     <span>
                       <span className="block text-sm whitespace-pre-line">{it.value}</span>

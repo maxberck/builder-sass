@@ -28,7 +28,7 @@ export function FlavourMap({ eyebrow, heading, intro, xLow, xHigh, yLow, yHigh, 
         <div className="mx-auto mt-12 grid max-w-6xl gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-start">
           <figure className="text-xs font-medium">
             <p className="text-center">{yHigh}</p>
-            <div className="relative mt-2 aspect-square w-full rounded-[var(--radius)] bg-[radial-gradient(color-mix(in_oklab,var(--foreground)_16%,transparent)_1.5px,transparent_2px)] bg-[length:10px_10px]">
+            <div data-ornament="shape" className="relative mt-2 aspect-square w-full rounded-[var(--radius)] bg-[radial-gradient(color-mix(in_oklab,var(--foreground)_16%,transparent)_1.5px,transparent_2px)] bg-[length:10px_10px]">
               <span aria-hidden className="absolute inset-x-0 top-1/2 border-t border-dashed border-current/40" />
               <span aria-hidden className="absolute inset-y-0 left-1/2 border-l border-dashed border-current/40" />
               <div className="absolute inset-[14px]">
@@ -49,7 +49,7 @@ export function FlavourMap({ eyebrow, heading, intro, xLow, xHigh, yLow, yHigh, 
               <li key={i} id={anchor(i)} className="grid scroll-mt-24 grid-cols-[2rem_1fr] gap-3 py-3">
                 <span className="site-heading text-xl text-primary tabular-nums">{i + 1}</span>
                 <span>
-                  <strong className={`site-heading text-lg font-normal ${out(f) ? "line-through opacity-60" : ""}`}>{f.name}</strong>
+                  <strong className={`site-heading text-lg font-normal ${out(f) ? "line-through opacity-80" : ""}`}>{f.name}</strong>
                   {f.status && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs text-foreground">{f.status}</span>}
                   {f.note && <span className={`block text-sm ${t.muted}`}>{f.note}</span>}
                   {editing && <ItemActions id={id} prop="flavours" index={flavours.indexOf(f)} />}

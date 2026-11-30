@@ -215,7 +215,7 @@ export const matin: RestaurantSeed = {
         title: "Commander — Café du Matin, Bruxelles",
         description: "Commander des pistolets et du café pour une équipe au Café du Matin, quai des Usines 148 à Bruxelles.",
         sections: [
-          ["ShowcaseHero", STAGE("Commander", "Quai des Usines 148", "Face au marché matinal, entre le canal et le pont Van Praet.", P.palletStack, "Des palettes en bois empilées contre un mur")],
+          ["ShowcaseHero", { ...STAGE("Commander", "Quai des Usines 148", "Face au marché matinal, entre le canal et le pont Van Praet.", P.palletStack, "Des palettes en bois empilées contre un mur"), layout: "centered" }],
           ["ContactForm", {
             tone: "muted",
             layout: "nightdesk",

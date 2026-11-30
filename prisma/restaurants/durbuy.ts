@@ -133,7 +133,7 @@ export const durbuy: RestaurantSeed = {
         title: "Le repas — Table de Durbuy",
         description: "Le repas de la semaine à la Table de Durbuy : sept plats, leurs producteurs de la vallée de l'Ourthe et l'accord des vins de Wallonie.",
         sections: [
-          ["ShowcaseHero", STAGE("Le repas", "Ce que la vallée donne", "Sept plats, quatorze producteurs, un seul service.", P.plateWine, "Une assiette dressée à côté d'un verre de vin")],
+          ["ShowcaseHero", { ...STAGE("Le repas", "Ce que la vallée donne", "Sept plats, quatorze producteurs, un seul service.", P.plateWine, "Une assiette dressée à côté d'un verre de vin"), layout: "band" }],
           ["Mots", {
             tone: "default",
             eyebrow: "Semaine du 24 novembre",
@@ -148,10 +148,10 @@ export const durbuy: RestaurantSeed = {
             eyebrow: "En détail",
             heading: "Ingrédients et allergènes",
             intro: "Prix du repas complet ; les plats ne se commandent pas séparément.",
-            layout: "list",
+            layout: "lead",
             items: [
               { section: "Le repas, 95 €", name: "Seigle", description: "pain au levain, beurre de baratte", price: "", allergens: "gluten, lait", pairing: "", image: "" },
-              { section: "Le repas, 95 €", name: "Truite", description: "truite fumée minute, crème aigre, oseille", price: "", allergens: "poisson, lait", pairing: "", image: "" },
+              { section: "Le repas, 95 €", name: "Truite", description: "truite fumée minute, crème aigre, oseille", price: "", allergens: "poisson, lait", pairing: "", image: img(P.plateFishVeg, 900) },
               { section: "Le repas, 95 €", name: "Topinambour", description: "rôti, noisettes, jus de champignons", price: "", allergens: "fruits à coque (noisette), céleri", pairing: "", image: "" },
               { section: "Le repas, 95 €", name: "Cèpe", description: "cèpes, jaune d'œuf confit", price: "", allergens: "œuf", pairing: "", image: "" },
               { section: "Le repas, 95 €", name: "Chevreuil", description: "chou rouge, airelles, jus réduit", price: "", allergens: "céleri, sulfites", pairing: "", image: "" },
@@ -169,7 +169,7 @@ export const durbuy: RestaurantSeed = {
         title: "La maison — Table de Durbuy",
         description: "La Table de Durbuy occupe une maison de pierre de la rue de la Prévôté, dans la vieille ville de Durbuy, depuis 2019.",
         sections: [
-          ["ShowcaseHero", STAGE("La maison", "Rue de la Prévôté, depuis 2019", "Une maison de pierre du XVIIe siècle, une table, trois chambres.", P.roomWindows, "Une salle à manger lumineuse aux grandes fenêtres donnant sur des arbres")],
+          ["ShowcaseHero", { ...STAGE("La maison", "Rue de la Prévôté, depuis 2019", "Une maison de pierre du XVIIe siècle, une table, trois chambres.", P.roomWindows, "Une salle à manger lumineuse aux grandes fenêtres donnant sur des arbres"), layout: "title" }],
           ["Features", {
             layout: "lead",
             heading: "Ce qu'on ne fait pas",
@@ -198,7 +198,7 @@ export const durbuy: RestaurantSeed = {
         title: "Réserver — Table de Durbuy",
         description: "Réserver une place à la Table de Durbuy, rue de la Prévôté 9 à Durbuy.",
         sections: [
-          ["ShowcaseHero", STAGE("Réserver", "Rue de la Prévôté 9", "Dans la vieille ville, à quatre minutes à pied du parking du Vieux Durbuy.", P.roomMarble, "Une salle à manger avec une table sombre et des chaises noires")],
+          ["ShowcaseHero", { ...STAGE("Réserver", "Rue de la Prévôté 9", "Dans la vieille ville, à quatre minutes à pied du parking du Vieux Durbuy.", P.roomMarble, "Une salle à manger avec une table sombre et des chaises noires"), layout: "overlay" }],
           ["HoursAndAddress", {
             tone: "default",
             layout: "ruled",

@@ -154,7 +154,7 @@ export const folx: RestaurantSeed = {
         title: "Les galeries — Les Caves de Folx",
         description: "Les galeries de tuffeau de Folx-les-Caves, creusées pour la pierre, devenues champignonnière au XIXe siècle et rouvertes en 2021.",
         sections: [
-          ["ShowcaseHero", STAGE("Les galeries", "Quatre kilomètres de tuffeau", "Une pierre tendre, extraite pour les fermes de la région, puis laissée aux champignons.", P.caveLight, "La lumière du jour entre par l'ouverture d'une grotte")],
+          ["ShowcaseHero", { ...STAGE("Les galeries", "Quatre kilomètres de tuffeau", "Une pierre tendre, extraite pour les fermes de la région, puis laissée aux champignons.", P.caveLight, "La lumière du jour entre par l'ouverture d'une grotte"), layout: "overlay" }],
           ["Story", {
             tone: "muted",
             layout: "split",
@@ -167,7 +167,7 @@ export const folx: RestaurantSeed = {
             imageSide: "left",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "Trois âges de la cave",
             items: [
               { title: "Antiquité", description: "On extrait la pierre ; les galeries s'étendent sur 4 km." },
@@ -182,7 +182,7 @@ export const folx: RestaurantSeed = {
         title: "Réserver — Les Caves de Folx",
         description: "Réserver la table du week-end aux Caves de Folx, rue des Grottes à Folx-les-Caves.",
         sections: [
-          ["ShowcaseHero", STAGE("Réserver", "Rue des Grottes 3", "L'entrée est au pied de la falaise ; garez-vous sur le parking des grottes.", P.caveTunnel, "Une galerie souterraine éclairée qui s'enfonce dans la roche")],
+          ["ShowcaseHero", { ...STAGE("Réserver", "Rue des Grottes 3", "L'entrée est au pied de la falaise ; garez-vous sur le parking des grottes.", P.caveTunnel, "Une galerie souterraine éclairée qui s'enfonce dans la roche"), layout: "centered" }],
           ["ContactForm", {
             tone: "muted",
             layout: "darkbed",

@@ -10,39 +10,30 @@ const HOURS = [
   { days: "Lundi – Mardi", time: "Fermé (hors été)" },
 ];
 
-const PRODUCTS = [
-  { name: "Maquée", farm: "Ferme du Bati, Samrée", breed: "Pie rouge", milking: "Traite de 6 h, caillée le jour même", price: "4,20 € le pot", note: "" },
-  { name: "Riz au lait", farm: "Ferme du Bati", breed: "Pie rouge", milking: "Lait entier de la veille", price: "3,80 € le bol", note: "Cuit deux heures, vanille et cassonade." },
-  { name: "Beurre de baratte", farm: "Ferme de Warempage", breed: "Jersiaise", milking: "Crème de trois traites", price: "5,60 € les 250 g", note: "Baratté le jeudi." },
-  { name: "Glace au lait cru", farm: "Ferme de Warempage", breed: "Jersiaise", milking: "Traite du soir", price: "2,90 € la boule", note: "" },
-  { name: "Yaourt à la myrtille", farm: "Ferme d'Ortho", breed: "Holstein", milking: "Traite de 6 h", price: "2,40 € le pot", note: "Myrtilles des Hautes Fagnes, en août." },
-  { name: "Crème double", farm: "Ferme d'Ortho", breed: "Holstein", milking: "Écrémée à midi", price: "4,50 € le pot", note: "" },
-];
-
 export const laiterie: RestaurantSeed = {
   id: "demo-resto-laiterie",
   name: "Laiterie des Ardennes",
   domain: "laiterie-des-ardennes.localhost",
   theme: "laiterie",
   motion: "warm",
-  signature: "Pastorale",
+  signature: "Dossier:farms",
   showcase: {
-    style: "Toile de Jouy",
+    style: "Shaker",
     city: "La Roche-en-Ardenne",
     concept: "Comptoir laitier, trois fermes, riz au lait et glaces",
-    layers: ["vignettes ovales en quinconce sur un motif répété, axe centré", "toile écrue, gravures à une encre garance, double filet, rayon 8 px", "Della Respira, Questrial, légendes en italique"],
-    character: "La photo dans un médaillon ovale entre deux scènes gravées, sur un fond de toile répétée ; puis chaque produit en vignette pastorale, avec sa ferme, sa race et l'heure de la traite.",
+    layers: ["trois colonnes : heures, texte, photo", "papier myrtille, filets fins", "Della Respira, Questrial"],
+    character: "Les heures de la journée à gauche, le nom au centre, le pré à droite ; puis trois fermes, leurs vaches et l'heure de la traite.",
     heroImage: img(P.cowsPasture, 900),
   },
   pages: sitePages(
     "laiterie",
     {
-      variant: "centered",
+      variant: "split",
       brand: "Laiterie des Ardennes",
       links: [{ label: "La laiterie", href: "/" }, { label: "Le comptoir", href: "/carte" }, { label: "Les fermes", href: "/histoire" }, { label: "Commander", href: "/contact" }],
     },
     {
-      variant: "toile",
+      variant: "addressled",
       brand: "Laiterie des Ardennes",
       address: ADDRESS,
       facts: [{ label: "Fermes", value: "Samrée, Warempage, Ortho" }, { label: "Lait", value: "collecté chaque matin" }, { label: "Terrasse", value: "16 places, sur l'Ourthe" }, { label: "Parking", value: "place du Bronze, 2 min" }],
@@ -57,7 +48,7 @@ export const laiterie: RestaurantSeed = {
         description: "Comptoir laitier à La Roche-en-Ardenne : maquée, riz au lait, beurre de baratte et glaces au lait cru de trois fermes voisines, sur place ou à emporter.",
         sections: [
           ["ShowcaseHero", {
-            layout: "toile",
+            layout: "triple",
             badge: "La Roche-en-Ardenne · sur l'Ourthe",
             heading: "Laiterie des Ardennes",
             subheading: "Le lait de trois fermes à moins de douze kilomètres, collecté à 7 h. À 10 h, la maquée est caillée et le riz au lait cuit.",
@@ -73,13 +64,21 @@ export const laiterie: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Pastorale", {
+          ["Dossier", {
+            layout: "farms",
+            tone: "muted",
             eyebrow: "De la traite au comptoir",
             heading: "Trois fermes, une laiterie",
-            intro: "Chaque produit porte le nom de la ferme, de la race et de la traite d'où vient son lait.",
-            products: PRODUCTS,
+            intro: "Chaque produit porte la ferme, la race et la traite d'où vient son lait.",
+            items: [
+              { name: "Maquée", note: "caillée le jour même", price: "4,20 € le pot", value: "6 h", unit: "", group: "Ferme du Bati, Samrée", image: img(P.yogurtBerries, 900), imageAlt: "Pot de maquée et fruits rouges" },
+              { name: "Riz au lait", note: "lait entier de la veille, vanille et cassonade", price: "3,80 € le bol", value: "2 h", unit: "de cuisson", group: "Ferme du Bati, Samrée", image: img(P.ricePudding, 900), imageAlt: "Bol de riz au lait" },
+              { name: "Beurre de baratte", note: "Jersiaise, crème de trois traites, baratté le jeudi", price: "5,60 € les 250 g", value: "250", unit: "g", group: "Ferme de Warempage", image: img(P.butterDish, 900), imageAlt: "Beurre de baratte dans son plat" },
+              { name: "Glace au lait cru", note: "Jersiaise, traite du soir", price: "2,90 € la boule", value: "−12", unit: "°C", group: "Ferme de Warempage", image: "", imageAlt: "" },
+              { name: "Yaourt à la myrtille", note: "Holstein, myrtilles des Hautes Fagnes en août", price: "2,40 € le pot", value: "6 h", unit: "", group: "Ferme d'Ortho", image: img(P.milkBottle, 900), imageAlt: "Bouteille de lait entier" },
+              { name: "Crème double", note: "Holstein, écrémée à midi", price: "4,50 € le pot", value: "12 h", unit: "", group: "Ferme d'Ortho", image: "", imageAlt: "" },
+            ],
             footnote: "La Jersiaise donne un lait plus gras : c'est elle qui fait le beurre et la glace.",
-            tone: "muted",
           }],
           ["Story", {
             layout: "split",
@@ -131,13 +130,18 @@ export const laiterie: RestaurantSeed = {
             footnote: "Tous nos produits contiennent du lait. Pas de lait cru pour les femmes enceintes : demandez la version pasteurisée.",
             tone: "default",
           }],
-          ["Pastorale", {
-            eyebrow: "D'où vient le lait",
-            heading: "Trois traites",
-            intro: "",
-            products: PRODUCTS.slice(0, 3),
-            footnote: "",
+          ["Dossier", {
+            layout: "farms",
             tone: "muted",
+            eyebrow: "De la traite au comptoir",
+            heading: "Aussi au comptoir",
+            intro: "",
+            items: [
+              { name: "Maquée", note: "caillée le jour même", price: "4,20 € le pot", value: "6 h", unit: "", group: "Ferme du Bati, Samrée", image: img(P.yogurtBerries, 900), imageAlt: "Pot de maquée et fruits rouges" },
+              { name: "Riz au lait", note: "lait entier de la veille, vanille et cassonade", price: "3,80 € le bol", value: "2 h", unit: "de cuisson", group: "Ferme du Bati, Samrée", image: img(P.ricePudding, 900), imageAlt: "Bol de riz au lait" },
+              { name: "Beurre de baratte", note: "Jersiaise, crème de trois traites, baratté le jeudi", price: "5,60 € les 250 g", value: "250", unit: "g", group: "Ferme de Warempage", image: img(P.butterDish, 900), imageAlt: "Beurre de baratte dans son plat" },
+            ],
+            footnote: "",
           }],
         ],
       },
@@ -187,16 +191,12 @@ export const laiterie: RestaurantSeed = {
         description: "Commander une tarte au maton, un gâteau glacé ou du beurre en quantité à la Laiterie des Ardennes, rue de l'Église 6 à La Roche-en-Ardenne.",
         sections: [
           ["ContactForm", {
-            layout: "toile",
+            layout: "ledger",
             headingLevel: "h1",
             anchorId: "commander",
             heading: "Commander",
             intro: "Les gâteaux glacés et les grandes tartes se commandent trois jours avant. On répond le matin, après la tournée.",
-            highlights: [
-              { title: "Gâteau glacé", description: "6 à 12 parts, trois jours avant." },
-              { title: "Tarte au maton", description: "la grande, 24 h avant." },
-              { title: "Beurre en kilo", description: "pour les restaurants, le jeudi." },
-            ],
+            highlights: [{ title: "Gâteau glacé", description: "6 à 12 parts, trois jours avant." }, { title: "Tarte au maton", description: "la grande, 24 h avant." }],
             showPhone: true,
             submitLabel: "Envoyer la commande",
             tone: "muted",

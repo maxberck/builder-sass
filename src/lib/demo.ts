@@ -37,7 +37,7 @@ export function previewContent<T extends { type: string; props: object }>(conten
 /** Puck data for one demo page, shaped like prisma/seed-restaurants.ts writes it, with links and form made preview-safe. */
 export function demoData({ restaurant, page }: { restaurant: RestaurantSeed; page: DemoPage }): PuckData {
   const content = previewContent(page.content, `/demo/${demoSiteKey(restaurant)}`);
-  return { root: { props: { title: page.title, description: page.description, theme: restaurant.theme, motion: restaurant.motion } }, content } as PuckData;
+  return { root: { props: { title: page.title, description: page.description, theme: restaurant.theme, motion: restaurant.motion, ornaments: "none" } }, content } as PuckData;
 }
 
 /**
@@ -62,7 +62,7 @@ export const FEATURED_DEMO_IDS = [
   "demo-resto-kuro", // Tenebrism, black field, dramatic
   "demo-resto-braise", // Neo-Brutalism, brutal
   "demo-resto-marais", // Art Deco, deco
-  "demo-resto-canal", // Memphis, warm
+  "demo-resto-canal", // Popping Colors, warm
 ] as const;
 const featured = new Set<string>(FEATURED_DEMO_IDS);
 export const featuredDemos = RESTAURANTS.filter((r) => featured.has(r.id));

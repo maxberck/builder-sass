@@ -58,7 +58,7 @@ export function Planche({ eyebrow, heading, intro, panels, footnote, tone, puck,
               )}
               {p.line && <Balloon className="relative z-10 mt-4 ml-4">{p.line}</Balloon>}
               {p.sfx && (
-                <p className={`site-heading relative z-10 mt-auto mr-3 mb-3 grid size-28 -rotate-6 place-items-center self-end bg-primary p-5 text-center text-xl leading-none text-primary-foreground uppercase ${BURST}`}>{p.sfx}</p>
+                <p data-ornament="shape" className={`site-heading relative z-10 mt-auto mr-3 mb-3 grid size-28 -rotate-6 place-items-center self-end bg-primary p-5 text-center text-xl leading-none text-primary-foreground uppercase ${BURST}`}>{p.sfx}</p>
               )}
               {editing && <div className="relative z-10 mt-auto bg-card p-2"><ItemActions id={id} prop="panels" index={panels.indexOf(p)} /></div>}
             </li>

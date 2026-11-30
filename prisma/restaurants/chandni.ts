@@ -16,24 +16,26 @@ export const chandni: RestaurantSeed = {
   domain: "chandni.localhost",
   theme: "chandni",
   motion: "calm",
-  signature: "Tiffin",
+  signature: "Dossier:tiers",
   showcase: {
-    style: "Filigree",
+    style: "Craft Modernism",
     city: "Schaerbeek, Bruxelles",
     concept: "Cantine indienne du midi",
-    layers: ["médaillons symétriques sur une grille asymétrique", "doubles filets d'or, médaillons polylobés", "display Rozha, petites capitales, prix tabulaires"],
-    character: "Le nom dans un médaillon polylobé en filet d'or qui mord sur une grande photo de thali ; puis le tiffin du jour dessiné en inox, étage par étage, avec l'heure limite de commande.",
+    layers: ["bandeau plein, photo aux deux tiers, étages en bandes", "bandes pleines, une couleur sur deux", "Rozha et Hind"],
+    character: "Le nom sur une bande pleine, le thali en grand, les quatre étages à côté ; puis le tiffin du jour, une bande par étage, avec son temps de cuisson.",
     heroImage: img(P.thaliTray, 900),
   },
   pages: sitePages(
     "chandni",
     {
-      variant: "centered",
+      variant: "action",
       brand: "Chandni",
       links: [{ label: "Le tiffin", href: "/" }, { label: "La carte", href: "/carte" }, { label: "La cuisine", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+      actionLabel: "Commander mon tiffin",
+      actionHref: "/contact",
     },
     {
-      variant: "jali",
+      variant: "corners",
       brand: "Chandni",
       address: ADDRESS,
       facts: [{ label: "Lun – ven", value: "11 h 45 – 14 h 30" }, { label: "Commande", value: "avant 10 h 30" }, { label: "Consigne", value: "12 € le tiffin" }, { label: "Vélo", value: "Schaerbeek et Evere" }],
@@ -48,7 +50,7 @@ export const chandni: RestaurantSeed = {
         description: "Cantine indienne du midi à Schaerbeek : tiffin en inox à 4 étages commandé avant 10 h 30, thali au comptoir, consigne rendue au retour.",
         sections: [
           ["ShowcaseHero", {
-            layout: "cartouche",
+            layout: "bandsplit",
             badge: "Tiffins & thali · Schaerbeek",
             heading: "Chandni",
             subheading: "Un tiffin en inox, quatre étages, un seul trajet. Commandé avant 10 h 30, prêt à midi, rendu le lendemain contre votre consigne.",
@@ -66,22 +68,6 @@ export const chandni: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Tiffin", {
-            eyebrow: "Aujourd'hui",
-            heading: "Le tiffin du jour, de haut en bas",
-            intro: "On remplit les étages dans cet ordre : le sec en haut, le liquide en bas, le pain à part pour qu'il ne ramollisse pas.",
-            tiers: [
-              { label: "Étage 1", dish: "Chapati, raita", note: "Deux chapatis à la plaque, raita concombre-menthe.", allergens: "gluten, lait" },
-              { label: "Étage 2", dish: "Riz jeera", note: "Basmati au cumin grillé.", allergens: "" },
-              { label: "Étage 3", dish: "Aloo gobi", note: "Chou-fleur et pomme de terre, curcuma, gingembre.", allergens: "" },
-              { label: "Étage 4", dish: "Dal makhani", note: "Lentilles noires, beurre, huit heures sur le feu.", allergens: "lait" },
-            ],
-            price: "14,50 €",
-            orderBy: "10 h 30",
-            ready: "12 h",
-            footnote: "Trois étages (sans pain) : 11,50 €. Consigne du tiffin : 12 €, rendue au retour.",
-            tone: "muted",
-          }],
           ["Story", {
             eyebrow: "La cuisine",
             heading: "Meera cuisine pour un bureau entier, depuis 2016.",
@@ -91,6 +77,20 @@ export const chandni: RestaurantSeed = {
             imageAlt: "Une main presse un chapati sur une plaque chaude",
             imageSide: "right",
             tone: "default",
+          }],
+          ["Dossier", {
+            layout: "tiers",
+            tone: "muted",
+            eyebrow: "Aujourd'hui",
+            heading: "Le tiffin du jour, de haut en bas",
+            intro: "Commandé avant 10 h 30, prêt à midi. 14,50 € les quatre étages.",
+            items: [
+              { name: "Chapati, raita", note: "Deux chapatis à la plaque, raita concombre-menthe. Gluten, lait.", price: "", value: "", unit: "", group: "Étage 1", image: img(P.chapatiYogurt, 900), imageAlt: "Chapatis et yaourt" },
+              { name: "Riz jeera", note: "Basmati au cumin grillé.", price: "", value: "18", unit: "min", group: "Étage 2", image: "", imageAlt: "" },
+              { name: "Aloo gobi", note: "Chou-fleur et pomme de terre, curcuma, gingembre.", price: "", value: "35", unit: "min", group: "Étage 3", image: "", imageAlt: "" },
+              { name: "Dal makhani", note: "Lentilles noires, beurre. Lait.", price: "", value: "8", unit: "h sur le feu", group: "Étage 4", image: img(P.thaliRice, 900), imageAlt: "Thali de riz et de dal" },
+            ],
+            footnote: "Trois étages (sans pain) : 11,50 €. Consigne du tiffin : 12 €, rendue au retour.",
           }],
           ["Features", {
             layout: "numbered",
@@ -136,7 +136,7 @@ export const chandni: RestaurantSeed = {
         description: "Dals, curries, pains, douceurs et boissons de Chandni, cantine indienne de Schaerbeek. Tiffin 4 étages à 14,50 €.",
         sections: [
           ["ShowcaseHero", {
-            layout: "split",
+            layout: "band",
             badge: "La carte",
             heading: "Ce qui va dans les étages",
             subheading: "Tout se commande au thali ou à l'étage. Les allergènes sont indiqués sous chaque plat ; la cuisine utilise du cajou.",
@@ -151,13 +151,13 @@ export const chandni: RestaurantSeed = {
             eyebrow: "Toute la semaine",
             heading: "La carte",
             intro: "",
-            layout: "columns",
+            layout: "gazette",
             items: [
-              { section: "Tiffin du jour", name: "Tiffin 4 étages", description: "Dal, sabzi, riz basmati, chapati ou raita", price: "14,50 €", allergens: "gluten, lait", pairing: "", image: "" },
+              { section: "Tiffin du jour", name: "Tiffin 4 étages", description: "Dal, sabzi, riz basmati, chapati ou raita", price: "14,50 €", allergens: "gluten, lait", pairing: "", image: img(P.thaliSilver, 900) },
               { section: "Tiffin du jour", name: "Tiffin 3 étages", description: "Dal, sabzi, riz basmati", price: "11,50 €", allergens: "", pairing: "", image: "" },
               { section: "Dals & curries", name: "Dal tadka", description: "Lentilles jaunes, cumin et ail grillés au ghee", price: "8 €", allergens: "lait", pairing: "", image: "" },
               { section: "Dals & curries", name: "Chana masala", description: "Pois chiches, tomate, amchur", price: "8,50 €", allergens: "", pairing: "", image: "" },
-              { section: "Dals & curries", name: "Palak paneer", description: "Épinards, paneer maison", price: "10 €", allergens: "lait", pairing: "", image: "" },
+              { section: "Dals & curries", name: "Palak paneer", description: "Épinards, paneer maison", price: "10 €", allergens: "lait", pairing: "", image: img(P.palakPaneer, 900) },
               { section: "Dals & curries", name: "Murgh makhani", description: "Poulet tandoori, sauce tomate-beurre, fenugrec", price: "12,50 €", allergens: "lait, fruits à coque (cajou)", pairing: "", image: "" },
               { section: "Pains", name: "Chapati", description: "Blé complet, à la plaque", price: "1,50 €", allergens: "gluten", pairing: "", image: "" },
               { section: "Pains", name: "Paratha aloo", description: "Farcie pomme de terre, piment vert", price: "3,50 €", allergens: "gluten, lait", pairing: "", image: "" },
@@ -188,7 +188,7 @@ export const chandni: RestaurantSeed = {
         description: "D'où vient le tiffin de Chandni : trente boîtes livrées à vélo en 2016, un comptoir en 2021, Meera Iyer en cuisine.",
         sections: [
           ["ShowcaseHero", {
-            layout: "editorial",
+            layout: "title",
             badge: "La cuisine",
             heading: "Trente tiffins, puis un comptoir",
             subheading: "Le tiffin vient des bureaux de Bombay. Le nôtre a commencé à la gare du Nord, sur un vélo cargo.",
@@ -200,7 +200,7 @@ export const chandni: RestaurantSeed = {
             tone: "default",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "Les dates",
             items: [
               { title: "2016", description: "Trente tiffins livrés à vélo aux bureaux de la gare du Nord." },
@@ -229,7 +229,7 @@ export const chandni: RestaurantSeed = {
         description: "Commander un tiffin avant 10 h 30 ou un plateau de bureau 48 h à l'avance chez Chandni, chaussée de Haecht 214 à Schaerbeek.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "split",
             badge: "Commander",
             heading: "Un tiffin, ou dix pour le bureau",
             subheading: "Avant 10 h 30 pour midi. Pour un bureau, 48 h à l'avance, livré à vélo à Schaerbeek et Evere.",
@@ -261,15 +261,11 @@ export const chandni: RestaurantSeed = {
             ],
           }],
           ["ContactForm", {
-            layout: "filigree",
+            layout: "fieldrow",
             anchorId: "commander",
             heading: "Bon de commande",
             intro: "Votre nom, combien de tiffins, trois ou quatre étages, et l'heure de retrait.",
-            highlights: [
-              { title: "Tiffin du jour", description: "avant 10 h 30, prêt à 12 h." },
-              { title: "Plateau bureau", description: "dès 8 tiffins, 48 h à l'avance." },
-              { title: "Consigne", description: "12 € par tiffin, rendue au retour." },
-            ],
+            highlights: [],
             showPhone: true,
             submitLabel: "Envoyer la commande",
             tone: "default",

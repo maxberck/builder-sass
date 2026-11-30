@@ -89,7 +89,7 @@ export const marais: RestaurantSeed = {
             eyebrow: "La carte",
             heading: "Banc d'huîtres & brasserie",
             intro: "Service tous les jours, midi et soir. Plateaux de fruits de mer sur commande au comptoir.",
-            layout: "list",
+            layout: "gazette",
             items: [
               { section: "Le banc d'huîtres", name: "Cancale n° 3 · les six", description: "Parc Le Moal, iodées et charnues. Pain de seigle et beurre demi-sel.", price: "19 €", allergens: "mollusques", pairing: "Muscadet sur lie" },
               { section: "Le banc d'huîtres", name: "Gillardeau n° 2 · les six", description: "Affinées en claires, chair ferme, note de noisette.", price: "29 €", allergens: "mollusques", pairing: "Sancerre blanc" },
@@ -97,9 +97,9 @@ export const marais: RestaurantSeed = {
               { section: "Entrées", name: "Œufs mayonnaise", description: "Œufs bio, mayonnaise à la moutarde de Dijon.", price: "8 €", allergens: "œuf, moutarde", pairing: "" },
               { section: "Entrées", name: "Soupe à l'oignon gratinée", description: "Oignons de Roscoff compotés trois heures, bouillon de bœuf, comté 18 mois.", price: "12 €", allergens: "gluten, lait", pairing: "" },
               { section: "Entrées", name: "Terrine de campagne, cornichons", description: "Porc fermier et foie de volaille, faite le lundi, servie à partir du mercredi.", price: "11 €", allergens: "", pairing: "" },
-              { section: "Plats", name: "Saumon à l'oseille", description: "Pavé rôti, sauce à l'oseille, riz pilaf.", price: "29 €", allergens: "poisson, lait", pairing: "Pouilly-Fumé" },
+              { section: "Plats", name: "Saumon à l'oseille", description: "Pavé rôti, sauce à l'oseille, riz pilaf.", price: "29 €", allergens: "poisson, lait", pairing: "Pouilly-Fumé", image: img(P.salmonCream, 900) },
               { section: "Plats", name: "Sole meunière, pommes vapeur", description: "Environ 400 g, levée en salle par le maître d'hôtel.", price: "46 €", allergens: "poisson, lait", pairing: "Chablis 1er cru" },
-              { section: "Plats", name: "Entrecôte, frites, béarnaise", description: "Race normande, 300 g, frites taillées à la main le matin.", price: "32 €", allergens: "œuf, lait", pairing: "Saint-Émilion" },
+              { section: "Plats", name: "Entrecôte, frites, béarnaise", description: "Race normande, 300 g, frites taillées à la main le matin.", price: "32 €", allergens: "œuf, lait", pairing: "Saint-Émilion", image: img(P.steakFrites, 900) },
               { section: "Plats", name: "Tartare de bœuf préparé, frites", description: "Coupé au couteau, assaisonné en cuisine : câpres, échalote, jaune d'œuf.", price: "24 €", allergens: "œuf, moutarde, poisson", pairing: "" },
               { section: "Desserts", name: "Profiteroles, chocolat chaud", description: "Versé à table, dans la saucière en argent.", price: "12 €", allergens: "gluten, lait, œuf", pairing: "" },
               { section: "Desserts", name: "Île flottante, pralines roses", description: "Œufs en neige pochés au lait, crème anglaise vanillée, pralines de Saint-Genix.", price: "9 €", allergens: "lait, œuf, fruits à coque", pairing: "" },
@@ -129,7 +129,7 @@ export const marais: RestaurantSeed = {
         description: "Une brasserie du Haut-Marais ouverte en 1924, restaurée à l'identique et tenue par la famille Vasseur.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "facts", board: HOURS.map((h) => ({ name: h.days, price: h.time })),
             badge: "Paris, 1924",
             heading: "Cent ans de nappes blanches.",
             subheading: "Ouverte par un Auvergnat monté à Paris, reprise par quatre générations de limonadiers.",
@@ -150,7 +150,7 @@ export const marais: RestaurantSeed = {
             imageSide: "left",
             tone: "default",
           }],
-          ["Features", { layout: "chronology",
+          ["Features", { layout: "years",
             heading: "Quelques dates",
             items: [
               { title: "1924", description: "Ouverture par Jean Vasseur, bougnat originaire d'Aurillac." },
@@ -166,7 +166,7 @@ export const marais: RestaurantSeed = {
         description: "Réservez votre table à la Maison Marais, 47 rue de Bretagne, Paris 3e. Ouvert tous les jours.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "band",
             badge: "Réservations",
             heading: "Une table, une banquette, un plateau ?",
             subheading: "Nous gardons toujours des places au comptoir pour ceux qui n'ont pas réservé.",

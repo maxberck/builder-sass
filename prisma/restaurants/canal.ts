@@ -18,17 +18,17 @@ export const canal: RestaurantSeed = {
   motion: "warm",
   signature: "Timetable",
   showcase: {
-    style: "Memphis",
+    style: "Popping Colors",
     city: "Molenbeek, Bruxelles",
     concept: "Cantine de midi",
-    layers: ["collage de formes", "contours épais, motifs à plat", "display trapu, prix tabulaires"],
-    character: "L'assiette du jour cerclée de noir au milieu de triangles, de pois et de zigzags, une pastille « plat du jour », puis la semaine entière en grille, du lundi au vendredi.",
+    layers: ["quatre cases inégales, la semaine en grille", "aplats jaune et prune, cadres pleins de 2 px", "Dela Gothic, Work Sans, prix tabulaires"],
+    character: "Quatre cases : le nom, l'assiette du jour, les prix sur fond noir, la phrase du comptoir ; puis la semaine entière en grille, du lundi au vendredi.",
     heroImage: img(P.stewPot, 900),
   },
   pages: sitePages(
     "canal",
-    { variant: "ribbon", tagline: "Plat du jour 13,50 € · du lundi au vendredi, 11 h 45 – 14 h 30", brand: "Cantine du Canal", links: [{ label: "Cette semaine", href: "/" }, { label: "Les prix", href: "/carte" }, { label: "La cantine", href: "/histoire" }, { label: "Groupes", href: "/contact" }] },
-    { variant: "stamp", brand: "Cantine du Canal", address: "Quai des Charbonnages 30 · Molenbeek", facts: [{ label: "Lun – ven", value: "11:45 – 14:30" }, { label: "Jeudi soir", value: "soupe 17:30 – 19:30" }, { label: "Week-end", value: "fermé" }], note: "Dix tampons, le onzième repas est offert.", text: "© 2026 Cantine du Canal, asbl", email: EMAIL },
+    { variant: "split", brand: "Cantine du Canal", links: [{ label: "Cette semaine", href: "/" }, { label: "Les prix", href: "/carte" }, { label: "La cantine", href: "/histoire" }, { label: "Groupes", href: "/contact" }] },
+    { variant: "stackrows", brand: "Cantine du Canal", address: "Quai des Charbonnages 30 · Molenbeek", facts: [{ label: "Lun – ven", value: "11:45 – 14:30" }, { label: "Jeudi soir", value: "soupe 17:30 – 19:30" }, { label: "Week-end", value: "fermé" }], note: "Dix tampons, le onzième repas est offert.", text: "© 2026 Cantine du Canal, asbl", email: EMAIL },
     [
       {
         slug: "/",
@@ -36,7 +36,7 @@ export const canal: RestaurantSeed = {
         description: "Cantine de midi au bord du canal : soupe, plat, végé et dessert du lundi au vendredi. Menu de la semaine publié le vendredi.",
         sections: [
           ["ShowcaseHero", {
-            layout: "collage",
+            layout: "tray",
             badge: "Semaine du 21 novembre",
             note: "Plat du jour\n13,50 €",
             heading: "Cantine du Canal",
@@ -122,10 +122,10 @@ export const canal: RestaurantSeed = {
             eyebrow: "Tous les jours",
             heading: "Les prix",
             intro: "Ce qui change tous les jours est dans la grille de la semaine. Ici, ce qui ne change pas.",
-            layout: "columns",
+            layout: "gazette",
             items: [
-              { section: "Au plateau", name: "Plat du jour ou végé", description: "Servi avec pain de la rue de Ribaucourt.", price: "13,50 €", allergens: "voir au passe", pairing: "" },
-              { section: "Au plateau", name: "Soupe du jour, 40 cl", description: "Avec pain.", price: "4 €", allergens: "céleri", pairing: "" },
+              { section: "Au plateau", name: "Plat du jour ou végé", description: "Servi avec pain de la rue de Ribaucourt.", price: "13,50 €", allergens: "voir au passe", pairing: "", image: img(P.stewPot, 900) },
+              { section: "Au plateau", name: "Soupe du jour, 40 cl", description: "Avec pain.", price: "4 €", allergens: "céleri", pairing: "", image: img(P.pumpkinSoup, 900) },
               { section: "Au plateau", name: "Dessert du jour", description: "", price: "3,50 €", allergens: "voir au passe", pairing: "" },
               { section: "Au plateau", name: "Formule soupe, plat, dessert", description: "", price: "19 €", allergens: "", pairing: "" },
               { section: "Au plateau", name: "Menu enfant (mercredi)", description: "Moins de 12 ans.", price: "7 €", allergens: "", pairing: "" },
@@ -196,7 +196,7 @@ export const canal: RestaurantSeed = {
         description: "Groupes, repas d'équipe et commandes de soupe : horaires et adresse de la Cantine du Canal, quai des Charbonnages.",
         sections: [
           ["HoursAndAddress", { headingLevel: "h1",
-            layout: "card",
+            layout: "halves",
             heading: "Ouvert à midi",
             note: "Métro Comte de Flandre, sortie quai. Accès de plain-pied, une chaise haute pour enfants.",
             hours: HOURS,
@@ -207,7 +207,7 @@ export const canal: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "pop",
+            layout: "cells",
             anchorId: "groupes",
             heading: "Vous venez à plusieurs ?",
             intro: "À partir de dix, on vous garde une table longue à 11 h 45 ou à 13 h 30. Pas à 12 h 30, désolés.",

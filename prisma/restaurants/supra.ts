@@ -30,8 +30,8 @@ export const supra: RestaurantSeed = {
     style: "Constructivism",
     city: "Hasselt",
     concept: "Cave à vins géorgiens et supra",
-    layers: ["diagonale : marches décalées vers la droite, plaques numérotées", "rouge d'affiche et noir à plat, parallélogrammes, 0 px, papier journal", "Oswald condensé en capitales, IBM Plex Sans, chiffres gras"],
-    character: "Une photo ronde barrée d'une diagonale rouge, le nom empilé en capitales condensées ; puis la soirée comme un escalier de toasts, chacun avec son vin de qvevri et son plat.",
+    layers: ["diagonale : marches décalées vers la droite, plaques numérotées", "rouge d'affiche et noir à plat, 0 px, papier journal", "Oswald condensé en capitales, IBM Plex Sans, chiffres gras"],
+    character: "Une photo ronde en gris, le nom empilé en capitales condensées ; puis la soirée comme un escalier de toasts, chacun avec son vin de qvevri et son plat.",
     heroImage: img(P.supraTable, 900),
   },
   pages: sitePages(
@@ -120,14 +120,14 @@ export const supra: RestaurantSeed = {
             eyebrow: "Mercredi – samedi",
             heading: "La carte",
             intro: "Les plats arrivent quand ils sont prêts, au milieu de la table. Les vins par couleur de peau.",
-            layout: "list",
+            layout: "gazette",
             items: [
               { section: "Ambrés (sur peaux)", name: "Rkatsiteli · famille Beridze", description: "Kakhétie, six mois en qvevri", price: "8 € · 38 €", allergens: "sulfites", pairing: "", image: "" },
               { section: "Ambrés (sur peaux)", name: "Mtsvane · Gogi Zedginidze", description: "Kakhétie, miel et noix", price: "9 € · 44 €", allergens: "sulfites", pairing: "", image: "" },
               { section: "Rouges", name: "Saperavi · Mukuzani", description: "Cerise noire, tanins serrés", price: "9 € · 42 €", allergens: "sulfites", pairing: "", image: "" },
               { section: "Rouges", name: "Otskhanuri Sapere", description: "Iméréthie, acide et sauvage", price: "8 € · 40 €", allergens: "sulfites", pairing: "", image: "" },
-              { section: "Plats", name: "Khinkali, les cinq", description: "Bœuf et porc, ou champignons et fromage", price: "12 €", allergens: "gluten, lait", pairing: "", image: "" },
-              { section: "Plats", name: "Khachapuri adjarais", description: "Sulguni, œuf, beurre", price: "16 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
+              { section: "Plats", name: "Khinkali, les cinq", description: "Bœuf et porc, ou champignons et fromage", price: "12 €", allergens: "gluten, lait", pairing: "", image: img(P.khinkaliPlate, 900) },
+              { section: "Plats", name: "Khachapuri adjarais", description: "Sulguni, œuf, beurre", price: "16 €", allergens: "gluten, lait, œufs", pairing: "", image: img(P.supraTable, 900) },
               { section: "Plats", name: "Chakapuli d'agneau", description: "Estragon, prunes vertes, vin blanc", price: "22 €", allergens: "sulfites", pairing: "", image: "" },
               { section: "Plats", name: "Badrijani", description: "Aubergines roulées, pâte de noix, grenade", price: "10 €", allergens: "fruits à coque", pairing: "", image: "" },
               { section: "Pour finir", name: "Churchkhela", description: "Noix enrobées de moût de raisin", price: "4 €", allergens: "fruits à coque", pairing: "", image: "" },
@@ -161,7 +161,7 @@ export const supra: RestaurantSeed = {
         sections: [
           ["Story", {
             headingLevel: "h1",
-            layout: "split",
+            layout: "inset",
             eyebrow: "Depuis 2021",
             heading: "Des jarres de Telavi à la Hoogstraat",
             body: "La famille Beridze fait du vin en qvevri depuis quatre générations. Nino est arrivée à Hasselt pour ses études d'ingénieure, en 2011.\n\nEn 2021, elle a fait venir la première palette : trois cents bouteilles de rkatsiteli de son oncle. Aujourd'hui la cave en compte trente-huit, toutes de vignerons qu'elle connaît par leur prénom.",
@@ -193,7 +193,7 @@ export const supra: RestaurantSeed = {
         description: "Réserver une table ou la supra du vendredi chez Supra, Hoogstraat 63 à Hasselt.",
         sections: [
           ["HoursAndAddress", {
-            layout: "board",
+            layout: "halves",
             headingLevel: "h1",
             heading: "Hoogstraat 63",
             note: "À douze minutes à pied de la gare. La porte rouge, au fond de la cour pavée.",

@@ -41,7 +41,7 @@ export const fumoir: RestaurantSeed = {
   pages: sitePages(
     "fumoir",
     {
-      variant: "bar",
+      variant: "index",
       brand: "Fumoir de l'Estacade",
       links: [{ label: "Le fumoir", href: "/" }, { label: "Au comptoir", href: "/carte" }, { label: "Le quai", href: "/histoire" }, { label: "Commander", href: "/contact" }],
     },
@@ -117,17 +117,17 @@ export const fumoir: RestaurantSeed = {
         title: "Au comptoir — Fumoir de l'Estacade, Ostende",
         description: "Le comptoir du Fumoir de l'Estacade : bokking, maquereau et saumon fumés au poids, tartines et assiettes du quai.",
         sections: [
-          ["ShowcaseHero", STAGE("Au comptoir", "Au poids et sur tartine", "Le poisson se vend au kilo ; les tartines se mangent debout, face au bassin.", P.smokedFishGrid, "Des poissons fumés alignés sur une grille")],
+          ["ShowcaseHero", { ...STAGE("Au comptoir", "Au poids et sur tartine", "Le poisson se vend au kilo ; les tartines se mangent debout, face au bassin.", P.smokedFishGrid, "Des poissons fumés alignés sur une grille"), layout: "facts", board: HOURS.map((h) => ({ name: h.days, price: h.time })) }],
           ["Menu", {
             tone: "default",
             eyebrow: "Mercredi – dimanche",
             heading: "Le comptoir",
             intro: "Prix au kilo pour le poisson entier ou en filets ; tartines sur seigle de la boulangerie de la rue Christina.",
-            layout: "list",
+            layout: "lead",
             items: [
               { section: "Au poids", name: "Bokking", description: "hareng entier fumé à chaud, au hêtre puis au chêne", price: "26 € / kg", allergens: "poisson", pairing: "", image: "" },
-              { section: "Au poids", name: "Maquereau fumé à chaud", description: "entier, saumure à 6 %, poivre noir en option", price: "29 € / kg", allergens: "poisson", pairing: "", image: "" },
-              { section: "Au poids", name: "Saumon fumé à froid", description: "tranché à la main, 24 h de fumée froide", price: "58 € / kg", allergens: "poisson", pairing: "", image: "" },
+              { section: "Au poids", name: "Maquereau fumé à chaud", description: "entier, saumure à 6 %, poivre noir en option", price: "29 € / kg", allergens: "poisson", pairing: "", image: img(P.smokedFishGrid, 900) },
+              { section: "Au poids", name: "Saumon fumé à froid", description: "tranché à la main, 24 h de fumée froide", price: "58 € / kg", allergens: "poisson", pairing: "", image: img(P.salmonFillets, 900) },
               { section: "Tartines", name: "Tartine bokking", description: "seigle, beurre demi-sel, oignon rouge, pickles de concombre", price: "9,50 €", allergens: "poisson, gluten, lait, moutarde", pairing: "", image: "" },
               { section: "Tartines", name: "Rillettes de maquereau", description: "crème fraîche, raifort, aneth, sur seigle", price: "10,50 €", allergens: "poisson, gluten, lait, moutarde", pairing: "", image: "" },
               { section: "Tartines", name: "Saumon, œuf dur", description: "saumon fumé à froid, œuf dur, câpres, seigle", price: "13 €", allergens: "poisson, gluten, œuf, lait", pairing: "", image: "" },
@@ -187,7 +187,7 @@ export const fumoir: RestaurantSeed = {
         title: "Commander — Fumoir de l'Estacade, Ostende",
         description: "Commander du poisson fumé pour le week-end au Fumoir de l'Estacade, Visserskaai 41 à Ostende.",
         sections: [
-          ["ShowcaseHero", STAGE("Commander", "Visserskaai 41", "Face au bassin des pêcheurs, six minutes à pied de la gare d'Ostende.", P.fishermanWall, "Un pêcheur marche sur la digue au petit matin")],
+          ["ShowcaseHero", { ...STAGE("Commander", "Visserskaai 41", "Face au bassin des pêcheurs, six minutes à pied de la gare d'Ostende.", P.fishermanWall, "Un pêcheur marche sur la digue au petit matin"), layout: "split" }],
           ["HoursAndAddress", {
             tone: "default",
             layout: "ruled",

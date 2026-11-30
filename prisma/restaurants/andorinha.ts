@@ -10,41 +10,35 @@ const HOURS = [
   { days: "Lundi", time: "Fermé" },
 ];
 
-const TILES = [
-  { name: "Pastel de nata", note: "Pâte feuilletée, crème cuite à 300 °C", price: "1,80 €", out: "7 h · 10 h · 15 h", status: "" },
-  { name: "Pão de Deus", note: "Brioche, coco râpé", price: "2,20 €", out: "7 h 30", status: "" },
-  { name: "Bola de Berlim", note: "Beignet, crème aux œufs", price: "2,40 €", out: "11 h", status: "Épuisé" },
-  { name: "Queijada de Sintra", note: "Fromage frais, cannelle", price: "2 €", out: "9 h", status: "" },
-  { name: "Travesseiro", note: "Feuilleté roulé, amande", price: "2,60 €", out: "10 h", status: "" },
-  { name: "Broa de milho", note: "Pain de maïs, la miche", price: "4,50 €", out: "8 h", status: "" },
-  { name: "Bolo de arroz", note: "Muffin à la farine de riz", price: "1,90 €", out: "7 h", status: "" },
-  { name: "Tosta mista", note: "Jambon, fromage, pain de forme", price: "4,80 €", out: "toute la journée", status: "" },
-];
-
 export const andorinha: RestaurantSeed = {
   id: "demo-resto-andorinha",
   name: "Andorinha",
   domain: "andorinha.localhost",
   theme: "andorinha",
   motion: "calm",
-  signature: "Azulejos",
+  signature: "Dossier:hours",
   showcase: {
-    style: "Azulejo",
+    style: "Critical Regionalism",
     city: "Etterbeek, Bruxelles",
     concept: "Pastelaria portugaise",
-    layers: ["panneau de carreaux : vitrine posée carreau contre carreau", "faïence blanche, cobalt, quarts de cercle aux joints, bordure à motifs", "Abril Fatface, Mulish, heures de fournée en mono"],
-    character: "La vitrine encadrée d'une bordure de carreaux cobalt, les fournées du jour en règle pointillée ; puis le comptoir comme un panneau d'azulejos, un pastel peint par carreau.",
+    layers: ["deux photos autour du nom, four heure par heure", "blanc d'étain et cobalt, colonne fixe à gauche", "Abril, Mulish, heures en grand"],
+    character: "La nata d'un côté, une façade de Lisbonne de l'autre, les fournées entre les deux ; puis le four, une ligne par heure.",
     heroImage: img(P.natas, 900),
   },
   pages: sitePages(
     "andorinha",
     {
-      variant: "minimal",
+      variant: "rail",
       brand: "Andorinha",
       links: [{ label: "A pastelaria", href: "/" }, { label: "La carte", href: "/carte" }, { label: "La famille", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+      tagline: "Natas à 7 h, 10 h et 15 h\nBica 1,40 €",
+      actionLabel: "Voir le comptoir",
+      actionHref: "/contact",
     },
     {
-      variant: "azulejo",
+      variant: "photoband",
+      image: img(P.pastelariaCase, 1800),
+      imageAlt: "La vitrine de la pastelaria, garnie",
       brand: "Andorinha",
       address: ADDRESS,
       facts: [{ label: "Natas", value: "600 par jour" }, { label: "Café", value: "bica, 1,40 €" }, { label: "Sur place", value: "12 tabourets au comptoir" }, { label: "Tram 81", value: "arrêt Saint-Antoine" }],
@@ -59,7 +53,7 @@ export const andorinha: RestaurantSeed = {
         description: "Pastelaria portugaise chaussée de Wavre à Etterbeek : pastéis de nata trois fois par jour, pão de Deus, bolas, broa et bica au comptoir.",
         sections: [
           ["ShowcaseHero", {
-            layout: "tilework",
+            layout: "facade",
             badge: "Pastelaria · Etterbeek",
             heading: "Andorinha",
             subheading: "Six cents pastéis de nata par jour, en trois fournées, et une bica à 1,40 € pour les manger debout au comptoir.",
@@ -67,7 +61,7 @@ export const andorinha: RestaurantSeed = {
             primaryHref: "/carte",
             secondaryLabel: "Commander une boîte",
             secondaryHref: "/contact",
-            images: [{ url: img(P.natas, 1000), alt: "Pastéis de nata dorés sur une nappe brodée" }],
+            images: [{ url: img(P.natas, 1000), alt: "Pastéis de nata dorés sur une nappe brodée" }, { url: img(P.azulejoWindow, 1200), alt: "Façade couverte de carreaux bleus et jaunes autour d'une fenêtre" }],
             boardTitle: "Sai do forno",
             board: [
               { name: "Natas", price: "7 h · 10 h · 15 h" },
@@ -88,16 +82,26 @@ export const andorinha: RestaurantSeed = {
               { url: img(P.bakeryShelvesPt, 900), caption: "Les broas, rangées par cuisson" },
             ],
           }],
-          ["Azulejos", {
+          ["Dossier", {
+            layout: "hours",
             tone: "muted",
             eyebrow: "Aujourd'hui",
-            heading: "Le panneau",
-            intro: "Un carreau par pâtisserie, avec l'heure où elle sort du four. Quand un carreau est barré, c'est fini pour aujourd'hui.",
-            tiles: TILES,
-            footnote: "Boîte de six natas : 10 €.",
+            heading: "Le four, heure par heure",
+            intro: "Une ligne par fournée. Quand c'est fini, c'est fini pour aujourd'hui.",
+            items: [
+              { name: "Pastel de nata", note: "Pâte feuilletée, crème cuite à 300 °C. Gluten, lait, œuf.", price: "1,80 €", value: "", unit: "", group: "7 h", image: img(P.nataClose, 900), imageAlt: "Gros plan d'un pastel de nata" },
+              { name: "Bolo de arroz", note: "Muffin à la farine de riz. Œuf, lait.", price: "1,90 €", value: "", unit: "", group: "7 h", image: "", imageAlt: "" },
+              { name: "Pão de Deus", note: "Brioche, coco râpé. Gluten, lait, œuf.", price: "2,20 €", value: "", unit: "", group: "7 h 30", image: "", imageAlt: "" },
+              { name: "Broa de milho", note: "Pain de maïs, la miche. Gluten.", price: "4,50 €", value: "", unit: "", group: "8 h", image: img(P.bakeryShelvesPt, 900), imageAlt: "Pains rangés sur les étagères" },
+              { name: "Queijada de Sintra", note: "Fromage frais, cannelle. Lait, œuf, gluten.", price: "2 €", value: "", unit: "", group: "9 h", image: "", imageAlt: "" },
+              { name: "Travesseiro", note: "Feuilleté roulé, amande. Gluten, fruits à coque, œuf.", price: "2,60 €", value: "", unit: "", group: "10 h", image: img(P.natasTray, 900), imageAlt: "Plateau de natas à la sortie du four" },
+              { name: "Bola de Berlim", note: "Beignet, crème aux œufs. Gluten, lait, œuf.", price: "2,40 €", value: "", unit: "épuisé", group: "11 h", image: "", imageAlt: "" },
+              { name: "Pastel de nata", note: "Dernière fournée. Boîte de six : 10 €.", price: "1,80 €", value: "", unit: "", group: "15 h", image: img(P.eggTarts, 900), imageAlt: "Tartelettes à la crème dorées" },
+            ],
+            footnote: "La tosta mista, 4,80 €, se fait toute la journée.",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "La journée du four",
             items: [
               { title: "5 h", description: "La pâte, roulée à la main, et la crème." },
@@ -119,9 +123,9 @@ export const andorinha: RestaurantSeed = {
             eyebrow: "Du mardi au dimanche",
             heading: "La carte",
             intro: "Tout est fait ici, sauf le café, torréfié à Porto par la famille de Ricardo.",
-            layout: "columns",
+            layout: "lead",
             items: [
-              { section: "Pastelaria", name: "Pastel de nata", description: "Crème aux œufs, feuilletage", price: "1,80 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
+              { section: "Pastelaria", name: "Pastel de nata", description: "Crème aux œufs, feuilletage", price: "1,80 €", allergens: "gluten, lait, œufs", pairing: "", image: img(P.nataClose, 900) },
               { section: "Pastelaria", name: "Pão de Deus", description: "Brioche au coco", price: "2,20 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
               { section: "Pastelaria", name: "Bola de Berlim", description: "Beignet, crème pâtissière", price: "2,40 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
               { section: "Pastelaria", name: "Queijada de Sintra", description: "Fromage frais, cannelle", price: "2 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
@@ -142,7 +146,7 @@ export const andorinha: RestaurantSeed = {
           ["Story", {
             tone: "muted",
             headingLevel: "h1",
-            layout: "overlap",
+            layout: "columns",
             eyebrow: "Depuis 2009",
             heading: "Une hirondelle chaussée de Wavre",
             body: "Andorinha veut dire hirondelle : celles de faïence qu'on accroche aux façades de Lisbonne. Fernanda et Ricardo ont posé eux-mêmes les 1 200 carreaux du comptoir, rapportés en voiture de Porto en trois voyages.",
@@ -193,7 +197,7 @@ export const andorinha: RestaurantSeed = {
           ["ContactForm", {
             tone: "muted",
             headingLevel: "h1",
-            layout: "tile",
+            layout: "after",
             anchorId: "commander",
             heading: "Commander",
             intro: "Au-delà de deux boîtes, prévenez-nous : la fournée de 7 h n'est pas extensible.",

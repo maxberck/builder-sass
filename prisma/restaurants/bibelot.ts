@@ -19,23 +19,23 @@ export const bibelot: RestaurantSeed = {
   motion: "warm",
   signature: "Jukebox",
   showcase: {
-    style: "Kitsch",
+    style: "Receipt Prints",
     city: "Saint-Gilles, Bruxelles",
     concept: "Café-taverne et karaoké",
-    layers: ["foisonnant", "bords perforés, cachet postal", "script souvenir, sans arrondie"],
-    character: "Une carte postale dentelée avec un bandeau « Souvenir de Saint-Gilles », un timbre pour le karaoké et les horaires dans le cachet de la poste ; puis la carte en titres de juke-box, A1 à B5.",
+    layers: ["lignes pleine largeur", "papier rose, filets de 2 px", "script du nom, horaires en grand"],
+    character: "Le nom, une vignette de la salle, puis les horaires en trois lignes sur toute la largeur ; la carte se lit comme les titres du juke-box, A1 à B4.",
     heroImage: img(P.jukeboxRed, 900),
   },
   pages: sitePages(
     "bibelot",
     {
-      variant: "ribbon",
+      variant: "stacked",
       brand: "Le Bibelot",
-      tagline: "Karaoké le samedi dès 21 h · cuisine jusqu'à 23 h",
+      tagline: "Café-taverne depuis 1971, karaoké le samedi à 21 h",
       links: [{ label: "Le café", href: "/" }, { label: "À manger", href: "/carte" }, { label: "Depuis 1971", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
     {
-      variant: "postcard",
+      variant: "lowright",
       brand: "Le Bibelot",
       address: "Parvis de Saint-Gilles 27\n1060 Saint-Gilles",
       facts: [{ label: "Mar – jeu", value: "11 h – minuit" }, { label: "Ven – sam", value: "11 h – 1 h" }, { label: "Dimanche", value: "11 h – 20 h" }],
@@ -50,7 +50,7 @@ export const bibelot: RestaurantSeed = {
         description: "Café-taverne depuis 1971 sur le Parvis de Saint-Gilles : boulettes sauce lapin, américain préparé, 412 assiettes souvenirs au mur et karaoké le samedi soir.",
         sections: [
           ["ShowcaseHero", {
-            layout: "souvenir",
+            layout: "stackline",
             badge: "Souvenir de Saint-Gilles",
             heading: "Le Bibelot",
             subheading: "Café-taverne depuis 1971. 412 assiettes souvenirs au mur, des boulettes sauce lapin, et le micro le samedi à partir de 21 h.",
@@ -148,10 +148,10 @@ export const bibelot: RestaurantSeed = {
             eyebrow: "Midi et soir",
             heading: "La carte",
             intro: "",
-            layout: "columns",
+            layout: "lead",
             items: [
-              { section: "Les plats", name: "Boulettes sauce lapin", description: "Bière brune, sirop de Liège, oignons. Frites ou pain gris.", price: "16 €", allergens: "gluten, œuf, céleri", pairing: "", image: "" },
-              { section: "Les plats", name: "Américain préparé", description: "Bœuf cru haché, câpres, cornichons, frites.", price: "18 €", allergens: "œuf, moutarde", pairing: "", image: "" },
+              { section: "Les plats", name: "Boulettes sauce lapin", description: "Bière brune, sirop de Liège, oignons. Frites ou pain gris.", price: "16 €", allergens: "gluten, œuf, céleri", pairing: "", image: img(P.meatballsPlate, 900) },
+              { section: "Les plats", name: "Américain préparé", description: "Bœuf cru haché, câpres, cornichons, frites.", price: "18 €", allergens: "œuf, moutarde", pairing: "", image: img(P.tartareYolk, 900) },
               { section: "Les plats", name: "Stoemp aux poireaux, saucisse", description: "", price: "15 €", allergens: "lait, moutarde", pairing: "", image: "" },
               { section: "Les plats", name: "Chicons au gratin", description: "", price: "16 €", allergens: "lait, gluten", pairing: "", image: "" },
               { section: "Sur le pouce", name: "Croque Bibelot", description: "Avec un œuf au plat.", price: "11 €", allergens: "gluten, lait, œuf", pairing: "", image: "" },
@@ -165,7 +165,7 @@ export const bibelot: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "Au comptoir",
             items: [
               { title: "Les boulettes", description: "Mardi et jeudi, jusqu'à épuisement (vers 21 h, en général)." },
@@ -181,7 +181,7 @@ export const bibelot: RestaurantSeed = {
         description: "L'histoire du Bibelot, café du Parvis de Saint-Gilles ouvert en 1971, de ses 412 assiettes souvenirs et de son juke-box Wurlitzer.",
         sections: [
           ["ShowcaseHero", {
-            layout: "editorial",
+            layout: "band",
             badge: "Depuis 1971",
             heading: "Chaque assiette a été rapportée par quelqu'un",
             subheading: "La première vient d'Ostende, 1971. La dernière de Lisbonne, en mars.",
@@ -222,7 +222,7 @@ export const bibelot: RestaurantSeed = {
         description: "Réserver une table ou l'arrière-salle au Bibelot, Parvis de Saint-Gilles 27 : midi, soir et samedi karaoké.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "title",
             badge: "Réserver",
             heading: "Une table, l'arrière-salle, ou samedi",
             subheading: "Le samedi soir, réservez avant jeudi : la salle est pleine à 20 h 30.",
@@ -245,7 +245,7 @@ export const bibelot: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "postcard",
+            layout: "message",
             anchorId: "reserver",
             heading: "Écrivez-nous une carte",
             intro: "Le jour, l'heure, combien vous serez. Si c'est pour le karaoké, dites-nous déjà votre chanson.",

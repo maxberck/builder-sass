@@ -10,8 +10,8 @@ const HOURS = [
   { days: "La Table · Mercredi – Samedi", time: "19:30 – 23:00" },
   { days: "Dimanche, lundi", time: "Fermé" },
 ];
-const overlay = (badge: string, heading: string, url: string, alt: string): ["ShowcaseHero", ShowcaseHeroProps] =>
-  ["ShowcaseHero", { layout: "overlay", badge, heading, subheading: "", primaryLabel: "", primaryHref: "", secondaryLabel: "", secondaryHref: "", images: [{ url, alt }], tone: "default" }];
+const header = (layout: "band" | "title" | "overlay", badge: string, heading: string, url: string, alt: string): ["ShowcaseHero", ShowcaseHeroProps] =>
+  ["ShowcaseHero", { layout, badge, heading, subheading: "", primaryLabel: "", primaryHref: "", secondaryLabel: "", secondaryHref: "", images: [{ url, alt }], tone: "default" }];
 
 export const vermeil: RestaurantSeed = {
   id: "demo-resto-vermeil",
@@ -31,7 +31,7 @@ export const vermeil: RestaurantSeed = {
   pages: sitePages(
     "vermeil",
     { variant: "overlay", brand: "Vermeil", links: [...NAV_LINKS.slice(0, 2), { label: "La maison", href: "/histoire" }, { label: "Réserver", href: "/contact" }] },
-    { variant: "etiquette", brand: "Vermeil", address: ADDRESS, note: "Cave et table, rue Mercière", facts: [{ label: "La Cave", value: "mar – sam\n11:00 – 20:00" }, { label: "La Table", value: "mer – sam\n19:30 – 23:00" }, { label: "Dim, lun", value: "fermé" }], text: "© 2026 Vermeil · Cave et table · 8 rue Mercière, Lyon 2e", email: EMAIL },
+    { variant: "ledger", brand: "Vermeil", address: ADDRESS, note: "Cave et table, rue Mercière", facts: [{ label: "La Cave", value: "mar – sam\n11:00 – 20:00" }, { label: "La Table", value: "mer – sam\n19:30 – 23:00" }, { label: "Dim, lun", value: "fermé" }], text: "© 2026 Vermeil · Cave et table · 8 rue Mercière, Lyon 2e", email: EMAIL },
     [
       {
         slug: "/",
@@ -108,7 +108,7 @@ export const vermeil: RestaurantSeed = {
         title: "La cave et la carte — Vermeil, Lyon 2e",
         description: "Vins au verre, à table et à emporter, et la carte du soir de Vermeil, rue Mercière.",
         sections: [
-          overlay("La cave", "Ce qu'on ouvre, ce qu'on cuisine.", img(P.bottlesRack, 2000), "Bouteilles rangées sur une étagère en bois"),
+          header("title", "La cave", "Ce qu'on ouvre, ce qu'on cuisine.", img(P.bottlesRack, 2000), "Bouteilles rangées sur une étagère en bois"),
           ["WineList", {
             eyebrow: "Sélection du mois",
             heading: "Par coteau",
@@ -150,7 +150,7 @@ export const vermeil: RestaurantSeed = {
         title: "La maison — Vermeil, Lyon 2e",
         description: "Une ancienne imprimerie de la rue Mercière devenue cave et table en 2017.",
         sections: [
-          overlay("La maison", "Une imprimerie, puis une cave.", img(P.candleDiners, 2000), "Convives dînant aux chandelles dans une salle sombre"),
+          header("overlay", "La maison", "Une imprimerie, puis une cave.", img(P.candleDiners, 2000), "Convives dînant aux chandelles dans une salle sombre"),
           ["Story", {
             layout: "quote",
             eyebrow: "Rue Mercière, 1890 – 2017",
@@ -184,7 +184,7 @@ export const vermeil: RestaurantSeed = {
         title: "Réserver — Vermeil, Lyon 2e",
         description: "Réservez la table ou une dégustation : Vermeil, 8 rue Mercière, Lyon 2e.",
         sections: [
-          overlay("Réserver", "Une table, un coffret, une soirée.", img(P.longTableNight, 2000), "Longue table dressée dans une salle tamisée"),
+          header("band", "Réserver", "Une table, un coffret, une soirée.", img(P.longTableNight, 2000), "Longue table dressée dans une salle tamisée"),
           ["ContactForm", { layout: "letter",
             anchorId: "reservation",
             heading: "Réserver la table",

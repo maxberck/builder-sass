@@ -104,7 +104,7 @@ export const braise: RestaurantSeed = {
         description: "Pains au levain, viennoiseries et carte du bistrot au feu de bois : prix et allergènes.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "title",
             badge: "La carte",
             heading: "Du pain le matin, de la braise le soir.",
             subheading: "",
@@ -181,7 +181,7 @@ export const braise: RestaurantSeed = {
         title: "Contact & réservation — Braise & Levain",
         description: "Réservez le bistrot ou commandez vos pains : Braise & Levain, 63 rue du Faubourg-Saint-Denis, Paris 10e.",
         sections: [
-          ["HoursAndAddress", { headingLevel: "h1", layout: "ruled",
+          ["HoursAndAddress", { headingLevel: "h1", layout: "address",
             heading: "Horaires",
             note: "Métro Strasbourg–Saint-Denis (lignes 4, 8 et 9).",
             hours: HOURS,
@@ -191,7 +191,7 @@ export const braise: RestaurantSeed = {
             email: "bonjour@braise-et-levain.example",
             tone: "muted",
           }],
-          ["ContactForm", { layout: "slip",
+          ["ContactForm", { layout: "report",
             anchorId: "reservation",
             heading: "Réserver le bistrot, commander du pain",
             intro: "Pour une table le soir, une commande de pains pour un événement ou une question sur nos farines, écrivez-nous.",

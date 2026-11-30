@@ -19,17 +19,17 @@ export const liboke: RestaurantSeed = {
   motion: "dramatic",
   signature: "Route",
   showcase: {
-    style: "Mixed Media",
+    style: "Oversized",
     city: "Ixelles, Bruxelles",
     concept: "Cuisine congolaise",
-    layers: ["mur en couches", "bandes déchirées, ruban adhésif", "capitales d'affiche, tickets mono"],
-    character: "Le nom collé mot par mot sur des bandes de papier déchirées, une photo photocopiée tenue par un ruban adhésif ; puis la carte en ligne de métro, de Matadi à Lubumbashi, un plat par arrêt.",
+    layers: ["deux lignes de titre à côté d'une photo", "champ noir, encadrés pleins", "capitales d'affiche, prix en mono"],
+    character: "Le nom en deux lignes énormes à côté du capitaine, les prix du jour ; puis la ligne de Matadi à Lubumbashi, un plat par arrêt.",
     heroImage: img(P.grilledFishRed, 900),
   },
   pages: sitePages(
     "liboke",
     {
-      variant: "overlay",
+      variant: "index",
       brand: "Liboké",
       links: [{ label: "Le maquis", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Matonge", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
@@ -126,7 +126,7 @@ export const liboke: RestaurantSeed = {
         description: "La carte du maquis Liboké : liboké, moambe, pondu, ntaba, makemba, chikwangue, jus de gingembre et bières congolaises.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "facts",
             badge: "La carte",
             heading: "Ce qu'on cuisine",
             subheading: "Les feuilles de manioc arrivent de Kinshasa le jeudi, surgelées. Le reste vient du marché du Midi.",
@@ -135,21 +135,20 @@ export const liboke: RestaurantSeed = {
             secondaryLabel: "",
             secondaryHref: "",
             images: [{ url: img(P.fishFeastTable, 1800), alt: "Table garnie de poissons grillés, oignons et plats variés" }],
-            tone: "default",
-          }],
+            tone: "default", board: HOURS.map((h) => ({ name: h.days, price: h.time })) }],
           ["Menu", {
             eyebrow: "Tous les soirs",
             heading: "La carte",
             intro: "",
-            layout: "columns",
+            layout: "lead",
             items: [
-              { section: "Les plats", name: "Liboké de capitaine", description: "En feuille de bananier, 40 minutes.", price: "22 €", allergens: "poisson", pairing: "", image: "" },
+              { section: "Les plats", name: "Liboké de capitaine", description: "En feuille de bananier, 40 minutes.", price: "22 €", allergens: "poisson", pairing: "", image: img(P.fishOnLeaf, 900) },
               { section: "Les plats", name: "Moambe de poulet", description: "Sauce à la noix de palme, riz.", price: "19 €", allergens: "", pairing: "", image: "" },
               { section: "Les plats", name: "Pondu, makayabu", description: "Feuilles de manioc, poisson salé.", price: "18 €", allergens: "poisson", pairing: "", image: "" },
               { section: "Les plats", name: "Ntaba", description: "Chèvre grillée, piment, oignon. Vendredi et samedi.", price: "21 €", allergens: "", pairing: "", image: "" },
               { section: "Les plats", name: "Sambaza frits", description: "", price: "14 €", allergens: "poisson, gluten", pairing: "", image: "" },
               { section: "À côté", name: "Chikwangue", description: "", price: "4 €", allergens: "", pairing: "", image: "" },
-              { section: "À côté", name: "Makemba frits", description: "Banane plantain.", price: "5 €", allergens: "", pairing: "", image: "" },
+              { section: "À côté", name: "Makemba frits", description: "Banane plantain.", price: "5 €", allergens: "", pairing: "", image: img(P.friedPlantain, 900) },
               { section: "À côté", name: "Loso na madesu", description: "Riz et haricots rouges.", price: "6 €", allergens: "", pairing: "", image: "" },
               { section: "À boire", name: "Jus de gingembre maison", description: "Tangawisi, citron, fort.", price: "4 €", allergens: "", pairing: "", image: "" },
               { section: "À boire", name: "Primus", description: "72 cl, à partager.", price: "7 €", allergens: "gluten", pairing: "", image: "" },
@@ -175,7 +174,7 @@ export const liboke: RestaurantSeed = {
         description: "Maman Thérèse, quatre villes du Congo et trente ans de cuisine à Matonge : l'histoire du maquis Liboké, Chaussée de Wavre.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "editorial",
             badge: "Matonge",
             heading: "Trente ans sur la Chaussée de Wavre",
             subheading: "D'abord un comptoir de six tabourets, puis la salle d'à côté, puis le trottoir.",
@@ -216,7 +215,7 @@ export const liboke: RestaurantSeed = {
         description: "Réserver une table au maquis Liboké, Chaussée de Wavre 52 à Ixelles, ou commander les plats pour une fête.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "centered",
             badge: "Réserver",
             heading: "Une table, ou la salle pour une fête",
             subheading: "Le vendredi et le samedi après 21 h, on ne réserve plus : on se serre.",

@@ -127,7 +127,7 @@ export const foudre: RestaurantSeed = {
         title: "Au verre — Au Foudre, Beersel",
         description: "Gueuze, kriek, faro et lambic jeune au verre chez Au Foudre à Beersel, tartines au plattekaas et fromages du Pajottenland.",
         sections: [
-          ["ShowcaseHero", STAGE("Au verre", "Tirés des foudres", "Le lambic jeune se sert plat, à la cruche ; la gueuze et la kriek en bouteille.", P.beerGlassClose, "Gros plan d'un verre de bière dorée")],
+          ["ShowcaseHero", { ...STAGE("Au verre", "Tirés des foudres", "Le lambic jeune se sert plat, à la cruche ; la gueuze et la kriek en bouteille.", P.beerGlassClose, "Gros plan d'un verre de bière dorée"), layout: "facts", board: HOURS.map((h) => ({ name: h.days, price: h.time })) }],
           ["Foudres", {
             tone: "default",
             eyebrow: "En perce cette semaine",
@@ -141,11 +141,11 @@ export const foudre: RestaurantSeed = {
             eyebrow: "Jeudi – dimanche",
             heading: "La carte",
             intro: "Les bières en 25 cl ou à la bouteille de 37,5 cl ; les tartines sur pain de campagne.",
-            layout: "list",
+            layout: "gazette",
             items: [
               { section: "Au verre", name: "Lambic jeune", description: "foudre 2, plat, servi à la cruche, 25 cl", price: "3,80 €", allergens: "gluten (orge, froment)", pairing: "", image: "" },
               { section: "Au verre", name: "Faro", description: "lambic adouci au sucre candi, 25 cl", price: "4,20 €", allergens: "gluten (orge, froment)", pairing: "", image: "" },
-              { section: "En bouteille", name: "Gueuze de la maison", description: "assemblage 1, 2 et 3 ans, 37,5 cl", price: "9 €", allergens: "gluten (orge, froment)", pairing: "", image: "" },
+              { section: "En bouteille", name: "Gueuze de la maison", description: "assemblage 1, 2 et 3 ans, 37,5 cl", price: "9 €", allergens: "gluten (orge, froment)", pairing: "", image: img(P.beerGlassClose, 900) },
               { section: "En bouteille", name: "Kriek sur griottes", description: "300 g de griottes par litre, 37,5 cl", price: "9,50 €", allergens: "gluten (orge, froment)", pairing: "", image: "" },
               { section: "Tartines", name: "Tartine au plattekaas", description: "fromage blanc, radis, oignon nouveau, ciboulette", price: "9 €", allergens: "lait, gluten", pairing: "", image: "" },
               { section: "Tartines", name: "Pottekaas", description: "fromage fermenté au lambic, pain de seigle", price: "10 €", allergens: "lait, gluten", pairing: "", image: "" },
@@ -160,7 +160,7 @@ export const foudre: RestaurantSeed = {
         title: "La cave — Au Foudre, Beersel",
         description: "La cave d'Au Foudre à Beersel : onze foudres de chêne, un bac de refroidissement et la fermentation spontanée du lambic.",
         sections: [
-          ["ShowcaseHero", STAGE("La cave", "Onze foudres, un bac ouvert", "Le moût refroidit une nuit à l'air libre : c'est là que les levures sauvages entrent.", P.barrelsNumbered, "Des tonneaux en bois empilés et numérotés")],
+          ["ShowcaseHero", { ...STAGE("La cave", "Onze foudres, un bac ouvert", "Le moût refroidit une nuit à l'air libre : c'est là que les levures sauvages entrent.", P.barrelsNumbered, "Des tonneaux en bois empilés et numérotés"), layout: "band" }],
           ["Gallery", {
             tone: "muted",
             frame: "plain",
@@ -189,7 +189,7 @@ export const foudre: RestaurantSeed = {
         title: "Venir — Au Foudre, Beersel",
         description: "Réserver une table ou la visite de la cave chez Au Foudre, Lotsestraat 64 à Beersel.",
         sections: [
-          ["ShowcaseHero", STAGE("Venir", "Lotsestraat 64", "À douze minutes à pied de la gare de Beersel.", P.barrelsSun, "Des tonneaux de bois au soleil devant une cave")],
+          ["ShowcaseHero", { ...STAGE("Venir", "Lotsestraat 64", "À douze minutes à pied de la gare de Beersel.", P.barrelsSun, "Des tonneaux de bois au soleil devant une cave"), layout: "title" }],
           ["HoursAndAddress", {
             tone: "default",
             layout: "ruled",

@@ -36,7 +36,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "mist":
       return (
         <footer className="bg-muted text-foreground">
-          <div aria-hidden className={`h-16 ${MIST}`} />
+          <div aria-hidden data-ornament="" className={`h-16 ${MIST}`} />
           <div className="mx-auto max-w-4xl px-6 pb-16 text-center">
             <p className="site-heading text-6xl font-light">{brand}</p>
             {note && <p className="mx-auto mt-4 max-w-md text-muted-foreground italic">{note}</p>}
@@ -85,7 +85,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
       return (
         <footer className="relative overflow-hidden border-t-8 border-foreground bg-background px-6 py-16 text-foreground">
           <div className="mx-auto max-w-6xl">
-            <p className={`site-heading w-fit bg-primary px-10 py-3 text-5xl font-bold text-primary-foreground uppercase sm:text-7xl ${SLANT}`}>{brand}</p>
+            <p data-ornament="shape" className={`site-heading w-fit bg-primary px-10 py-3 text-5xl font-bold text-primary-foreground uppercase sm:text-7xl ${SLANT}`}>{brand}</p>
             {note && <p className="mt-5 max-w-xl text-lg font-semibold uppercase">{note}</p>}
             {address && <p className="mt-3 whitespace-pre-line">{address}</p>}
             {facts.length > 0 && (
@@ -105,7 +105,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "azulejo":
       return (
         <footer className="bg-background text-foreground">
-          <div aria-hidden className={`h-11 border-y-2 border-primary ${TILEWORK}`} />
+          <div aria-hidden data-ornament="" className={`h-11 border-y-2 border-primary ${TILEWORK}`} />
           <div className="mx-auto max-w-6xl px-6 py-14">
             <p className="site-heading text-5xl text-primary">{brand}</p>
             {note && <p className="mt-3 max-w-xl text-muted-foreground italic">{note}</p>}
@@ -128,7 +128,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "speed":
       return (
         <footer className="bg-foreground text-background">
-          <div aria-hidden className={`h-10 bg-primary text-foreground/40 ${SPEED}`} />
+          <div aria-hidden data-ornament="" className={`h-10 bg-primary text-foreground/40 ${SPEED}`} />
           <div className="mx-auto max-w-6xl px-6 py-14">
             <p className="site-heading -skew-x-12 px-[0.12em] text-6xl font-extrabold uppercase italic sm:text-8xl">{brand}</p>
             {note && <p className="mt-4 max-w-xl italic opacity-85">{note}</p>}
@@ -172,7 +172,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
       return (
         <footer className="bg-background text-foreground">
           <div aria-hidden className="h-6 bg-primary" />
-          <div aria-hidden className={`bg-primary ${SCALLOP}`} />
+          <div aria-hidden data-ornament="" className={`bg-primary ${SCALLOP}`} />
           <div className="mx-auto max-w-4xl px-6 py-14 text-center">
             <Rosette className="mx-auto size-16" />
             <p className="site-heading mt-3 text-5xl text-primary">{brand}</p>
@@ -195,7 +195,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "morris":
       return (
         <footer className="bg-background text-foreground">
-          <div aria-hidden className={`h-14 border-y-4 border-double border-foreground/40 ${MORRIS}`} />
+          <div aria-hidden data-ornament="" className={`h-14 border-y-4 border-double border-foreground/40 ${MORRIS}`} />
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 lg:grid-cols-[1fr_1.4fr]">
             <div className="border-4 border-double border-foreground/40 bg-card px-6 py-8 text-center text-card-foreground">
               <p className="site-heading text-5xl">{brand}</p>
@@ -221,7 +221,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "groove":
       return (
         <footer className="bg-muted text-foreground">
-          <div aria-hidden className={`h-8 ${RINGS}`} />
+          <div aria-hidden data-ornament="" className={`h-8 ${RINGS}`} />
           <div className="mx-auto max-w-5xl px-6 py-14 text-center">
             <p className="site-heading text-6xl text-primary [text-shadow:3px_3px_0_var(--ring)] sm:text-7xl">{brand}</p>
             {note && <p className="mx-auto mt-4 max-w-md">{note}</p>}
@@ -243,7 +243,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "facet":
       return (
         <footer className="bg-muted text-foreground">
-          <div aria-hidden className="h-10 bg-[linear-gradient(115deg,var(--primary)_0_18%,var(--ring)_18%_31%,var(--border)_31%_52%,var(--primary)_52%_60%,var(--card)_60%_78%,var(--ring)_78%)]" />
+          <div aria-hidden data-ornament="" className="h-10 bg-[linear-gradient(115deg,var(--primary)_0_18%,var(--ring)_18%_31%,var(--border)_31%_52%,var(--primary)_52%_60%,var(--card)_60%_78%,var(--ring)_78%)]" />
           <div className="mx-auto max-w-6xl px-6 py-14">
             <p className="site-heading text-5xl leading-none sm:text-7xl"><span className="font-extrabold">{brand}</span></p>
             {note && <p className="mt-4 max-w-xl">{note}</p>}
@@ -251,7 +251,7 @@ export function footer36(variant: FooterVariant, p: FooterProps, mail: ReactNode
             {facts.length > 0 && (
               <dl className="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {facts.map((f, i) => (
-                  <div key={i} className="border border-foreground/30 bg-background px-5 py-3 [clip-path:polygon(4%_0,100%_0,96%_100%,0_100%)]">
+                  <div key={i} data-ornament="shape" className="border border-foreground/30 bg-background px-5 py-3 [clip-path:polygon(4%_0,100%_0,96%_100%,0_100%)]">
                     <dt className="text-xs font-semibold tracking-[0.2em] uppercase">{f.label}</dt>
                     <dd className="mt-1 whitespace-pre-line">{f.value}</dd>
                   </div>

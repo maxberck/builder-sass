@@ -16,24 +16,26 @@ export const peristyle: RestaurantSeed = {
   domain: "le-peristyle.localhost",
   theme: "peristyle",
   motion: "dramatic",
-  signature: "Glassware",
+  signature: "Dossier:matrix",
   showcase: {
-    style: "Neoclassical",
+    style: "Stripped Classicism",
     city: "Bruxelles",
     concept: "Café à bières",
-    layers: ["axe à colonnes", "entablement, fûts, marbre", "capitales romaines, chiffres romains"],
-    character: "Le nom gravé en capitales romaines entre deux doubles filets, une photo découpée en cinq fûts de colonne ; puis la planche des verres, chaque bière dessinée dans le sien, numérotée en chiffres romains.",
+    layers: ["façade en cinq bandes, tableau de mesures", "pierre bleue, filets d'ardoise", "Cinzel, EBC et degrés tabulaires"],
+    character: "Le nom en capitales au-dessus de la rangée de fûts ; puis sept bières en tableau, avec leur couleur en EBC et leur degré.",
     heroImage: img(P.beerTapsRow, 900),
   },
   pages: sitePages(
     "peristyle",
     {
-      variant: "minimal",
+      variant: "action",
       brand: "Le Péristyle",
       links: [{ label: "Le café", href: "/" }, { label: "Les bières", href: "/carte" }, { label: "1903", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
+      actionLabel: "Les bières",
+      actionHref: "/contact",
     },
     {
-      variant: "pediment",
+      variant: "hoursled",
       brand: "Le Péristyle",
       address: "Rue Henri Maus 7, 1000 Bruxelles",
       facts: [{ label: "Lun – jeu", value: "11 h – 2 h" }, { label: "Ven – sam", value: "11 h – 3 h" }, { label: "Dimanche", value: "14 h – minuit" }, { label: "Fûts", value: "12" }, { label: "Bouteilles", value: "140" }],
@@ -64,24 +66,25 @@ export const peristyle: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Glassware", {
+          ["Dossier", {
+            layout: "matrix",
+            tone: "default",
             eyebrow: "Au fût ce soir",
-            heading: "Chaque bière dans son verre",
-            intro: "Ici, la bière arrive dans le verre que la brasserie a dessiné pour elle. La forme tient la mousse et l'odeur ; le reste se goûte.",
-            glasses: [
-              { name: "Oude Geuze", brewery: "Boon, Lembeek", style: "lambic assemblé", abv: "7 %", glass: "stange", ebc: 14, price: "5,80 €" },
-              { name: "Saison Dupont", brewery: "Dupont, Tourpes", style: "saison", abv: "6,5 %", glass: "tulip", ebc: 12, price: "4,80 €" },
-              { name: "Orval", brewery: "Abbaye d'Orval", style: "trappiste", abv: "6,2 %", glass: "chalice", ebc: 24, price: "5,50 €" },
-              { name: "Zinnebir", brewery: "Brasserie de la Senne, Bruxelles", style: "blonde", abv: "6 %", glass: "pint", ebc: 16, price: "4,20 €" },
-              { name: "XX Bitter", brewery: "De Ranke, Dottignies", style: "blonde amère", abv: "6,2 %", glass: "tulip", ebc: 13, price: "4,60 €" },
-              { name: "Kriek", brewery: "Cantillon, Anderlecht", style: "lambic aux griottes", abv: "5 %", glass: "flute", ebc: 30, price: "6,80 €" },
-              { name: "Rochefort 10", brewery: "Abbaye de Rochefort", style: "trappiste brune", abv: "11,3 %", glass: "snifter", ebc: 75, price: "6,50 €" },
+            heading: "Sept bières, leurs chiffres",
+            intro: "La couleur se mesure en EBC : 12, c'est de la paille ; 75, presque noir. Le reste se goûte.",
+            items: [
+              { name: "Gueuze", note: "lambic assemblé, Pajottenland", price: "5,80 €", value: "14", unit: "EBC", group: "7 %", image: img(P.tulipTable, 900), imageAlt: "Verre tulipe sur une table" },
+              { name: "Saison", note: "fermentation haute, Hainaut", price: "4,80 €", value: "12", unit: "EBC", group: "6,5 %", image: "", imageAlt: "" },
+              { name: "Trappiste ambrée", note: "refermentée en bouteille", price: "5,50 €", value: "24", unit: "EBC", group: "6,2 %", image: "", imageAlt: "" },
+              { name: "Blonde de Bruxelles", note: "houblon belge, non filtrée", price: "4,20 €", value: "16", unit: "EBC", group: "6 %", image: img(P.pintPour, 900), imageAlt: "Bière tirée à la pression" },
+              { name: "Blonde amère", note: "42 IBU, Flandre", price: "4,60 €", value: "13", unit: "EBC", group: "6,2 %", image: "", imageAlt: "" },
+              { name: "Kriek", note: "lambic aux griottes entières", price: "6,80 €", value: "30", unit: "EBC", group: "5 %", image: "", imageAlt: "" },
+              { name: "Trappiste brune", note: "servie à 12 °C", price: "6,50 €", value: "75", unit: "EBC", group: "11,3 %", image: "", imageAlt: "" },
             ],
             footnote: "25 cl au fût, 33 cl en bouteille. La carte des 140 bouteilles est sur la page Les bières.",
-            tone: "default",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "Une journée au café",
             items: [
               { title: "11 h", description: "Les livreurs du quartier, un café et le journal." },
@@ -125,7 +128,7 @@ export const peristyle: RestaurantSeed = {
         description: "Douze bières au fût, 140 en bouteille et une petite carte de tartines au Péristyle, rue Henri Maus.",
         sections: [
           ["ShowcaseHero", {
-            layout: "editorial",
+            layout: "band",
             badge: "Les bières",
             heading: "Douze fûts, cent quarante bouteilles",
             subheading: "La carte des bouteilles change à chaque livraison, le mardi.",
@@ -170,7 +173,7 @@ export const peristyle: RestaurantSeed = {
         description: "Un café ouvert en 1903 à deux pas de la Bourse de Bruxelles : le plafond peint, le comptoir en marbre, les patrons successifs.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "split",
             badge: "Depuis 1903",
             heading: "Un café de la Bourse",
             subheading: "Ouvert pour les agents de change, resté ouvert pour tout le monde.",
@@ -211,7 +214,7 @@ export const peristyle: RestaurantSeed = {
         description: "Réserver une table avant 22 h ou la salle du fond pour un groupe au Péristyle, rue Henri Maus 7 à Bruxelles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "overlay",
             badge: "Réserver",
             heading: "Une table, ou la salle du fond",
             subheading: "Réservations jusqu'à 22 h. Après, on se serre.",
@@ -234,7 +237,7 @@ export const peristyle: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "index",
+            layout: "footnotes",
             anchorId: "reserver",
             heading: "Réserver",
             intro: "Le jour, l'heure et le nombre de personnes. On confirme par e-mail le jour même.",

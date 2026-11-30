@@ -12,7 +12,7 @@ import { HoursAndAddress, HoursAndAddressConfig, hoursLayout, type HoursAndAddre
 import { ShowcaseHeroConfig, heroLayout } from "./ShowcaseHero";
 import { StoryConfig, storyLayout } from "./Story";
 import { GalleryConfig, galleryLayout } from "./Gallery";
-import { MOTIONS, siteMotion, motionField } from "./motion";
+import { MOTIONS, siteMotion, motionField, siteOrnaments } from "./motion";
 import { puckConfig } from "../../config/puck.config";
 
 assert.equal(navbarVariant({}), "bar");
@@ -39,13 +39,13 @@ assert.equal(galleryLayout({ layout: "featured" }), "featured");
 
 // Every variant the renderer knows is selectable in the editor (and nothing else).
 const options = (f: unknown) => ((f as { options: { value: string }[] }).options ?? []).map((o) => o.value).sort();
-assert.deepEqual(options(NavbarConfig.fields!.variant), ["bar", "centered", "minimal", "overlay", "ribbon"]);
-assert.deepEqual(options(FooterConfig.fields!.variant), ["bill", "brand", "chart", "colophon", "columns", "construct", "ember", "etiquette", "exlibris", "frieze", "gauge", "grid", "kilim", "lace", "ledger", "manifest", "margin", "pediment", "plaque", "postcard", "poster", "receipt", "simple", "stamp", "stipple", "wordmark", "jali", "hud", "paradox", "rebus", "explicit", "velvet", "comic", "spray", "mascot", "endpaper", "mist", "iris", "agitprop", "azulejo", "speed", "overprint", "wycinanki", "morris", "groove", "facet", "cutout", "herbarium", "tazhib", "moire", "cyanotype", "seal", "relief", "toile", "platform", "heraldic", "credits", "nodes", "fields", "scanbed", "poem", "imprint", "shelf", "nightlog", "colossal", "ladder"].sort());
-assert.deepEqual(options(ContactFormConfig.fields!.layout), ["ash", "blocks", "docket", "draft", "index", "letter", "logbook", "lot", "plaque", "pop", "postcard", "poster", "slip", "split", "stacked", "tag", "vignette", "workorder", "filigree", "dialog", "easel", "glyph", "rubric", "gilt", "balloon", "stencil", "puffy", "mounted", "veil", "titlecard", "agit", "tile", "dash", "riso", "folk", "printed", "groove", "facet", "fauve", "specimen", "shamseh", "checker", "cyan", "tanzaku", "gouge", "toile", "billet", "charter", "report", "metadata", "band", "darkbed", "verse", "column", "soft", "nightdesk", "oneword", "proof"].sort());
-assert.deepEqual(options(FeaturesConfig.fields!.layout), ["cards", "chronology", "lead", "numbered", "ruled"]);
-assert.deepEqual(options(HoursAndAddressConfig.fields!.layout), ["board", "card", "ruled"]);
-assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["board", "cameo", "centered", "collage", "colonnade", "diptych", "dots", "editorial", "entry", "fragment", "horizon", "label", "lace", "overlay", "pane", "pasted", "plank", "porthole", "poster", "raster", "sheet", "sketch", "souvenir", "split", "spotlight", "vitrail", "construct", "cartouche", "arcade", "easel", "rebus", "initial", "gilt", "panel", "wall", "bubble", "corners", "haze", "iris", "montage", "tilework", "velocity", "riso", "papercut", "wallpaper", "swirl", "cubist", "fauve", "plate", "miniature", "moire", "cyanotype", "woodblock", "linocut", "toile", "sachplakat", "blazon", "witness", "micro", "field", "scan", "concrete", "masthead", "utility", "flash", "stretch", "specimen"].sort());
-assert.deepEqual(options(StoryConfig.fields!.layout), ["overlap", "quote", "split"]);
+assert.deepEqual(options(NavbarConfig.fields!.variant), ["action", "bar", "centered", "index", "minimal", "overlay", "rail", "ribbon", "split", "stacked"]);
+assert.deepEqual(options(FooterConfig.fields!.variant), ["addressled", "agitprop", "azulejo", "bill", "brand", "chart", "colophon", "colossal", "columns", "comic", "construct", "corners", "credits", "cutout", "cyanotype", "ember", "endpaper", "etiquette", "exlibris", "explicit", "facet", "fields", "frieze", "gauge", "grid", "groove", "halfsplit", "heraldic", "herbarium", "hoursled", "hud", "imprint", "index2", "iris", "jali", "kilim", "lace", "ladder", "ledger", "letterfoot", "lowright", "manifest", "margin", "mascot", "mist", "moire", "morris", "nightlog", "nodes", "oneline", "overprint", "paradox", "pediment", "photoband", "plaque", "platform", "poem", "postcard", "poster", "rebus", "receipt", "relief", "scanbed", "seal", "shelf", "simple", "slashes", "speed", "spinefoot", "spray", "stackrows", "stamp", "statement", "stipple", "tablefoot", "tazhib", "toile", "velvet", "wordmark", "wycinanki"].sort());
+assert.deepEqual(options(ContactFormConfig.fields!.layout), ["after", "agit", "ash", "balloon", "band", "billet", "blocks", "cells", "charter", "checker", "column", "cyan", "darkbed", "dash", "dialog", "docket", "draft", "easel", "facet", "fauve", "fieldrow", "filigree", "folk", "footnotes", "gilt", "glyph", "gouge", "groove", "halves", "index", "inverse", "ledger", "letter", "logbook", "lot", "message", "metadata", "mounted", "narrow", "nightdesk", "oneword", "photo", "plaque", "pop", "postcard", "poster", "printed", "proof", "puffy", "report", "riso", "rubric", "sentence", "shamseh", "sidebar", "slip", "soft", "specimen", "spine", "split", "stacked", "stencil", "tag", "tanzaku", "three", "tile", "titlecard", "toile", "veil", "verse", "vignette", "workorder"].sort());
+assert.deepEqual(options(FeaturesConfig.fields!.layout), ["cards", "chronology", "lead", "margin", "numbered", "photos", "ruled", "sentence", "years"]);
+assert.deepEqual(options(HoursAndAddressConfig.fields!.layout), ["address", "board", "card", "halves", "ruled", "table"]);
+assert.deepEqual(options(ShowcaseHeroConfig.fields!.layout), ["arcade", "aside", "band", "bandsplit", "bigprice", "blazon", "block", "board", "bubble", "cameo", "cartouche", "centered", "clockline", "collage", "colonnade", "concrete", "construct", "corners", "crown", "cubist", "cyanotype", "diptych", "dots", "easel", "editorial", "entry", "facade", "facts", "fauve", "field", "flash", "folio", "fragment", "gaugeline", "gilt", "gutter", "haze", "horizon", "initial", "inlay", "iris", "label", "lace", "ledgerside", "linocut", "masthead", "micro", "miniature", "mirror", "moire", "montage", "overlay", "pane", "panel", "panelright", "papercut", "pasted", "plank", "plate", "porthole", "poster", "quarter", "raster", "rebus", "riso", "sachplakat", "scan", "sheet", "sheetorder", "sketch", "skyline", "souvenir", "specimen", "split", "spotlight", "stackline", "stretch", "swirl", "tilework", "title", "toile", "tower", "tray", "trio", "triple", "utility", "velocity", "vitrail", "wall", "wallpaper", "window", "witness", "woodblock"].sort());
+assert.deepEqual(options(StoryConfig.fields!.layout), ["columns", "inset", "overlap", "quote", "split"]);
 assert.deepEqual(options(GalleryConfig.fields!.layout), ["featured", "grid", "masonry", "notebook", "strip"]);
 
 // Old pages (no layout/variant, no facts) and empty arrays render every variant without crashing.
@@ -108,6 +108,9 @@ assert.ok(!root({ motion: "none" }).includes("data-motion"), "none: no motion at
 assert.ok(root({ motion: "calm" }).includes('data-motion="calm"'));
 assert.ok(!root({ motion: "calm" }).includes("data-editing"), "live site: no editor flag");
 assert.ok(root({ motion: "calm", puck: { isEditing: true } }).includes("data-editing"), "editor flag set");
+assert.ok(!root({}).includes("data-ornaments") && !root({ ornaments: "full" }).includes("data-ornaments"), "old pages keep their ornaments");
+assert.ok(root({ ornaments: "none" }).includes('data-ornaments="none"'));
+assert.equal(siteOrnaments("toString"), "full");
 console.log("motion ok");
 
 // --- Anti-slop hover/motion gate: no scale lifts, float-ups, blurred shadow glows or gimmick loops ---
@@ -116,6 +119,11 @@ console.log("motion ok");
   const SLOP = /\b(?:group-)?hover:(?:scale-|-translate-y-|shadow-(?:sm|md|lg|xl|2xl)|drop-shadow|blur)|\banimate-(?:bounce|pulse|ping|spin)\b|\btransition-all\b/;
   for (const f of readdirSync(dir).filter((f) => f.endsWith(".tsx"))) {
     const src = readFileSync(new URL(f, dir), "utf8");
+    // Resting surfaces too: no blurred shadow, no blur / glass, no sideways scroller (native scrollbar or slide chrome).
+    assert.ok(!/\bshadow-(?:2xs|xs|sm|md|lg|xl|2xl)\b|backdrop-|\bblur-/.test(src), `${f}: blurred shadow, blur or glass`);
+    for (const [, v] of src.matchAll(/\bshadow-\[([^\]]+)\]/g))
+      for (const part of v.replace(/_/g, " ").split(/,(?![^(]*\))/)) assert.match(part.trim().replace(/^inset /, ""), /^-?\d+(px)? -?\d+(px)? 0(px)?( |$)/, `${f}: shadow with a blur (${part})`);
+    assert.ok(!/overflow-x-(?:auto|scroll)|snap-x|scrollbar/.test(src), `${f}: sideways scroller`);
     assert.ok(!SLOP.test(src), `${f}: banned hover/animation class ${src.match(SLOP)?.[0]}`);
   }
   const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
@@ -129,6 +137,9 @@ console.log("motion ok");
   const hovers = [...presets.matchAll(/:hover[^{]*\{([^}]*)\}/g)].map((m) => m[1]).join(";");
   assert.ok(!/transform:\s*translate/.test(hovers), "motion presets: hover never moves a card, image or CTA");
   for (const [, body] of presets.matchAll(/@keyframes site-reveal-\w+\s*\{([^}]*\})\s*\}/g)) assert.ok(!/translateX|translate\(/.test(body), `reveal keyframes: no sideways move (${body.trim()})`);
+  // Reveal window (2026-11-30: `entry 80%` left up to 55 % of the screen blank): a fixed 120px, and brutal shows its first step at once.
+  assert.match(css, /animation-range: entry 0px entry 120px;/, "reveal ends 120px after a section enters");
+  assert.match(css, /site-reveal-brutal; animation-timing-function: steps\(3, start\)/, "brutal: first stamp step is immediate");
   assert.match(presets, /@keyframes site-reveal-brutal \{ from \{ clip-path: inset\(0 0 100% 0\); \} \}/, "brutal reveal is the vertical stamp");
   for (const [, value] of presets.matchAll(/box-shadow:\s*([^;]+);/g)) {
     for (const shadow of value.split(/,(?![^(]*\))/)) {

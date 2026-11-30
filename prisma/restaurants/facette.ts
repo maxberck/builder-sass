@@ -26,11 +26,11 @@ export const facette: RestaurantSeed = {
   motion: "deco",
   signature: "Facets",
   showcase: {
-    style: "Cubism",
+    style: "Photographic Joiners",
     city: "Courtrai",
     concept: "Table de dégustation, cinq services",
-    layers: ["rangées alternées : une photo en éclats, son numéro, ses composants", "éclats décalés, ocres et gris analytiques, étiquettes en biais, 0 px", "Syne extra-gras, Literata, grands numéros de service"],
-    character: "Une assiette découpée en quatre éclats décalés, chacun dans un autre ton, le nom en deux graisses ; puis chaque service vu sous plusieurs angles, ses composants en étiquettes biseautées.",
+    layers: ["rangées alternées : photo, numéro, composants", "ocres et gris, aplats droits", "Syne extra-gras, Literata, grands numéros"],
+    character: "Une assiette photographiée en plusieurs tirages décalés ; puis chaque service vu sous plusieurs angles, ses noms à côté.",
     heroImage: img(P.beetPlate, 900),
   },
   pages: sitePages(
@@ -41,7 +41,7 @@ export const facette: RestaurantSeed = {
       links: [{ label: "L'atelier", href: "/" }, { label: "Le menu", href: "/carte" }, { label: "Lieven", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
     {
-      variant: "facet",
+      variant: "columns",
       brand: "Facette",
       address: ADDRESS,
       facts: [{ label: "Menu", value: "5 services, 89 €" }, { label: "Accords", value: "4 verres, 46 €" }, { label: "Couverts", value: "22" }, { label: "Gare", value: "Courtrai, 7 min à pied" }],
@@ -136,7 +136,7 @@ export const facette: RestaurantSeed = {
           ["Story", {
             tone: "muted",
             headingLevel: "h1",
-            layout: "split",
+            layout: "inset",
             eyebrow: "Depuis 2023",
             heading: "Un peintre en cuisine",
             body: "Lieven a étudié la peinture à Gand avant de passer dix ans en cuisine à Bruges. Il cherche dans l'assiette ce que les cubistes cherchaient sur la toile : montrer une chose sous tous ses côtés à la fois.\n\nFacette occupe depuis 2023 un ancien atelier de teillage du lin, à sept minutes de la gare, au bord de la Lys.",
@@ -146,7 +146,7 @@ export const facette: RestaurantSeed = {
             imageSide: "left",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "L'atelier",
             items: [
               { title: "1908", description: "L'atelier de lin ouvre au bord de la Lys." },

@@ -26,11 +26,11 @@ export const bombe: RestaurantSeed = {
   motion: "dramatic",
   signature: "Tally",
   showcase: {
-    style: "Graffiti",
+    style: "Swiss Punk",
     city: "Anderlecht",
     concept: "Grill au charbon de nuit",
-    layers: ["mur plein cadre, colonnes de pochoirs, lignes de comptage", "béton sombre, pochoirs, coulures, angles vifs", "Sedgwick Ave en tag, Barlow, capitales mono au pochoir"],
-    character: "Le nom bombé en grand sur la photo d'un mur, avec ses coulures ; puis les brochettes de la nuit comptées au mur en bâtons de cinq, barrées quand il n'y en a plus.",
+    layers: ["photo plein cadre, lignes de comptage", "béton sombre, angles vifs", "Sedgwick Ave, Barlow, capitales mono"],
+    character: "Le nom en géant sur la photo du tunnel, les heures en capitales ; puis les brochettes qui restent cette nuit, comptées une par une.",
     heroImage: img(P.graffitiTunnel, 900),
   },
   pages: sitePages(
@@ -111,7 +111,7 @@ export const bombe: RestaurantSeed = {
         description: "La carte de Bombe à Anderlecht : brochettes au charbon, lahmacun, pide, dürüm et boissons, prix et allergènes.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "band",
             badge: "La carte",
             heading: "Tout passe par le charbon",
             subheading: "Cinq brochettes, trois pains, deux boissons. Les frites, le vendredi et le samedi seulement.",
@@ -158,7 +158,7 @@ export const bombe: RestaurantSeed = {
         description: "Un grill de nuit dans un ancien atelier de la rue Ropsy-Chaudron, dont le mur est repeint chaque saison par un crew bruxellois : l'histoire de Bombe.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "title",
             badge: "Le mur",
             heading: "Quatre saisons, quatre crews",
             subheading: "Le mur du fond est repeint en mars, juin, septembre et décembre. On ne choisit pas le dessin, seulement la date.",
@@ -222,7 +222,7 @@ export const bombe: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "stencil",
+            layout: "slip",
             anchorId: "reserver",
             heading: "Écrire au grill",
             intro: "La date, combien vous serez, et si c'est pour manger ou pour peindre.",

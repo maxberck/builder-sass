@@ -28,8 +28,8 @@ export const buvette: RestaurantSeed = {
     style: "Fauvism",
     city: "Mons",
     concept: "Buvette du marché couvert, un plat par jour",
-    layers: ["une rangée d'étals de largeurs inégales, comme la halle vue du comptoir", "aplats purs vermillon, jaune de cadmium et viridian, découpes arrondies, bords festonnés", "Paytone One, Sora, gros numéros d'étal"],
-    character: "La photo découpée dans une forme ronde sur des aplats de couleurs pures ; puis chaque plat ramené à l'étal où il a été acheté à 8 h, sous un auvent festonné.",
+    layers: ["une rangée d'étals de largeurs inégales, comme la halle vue du comptoir", "aplats purs vermillon, jaune de cadmium et viridian, coins ronds", "Paytone One, Sora, gros numéros d'étal"],
+    character: "Une grande photo du marché, le nom à droite, les étals du jour en ligne ; puis chaque plat ramené à l'étal où il a été acheté à 8 h.",
     heroImage: img(P.stallLeeks, 900),
   },
   pages: sitePages(
@@ -55,7 +55,7 @@ export const buvette: RestaurantSeed = {
         description: "Buvette du marché couvert de Mons : un plat du jour cuisiné avec ce que les étals vendent à 8 h, quatorze tabourets, du mardi au dimanche.",
         sections: [
           ["ShowcaseHero", {
-            layout: "fauve",
+            layout: "aside",
             badge: "Marché couvert · étal 9",
             heading: "Buvette des Halles",
             subheading: "Un plat par jour, cuisiné avec ce que les étals d'à côté vendent à 8 h. Servi à partir de 11 h 45, tant qu'il y en a.",

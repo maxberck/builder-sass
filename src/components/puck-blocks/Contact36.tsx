@@ -32,7 +32,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
     case "veil":
       return section(
         <div className="mx-auto max-w-3xl">
-          <div aria-hidden className={`h-10 ${MIST}`} />
+          <div aria-hidden data-ornament="" className={`h-10 ${MIST}`} />
           <div className="rounded-[var(--radius)] bg-card px-6 py-12 text-center text-card-foreground sm:px-12">
             <Heading level={p.headingLevel} className="site-heading text-5xl font-light text-balance sm:text-6xl">{heading}</Heading>
             {intro && <p className="mx-auto mt-4 max-w-lg text-pretty text-muted-foreground">{intro}</p>}
@@ -84,7 +84,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
     case "agit":
       return section(
         <div className="mx-auto max-w-6xl">
-          <div className={`w-fit bg-primary px-10 py-3 text-primary-foreground ${SLANT}`}>
+          <div data-ornament="shape" className={`w-fit bg-primary px-10 py-3 text-primary-foreground ${SLANT}`}>
             <Heading level={p.headingLevel} className="site-heading text-5xl font-bold uppercase sm:text-6xl">{heading}</Heading>
           </div>
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.5fr]">
@@ -113,7 +113,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
       );
     case "tile":
       return section(
-        <div className={`mx-auto max-w-5xl p-3 sm:p-5 ${TILEWORK}`}>
+        <div data-ornament="shape" className={`mx-auto max-w-5xl p-3 sm:p-5 ${TILEWORK}`}>
           <div className="bg-card px-6 py-10 text-card-foreground sm:px-12">
             <Heading level={p.headingLevel} className="site-heading text-center text-4xl text-balance text-primary sm:text-6xl">{heading}</Heading>
             {intro && <p className="mx-auto mt-4 max-w-xl text-center text-pretty text-muted-foreground">{intro}</p>}
@@ -140,7 +140,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
     case "dash":
       return section(
         <div className="mx-auto max-w-6xl">
-          <div aria-hidden className={`h-6 bg-primary text-foreground/30 ${SPEED}`} />
+          <div aria-hidden data-ornament="" className={`h-6 bg-primary text-foreground/30 ${SPEED}`} />
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
             <div>
               <Heading level={p.headingLevel} className="site-heading -skew-x-12 px-[0.12em] text-5xl font-extrabold uppercase italic sm:text-6xl">{heading}</Heading>
@@ -183,7 +183,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
             )}
           </div>
           {fields("w-full rounded-[var(--radius)] border-2 border-dashed border-primary bg-card px-3 py-2 text-card-foreground outline-none focus-visible:border-solid focus-visible:border-ring", `justify-self-start px-8 font-semibold uppercase ${btn}`, {
-            captionClass: "text-sm font-semibold text-ring uppercase",
+            captionClass: "text-sm font-semibold uppercase",
           })}
         </div>,
         "py-20",
@@ -211,7 +211,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
       );
     case "printed":
       return section(
-        <div className={`mx-auto max-w-5xl p-4 sm:p-6 ${MORRIS}`}>
+        <div data-ornament="shape" className={`mx-auto max-w-5xl p-4 sm:p-6 ${MORRIS}`}>
           <div className="border-4 border-double border-foreground/40 bg-card px-6 py-10 text-card-foreground sm:px-12">
             <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
               <div>
@@ -240,7 +240,7 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
       );
     case "groove":
       return section(
-        <div className={`mx-auto max-w-4xl rounded-[calc(var(--radius)*2)] p-3 sm:p-5 ${RINGS}`}>
+        <div data-ornament="shape" className={`mx-auto max-w-4xl rounded-[calc(var(--radius)*2)] p-3 sm:p-5 ${RINGS}`}>
           <div className="rounded-[var(--radius)] bg-card px-6 py-10 text-card-foreground sm:px-12">
             <Heading level={p.headingLevel} className="site-heading text-center text-5xl text-balance text-primary [text-shadow:3px_3px_0_var(--ring)] sm:text-6xl">{heading}</Heading>
             {intro && <p className="mx-auto mt-4 max-w-xl text-center text-pretty text-muted-foreground">{intro}</p>}
@@ -266,12 +266,12 @@ export function contact36(layout: ContactFormLayout, { p, t, btn, fields, sectio
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.6fr]">
           <div>
             <Heading level={p.headingLevel} className="site-heading text-5xl leading-none font-extrabold text-balance sm:text-6xl">{heading}</Heading>
-            <span aria-hidden className="mt-4 block h-2 w-24 bg-primary [clip-path:polygon(0_0,100%_0,85%_100%,0_100%)]" />
+            <span aria-hidden data-ornament="" className="mt-4 block h-2 w-24 bg-primary [clip-path:polygon(0_0,100%_0,85%_100%,0_100%)]" />
             {intro && <p className={`mt-5 max-w-md text-pretty ${t.muted}`}>{intro}</p>}
             {highlights.length > 0 && (
               <ul className="mt-6 space-y-2">
                 {highlights.map((h, i) => (
-                  <li key={i} className="border border-current/30 px-5 py-3 [clip-path:polygon(3%_0,100%_0,97%_100%,0_100%)]">
+                  <li key={i} data-ornament="shape" className="border border-current/30 px-5 py-3 [clip-path:polygon(3%_0,100%_0,97%_100%,0_100%)]">
                     <p className="text-sm font-semibold tracking-[0.15em] uppercase">{h.title}</p>
                     <p className={`text-sm ${t.muted}`}>{h.description}</p>
                   </li>

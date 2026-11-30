@@ -36,7 +36,7 @@ export function contact46(layout: ContactFormLayout, { p, t, btn, fields, sectio
           <div className="bg-primary px-6 pt-6 pb-4 text-primary-foreground sm:px-10">
             <Heading level={p.headingLevel} className="site-heading text-5xl leading-none sm:text-6xl">{heading}</Heading>
           </div>
-          <div aria-hidden className={`-mt-px h-3.5 bg-primary ${SCALLOPS}`} />
+          <div aria-hidden data-ornament="" className={`-mt-px h-3.5 bg-primary ${SCALLOPS}`} />
           <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_1.3fr]">
             <div>
               {intro && <p className="max-w-md text-pretty text-muted-foreground">{intro}</p>}
@@ -112,7 +112,7 @@ export function contact46(layout: ContactFormLayout, { p, t, btn, fields, sectio
     case "checker":
       return section(
         <div className="mx-auto max-w-6xl border-2 border-foreground">
-          <div aria-hidden className="h-6 border-b-2 border-foreground" style={stripes(10)} />
+          <div aria-hidden data-ornament="" className="h-6 border-b-2 border-foreground" style={stripes(10)} />
           <div className="grid gap-10 bg-card p-6 text-card-foreground sm:p-10 lg:grid-cols-[1fr_1.3fr]">
             <div>
               <Heading level={p.headingLevel} className="site-heading text-4xl font-bold uppercase sm:text-5xl">{heading}</Heading>
@@ -193,7 +193,7 @@ export function contact46(layout: ContactFormLayout, { p, t, btn, fields, sectio
       return section(
         <div className="mx-auto max-w-6xl">
           <div className="relative overflow-hidden bg-foreground px-6 py-8 text-background sm:px-10">
-            <div aria-hidden className={`absolute inset-0 opacity-15 ${GOUGE}`} />
+            <div aria-hidden data-ornament="" className={`absolute inset-0 opacity-15 ${GOUGE}`} />
             <Heading level={p.headingLevel} className="site-heading relative text-4xl leading-none sm:text-6xl">{heading}</Heading>
             {intro && <p className="relative mt-3 max-w-lg opacity-90">{intro}</p>}
           </div>

@@ -32,13 +32,13 @@ export function Vitrine({ eyebrow, heading, intro, items, footnote, tone, puck, 
           {groups.map(([shelf, row], s) => (
             <div key={s}>
               {shelf && <h3 className="text-center text-xs tracking-[0.3em] uppercase">{shelf}</h3>}
-              <ul className="mt-6 grid grid-cols-2 items-end gap-x-6 gap-y-28 px-2 pb-0 sm:grid-cols-3 sm:border-b-[6px] sm:border-primary/25 sm:shadow-[0_14px_16px_-14px_var(--foreground)] lg:flex lg:justify-center lg:gap-10">
+              <ul className="mt-6 grid grid-cols-2 items-end gap-x-6 gap-y-28 px-2 pb-0 sm:grid-cols-3 sm:border-b-[6px] sm:border-primary/25 lg:flex lg:justify-center lg:gap-10">
                 {row.map((it, i) => {
                   const out = soldOut(it.status);
                   return (
-                    <li key={i} className="relative flex flex-col items-center border-b-[6px] border-primary/25 shadow-[0_14px_16px_-14px_var(--foreground)] sm:border-b-0 sm:shadow-none lg:w-40">
+                    <li key={i} className="relative flex flex-col items-center border-b-[6px] border-primary/25 sm:border-b-0 lg:w-40">
                       {it.image ? (
-                        <div className={`motion-media aspect-square w-full max-w-36 overflow-hidden rounded-full border-4 border-card shadow-sm ${out ? "opacity-50 grayscale" : ""}`}>
+                        <div className={`motion-media aspect-square w-full max-w-36 overflow-hidden rounded-full border-4 border-card ${out ? "opacity-50 grayscale" : ""}`}>
                           {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
                           <img src={it.image} alt={it.name} className="size-full object-cover" />
                         </div>
@@ -48,7 +48,7 @@ export function Vitrine({ eyebrow, heading, intro, items, footnote, tone, puck, 
                       {/* The tag hangs below the glass, on a thread. */}
                       <div className="absolute top-full flex flex-col items-center pt-[6px]">
                         <span aria-hidden className="block h-3 w-px bg-current/40" />
-                        <p className={`motion-card w-max max-w-44 rounded-sm border border-current/25 bg-card px-3 py-1.5 text-center text-card-foreground shadow-sm ${i % 2 ? "rotate-2" : "-rotate-2"}`}>
+                        <p className={`motion-card w-max max-w-44 rounded-sm border border-current/25 bg-card px-3 py-1.5 text-center text-card-foreground ${i % 2 ? "rotate-2" : "-rotate-2"}`}>
                           <span className={`site-heading block text-sm leading-tight ${out ? "line-through" : ""}`}>{it.name}</span>
                           <span className="block text-xs tabular-nums">{out ? "Épuisé" : it.price}</span>
                         </p>

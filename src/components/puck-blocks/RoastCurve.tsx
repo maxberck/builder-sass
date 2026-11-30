@@ -59,7 +59,7 @@ export function RoastCurve({ eyebrow, heading, intro, minutes, maxTemp, roasts, 
                 <div aria-hidden className="flex flex-col justify-between py-1 text-right font-mono text-[0.7rem] tabular-nums">
                   <span>{`${Y}°`}</span><span>{`${Math.round(Y / 2)}°`}</span><span>0°</span>
                 </div>
-                <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden className="aspect-[5/3] w-full border-b border-l border-current/50">
+                <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden data-mark="" className="aspect-[5/3] w-full border-b border-l border-current/50">
                   {[15, 30, 45].map((g) => <line key={g} x1={0} x2={100} y1={g} y2={g} stroke="currentColor" strokeOpacity={0.12} vectorEffect="non-scaling-stroke" />)}
                   {drawn.map((r, i) => {
                     const line = LINES[list.indexOf(r)];
@@ -94,7 +94,7 @@ export function RoastCurve({ eyebrow, heading, intro, minutes, maxTemp, roasts, 
                 <tr key={i} className="border-b border-current/25 align-top">
                   <th scope="row" className="py-3 pr-2 font-normal">
                     <span className={`flex items-center gap-2 ${LINES[i].stroke}`}>
-                      <svg aria-hidden viewBox="0 0 24 4" className="w-6 shrink-0"><line x1={0} x2={24} y1={2} y2={2} stroke="currentColor" strokeWidth={2.5} strokeDasharray={LINES[i].dash} /></svg>
+                      <svg aria-hidden viewBox="0 0 24 4" data-mark="" className="w-6 shrink-0"><line x1={0} x2={24} y1={2} y2={2} stroke="currentColor" strokeWidth={2.5} strokeDasharray={LINES[i].dash} /></svg>
                       <strong className="site-heading text-current">{r.name}</strong>
                     </span>
                     {r.origin && <span className={`mt-0.5 block text-xs ${t.muted}`}>{r.origin}</span>}

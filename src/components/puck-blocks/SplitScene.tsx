@@ -26,7 +26,7 @@ export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ct
     <section className={t.section}>
       <div className={image ? "lg:grid lg:grid-cols-2" : ""}>
         {image && (
-          <div className={`lg:sticky lg:top-0 lg:h-svh lg:self-start ${side === "right" ? "lg:order-2" : ""}`}>
+          <div className={`lg:sticky lg:top-0 lg:h-[min(100svh,46rem)] lg:self-start ${side === "right" ? "lg:order-2" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
             <img src={image} alt={imageAlt} loading="lazy" className="aspect-[4/3] w-full object-cover lg:aspect-auto lg:h-full" />
           </div>
@@ -36,7 +36,7 @@ export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ct
           {shown.length > 0 && (
             <ol className="mt-10">
               {shown.map((it, i) => (
-                <li key={i} className="flex flex-col justify-center border-t border-current/15 py-10 lg:min-h-[55svh]">
+                <li key={i} className="flex flex-col justify-center border-t border-current/15 py-10 lg:py-14">
                   <span className={`font-mono text-xs ${t.muted}`}>{String(i + 1).padStart(2, "0")}</span>
                   <h3 className="mt-3 text-2xl text-balance sm:text-3xl">{it.title}</h3>
                   {it.body && <p className={`mt-4 max-w-md text-pretty whitespace-pre-line ${t.muted}`}>{it.body}</p>}

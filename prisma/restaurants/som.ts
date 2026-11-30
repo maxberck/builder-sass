@@ -39,22 +39,22 @@ export const som: RestaurantSeed = {
   motion: "dramatic",
   signature: "Lineup",
   showcase: {
-    style: "Psychedelia",
+    style: "New Wave",
     city: "Saint-Josse, Bruxelles",
     concept: "Cuisine thaïe de nuit",
-    layers: ["affiche de concert : têtes d'affiche empilées au centre, cadre d'anneaux", "anneaux vibrants orange et turquoise sur nuit aubergine, rayons ronds", "Righteous, Outfit, petites capitales espacées pour les jours"],
-    character: "Une photo ronde au centre d'anneaux qui vibrent sur la nuit aubergine, le nom en orange avec son ombre turquoise ; puis la semaine affichée comme un concert, un plat en tête d'affiche par soir.",
+    layers: ["affiche centrée, têtes d'affiche empilées", "nuit aubergine, orange et turquoise en aplats", "Righteous, Outfit, jours espacés"],
+    character: "Une photo ronde, le nom orange sur la nuit ; puis la semaine annoncée comme une affiche de concert.",
     heroImage: img(P.padThaiPlate, 900),
   },
   pages: sitePages(
     "som",
     {
-      variant: "overlay",
+      variant: "index",
       brand: "Sôm",
       links: [{ label: "Ce soir", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Pim", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
     {
-      variant: "groove",
+      variant: "wordmark",
       brand: "Sôm",
       address: ADDRESS,
       facts: [{ label: "Piment", value: "de 1 à 5, demandez" }, { label: "Couverts", value: "34, et le comptoir" }, { label: "Bière", value: "thaïe ou lambic, 5 €" }, { label: "Métro", value: "Madou, 6 min" }],
@@ -112,7 +112,7 @@ export const som: RestaurantSeed = {
         title: "La carte — Sôm, Saint-Josse",
         description: "Currys, salades, wok et desserts thaïs chez Sôm à Saint-Josse, avec le niveau de piment et les allergènes.",
         sections: [
-          ["ShowcaseHero", STAGE("La carte", "Tous les soirs", "Le niveau de piment se choisit de 1 à 5. Le 5 se demande deux fois.", P.greenCurry, "Bol de curry vert garni d'herbes")],
+          ["ShowcaseHero", { ...STAGE("La carte", "Tous les soirs", "Le niveau de piment se choisit de 1 à 5. Le 5 se demande deux fois.", P.greenCurry, "Bol de curry vert garni d'herbes"), layout: "title" }],
           ["Lineup", {
             tone: "default",
             eyebrow: "La quinzaine prochaine",
@@ -153,7 +153,7 @@ export const som: RestaurantSeed = {
         title: "Pim — Sôm, Saint-Josse",
         description: "Pim Saengchai a tenu un stand de nuit à Bangkok avant d'ouvrir Sôm rue Saint-Josse en 2022.",
         sections: [
-          ["ShowcaseHero", STAGE("Depuis 2022", "Pim", "Douze ans au stand de sa mère, soi 38, Sukhumvit. Puis Bruxelles.", P.bangkokStall, "Stand de cuisine de rue la nuit à Bangkok")],
+          ["ShowcaseHero", { ...STAGE("Depuis 2022", "Pim", "Douze ans au stand de sa mère, soi 38, Sukhumvit. Puis Bruxelles.", P.bangkokStall, "Stand de cuisine de rue la nuit à Bangkok"), layout: "overlay" }],
           ["Story", {
             tone: "default",
             layout: "split",
@@ -183,7 +183,7 @@ export const som: RestaurantSeed = {
         title: "Réserver — Sôm, Saint-Josse",
         description: "Réserver une table chez Sôm, rue Saint-Josse 31 à Bruxelles : ouvert du mardi au samedi, jusqu'à 2 h le week-end.",
         sections: [
-          ["ShowcaseHero", STAGE("Réserver", "Rue Saint-Josse 31", "Le comptoir se garde pour ceux qui passent. Les tables se réservent.", P.bangkokStreet, "Personnes attablées près d'un stand de nourriture la nuit")],
+          ["ShowcaseHero", { ...STAGE("Réserver", "Rue Saint-Josse 31", "Le comptoir se garde pour ceux qui passent. Les tables se réservent.", P.bangkokStreet, "Personnes attablées près d'un stand de nourriture la nuit"), layout: "band" }],
           ["HoursAndAddress", {
             tone: "muted",
             layout: "card",

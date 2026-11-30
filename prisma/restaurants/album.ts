@@ -27,17 +27,17 @@ export const album: RestaurantSeed = {
   motion: "calm",
   signature: "Album",
   showcase: {
-    style: "Scrapbook",
+    style: "Mail Art",
     city: "Mons",
     concept: "Bar à vins nature",
-    layers: ["album ouvert : deux pages et une reliure, tirages en quinconce", "coins photo, papier d'album, tampons datés à l'encre bleue", "Special Elite tapée à la machine, Karla, dates en mono"],
-    character: "Deux tirages montés aux coins photo sur la page d'album, le nom tapé à la machine ; puis les vins au verre comme un album de voyage, chaque bouteille datée de la visite chez son vigneron.",
+    layers: ["deux pages, tirages en quinconce", "papier kraft, bords blancs", "Special Elite, Karla, dates en mono"],
+    character: "Deux tirages côte à côte, le nom tapé à la machine ; puis les vins au verre rangés par voyage, chaque bouteille avec sa date de visite.",
     heroImage: img(P.wineOrchard, 900),
   },
   pages: sitePages(
     "album",
     {
-      variant: "bar",
+      variant: "index",
       brand: "Album",
       links: [{ label: "Le bar", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Les visites", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
@@ -169,7 +169,7 @@ export const album: RestaurantSeed = {
             tone: "default",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "Les albums",
             items: [
               { title: "2022", description: "Premier tour en camionnette : Loire, Jura, Alsace." },

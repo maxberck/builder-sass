@@ -82,6 +82,32 @@ const LAYOUTS = [
   ["flash", "Flash (night flash photo, camera date stamp)"],
   ["stretch", "Stretch (name across the full measure, photo band)"],
   ["specimen", "Specimen (name on a size ladder, specimen plate)"],
+  ["title", "Page header: one big line of type"],
+  ["facts", "Page header: heading beside a data table"],
+  ["band", "Page header: type, short photo strip"],
+  ["tower", "Tower (photo full height left)"],
+  ["crown", "Crown (name across, photo band)"],
+  ["triple", "Triple (data, copy, photo)"],
+  ["quarter", "Quarter (copy and photo on opposite corners)"],
+  ["gutter", "Gutter (narrow copy, small photo low right)"],
+  ["inlay", "Inlay (wide photo, solid panel)"],
+  ["trio", "Trio (three photos of unequal height)"],
+  ["skyline", "Skyline (panorama, copy in columns)"],
+  ["mirror", "Mirror (square photo bleeding left, copy right-aligned)"],
+  ["stackline", "Stack line (lines as full-width rows)"],
+  ["folio", "Folio (centred photo between data columns)"],
+  ["bandsplit", "Band split (brand band, photo + list)"],
+  ["ledgerside", "Ledger side (photo half, numbers)"],
+  ["window", "Window (large square, copy on the diagonal)"],
+  ["clockline", "Clock line (hours as numerals on top)"],
+  ["panelright", "Panel right (photo 3/5, brand panel)"],
+  ["block", "Block (brand field, inset photo)"],
+  ["tray", "Tray (2x2 cells)"],
+  ["facade", "Facade (photo, copy, photo)"],
+  ["gaugeline", "Gauge line (data row, panorama)"],
+  ["sheetorder", "Order sheet (rows, two photos)"],
+  ["aside", "Aside (wide photo, copy right, data row)"],
+  ["bigprice", "Big price (one giant number, photo right)"],
 ] as const;
 export type HeroLayout = (typeof LAYOUTS)[number][0];
 
@@ -106,7 +132,7 @@ export type ShowcaseHeroProps = {
 } & Editable;
 
 /** Openings measured live with uncapped heading glue (sites 56-65 and the overlay page header they use). */
-const MEASURED = new Set<string>(["overlay", "witness", "micro", "field", "scan", "concrete", "masthead", "utility", "flash", "stretch", "specimen"]);
+const MEASURED = new Set<string>(["overlay", "title", "facts", "band", "witness", "micro", "field", "scan", "concrete", "masthead", "utility", "flash", "stretch", "specimen"]);
 
 export const heroLayout = (p: Pick<ShowcaseHeroProps, "layout">) => pickVariant(p.layout, LAYOUTS.map((l) => l[0]));
 
@@ -115,7 +141,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
   // Board lines render in 17 layouts, so their editor-only add/remove strip sits after the hero (a fragment: no public markup).
   return (
     <>
-      {heroBody({ ...props, heading: glue(props.heading, MEASURED.has(heroLayout(props)) ? Infinity : 10) })}
+      {heroBody({ ...props, heading: glue(props.heading, MEASURED.has(heroLayout(props)) ? Infinity : 13) })}
       {puck?.isEditing && id && (
         <div className="flex flex-wrap gap-x-2 bg-background px-6 pb-4">
           {(props.board ?? []).map((b, i) => (
@@ -221,7 +247,7 @@ function heroBody(props: ShowcaseHeroProps) {
           <div className="grid gap-10 lg:grid-cols-[1fr_minmax(0,22rem)] lg:items-end">
             {lit && (
               <div className="ml-auto w-3/5 sm:ml-0 sm:w-auto lg:order-2">
-                <div className="motion-media overflow-hidden rounded-[var(--radius)] shadow-[0_0_90px_10px_rgb(255_255_255/0.10)]">
+                <div className="motion-media overflow-hidden rounded-[var(--radius)]">
                   {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
                   <img src={lit.url} alt={lit.alt} className="aspect-[4/5] w-full object-cover" />
                 </div>
@@ -250,10 +276,10 @@ function heroBody(props: ShowcaseHeroProps) {
     const fan = "[background:repeating-conic-gradient(from_90deg_at_0_0,var(--primary)_0deg_2deg,transparent_2deg_9deg)]";
     return (
       <section className={`relative isolate overflow-hidden px-4 py-6 sm:px-6 sm:py-16 ${t.section}`}>
-        <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[180%] max-w-[120rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.10] [background:repeating-conic-gradient(var(--primary)_0deg_0.6deg,transparent_0.6deg_10deg)]" />
+        <div aria-hidden data-ornament="" className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[180%] max-w-[120rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.10] [background:repeating-conic-gradient(var(--primary)_0deg_0.6deg,transparent_0.6deg_10deg)]" />
         <div className={`relative mx-auto max-w-3xl border-4 border-double border-primary p-2 sm:p-3 ${t.section}`}>
-          <div aria-hidden className={`absolute top-2 left-2 size-14 sm:size-20 ${fan}`} />
-          <div aria-hidden className={`absolute top-2 right-2 size-14 -scale-x-100 sm:size-20 ${fan}`} />
+          <div aria-hidden data-ornament="" className={`absolute top-2 left-2 size-14 sm:size-20 ${fan}`} />
+          <div aria-hidden data-ornament="" className={`absolute top-2 right-2 size-14 -scale-x-100 sm:size-20 ${fan}`} />
           <div className="border border-primary/60 px-5 py-8 text-center sm:px-12 sm:py-14">
             {badge && (
               <p className="flex items-center justify-center gap-3 text-xs font-semibold tracking-[0.35em] uppercase">
@@ -420,7 +446,7 @@ function heroBody(props: ShowcaseHeroProps) {
   }
   if (layout === "pane") {
     const pill = badge && <p className="rounded-full bg-foreground/85 px-4 py-1.5 text-sm whitespace-nowrap text-background"><span aria-hidden>● </span>{badge}</p>;
-    const card = props.note && <p className="max-w-[16rem] rounded-[var(--radius)] bg-card px-4 py-3 text-sm whitespace-pre-line text-card-foreground shadow-sm">{props.note}</p>;
+    const card = props.note && <p className="max-w-[16rem] rounded-[var(--radius)] bg-card px-4 py-3 text-sm whitespace-pre-line text-card-foreground">{props.note}</p>;
     return (
       <section className={`p-2 sm:p-3 ${t.section}`}>
         <div className={`grid gap-2 sm:gap-3 ${shown[0] ? "lg:grid-cols-2" : ""}`}>

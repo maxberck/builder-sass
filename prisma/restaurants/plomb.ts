@@ -15,25 +15,24 @@ export const plomb: RestaurantSeed = {
   domain: "mine-de-plomb.localhost",
   theme: "plomb",
   motion: "calm",
-  signature: "Plating",
+  signature: "Dossier:plates",
   showcase: {
-    style: "Conceptual Sketch",
+    style: "Precisionism",
     city: "Gand",
     concept: "Table d'auteur au comptoir",
-    layers: ["feuille de dessin aérée", "traits de construction, papier millimétré", "lettrage à la main, numéros cerclés"],
-    character: "La photo du dressage surchargée de traits de construction au crayon, une cote sous l'image ; puis chaque service dessiné vu d'en haut, avec des renvois numérotés vers ce qu'il y a dans l'assiette.",
+    layers: ["colonne étroite, petite photo en bas à droite", "papier gris, aucun cadre", "cotes en mono, une seule couleur de graphite"],
+    character: "Une colonne de quarante signes, une petite photo posée bas, les cotes de l'assiette ; puis quatre assiettes notées en grammes et en centimètres.",
     heroImage: img(P.chefTweezersGreen, 900),
   },
   pages: sitePages(
     "plomb",
     {
-      variant: "centered",
+      variant: "split",
       brand: "Mine de Plomb",
-      tagline: "Table du chef · Gand",
       links: [{ label: "La table", href: "/" }, { label: "Le menu", href: "/carte" }, { label: "Le carnet", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
     {
-      variant: "margin",
+      variant: "oneline",
       brand: "Mine de Plomb",
       address: "Onderbergen 12, 9000 Gand",
       facts: [{ label: "Service", value: "mercredi – samedi, 19 h 30" }, { label: "Couverts", value: "14, au comptoir" }, { label: "Menu", value: "7 services, 95 €" }],
@@ -48,7 +47,7 @@ export const plomb: RestaurantSeed = {
         description: "Quatorze couverts au comptoir, un seul service à 19 h 30, sept services dessinés au crayon avant d'être dressés. Onderbergen, Gand.",
         sections: [
           ["ShowcaseHero", {
-            layout: "sketch",
+            layout: "gutter",
             badge: "Table du chef · 14 couverts · Gand",
             heading: "Mine de Plomb",
             subheading: "Chaque assiette passe d'abord par le carnet de Lieven : un dessin au crayon, les cotes, l'ordre des gestes. Ensuite seulement, elle est dressée devant vous, au comptoir.",
@@ -66,38 +65,19 @@ export const plomb: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Plating", {
-            eyebrow: "Le carnet, page par page",
-            heading: "Quatre assiettes, vues d'en haut",
-            intro: "Lieven dessine chaque assiette avant de la cuisiner. Les numéros renvoient à ce qu'il y a dedans ; l'angle, c'est l'endroit où il le pose.",
-            plates: [
-              { course: "Premier service", name: "Chicon, jambon de Gand, moutarde", note: "Le chicon de pleine terre braisé au beurre noisette, le jambon tranché à la main au dernier moment.", price: "", parts: [
-                { label: "Chicon braisé, coupé en deux", angle: 0, ring: 0 },
-                { label: "Copeaux de jambon de Gand", angle: 45, ring: 62 },
-                { label: "Moutarde à l'ancienne, trois points", angle: 160, ring: 70 },
-                { label: "Cerfeuil", angle: 270, ring: 55 },
-              ] },
-              { course: "Troisième service", name: "Crevettes grises, babeurre, aneth", note: "Les crevettes arrivent d'Ostende le matin, épluchées ici, à la main, l'après-midi.", price: "", parts: [
-                { label: "Crevettes grises d'Ostende", angle: 300, ring: 30 },
-                { label: "Babeurre de la ferme Goossens, en nappe", angle: 0, ring: 0 },
-                { label: "Huile d'aneth", angle: 110, ring: 55 },
-                { label: "Pomme de terre Corne de gatte, en fines lamelles", angle: 200, ring: 65 },
-              ] },
-              { course: "Cinquième service", name: "Pigeon, betterave, cacao", note: "Le pigeon vient d'Anzegem ; la betterave cuit trois heures dans le sel.", price: "", parts: [
-                { label: "Filet de pigeon rosé", angle: 330, ring: 25 },
-                { label: "Betterave cuite au sel", angle: 90, ring: 50 },
-                { label: "Jus de pigeon au cacao", angle: 0, ring: 0 },
-                { label: "Cuisse confite", angle: 220, ring: 70 },
-              ] },
-              { course: "Septième service", name: "Neuzekes, fromage blanc, framboise", note: "Le cuberdon de Gand fondu dans une crème glacée au fromage blanc.", price: "", parts: [
-                { label: "Glace au fromage blanc", angle: 0, ring: 0 },
-                { label: "Cuberdon fondu", angle: 30, ring: 55 },
-                { label: "Framboises de Lochristi", angle: 150, ring: 60 },
-                { label: "Sablé au beurre salé", angle: 250, ring: 70 },
-              ] },
-            ],
-            footnote: "Le menu change avec le carnet, toutes les six semaines environ. Les allergies se signalent à la réservation.",
+          ["Dossier", {
+            layout: "plates",
             tone: "default",
+            eyebrow: "Le carnet, page par page",
+            heading: "Quatre assiettes, en cotes",
+            intro: "Lieven note chaque assiette avant de la cuisiner : le diamètre, les grammes, l'ordre des gestes.",
+            items: [
+              { name: "Asperge de Malines, œuf, cresson", note: "Asperge rôtie, 90 g\nŒuf cuit à 64 °C\nCresson de Gand, une poignée. Œuf, lait.", price: "", value: "27", unit: "cm", group: "Quatrième service", image: img(P.tweezersGreens, 1200), imageAlt: "Le chef pose des herbes sur une petite assiette verte" },
+              { name: "Crevettes grises, babeurre, aneth", note: "Crevettes d'Ostende épluchées ici, 60 g\nBabeurre de la ferme Goossens, 40 g\nHuile d'aneth, 5 ml. Crustacés, lait.", price: "", value: "24", unit: "cm", group: "Troisième service", image: "", imageAlt: "" },
+              { name: "Pigeon, betterave, cacao", note: "Filet rosé, 90 g\nBetterave cuite trois heures dans le sel, 50 g\nJus au cacao, 20 ml.", price: "", value: "27", unit: "cm", group: "Cinquième service", image: img(P.whitePlateFork, 900), imageAlt: "Viande rosée et noisettes sur une assiette blanche" },
+              { name: "Neuzekes, fromage blanc, framboise", note: "Fromage blanc de Passendale, 70 g\nFramboises, neuf\nNeuzekes pilées, 6 g. Lait.", price: "", value: "22", unit: "cm", group: "Septième service", image: "", imageAlt: "" },
+            ],
+            footnote: "Le menu compte sept services ; les trois autres changent chaque semaine.",
           }],
           ["Story", {
             layout: "split",
@@ -137,7 +117,7 @@ export const plomb: RestaurantSeed = {
         description: "Le menu en sept services de Mine de Plomb, les accords vins et sans alcool, et ce qu'on peut adapter.",
         sections: [
           ["ShowcaseHero", {
-            layout: "split",
+            layout: "overlay",
             badge: "Le menu",
             heading: "Sept services, un seul menu",
             subheading: "Pas de carte : le menu du carnet en cours, le même pour toute la tablée.",
@@ -152,13 +132,13 @@ export const plomb: RestaurantSeed = {
             eyebrow: "Carnet n° 11",
             heading: "Ce soir",
             intro: "",
-            layout: "list",
+            layout: "gazette",
             items: [
-              { section: "Menu · 95 €", name: "Chicon, jambon de Gand, moutarde", description: "", price: "", allergens: "moutarde, lait", pairing: "", image: "" },
+              { section: "Menu · 95 €", name: "Chicon, jambon de Gand, moutarde", description: "", price: "", allergens: "moutarde, lait", pairing: "", image: img(P.greensPlate, 900) },
               { section: "Menu · 95 €", name: "Pain au levain, beurre de baratte", description: "Le pain de la boulangerie Himschoot, rue des Peintres.", price: "", allergens: "gluten, lait", pairing: "", image: "" },
-              { section: "Menu · 95 €", name: "Crevettes grises, babeurre, aneth", description: "", price: "", allergens: "crustacés, lait", pairing: "", image: "" },
+              { section: "Menu · 95 €", name: "Crevettes grises, babeurre, aneth", description: "", price: "", allergens: "crustacés, lait", pairing: "", image: img(P.whitePlateFork, 900) },
               { section: "Menu · 95 €", name: "Asperge de Malines, œuf, cresson", description: "En saison. Sinon, le céleri-rave au foin.", price: "", allergens: "œuf", pairing: "", image: "" },
-              { section: "Menu · 95 €", name: "Pigeon, betterave, cacao", description: "", price: "", allergens: "", pairing: "", image: "" },
+              { section: "Menu · 95 €", name: "Pigeon, betterave, cacao", description: "", price: "", allergens: "", pairing: "", image: img(P.whitePlateFork, 900) },
               { section: "Menu · 95 €", name: "Fromage de Passendale, poire au sirop", description: "", price: "", allergens: "lait", pairing: "", image: "" },
               { section: "Menu · 95 €", name: "Neuzekes, fromage blanc, framboise", description: "", price: "", allergens: "lait, gluten", pairing: "", image: "" },
               { section: "Accords", name: "Accord vins", description: "Cinq verres, surtout du Jura et de la Loire.", price: "55 €", allergens: "", pairing: "", image: "" },
@@ -168,7 +148,7 @@ export const plomb: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "Les carnets de l'année",
             items: [
               { title: "Janvier", description: "Carnet n° 9 : chicons, céleri, gibier." },
@@ -185,7 +165,7 @@ export const plomb: RestaurantSeed = {
         description: "Pourquoi le chef de Mine de Plomb dessine chaque assiette avant de la cuisiner, et d'où viennent les produits.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "title",
             badge: "Le carnet",
             heading: "Dessiner avant de cuire",
             subheading: "Quatorze places, une cuisine ouverte de quatre mètres, et un crayon HB toujours derrière l'oreille.",
@@ -226,7 +206,7 @@ export const plomb: RestaurantSeed = {
         description: "Réserver une soirée au comptoir de Mine de Plomb, Onderbergen 12 à Gand : un seul service à 19 h 30, du mercredi au samedi.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "split",
             badge: "Réserver",
             heading: "Une soirée au comptoir",
             subheading: "Un seul service, à 19 h 30. Dites-nous la date, le nombre de personnes et ce que vous ne mangez pas.",
@@ -238,15 +218,11 @@ export const plomb: RestaurantSeed = {
             tone: "muted",
           }],
           ["ContactForm", {
-            layout: "draft",
+            layout: "sentence",
             anchorId: "reserver",
             heading: "Demander une soirée",
             intro: "On répond sous 48 h, avec une confirmation et un lien pour l'acompte.",
-            highlights: [
-              { title: "Acompte", description: "30 € par personne, déduit de l'addition." },
-              { title: "Annulation", description: "Gratuite jusqu'à 72 h avant." },
-              { title: "Allergies", description: "À signaler ici, pas le soir même." },
-            ],
+            highlights: [{ title: "Acompte", description: "30 € par personne, déduit de l'addition." }],
             showPhone: true,
             submitLabel: "Envoyer la demande",
             tone: "default",

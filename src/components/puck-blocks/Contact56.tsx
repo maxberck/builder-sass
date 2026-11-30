@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import type { ContactFormLayout } from "./ContactForm";
 import type { Ctx } from "./ContactLate";
+import { contact66 } from "./Contact66";
 import { Heading, glue } from "./tones";
 
 // ContactForm layouts for sites 56-65 (uxplanet-style-architect §2, column 4). Contact46.tsx chains here from its default.
@@ -259,6 +260,6 @@ export function contact56(layout: ContactFormLayout, { p, t, btn, fields, sectio
         "py-20",
       );
     default:
-      return null;
+      return contact66(layout, { p, t, btn, fields, section });
   }
 }

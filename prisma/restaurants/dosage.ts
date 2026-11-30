@@ -48,13 +48,15 @@ export const dosage: RestaurantSeed = {
   pages: sitePages(
     "dosage",
     {
-      variant: "ribbon",
+      variant: "rail",
       brand: "Dosage",
-      tagline: "Mercredi – samedi dès 18 h · 14 places au comptoir",
+      tagline: "Mercredi – samedi dès 18 h\n14 tabourets",
       links: [{ label: "Le bar", href: "/" }, { label: "Les verres", href: "/carte" }, { label: "La mesure", href: "/histoire" }, { label: "Le comptoir", href: "/contact" }],
+      actionLabel: "Réserver le comptoir",
+      actionHref: "/contact",
     },
     {
-      variant: "poem",
+      variant: "slashes",
       brand: "dosage",
       address: ADDRESS,
       facts: [
@@ -125,15 +127,11 @@ export const dosage: RestaurantSeed = {
           }],
           ["ContactForm", {
             tone: "muted",
-            layout: "verse",
+            layout: "sentence",
             anchorId: "comptoir",
             heading: "un tabouret pour vous",
             intro: "Le comptoir se réserve jusqu'à 20 h ; après, on garde six places pour ceux qui passent.",
-            highlights: [
-              { title: "deux à six", description: "places réservées, la veille au plus tard." },
-              { title: "huit à quatorze", description: "le bar entier, le mercredi ou le jeudi, sur devis." },
-              { title: "un atelier", description: "le dimanche 16 h, quatre verres, 45 €." },
-            ],
+            highlights: [{ title: "deux à six", description: "places réservées, la veille au plus tard." }],
             showPhone: false,
             submitLabel: "réserver",
           }],
@@ -144,19 +142,19 @@ export const dosage: RestaurantSeed = {
         title: "Les verres — Dosage, Anvers",
         description: "Les cocktails de Dosage à Anvers, recettes au millilitre, genièvre de Hasselt, vermouths, sans alcool et petites assiettes.",
         sections: [
-          ["ShowcaseHero", STAGE("Les verres", "Mesurés au millilitre", "Quatre verres maison, la liste des alcools au verre, et de quoi grignoter.", P.martiniOlives, "Un martini aux olives sur un comptoir sombre")],
+          ["ShowcaseHero", { ...STAGE("Les verres", "Mesurés au millilitre", "Quatre verres maison, la liste des alcools au verre, et de quoi grignoter.", P.martiniOlives, "Un martini aux olives sur un comptoir sombre"), layout: "title" }],
           ["Menu", {
             tone: "muted",
             eyebrow: "Mercredi – samedi",
             heading: "La carte",
             intro: "Cocktails 11 à 16 € ; alcools au verre en 4 cl.",
-            layout: "columns",
+            layout: "gazette",
             items: [
               { section: "Maison", name: "Escaut", description: "genièvre, vermouth blanc, poire, amer d'orange", price: "13 €", allergens: "sulfites", pairing: "", image: "" },
               { section: "Maison", name: "Polder", description: "pomme, genièvre jeune, citron, sureau", price: "12 €", allergens: "", pairing: "", image: "" },
               { section: "Maison", name: "Meir", description: "rhum ambré, café froid, crème, spéculoos", price: "14 €", allergens: "lait, gluten", pairing: "", image: "" },
-              { section: "Classiques", name: "Negroni", description: "gin, vermouth rouge, amer", price: "12 €", allergens: "sulfites", pairing: "", image: "" },
-              { section: "Classiques", name: "Martini sec", description: "gin, vermouth sec, olive ou zeste", price: "13 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Classiques", name: "Negroni", description: "gin, vermouth rouge, amer", price: "12 €", allergens: "sulfites", pairing: "", image: img(P.negroniIce, 900) },
+              { section: "Classiques", name: "Martini sec", description: "gin, vermouth sec, olive ou zeste", price: "13 €", allergens: "sulfites", pairing: "", image: img(P.martiniOlives, 900) },
               { section: "Classiques", name: "Old fashioned", description: "whisky de seigle, sucre, amer", price: "14 €", allergens: "", pairing: "", image: "" },
               { section: "Au verre, 4 cl", name: "Genièvre de seigle, 5 ans", description: "Hasselt", price: "7 €", allergens: "", pairing: "", image: "" },
               { section: "Au verre, 4 cl", name: "Vermouth blanc de la maison", description: "sur glace", price: "6 €", allergens: "sulfites", pairing: "", image: "" },
@@ -210,7 +208,7 @@ export const dosage: RestaurantSeed = {
         title: "Le comptoir — Dosage, Anvers",
         description: "Réserver une place au comptoir de Dosage, Volkstraat 52 à Anvers, quartier Zuid.",
         sections: [
-          ["ShowcaseHero", STAGE("Le comptoir", "Volkstraat 52", "Entre le musée des Beaux-Arts et la place du Sud, tram 4 ou 12.", P.bartenderBar, "Un barman derrière un comptoir faiblement éclairé")],
+          ["ShowcaseHero", { ...STAGE("Le comptoir", "Volkstraat 52", "Entre le musée des Beaux-Arts et la place du Sud, tram 4 ou 12.", P.bartenderBar, "Un barman derrière un comptoir faiblement éclairé"), layout: "split" }],
           ["HoursAndAddress", {
             tone: "default",
             layout: "board",
@@ -224,15 +222,11 @@ export const dosage: RestaurantSeed = {
           }],
           ["ContactForm", {
             tone: "muted",
-            layout: "verse",
+            layout: "sentence",
             anchorId: "comptoir",
             heading: "réserver",
             intro: "On confirme par e-mail dans l'heure, pendant l'ouverture.",
-            highlights: [
-              { title: "la veille", description: "pour deux à six places." },
-              { title: "le bar entier", description: "huit à quatorze personnes, sur devis." },
-              { title: "l'atelier", description: "dimanche 16 h, 45 €." },
-            ],
+            highlights: [{ title: "la veille", description: "pour deux à six places." }],
             showPhone: true,
             submitLabel: "envoyer",
           }],

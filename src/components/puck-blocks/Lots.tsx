@@ -21,7 +21,7 @@ export function Lots({ eyebrow, heading, intro, lots, footnote, tone, puck, id }
       <header className="mx-auto max-w-3xl text-center">
         {eyebrow && <p className="text-xs tracking-[0.3em] uppercase">{eyebrow}</p>}
         {heading && <h2 className="mt-2 text-4xl text-balance sm:text-5xl">{heading}</h2>}
-        <span aria-hidden className="mx-auto mt-4 block h-3 w-32 bg-[radial-gradient(circle,var(--primary)_1.5px,transparent_2px)] bg-[length:10px_10px] opacity-60" />
+        <span aria-hidden data-ornament="" className="mx-auto mt-4 block h-3 w-32 bg-[radial-gradient(circle,var(--primary)_1.5px,transparent_2px)] bg-[length:10px_10px] opacity-60" />
         {intro && <p className={`mt-4 text-pretty ${t.muted}`}>{intro}</p>}
       </header>
       {list.length > 0 && (

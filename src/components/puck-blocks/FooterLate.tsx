@@ -87,14 +87,14 @@ export function lateFooter(variant: FooterVariant, p: FooterProps, mail: ReactNo
           <div className="mx-auto max-w-6xl">
             <div className="flex flex-wrap items-center justify-between gap-6">
               <p className="site-heading text-4xl font-bold uppercase break-words sm:text-5xl">{brand}</p>
-              <div aria-hidden className="flex gap-2">{SHAPES.map((s) => <span key={s} className={`size-6 ${s}`} />)}</div>
+              <div aria-hidden data-ornament="" className="flex gap-2">{SHAPES.map((s) => <span key={s} className={`size-6 ${s}`} />)}</div>
             </div>
             {facts.length > 0 && (
               <dl className="mt-8 grid border-t-2 border-l-2 border-current sm:grid-cols-3">
                 {facts.map((f, i) => (
                   <div key={i} className="border-r-2 border-b-2 border-current p-4">
                     <dt className="flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase">
-                      <span aria-hidden className={`size-3 shrink-0 ${SHAPES[i % 3]}`} />{f.label}
+                      <span aria-hidden data-ornament="" className={`size-3 shrink-0 ${SHAPES[i % 3]}`} />{f.label}
                     </dt>
                     <dd className="mt-2 whitespace-pre-line">{f.value}</dd>
                   </div>
@@ -114,7 +114,7 @@ export function lateFooter(variant: FooterVariant, p: FooterProps, mail: ReactNo
         <footer className="site-grain overflow-hidden bg-background px-6 pt-16 pb-10 text-foreground">
           <div className="mx-auto max-w-6xl">
             {/* Decorative: the brand is already announced by the navbar. */}
-            <p aria-hidden className={`site-heading inline-block -rotate-1 bg-primary px-4 pt-2 text-[clamp(3rem,12vw,8rem)] leading-none text-primary-foreground uppercase ${TORN}`}>{brand}</p>
+            <p aria-hidden data-ornament="shape" className={`site-heading inline-block -rotate-1 bg-primary px-4 pt-2 text-[clamp(3rem,12vw,8rem)] leading-none text-primary-foreground uppercase ${TORN}`}>{brand}</p>
             {facts.length > 0 && (
               <ul className="mt-8 flex flex-wrap gap-3">
                 {facts.map((f, i) => (
@@ -160,9 +160,9 @@ export function lateFooter(variant: FooterVariant, p: FooterProps, mail: ReactNo
     case "chart":
       return (
         <footer className="bg-primary text-primary-foreground">
-          <div aria-hidden className={ROPE} />
+          <div aria-hidden data-ornament="" className={ROPE} />
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 lg:grid-cols-[auto_1fr_1fr] lg:items-start">
-            <svg aria-hidden viewBox="0 0 64 64" className="size-16 lg:size-20">
+            <svg aria-hidden viewBox="0 0 64 64" data-ornament="" className="size-16 lg:size-20">
               <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" strokeWidth="1" opacity=".6" />
               <path d="M32 2 37 32 32 62 27 32Z" fill="currentColor" />
               <path d="M2 32 32 27 62 32 32 37Z" fill="currentColor" opacity=".5" />
@@ -221,7 +221,7 @@ export function lateFooter(variant: FooterVariant, p: FooterProps, mail: ReactNo
     case "exlibris":
       return (
         <footer className="bg-muted px-6 py-16 text-foreground">
-          <div className="relative mx-auto max-w-2xl border border-current/30 bg-card pt-6 pb-12 pl-14 pr-6 text-card-foreground bg-[repeating-linear-gradient(transparent_0_1.75rem,color-mix(in_oklab,var(--primary)_25%,transparent)_1.75rem_calc(1.75rem+1px))] sm:pl-20">
+          <div data-ornament="shape" className="relative mx-auto max-w-2xl border border-current/30 bg-card pt-6 pb-12 pl-14 pr-6 text-card-foreground bg-[repeating-linear-gradient(transparent_0_1.75rem,color-mix(in_oklab,var(--primary)_25%,transparent)_1.75rem_calc(1.75rem+1px))] sm:pl-20">
             <span aria-hidden className="absolute inset-y-0 left-10 w-px bg-primary sm:left-14" />
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 leading-7">
               <p className="site-heading text-2xl italic">{brand}</p>
@@ -241,14 +241,14 @@ export function lateFooter(variant: FooterVariant, p: FooterProps, mail: ReactNo
             {note && <p className="site-heading italic leading-7">{note}</p>}
             {mail && <p className="font-mono text-sm leading-7">{mail}</p>}
             <p className="text-xs leading-7 text-muted-foreground">{text}</p>
-            <span aria-hidden className="absolute bottom-3 left-1/2 size-4 -translate-x-1/2 rounded-full border border-current/30 bg-muted" />
+            <span aria-hidden data-ornament="" className="absolute bottom-3 left-1/2 size-4 -translate-x-1/2 rounded-full border border-current/30 bg-muted" />
           </div>
         </footer>
       );
     case "kilim":
       return (
         <footer className="bg-muted text-foreground">
-          <div aria-hidden className={ZIGZAG} />
+          <div aria-hidden data-ornament="" className={ZIGZAG} />
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 lg:grid-cols-[1fr_2fr]">
             <div>
               <p className="site-heading text-5xl">{brand}</p>
@@ -270,7 +270,7 @@ export function lateFooter(variant: FooterVariant, p: FooterProps, mail: ReactNo
             {mail}
             <p>{text}</p>
           </div>
-          <div aria-hidden className="h-5 bg-[repeating-linear-gradient(90deg,var(--primary)_0_2px,transparent_2px_7px)] opacity-70" />
+          <div aria-hidden data-ornament="" className="h-5 bg-[repeating-linear-gradient(90deg,var(--primary)_0_2px,transparent_2px_7px)] opacity-70" />
         </footer>
       );
     case "pediment":
@@ -336,7 +336,7 @@ export function lateFooter(variant: FooterVariant, p: FooterProps, mail: ReactNo
     case "stipple":
       return (
         <footer className="relative overflow-hidden bg-background px-6 pt-20 pb-10 text-foreground">
-          <div aria-hidden className={`absolute inset-x-0 top-0 h-40 ${DOTS} opacity-50 [mask-image:linear-gradient(#000,transparent)]`} />
+          <div aria-hidden data-ornament="" className={`absolute inset-x-0 top-0 h-40 ${DOTS} opacity-50 [mask-image:linear-gradient(#000,transparent)]`} />
           <div className="relative mx-auto max-w-5xl">
             {/* Decorative: the brand is already announced by the navbar. */}
             <p aria-hidden className={`site-heading bg-clip-text text-[clamp(3.5rem,14vw,9rem)] leading-none font-bold text-transparent ${DOT_TYPE}`}>{brand}</p>

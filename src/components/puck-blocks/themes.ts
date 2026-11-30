@@ -110,7 +110,7 @@ export const THEMES = {
     "--background": "#fbf2e2", "--foreground": "#141414", "--card": "#fffaf1", "--card-foreground": "#141414",
     "--primary": "#a3134f", "--primary-foreground": "#fff6f8", "--muted": "#f6d35b", "--muted-foreground": "#4a3b0a",
     "--border": "#141414", "--input": "#141414", "--ring": "#a3134f", "--radius": "1.5rem",
-    "--site-heading": "var(--font-dela-gothic), Impact, sans-serif", "--site-body": sans,
+    "--site-heading": "var(--font-dela-gothic), Impact, sans-serif", "--site-body": "var(--font-work-sans), ui-sans-serif, sans-serif",
   },
   // Ten seats around a wood fire (Wabi Sabi): ash, bone, ember (ink text on it). Near-square, soft heavy serif.
   cendre: {
@@ -126,11 +126,11 @@ export const THEMES = {
     "--border": "#cdb894", "--input": "#bfa77f", "--ring": "#8f2f14", "--radius": "0rem",
     "--site-heading": "var(--font-bevan), Rockwell, serif", "--site-body": sans,
   },
-  // Chocolatier, Sablon (Victorian): laid paper, cacao ink, oxblood from the ballotin ribbon. Near-square, Fell type + Garamond.
+  // 70 % chocolate field, praline (dark text on it).
   ghislain: {
-    "--background": "#f3ebdd", "--foreground": "#2a1712", "--card": "#faf4e9", "--card-foreground": "#2a1712",
-    "--primary": "#6e1a2b", "--primary-foreground": "#f8efe2", "--muted": "#e9dcc6", "--muted-foreground": "#5e4636",
-    "--border": "#d8c7aa", "--input": "#c9b591", "--ring": "#6e1a2b", "--radius": "0.125rem",
+    "--background": "#2a1813", "--foreground": "#f3e6d8", "--card": "#372621", "--card-foreground": "#f3e6d8",
+    "--primary": "#e3b98a", "--primary-foreground": "#14100c", "--muted": "#3f2f2b", "--muted-foreground": "#b7a89d",
+    "--border": "#52413a", "--input": "#66564e", "--ring": "#e3b98a", "--radius": "0.125rem",
     "--site-heading": "var(--font-im-fell), Georgia, serif", "--site-body": "var(--font-eb-garamond), Georgia, serif",
   },
   // Coffee roaster, Liège (Steampunk): coal, steam white, brass from the 1931 drum plate (ink text on it). Engraved small caps.
@@ -138,27 +138,27 @@ export const THEMES = {
     "--background": "#16130f", "--foreground": "#ede3cf", "--card": "#201c16", "--card-foreground": "#ede3cf",
     "--primary": "#c08a3e", "--primary-foreground": "#16130f", "--muted": "#262119", "--muted-foreground": "#ab9e86",
     "--border": "#3a3226", "--input": "#4a4031", "--ring": "#c08a3e", "--radius": "0.375rem",
-    "--site-heading": "var(--font-spectral-sc), Georgia, serif", "--site-body": sans,
+    "--site-heading": "var(--font-spectral-sc), Georgia, serif", "--site-body": "var(--font-crimson), Georgia, serif",
   },
-  // Ice-cream counter, Flagey (Pointillism): cream, ink, strawberry, pistachio. Round corners, rounded display.
+  // Pistachio, mint leaf.
   pistil: {
-    "--background": "#fbf5ea", "--foreground": "#1d1a26", "--card": "#fffaf2", "--card-foreground": "#1d1a26",
-    "--primary": "#b3264e", "--primary-foreground": "#fff7f2", "--muted": "#d9ecd5", "--muted-foreground": "#3e4a3c",
-    "--border": "#e6dccb", "--input": "#d6cab5", "--ring": "#b3264e", "--radius": "1.25rem",
-    "--site-heading": "var(--font-fredoka), ui-rounded, sans-serif", "--site-body": sans,
+    "--background": "#e2eed2", "--foreground": "#15221c", "--card": "#f0f6e8", "--card-foreground": "#15221c",
+    "--primary": "#1f5b4a", "--primary-foreground": "#e2eed2", "--muted": "#d4e0c5", "--muted-foreground": "#525f53",
+    "--border": "#b9c5ae", "--input": "#a4b19b", "--ring": "#1f5b4a", "--radius": "1.25rem",
+    "--site-heading": "var(--font-fredoka), ui-rounded, sans-serif", "--site-body": "var(--font-nunito), ui-rounded, sans-serif",
   },
-  // Beer café under the Bourse (Neoclassical): marble, ink, Pompeian red from the painted ceiling. 0px, Roman capitals.
+  // Bluestone, slate.
   peristyle: {
-    "--background": "#f1eee7", "--foreground": "#1b1d22", "--card": "#faf8f3", "--card-foreground": "#1b1d22",
-    "--primary": "#8c2b1f", "--primary-foreground": "#f7f1e6", "--muted": "#e4dfd3", "--muted-foreground": "#555048",
-    "--border": "#d3cdbf", "--input": "#c2bbaa", "--ring": "#8c2b1f", "--radius": "0rem",
+    "--background": "#d3d7d4", "--foreground": "#161c1d", "--card": "#e9ebea", "--card-foreground": "#161c1d",
+    "--primary": "#23424a", "--primary-foreground": "#d3d7d4", "--muted": "#c6cac7", "--muted-foreground": "#494e4e",
+    "--border": "#adb2af", "--input": "#9a9f9d", "--ring": "#23424a", "--radius": "0rem",
     "--site-heading": "var(--font-cinzel), 'Trajan Pro', serif", "--site-body": "var(--font-lora), Georgia, serif",
   },
-  // Chef's table in Ghent (Conceptual Sketch): drawing paper, graphite, red pencil (sanguine). 0px, hand-lettered heads.
+  // Graphite on drawing paper.
   plomb: {
-    "--background": "#f4f1ea", "--foreground": "#26262a", "--card": "#fbf9f4", "--card-foreground": "#26262a",
-    "--primary": "#a23f26", "--primary-foreground": "#fbf9f4", "--muted": "#e7e2d6", "--muted-foreground": "#55534d",
-    "--border": "#d8d2c4", "--input": "#c9c2b2", "--ring": "#a23f26", "--radius": "0rem",
+    "--background": "#e8eaed", "--foreground": "#17191d", "--card": "#f4f4f6", "--card-foreground": "#17191d",
+    "--primary": "#3a4150", "--primary-foreground": "#e8eaed", "--muted": "#d9dbde", "--muted-foreground": "#56585b",
+    "--border": "#bec0c3", "--input": "#a9abaf", "--ring": "#3a4150", "--radius": "0rem",
     "--site-heading": "var(--font-kalam), 'Comic Neue', cursive", "--site-body": "var(--font-newsreader), Georgia, serif",
   },
   // Karaoke tavern in Saint-Gilles (Kitsch): souvenir pink, plum ink, plastic-flower fuchsia. Soft round corners, souvenir script.
@@ -210,11 +210,11 @@ export const THEMES = {
     "--border": "#c3ced8", "--input": "#aebbc7", "--ring": "#4a7a2a", "--radius": "0rem",
     "--site-heading": "var(--font-bodoni), Didot, serif", "--site-body": "var(--font-albert), ui-sans-serif, sans-serif",
   },
-  // Dim sum house (Rebus): bamboo paper, stamp-red ink, bamboo muted, jade ring. Soft craft corners, wide geometric display.
+  // Bamboo steamer field, pu-erh olive.
   vapeur: {
-    "--background": "#f3ecdf", "--foreground": "#1f1a17", "--card": "#fbf6ec", "--card-foreground": "#1f1a17",
-    "--primary": "#b3261e", "--primary-foreground": "#fff6ec", "--muted": "#e6d6b4", "--muted-foreground": "#5a4b3c",
-    "--border": "#d6c39c", "--input": "#c7b286", "--ring": "#1d6b4f", "--radius": "0.5rem",
+    "--background": "#e3d7a0", "--foreground": "#1c1d0c", "--card": "#f1ebd0", "--card-foreground": "#1c1d0c",
+    "--primary": "#3a3f12", "--primary-foreground": "#e3d7a0", "--muted": "#d5ca96", "--muted-foreground": "#524f34",
+    "--border": "#bbb282", "--input": "#a79f74", "--ring": "#3a3f12", "--radius": "0.5rem",
     "--site-heading": "var(--font-unbounded), ui-sans-serif, sans-serif", "--site-body": "var(--font-figtree), ui-sans-serif, sans-serif",
   },
   // Cocktail cellar under a 14th-c. vault (Gothic): stone night, parchment text, candle amber (ink text on it). Square, blackletter display.
@@ -231,11 +231,11 @@ export const THEMES = {
     "--border": "#d8c4a4", "--input": "#c4ab84", "--ring": "#8a6a1f", "--radius": "0rem",
     "--site-heading": "var(--font-caslon-display), 'Times New Roman', serif", "--site-body": "var(--font-caslon-text), Georgia, serif",
   },
-  // Comic-page croque counter (Pop Art): newsprint, black ink, the red of the shop's awning, yellow caption boxes, blue ring.
+  // Press yellow, comic-shop blue.
   bulle: {
-    "--background": "#fbf4e2", "--foreground": "#121212", "--card": "#fffdf6", "--card-foreground": "#121212",
-    "--primary": "#c8231b", "--primary-foreground": "#fffdf6", "--muted": "#ffd84a", "--muted-foreground": "#4a4538",
-    "--border": "#121212", "--input": "#121212", "--ring": "#1f5fcf", "--radius": "0rem",
+    "--background": "#ffe169", "--foreground": "#14130f", "--card": "#fff0b4", "--card-foreground": "#14130f",
+    "--primary": "#123a8c", "--primary-foreground": "#ffe169", "--muted": "#efd363", "--muted-foreground": "#5a512a",
+    "--border": "#d0b857", "--input": "#b8a34e", "--ring": "#123a8c", "--radius": "0rem",
     "--site-heading": "var(--font-bangers), Impact, sans-serif", "--site-body": "var(--font-archivo), ui-sans-serif, sans-serif",
   },
   // Late-night grill under a graffiti wall (Graffiti): concrete night, acid-green spray (ink text on it), pink ring. Square.
@@ -267,11 +267,11 @@ export const THEMES = {
     "--border": "#d2d9d7", "--input": "#bcc6c7", "--ring": "#7e6f93", "--radius": "0.75rem",
     "--site-heading": "var(--font-italiana), 'Didot', serif", "--site-body": "var(--font-manrope), ui-sans-serif, sans-serif",
   },
-  // Soup counter of talking vegetables (Anthropomorphic, 1930s rubber-hose cartoon): film cream, ink, tomato red, leek ring.
+  // Pumpkin field, roasted-crust brown.
   bavard: {
-    "--background": "#f4ead2", "--foreground": "#1b1713", "--card": "#fbf4e2", "--card-foreground": "#1b1713",
-    "--primary": "#b8352a", "--primary-foreground": "#fff8ea", "--muted": "#e8d7ae", "--muted-foreground": "#594a32",
-    "--border": "#2b241c", "--input": "#2b241c", "--ring": "#2f6b3a", "--radius": "1rem",
+    "--background": "#f2c14e", "--foreground": "#1d1a12", "--card": "#f8e0a6", "--card-foreground": "#1d1a12",
+    "--primary": "#6e2a00", "--primary-foreground": "#f2c14e", "--muted": "#e3b54a", "--muted-foreground": "#504220",
+    "--border": "#c7a042", "--input": "#b28f3c", "--ring": "#6e2a00", "--radius": "1rem",
     "--site-heading": "var(--font-luckiest), 'Arial Black', sans-serif", "--site-body": "var(--font-lexend), ui-sans-serif, sans-serif",
   },
   // Georgian supra and qvevri cellar (Constructivism): newsprint, agitprop red, black, amber ring. Condensed caps, 0px.
@@ -288,11 +288,11 @@ export const THEMES = {
     "--border": "#c5d0e3", "--input": "#9cadcd", "--ring": "#a86f14", "--radius": "0.25rem",
     "--site-heading": "var(--font-abril), 'Bodoni 72', serif", "--site-body": "var(--font-mulish), ui-sans-serif, sans-serif",
   },
-  // Stand-up espresso bar (Futurism): travertine counter, enamel orange, black, speed-blue ring. Oblique heads, 0px.
+  // Brushed aluminium, racing blue.
   velocita: {
-    "--background": "#f2eee6", "--foreground": "#141414", "--card": "#fbf8f2", "--card-foreground": "#141414",
-    "--primary": "#c23d12", "--primary-foreground": "#fdf6ee", "--muted": "#e3ddd1", "--muted-foreground": "#4d4842",
-    "--border": "#c8c0b1", "--input": "#a39b8c", "--ring": "#2c55a0", "--radius": "0rem",
+    "--background": "#ccd5da", "--foreground": "#0f1619", "--card": "#e6eaec", "--card-foreground": "#0f1619",
+    "--primary": "#0a4f8c", "--primary-foreground": "#ccd5da", "--muted": "#bfc8cc", "--muted-foreground": "#484f53",
+    "--border": "#a6afb3", "--input": "#939ca0", "--ring": "#0a4f8c", "--radius": "0rem",
     "--site-heading": "var(--font-exo), ui-sans-serif, sans-serif", "--site-body": "var(--font-public-sans), ui-sans-serif, sans-serif",
   },
   // Gua bao counter open late (Risograph): riso paper, fluorescent-pink ink, navy, riso-blue ring.
@@ -302,18 +302,18 @@ export const THEMES = {
     "--border": "#d1c9ba", "--input": "#b3a996", "--ring": "#1d6db5", "--radius": "0.375rem",
     "--site-heading": "var(--font-rubik-mono), 'Arial Black', sans-serif", "--site-body": "var(--font-rubik), ui-sans-serif, sans-serif",
   },
-  // Polish bakery (Folk Art / Wycinanki): cream paper, folk red, yellow paper, green ring.
+  // Dark spruce field, rose-jam pink (dark text on it).
   kogut: {
-    "--background": "#f6efe1", "--foreground": "#1a1a1a", "--card": "#fdf8ee", "--card-foreground": "#1a1a1a",
-    "--primary": "#b3122e", "--primary-foreground": "#fdf5ea", "--muted": "#f0d8a3", "--muted-foreground": "#55401f",
-    "--border": "#e0cca2", "--input": "#c6ac77", "--ring": "#1f7a4d", "--radius": "0.5rem",
+    "--background": "#12301f", "--foreground": "#f3ead8", "--card": "#203c2c", "--card-foreground": "#f3ead8",
+    "--primary": "#f2a7b5", "--primary-foreground": "#14100c", "--muted": "#2a4535", "--muted-foreground": "#b0b2a0",
+    "--border": "#3f5544", "--input": "#556856", "--ring": "#f2a7b5", "--radius": "0.5rem",
     "--site-heading": "var(--font-yeseva), 'Georgia', serif", "--site-body": "var(--font-cabin), ui-sans-serif, sans-serif",
   },
-  // Cider and Herve cheese cellar (Arts & Crafts): linen, willow green, madder-red ring. Goudy heads.
+  // Orchard night, cider gold (dark text on it).
   pommeraie: {
-    "--background": "#eee6d3", "--foreground": "#22261d", "--card": "#f7f1e2", "--card-foreground": "#22261d",
-    "--primary": "#3f5a2a", "--primary-foreground": "#f6f1e4", "--muted": "#e0d5b8", "--muted-foreground": "#544c37",
-    "--border": "#c9bb98", "--input": "#ab9c76", "--ring": "#9c2f22", "--radius": "0.125rem",
+    "--background": "#1f3324", "--foreground": "#f2ecd9", "--card": "#2c3f31", "--card-foreground": "#f2ecd9",
+    "--primary": "#f0c35a", "--primary-foreground": "#14100c", "--muted": "#35473a", "--muted-foreground": "#b9baa8",
+    "--border": "#495848", "--input": "#5e6a5a", "--ring": "#f0c35a", "--radius": "0.125rem",
     "--site-heading": "var(--font-goudy), 'Goudy Old Style', serif", "--site-body": "var(--font-source-sans), ui-sans-serif, sans-serif",
   },
   // Thai kitchen open late (Psychedelia): aubergine night, saffron orange with ink text, turquoise ring.
@@ -337,11 +337,11 @@ export const THEMES = {
     "--border": "#1f1a3a", "--input": "#1f1a3a", "--ring": "#17725a", "--radius": "1rem",
     "--site-heading": "var(--font-paytone), ui-rounded, sans-serif", "--site-body": "var(--font-sora), ui-sans-serif, sans-serif",
   },
-  // Stone-mill bakery (Botanical illustration): herbarium paper, wheat-stem olive, ochre ring. Libre Baskerville + Raleway, 0.125rem.
+  // Wheat straw, crust brown.
   mouture: {
-    "--background": "#f4efe2", "--foreground": "#272720", "--card": "#fbf8ef", "--card-foreground": "#272720",
-    "--primary": "#4c5a28", "--primary-foreground": "#f7f3e6", "--muted": "#e8e0cb", "--muted-foreground": "#55513f",
-    "--border": "#cfc6ad", "--input": "#b4aa8d", "--ring": "#94661f", "--radius": "0.125rem",
+    "--background": "#ead9a4", "--foreground": "#21190b", "--card": "#f4ecd2", "--card-foreground": "#21190b",
+    "--primary": "#5a3d0c", "--primary-foreground": "#ead9a4", "--muted": "#dccc99", "--muted-foreground": "#574d34",
+    "--border": "#c2b385", "--input": "#ae9f76", "--ring": "#5a3d0c", "--radius": "0.125rem",
     "--site-heading": "var(--font-baskerville), Georgia, serif", "--site-body": "var(--font-raleway), ui-sans-serif, sans-serif",
   },
   // Iranian table (Persian Miniature): miniature paper, lapis lazuli, gold ring, saffron muted. Marcellus + Vazirmatn, 0px.
@@ -365,25 +365,25 @@ export const THEMES = {
     "--border": "#3c6493", "--input": "#5a80ab", "--ring": "#e0a645", "--radius": "0.125rem",
     "--site-heading": "var(--font-old-standard), Georgia, serif", "--site-body": "var(--font-red-hat), ui-sans-serif, sans-serif",
   },
-  // Micro-season tasting room (Ukiyo-e): washi, sumi indigo, Prussian-blue primary, seal-red ring. Yuji Syuku + Zen Kaku Gothic New, 0px.
+  // Plum paper, murasaki.
   saisons: {
-    "--background": "#f1e9d8", "--foreground": "#1b2232", "--card": "#f8f2e5", "--card-foreground": "#1b2232",
-    "--primary": "#1f3d63", "--primary-foreground": "#f8f2e5", "--muted": "#e2d5ba", "--muted-foreground": "#4b4637",
-    "--border": "#c7b896", "--input": "#a89a78", "--ring": "#b5321f", "--radius": "0rem",
+    "--background": "#e9e2ea", "--foreground": "#1e1521", "--card": "#f4f0f4", "--card-foreground": "#1e1521",
+    "--primary": "#5b2a5e", "--primary-foreground": "#e9e2ea", "--muted": "#dbd4dc", "--muted-foreground": "#5b525d",
+    "--border": "#c0b9c2", "--input": "#aca4ae", "--ring": "#5b2a5e", "--radius": "0rem",
     "--site-heading": "var(--font-yuji), 'Hiragino Mincho ProN', serif", "--site-body": "var(--font-zen-kaku), ui-sans-serif, sans-serif",
   },
-  // Quay friterie (Linocut): printing paper, black ink, burnt-orange second ink, sea-green ring. Ultra + Overpass, 0px.
+  // North Sea at 6 a.m., batter yellow (dark text on it).
   friture: {
-    "--background": "#f1ece0", "--foreground": "#151412", "--card": "#f9f5ec", "--card-foreground": "#151412",
-    "--primary": "#b23c0c", "--primary-foreground": "#fbf5ea", "--muted": "#e1dacb", "--muted-foreground": "#4a463d",
-    "--border": "#151412", "--input": "#151412", "--ring": "#2c5e50", "--radius": "0rem",
+    "--background": "#0f2a33", "--foreground": "#e8eef0", "--card": "#1d373f", "--card-foreground": "#e8eef0",
+    "--primary": "#f0b429", "--primary-foreground": "#14100c", "--muted": "#273f47", "--muted-foreground": "#a7b3b7",
+    "--border": "#3a5159", "--input": "#50656c", "--ring": "#f0b429", "--radius": "0rem",
     "--site-heading": "var(--font-ultra), Georgia, serif", "--site-body": "var(--font-overpass), ui-sans-serif, sans-serif",
   },
-  // Ardennes dairy (Toile de Jouy): cream, madder-red toile, toile-blue ring. Della Respira + Questrial, 0.5rem.
+  // Blueberry milk, myrtille purple.
   laiterie: {
-    "--background": "#f7f2e8", "--foreground": "#2a1d1a", "--card": "#fcf9f2", "--card-foreground": "#2a1d1a",
-    "--primary": "#9c2c29", "--primary-foreground": "#fcf9f2", "--muted": "#f0e3d6", "--muted-foreground": "#5a4339",
-    "--border": "#e0c9b8", "--input": "#c9a995", "--ring": "#3b5878", "--radius": "0.5rem",
+    "--background": "#e6e3f0", "--foreground": "#1f1930", "--card": "#f2f1f8", "--card-foreground": "#1f1930",
+    "--primary": "#4a2f7a", "--primary-foreground": "#e6e3f0", "--muted": "#d8d5e3", "--muted-foreground": "#5b566a",
+    "--border": "#bebbca", "--input": "#aaa6b6", "--ring": "#4a2f7a", "--radius": "0.5rem",
     "--site-heading": "var(--font-della-respira), Georgia, serif", "--site-body": "var(--font-questrial), ui-sans-serif, sans-serif",
   },
   // Station counter (Plakatstil): poster paper, railway green, poster-yellow muted, signal-red ring. Bungee + Hanken Grotesk, 0px.
@@ -393,11 +393,11 @@ export const THEMES = {
     "--border": "#151515", "--input": "#151515", "--ring": "#b8241b", "--radius": "0rem",
     "--site-heading": "var(--font-bungee), ui-sans-serif, sans-serif", "--site-body": "var(--font-hanken), ui-sans-serif, sans-serif",
   },
-  // Terraced vineyard (Heraldry): sable field, argent text, or (gold) primary with sable text, gules ring. Almendra + Gelasio, 0px.
+  // Sambre slate paper, azure.
   clos: {
-    "--background": "#17151b", "--foreground": "#efe6d2", "--card": "#201d26", "--card-foreground": "#efe6d2",
-    "--primary": "#d6a93c", "--primary-foreground": "#17151b", "--muted": "#25212c", "--muted-foreground": "#c3b8a2",
-    "--border": "#4a4152", "--input": "#5e5468", "--ring": "#d0514a", "--radius": "0rem",
+    "--background": "#dfe4ea", "--foreground": "#131722", "--card": "#eff2f4", "--card-foreground": "#131722",
+    "--primary": "#1b3a8a", "--primary-foreground": "#dfe4ea", "--muted": "#d1d6dc", "--muted-foreground": "#50545e",
+    "--border": "#b6bbc2", "--input": "#a2a6ae", "--ring": "#1b3a8a", "--radius": "0rem",
     "--site-heading": "var(--font-almendra), Georgia, serif", "--site-body": "var(--font-gelasio), Georgia, serif",
   },
   // Ostend fumoir (Documentary Photography): smoke-grey print paper, oak-smoked herring skin, North Sea blue rules. Square, condensed caption heads over a text serif.
@@ -428,18 +428,18 @@ export const THEMES = {
     "--border": "#34332f", "--input": "#46443f", "--ring": "#9cb383", "--radius": "0rem",
     "--site-heading": "var(--font-instrument-serif), Georgia, serif", "--site-body": "var(--font-onest), ui-sans-serif, sans-serif",
   },
-  // Antwerp cocktail bar (Concrete Poetry): bar-menu paper, vermouth red, bottle-green ring. Square, geometric heads over a plain grotesque.
+  // Bottle petrol on ice.
   dosage: {
-    "--background": "#efe9dc", "--foreground": "#121212", "--card": "#f7f3ea", "--card-foreground": "#121212",
-    "--primary": "#a8231b", "--primary-foreground": "#f7f3ea", "--muted": "#e2dccd", "--muted-foreground": "#4d4a43",
-    "--border": "#cfc8b6", "--input": "#bab29d", "--ring": "#1f5c5a", "--radius": "0rem",
+    "--background": "#dce5e4", "--foreground": "#0f1a1c", "--card": "#eef2f2", "--card-foreground": "#0f1a1c",
+    "--primary": "#12404a", "--primary-foreground": "#dce5e4", "--muted": "#ced7d6", "--muted-foreground": "#4c5758",
+    "--border": "#b3bcbc", "--input": "#9ea8a8", "--ring": "#12404a", "--radius": "0rem",
     "--site-heading": "var(--font-jost), 'Futura', sans-serif", "--site-body": "var(--font-spline), ui-sans-serif, sans-serif",
   },
-  // Verviers daily bistro (Editorial Interface): newsprint, oxblood banquette, slate-blue ring. Hairline radius, high-contrast editorial serif over Franklin.
+  // Salmon newsprint, teal ink.
   edition: {
-    "--background": "#f4efe6", "--foreground": "#1a1a1a", "--card": "#faf7f1", "--card-foreground": "#1a1a1a",
-    "--primary": "#7a1f1f", "--primary-foreground": "#faf7f1", "--muted": "#e6dfd1", "--muted-foreground": "#4f4a42",
-    "--border": "#d3cbbb", "--input": "#bfb6a4", "--ring": "#2e4a6b", "--radius": "0.125rem",
+    "--background": "#f4d6c2", "--foreground": "#1c1715", "--card": "#faeae0", "--card-foreground": "#1c1715",
+    "--primary": "#0b4f5c", "--primary-foreground": "#f4d6c2", "--muted": "#e5c9b6", "--muted-foreground": "#5d5049",
+    "--border": "#c9b09f", "--input": "#b39d8e", "--ring": "#0b4f5c", "--radius": "0.125rem",
     "--site-heading": "var(--font-noto-serif-display), Didot, serif", "--site-body": "var(--font-libre-franklin), ui-sans-serif, sans-serif",
   },
   // Dinant gelato lab (Soft Utility): oat paper, pistachio sage, apricot ring. Soft 1rem radius, one rounded grotesque family pair.
@@ -463,11 +463,11 @@ export const THEMES = {
     "--border": "#cbc3b2", "--input": "#b7ae9b", "--ring": "#8a4f22", "--radius": "0rem",
     "--site-heading": "var(--font-league-gothic), 'Arial Narrow', sans-serif", "--site-body": "var(--font-cardo), Georgia, serif",
   },
-  // Forest hand-pulled noodles (Type Specimen): flour paper, chili-oil red, broth-gold ring. Hairline radius, Clarendon display over a humanist sans.
+  // Scallion green on flour-green paper.
   lamian: {
-    "--background": "#f2ede3", "--foreground": "#1d1a18", "--card": "#f9f6ef", "--card-foreground": "#1d1a18",
-    "--primary": "#a8261a", "--primary-foreground": "#f9f6ef", "--muted": "#e6decf", "--muted-foreground": "#514a42",
-    "--border": "#d6cdbb", "--input": "#c3b8a3", "--ring": "#8f6a14", "--radius": "0.125rem",
+    "--background": "#e2e8d6", "--foreground": "#15201a", "--card": "#f0f4ea", "--card-foreground": "#15201a",
+    "--primary": "#1f5a35", "--primary-foreground": "#e2e8d6", "--muted": "#d4dac9", "--muted-foreground": "#525c52",
+    "--border": "#b9c0b0", "--input": "#a4ac9e", "--ring": "#1f5a35", "--radius": "0.125rem",
     "--site-heading": "var(--font-besley), 'Clarendon', serif", "--site-body": "var(--font-commissioner), ui-sans-serif, sans-serif",
   },
 } satisfies Record<string, ThemeVars>;

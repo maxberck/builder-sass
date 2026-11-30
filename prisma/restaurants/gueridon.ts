@@ -18,22 +18,25 @@ export const gueridon: RestaurantSeed = {
   motion: "deco",
   signature: "Lots",
   showcase: {
-    style: "Shabby Chic",
+    style: "Grandmillennial",
     city: "Marolles, Bruxelles",
     concept: "Salon de thé chiné",
-    layers: ["dépareillé, doux", "points de dentelle, bords festonnés", "serif contrasté, libellés italiques"],
-    character: "Une photo ronde posée dans un napperon de dentelle pointillée, la carte du matin écrite de travers ; puis les gâteaux en lots de catalogue de vente, chacun avec l'assiette chinée qui le porte.",
+    layers: ["photo centrée entre deux colonnes de prix", "papier bleuté, filets fins, colonne fixe à gauche", "Gilda et texte à empattements"],
+    character: "Deux tasses au centre, les gâteaux du matin de chaque côté ; puis les gâteaux comme des lots, avec la provenance de chaque assiette.",
     heroImage: img(P.floralCups, 900),
   },
   pages: sitePages(
     "gueridon",
     {
-      variant: "minimal",
+      variant: "rail",
       brand: "Le Guéridon",
       links: [{ label: "Le salon", href: "/" }, { label: "Thés & gâteaux", href: "/carte" }, { label: "La vaisselle", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
+      tagline: "Thé en théière dès 4 €\nau-dessus du Vieux Marché",
+      actionLabel: "Les gâteaux du jour",
+      actionHref: "/contact",
     },
     {
-      variant: "lace",
+      variant: "slashes",
       brand: "Le Guéridon",
       address: "Place du Jeu de Balle 31, 1er étage\n1000 Bruxelles",
       facts: [{ label: "Mer – ven", value: "8 h 30 – 17 h" }, { label: "Sam – dim", value: "7 h 30 – 17 h" }, { label: "Tasses", value: "aucune pareille" }, { label: "Théières", value: "pour deux ou quatre" }],
@@ -48,7 +51,7 @@ export const gueridon: RestaurantSeed = {
         description: "Thé en théière, tarte au riz et cake au citron servis dans de la vaisselle chinée au marché aux puces d'en bas, Place du Jeu de Balle à Bruxelles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "lace",
+            layout: "folio",
             badge: "Salon de thé · au-dessus du Vieux Marché",
             heading: "Le Guéridon",
             subheading: "Thé en théière, gâteaux du matin, et aucune tasse pareille : toute la vaisselle vient du marché aux puces d'en bas, un samedi à la fois.",
@@ -92,7 +95,7 @@ export const gueridon: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "Un samedi au Guéridon",
             items: [
               { title: "6 h", description: "Les brocanteurs déballent sur la place." },
@@ -125,7 +128,7 @@ export const gueridon: RestaurantSeed = {
         description: "La carte du Guéridon : gâteaux du matin, tartines, thés en théière et chocolat chaud, Place du Jeu de Balle à Bruxelles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "split",
+            layout: "title",
             badge: "Thés & gâteaux",
             heading: "Ce qui sort du four le matin",
             subheading: "Six gâteaux par jour, pas toujours les mêmes. Quand le dernier part, on n'en refait pas.",
@@ -140,11 +143,11 @@ export const gueridon: RestaurantSeed = {
             eyebrow: "Toute la journée",
             heading: "La carte",
             intro: "",
-            layout: "list",
+            layout: "cards",
             items: [
               { section: "Gâteaux", name: "Tarte au riz", description: "", price: "4 €", allergens: "gluten, lait, œuf", pairing: "", image: "" },
-              { section: "Gâteaux", name: "Cake au citron", description: "", price: "3,80 €", allergens: "gluten, lait, œuf", pairing: "", image: "" },
-              { section: "Gâteaux", name: "Carrot cake", description: "", price: "4,50 €", allergens: "gluten, lait, œuf, fruits à coque", pairing: "", image: "" },
+              { section: "Gâteaux", name: "Cake au citron", description: "", price: "3,80 €", allergens: "gluten, lait, œuf", pairing: "", image: img(P.lemonLoaf, 900) },
+              { section: "Gâteaux", name: "Carrot cake", description: "", price: "4,50 €", allergens: "gluten, lait, œuf, fruits à coque", pairing: "", image: img(P.carrotCakeSlice, 900) },
               { section: "Gâteaux", name: "Tarte au sucre brun", description: "", price: "3,50 €", allergens: "gluten, lait, œuf", pairing: "", image: "" },
               { section: "Le midi", name: "Cramique grillé, beurre salé", description: "Brioche aux raisins de la boulangerie de la rue Blaes.", price: "4,50 €", allergens: "gluten, lait, œuf", pairing: "", image: "" },
               { section: "Le midi", name: "Tartine œuf mimosa, cresson", description: "", price: "9 €", allergens: "gluten, œuf", pairing: "", image: "" },
@@ -175,7 +178,7 @@ export const gueridon: RestaurantSeed = {
         description: "Comment Le Guéridon s'est meublé et équipé au marché aux puces de la Place du Jeu de Balle, une tasse à la fois.",
         sections: [
           ["ShowcaseHero", {
-            layout: "editorial",
+            layout: "split",
             badge: "La vaisselle",
             heading: "Tout vient d'en bas",
             subheading: "Les tables, les chaises, les tasses, les nappes. Même le guéridon de l'entrée, 12 € un matin de pluie.",
@@ -197,7 +200,7 @@ export const gueridon: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "Les règles de la maison",
             items: [
               { title: "Une tasse cassée ne se paie pas", description: "On la recolle, elle rejoint l'étagère du fond." },
@@ -213,7 +216,7 @@ export const gueridon: RestaurantSeed = {
         description: "Réserver une table ou commander un gâteau entier au Guéridon, Place du Jeu de Balle 31, 1er étage, Bruxelles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "overlay",
             badge: "Réserver",
             heading: "Une table, ou un gâteau entier",
             subheading: "En semaine, on réserve. Le week-end, on vient et on attend son tour : c'est rarement long.",
@@ -225,7 +228,7 @@ export const gueridon: RestaurantSeed = {
             tone: "muted",
           }],
           ["ContactForm", {
-            layout: "lot",
+            layout: "three",
             anchorId: "reserver",
             heading: "Ordre de réservation",
             intro: "La date, l'heure, combien vous serez. Pour un gâteau entier, dites lequel.",

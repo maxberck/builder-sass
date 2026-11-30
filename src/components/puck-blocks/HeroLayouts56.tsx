@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { ArrowRight } from "lucide-react";
 import { Ctas } from "./HeroParts";
+import { hero66 } from "./HeroLayouts66";
 import type { TONES } from "./tones";
 import type { HeroLayout, ShowcaseHeroProps } from "./ShowcaseHero";
 
@@ -382,6 +383,6 @@ export function hero56(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
         </section>
       );
     default:
-      return null;
+      return hero66(layout, p, shown, t);
   }
 }

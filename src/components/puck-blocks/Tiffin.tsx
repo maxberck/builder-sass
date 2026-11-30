@@ -48,7 +48,7 @@ export function Tiffin({ eyebrow, heading, intro, tiers, price, orderBy, ready, 
             <span aria-hidden className="absolute top-12 right-0 bottom-3 w-2 rounded-full bg-current/50" />
             <ol className="relative space-y-1.5">
               {list.map((x, i) => (
-                <li key={i} className={`motion-card rounded-[1.25rem] border-2 border-current/50 px-6 py-4 text-card-foreground ${STEEL}`}>
+                <li key={i} data-ornament="shape" className={`motion-card rounded-[1.25rem] border-2 border-current/50 px-6 py-4 text-card-foreground ${STEEL}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                     <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">{x.label || `Étage ${i + 1}`}</p>
                     {x.allergens && <p className="text-xs text-muted-foreground">{x.allergens}</p>}

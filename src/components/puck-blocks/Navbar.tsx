@@ -10,10 +10,15 @@ const VARIANTS = [
   ["centered", "Centered (brand over links)"],
   ["ribbon", "Ribbon (info strip + bar)"],
   ["overlay", "Overlay (transparent over a full-bleed hero)"],
+  ["split", "Split (two links, brand, two links)"],
+  ["stacked", "Stacked (large brand + tagline, ruled link row)"],
+  ["rail", "Rail (fixed left column from lg)"],
+  ["index", "Index (numbered links in columns)"],
+  ["action", "Action (bar with a booking button)"],
 ] as const;
 export type NavbarVariant = (typeof VARIANTS)[number][0];
 
-export type NavbarProps = { variant?: NavbarVariant; brand: string; tagline?: string; links: { label: string; href: string }[] } & Editable;
+export type NavbarProps = { variant?: NavbarVariant; brand: string; tagline?: string; links: { label: string; href: string }[]; /** `action` and `rail`: the booking button. */ actionLabel?: string; actionHref?: string } & Editable;
 
 export const navbarVariant = (p: Pick<NavbarProps, "variant">) => pickVariant(p.variant, VARIANTS.map((v) => v[0]));
 
@@ -62,6 +67,46 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
     head: "justify-end",
     list: "max-lg:flex-col max-lg:gap-1 max-lg:py-4 max-lg:text-2xl",
     link: "",
+  },
+  split: {
+    trigger: "min-h-11 min-w-11 justify-center border-b border-foreground px-2 text-sm hover:text-primary",
+    text: true,
+    sheet: "border-b-2 border-foreground bg-card text-foreground",
+    head: "justify-center",
+    list: "max-lg:mt-2 max-lg:flex max-lg:flex-col max-lg:items-center max-lg:gap-1 max-lg:text-xl",
+    link: "max-lg:justify-center",
+  },
+  stacked: {
+    trigger: "min-h-11 border-2 border-foreground px-4 text-sm font-semibold hover:bg-foreground hover:text-background",
+    text: true,
+    sheet: "border-b-2 border-foreground bg-muted text-foreground",
+    head: "justify-start",
+    list: "max-lg:mt-3 max-lg:flex-col max-lg:gap-0 max-lg:divide-y-2 max-lg:divide-foreground/20 max-lg:border-0 max-lg:text-lg",
+    link: "max-lg:py-3",
+  },
+  rail: {
+    trigger: "size-11 justify-center bg-foreground text-background hover:bg-primary hover:text-primary-foreground",
+    text: false,
+    sheet: "bg-foreground text-background",
+    head: "justify-end",
+    list: "max-lg:flex max-lg:flex-col max-lg:gap-2 max-lg:py-4 max-lg:text-3xl",
+    link: "",
+  },
+  index: {
+    trigger: "min-h-11 min-w-11 justify-center px-1 font-mono text-xs uppercase hover:text-primary",
+    text: true,
+    sheet: "border-b border-foreground bg-background text-foreground",
+    head: "justify-end",
+    list: "max-lg:grid max-lg:grid-cols-1 max-lg:gap-0 max-lg:divide-y max-lg:divide-foreground/25",
+    link: "max-lg:gap-4 max-lg:py-3",
+  },
+  action: {
+    trigger: "min-h-11 gap-2 border border-border px-3 text-sm hover:border-foreground rounded-[var(--radius)]",
+    text: true,
+    sheet: "border-b-4 border-primary bg-background text-foreground",
+    head: "justify-start",
+    list: "max-lg:flex-col max-lg:gap-1 max-lg:text-lg",
+    link: "max-lg:py-2",
   },
 };
 
@@ -163,9 +208,59 @@ export function Navbar(props: NavbarProps) {
       // Sits on the next block (meant for a full-bleed ShowcaseHero); the site root is `relative`. Its own black/55 backing
       // keeps white text >= 4.8:1 even when a client puts it above a light block.
       return (
-        <nav className="absolute inset-x-0 top-0 z-10 flex bg-black/55 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-5 text-white max-lg:flex-nowrap max-lg:py-3">
+        <nav className="site-overlay absolute inset-x-0 top-0 z-10 flex bg-black/55 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-5 text-white max-lg:flex-nowrap max-lg:py-3">
           <span className="site-heading min-w-0 text-xl">{brand}</span>
           {menu("flex flex-wrap gap-x-6 gap-y-1 text-sm", "underline-offset-4 hover:underline")}
+        </nav>
+      );
+    case "split":
+      // Links 1-2, the brand, links 3-4 on one line from lg (one list: the third link jumps the centred brand with a margin).
+      return (
+        <nav className="relative flex flex-wrap items-center justify-between gap-4 border-b-2 border-foreground bg-background px-6 py-5 text-foreground lg:justify-center">
+          <span className="site-heading min-w-0 text-2xl lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:text-3xl">{brand}</span>
+          {menu("grid w-full max-w-6xl grid-cols-[1fr_1fr_minmax(14rem,1.6fr)_1fr_1fr] items-center gap-x-4 text-center text-sm lg:[&>li:nth-child(3)]:col-start-4")}
+        </nav>
+      );
+    case "stacked":
+      return (
+        <nav className="bg-background px-6 pt-6 text-foreground">
+          <div className="mx-auto max-w-6xl">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+              <span className="site-heading min-w-0 text-2xl leading-none sm:text-3xl">{brand}</span>
+              {tagline && <p className="max-w-sm text-sm text-muted-foreground">{tagline}</p>}
+            </div>
+            <div className="mt-5 border-y-2 border-foreground py-2">
+              {menu("flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm font-medium")}
+            </div>
+          </div>
+        </nav>
+      );
+    case "rail":
+      return (
+        <nav className="site-rail flex items-center justify-between gap-4 border-b border-border bg-background px-6 py-4 text-foreground lg:flex-col lg:items-stretch lg:justify-start lg:gap-10 lg:border-r lg:border-b-0 lg:py-10">
+          <span className="site-heading min-w-0 text-2xl leading-none lg:text-4xl">{brand}</span>
+          {menu("flex flex-col gap-3 text-base")}
+          <div className="max-lg:hidden lg:mt-auto">
+            {tagline && <p className="text-sm whitespace-pre-line text-muted-foreground">{tagline}</p>}
+            {props.actionLabel && <a href={props.actionHref} className="motion-cta mt-5 inline-block bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/85">{props.actionLabel}</a>}
+          </div>
+        </nav>
+      );
+    case "index":
+      return (
+        <nav className="border-b border-foreground bg-background px-6 py-4 text-foreground">
+          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+            <span className="site-heading min-w-0 text-xl">{brand}</span>
+            {menu("grid grid-cols-4 gap-x-6 text-sm [counter-reset:nav] [&>li>a]:before:mr-2 [&>li>a]:before:font-mono [&>li>a]:before:text-xs [&>li>a]:before:text-primary [&>li>a]:before:content-['0'_counter(nav)] [&>li]:border-current/40 [&>li]:[counter-increment:nav] lg:[&>li]:border-l lg:[&>li]:pl-3")}
+          </div>
+        </nav>
+      );
+    case "action":
+      return (
+        <nav className="flex items-center justify-between gap-x-6 border-b border-border bg-background px-6 py-3 text-foreground">
+          <span className="site-heading min-w-0 text-xl lg:mr-auto">{brand}</span>
+          {menu("flex flex-wrap gap-x-6 gap-y-1 text-sm")}
+          {props.actionLabel && <a href={props.actionHref} className="motion-cta shrink-0 rounded-[var(--radius)] bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/85 max-sm:hidden">{props.actionLabel}</a>}
         </nav>
       );
     default:
@@ -184,13 +279,15 @@ export const NavbarConfig: ComponentConfig<NavbarProps> = {
   fields: {
     variant: { type: "select", label: "Style", options: variantOptions(VARIANTS) },
     brand: { type: "text", label: "Brand", contentEditable: true },
-    tagline: { type: "text", label: "Tagline (centered / ribbon)", contentEditable: true },
+    tagline: { type: "text", label: "Tagline (centered, ribbon, stacked, rail)", contentEditable: true },
     links: {
       type: "array",
       label: "Links",
       arrayFields: { label: { type: "text", contentEditable: true }, href: { type: "text" } },
       getItemSummary: (item) => item.label || "Link",
     },
+    actionLabel: { type: "text", label: "Button label (action, rail)", contentEditable: true },
+    actionHref: { type: "text", label: "Button link (action, rail)" },
   },
   defaultProps: { variant: "bar", brand: "My Business", links: [{ label: "Contact", href: "#contact" }] },
   render: Navbar,

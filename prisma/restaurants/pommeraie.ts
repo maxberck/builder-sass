@@ -11,41 +11,31 @@ const HOURS = [
   { days: "Lundi – Mercredi", time: "Fermé" },
 ];
 
-const TREES = [
-  { variety: "Reinette de Blenheim", row: 1, use: "cidre" as const, harvest: "octobre", note: "Acide, elle donne le nerf du cidre brut." },
-  { variety: "Cwastresse double", row: 1, use: "sirop" as const, harvest: "septembre", note: "La pomme du sirop de Herve, cuite douze heures." },
-  { variety: "Président Van Dievoet", row: 1, use: "table" as const, harvest: "octobre", note: "" },
-  { variety: "Gris Moulin", row: 2, use: "cidre" as const, harvest: "novembre", note: "Tannique, ramassée après les premières gelées." },
-  { variety: "Jacques Lebel", row: 2, use: "cidre" as const, harvest: "septembre", note: "" },
-  { variety: "Poire à cuire Saint-Rémy", row: 2, use: "poire" as const, harvest: "octobre", note: "Le poiré du dimanche." },
-  { variety: "Belle-fleur double", row: 3, use: "table" as const, harvest: "octobre", note: "Sur la planche de fromages." },
-  { variety: "Godivert", row: 3, use: "sirop" as const, harvest: "septembre", note: "Poire, avec les pommes dans le sirop." },
-];
-
 export const pommeraie: RestaurantSeed = {
   id: "demo-resto-pommeraie",
   name: "La Pommeraie",
   domain: "pommeraie.localhost",
   theme: "pommeraie",
   motion: "calm",
-  signature: "Orchard",
+  signature: "Dossier:calendar",
   showcase: {
-    style: "Arts & Crafts",
+    style: "Modern Farmhouse",
     city: "Herve",
     concept: "Cave à cidres et fromages du pays de Herve",
-    layers: ["panneau imprimé : photo en arche dans une bordure, plan du verger en rangs", "motif de feuilles imprimé à la main, doubles filets, coins 0,125 rem", "Sorts Mill Goudy, Source Sans 3, italiques pour les étiquettes"],
-    character: "Une photo en arche dans une bordure de feuillage imprimée à la main, le nom en Goudy ; puis le verger de la maison comme un plan de plantation, chaque arbre numéroté et marqué de ce qu'il devient.",
+    layers: ["trois photos de hauteurs inégales", "vert de nuit, or de cidre", "Goudy, Source Sans, mois en tête"],
+    character: "Le verger, les fûts, la cueillette, à trois hauteurs ; puis les arbres rangés par mois de récolte, avec ce que devient le fruit.",
     heroImage: img(P.orchardRows, 900),
   },
   pages: sitePages(
     "pommeraie",
     {
-      variant: "bar",
+      variant: "stacked",
       brand: "La Pommeraie",
       links: [{ label: "La cave", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Le verger", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
+      tagline: "Cidres et fromages du pays de Herve",
     },
     {
-      variant: "morris",
+      variant: "tablefoot",
       brand: "La Pommeraie",
       address: ADDRESS,
       facts: [{ label: "Verger", value: "94 hautes-tiges, 11 variétés" }, { label: "Cidres", value: "4 cuvées, de 14 à 22 €" }, { label: "Herve", value: "3 affinages, 4 à 12 semaines" }, { label: "Bus 70", value: "arrêt Herve Centre" }],
@@ -60,7 +50,7 @@ export const pommeraie: RestaurantSeed = {
         description: "Cave à cidres et fromages rue du Moulin à Herve : cidres et poirés de notre verger de 94 hautes-tiges, sirop de Herve, fromages de Herve affinés en cave.",
         sections: [
           ["ShowcaseHero", {
-            layout: "wallpaper",
+            layout: "trio",
             badge: "Cidrerie et cave à fromages, Herve",
             heading: "La Pommeraie",
             subheading: "Quatre cidres de notre verger de hautes-tiges, le sirop cuit douze heures, et le fromage de Herve affiné dans la cave voûtée de 1786.",
@@ -68,7 +58,7 @@ export const pommeraie: RestaurantSeed = {
             primaryHref: "/contact",
             secondaryLabel: "La carte",
             secondaryHref: "/carte",
-            images: [{ url: img(P.orchardRows, 1000), alt: "Rangées de pommiers chargés de fruits" }],
+            images: [{ url: img(P.orchardRows, 1000), alt: "Rangées de pommiers chargés de fruits" }, { url: img(P.barrelsCellar, 1200), alt: "Rangée de fûts de chêne dans une cave" }, { url: img(P.applesBasket, 1200), alt: "Panier de pommes cueillies à la main" }],
             board: [
               { name: "Brut de Blenheim", price: "5 € · 16 €" },
               { name: "Demi-sec", price: "4,50 € · 14 €" },
@@ -87,12 +77,21 @@ export const pommeraie: RestaurantSeed = {
             imageAlt: "Rangée de fûts de chêne dans une cave",
             imageSide: "right",
           }],
-          ["Orchard", {
+          ["Dossier", {
+            layout: "calendar",
             tone: "default",
             eyebrow: "Derrière la maison",
-            heading: "Le plan du verger",
-            intro: "Huit arbres sur quatre-vingt-quatorze, ceux qui font la carte. La lettre dit ce que devient le fruit.",
-            trees: TREES,
+            heading: "Le verger, mois par mois",
+            intro: "Huit arbres sur quatre-vingt-quatorze, ceux qui font la carte, rangés par récolte.",
+            items: [
+              { name: "Cwastresse double", note: "La pomme du sirop, cuite douze heures.", price: "", value: "sirop", unit: "", group: "Septembre", image: img(P.redApples, 900), imageAlt: "Pommes rouges cueillies" },
+              { name: "Jacques Lebel", note: "", price: "", value: "cidre", unit: "", group: "Septembre", image: "", imageAlt: "" },
+              { name: "Godivert", note: "Poire, avec les pommes dans le sirop.", price: "", value: "sirop", unit: "", group: "Septembre", image: "", imageAlt: "" },
+              { name: "Reinette de Blenheim", note: "Acide, elle donne le nerf du cidre brut.", price: "", value: "cidre", unit: "", group: "Octobre", image: "", imageAlt: "" },
+              { name: "Poire à cuire Saint-Rémy", note: "Le poiré du dimanche.", price: "", value: "poiré", unit: "", group: "Octobre", image: "", imageAlt: "" },
+              { name: "Belle-fleur double", note: "Sur la planche de fromages.", price: "", value: "table", unit: "", group: "Octobre", image: "", imageAlt: "" },
+              { name: "Gris Moulin", note: "Tannique, ramassée après les premières gelées.", price: "", value: "cidre", unit: "", group: "Novembre", image: "", imageAlt: "" },
+            ],
             footnote: "Le verger se visite le samedi, de mai à octobre.",
           }],
           ["Gallery", {
@@ -131,9 +130,9 @@ export const pommeraie: RestaurantSeed = {
             eyebrow: "Du jeudi au dimanche",
             heading: "La carte",
             intro: "Prix au verre de 25 cl et à la bouteille de 75 cl.",
-            layout: "list",
+            layout: "gazette",
             items: [
-              { section: "Cidres et poiré", name: "Brut de Blenheim", description: "Reinette de Blenheim, Gris Moulin", price: "5 € · 16 €", allergens: "sulfites", pairing: "", image: "" },
+              { section: "Cidres et poiré", name: "Brut de Blenheim", description: "Reinette de Blenheim, Gris Moulin", price: "5 € · 16 €", allergens: "sulfites", pairing: "", image: img(P.amberGlass, 900) },
               { section: "Cidres et poiré", name: "Demi-sec du verger", description: "Assemblage de six variétés", price: "4,50 € · 14 €", allergens: "sulfites", pairing: "", image: "" },
               { section: "Cidres et poiré", name: "Cidre de glace", description: "Jus concentré par le froid, 12 cl", price: "8 € · 32 €", allergens: "sulfites", pairing: "", image: "" },
               { section: "Cidres et poiré", name: "Poiré Saint-Rémy", description: "Poire à cuire, perlé", price: "6 € · 22 €", allergens: "sulfites", pairing: "", image: "" },
@@ -144,16 +143,21 @@ export const pommeraie: RestaurantSeed = {
             ],
             footnote: "Le sirop de Herve en pot de 450 g : 7 €.",
           }],
-          ["Orchard", {
+          ["Dossier", {
+            layout: "calendar",
             tone: "muted",
-            eyebrow: "D'où vient le verre",
-            heading: "Les arbres de la carte",
+            eyebrow: "Derrière la maison",
+            heading: "Aussi au comptoir",
             intro: "",
-            trees: TREES.slice(0, 6),
+            items: [
+              { name: "Cwastresse double", note: "La pomme du sirop, cuite douze heures.", price: "", value: "sirop", unit: "", group: "Septembre", image: img(P.redApples, 900), imageAlt: "Pommes rouges cueillies" },
+              { name: "Jacques Lebel", note: "", price: "", value: "cidre", unit: "", group: "Septembre", image: "", imageAlt: "" },
+              { name: "Godivert", note: "Poire, avec les pommes dans le sirop.", price: "", value: "sirop", unit: "", group: "Septembre", image: "", imageAlt: "" },
+            ],
             footnote: "",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "Avant de commander",
             items: [
               { title: "Le Herve sent fort", description: "On le sert sur une planche à part, avec une cloche." },
@@ -171,7 +175,7 @@ export const pommeraie: RestaurantSeed = {
           ["Story", {
             tone: "muted",
             headingLevel: "h1",
-            layout: "overlap",
+            layout: "inset",
             eyebrow: "Depuis 1786",
             heading: "Une cave voûtée et quatre-vingt-quatorze arbres",
             body: "La maison de la rue du Moulin date de 1786 ; sa cave a toujours servi au fromage. Le grand-père de Joseph y affinait les Herve de la laiterie voisine. En 2008, Joseph a replanté le verger arraché dans les années soixante et sorti son premier cidre en 2011.",
@@ -181,7 +185,7 @@ export const pommeraie: RestaurantSeed = {
             imageSide: "left",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "Le verger",
             items: [
               { title: "1786", description: "La maison et sa cave voûtée." },
@@ -199,7 +203,7 @@ export const pommeraie: RestaurantSeed = {
           ["ContactForm", {
             tone: "muted",
             headingLevel: "h1",
-            layout: "printed",
+            layout: "sidebar",
             anchorId: "reserver",
             heading: "Réserver",
             intro: "La cave compte vingt places. Le jeudi et le vendredi, on vient sans réserver.",

@@ -2,8 +2,8 @@ import type { ComponentConfig } from "@measured/puck";
 import { ItemActions, type Editable } from "./editing";
 import { TONES, toneField, type Tone } from "./tones";
 
-// The zine (Gua signature, Risograph): the menu as a stapled two-ink booklet, one dish per page, pages in a horizontal
-// scroll-snap row (native touch and trackpad scroll, focusable region for the arrow keys), photos printed as one ink
+// The zine (Gua signature, Risograph): the menu as a stapled two-ink booklet, one dish per page, pages laid out as a
+// wrapped spread (nothing scrolls sideways), photos printed as one ink
 // (grayscale multiplied on the pink), titles overprinted with a misregistered second ink, folio « p. 3 / 8 » at the foot.
 export type ZinePage = { title: string; body: string; price: string; image: string; imageAlt: string };
 export type ZineProps = { eyebrow: string; heading: string; intro: string; pages: ZinePage[]; footnote: string; tone: Tone } & Editable;
@@ -28,13 +28,9 @@ export function Zine({ eyebrow, heading, intro, pages, footnote, tone, puck, id 
         {intro && <p className={`mt-4 max-w-xl text-pretty ${t.muted}`}>{intro}</p>}
       </header>
       {list.length > 0 && (
-        <ol
-          tabIndex={0}
-          aria-label={`Le zine, ${list.length} pages : faire défiler horizontalement`}
-          className="mt-10 flex snap-x snap-mandatory gap-0 overflow-x-auto scroll-px-6 px-6 pb-4 outline-none focus-visible:ring-2 focus-visible:ring-ring lg:scroll-px-[max(1.5rem,calc((100vw-72rem)/2))] lg:px-[max(1.5rem,calc((100vw-72rem)/2))]"
-        >
+        <ol className="mx-auto mt-10 grid max-w-6xl gap-y-6 px-6 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((p, i) => (
-            <li key={i} className="motion-card relative flex w-[78vw] max-w-xs shrink-0 snap-start flex-col border border-border bg-card p-5 text-card-foreground odd:border-l-2 odd:border-l-foreground/30 sm:w-72">
+            <li key={i} className="motion-card relative flex min-w-0 flex-col border border-border bg-card p-5 text-card-foreground odd:border-l-2 odd:border-l-foreground/30">
               {/* two staples on the fold */}
               {i % 2 === 0 && <span aria-hidden className="absolute top-[30%] -left-px h-5 w-1 bg-foreground/50" />}
               {i % 2 === 0 && <span aria-hidden className="absolute top-[65%] -left-px h-5 w-1 bg-foreground/50" />}

@@ -66,6 +66,20 @@ const LAYOUTS = [
   ["nightdesk", "Night desk (time-stamped notes, boxed inputs)"],
   ["oneword", "One word (huge heading, ruled notes)"],
   ["proof", "Proof (proof sheet, corps-labelled notes)"],
+  ["sentence", "Sentence (fields run on as one sentence)"],
+  ["ledger", "Ledger (one ruled row per field)"],
+  ["photo", "Photo (photo half, form half)"],
+  ["fieldrow", "Field row (all fields on one line)"],
+  ["inverse", "Inverse (dark field, huge heading)"],
+  ["sidebar", "Sidebar (form, notes in a right column)"],
+  ["footnotes", "Footnotes (3-column form, notes as footnotes)"],
+  ["narrow", "Narrow (narrow form flush left)"],
+  ["halves", "Halves (brand half, form half)"],
+  ["message", "Message (large message, details right)"],
+  ["cells", "Cells (bordered cells)"],
+  ["after", "After (form first, heading under it)"],
+  ["spine", "Spine (vertical heading beside the form)"],
+  ["three", "Three (heading, form, notes columns)"],
 ] as const;
 export type ContactFormLayout = (typeof LAYOUTS)[number][0];
 
@@ -79,6 +93,9 @@ export type ContactFormProps = {
   submitLabel: string;
   tone: Tone;
   headingLevel?: "h2" | "h1";
+  /** `photo` layout. */
+  image?: string;
+  imageAlt?: string;
   /** Set by the /demo preview route only (not an editor field): the form shows but can't submit. */
   preview?: boolean;
 } & Editable;
@@ -320,13 +337,13 @@ function contactBody(props: ContactFormProps) {
       return section(
         <div className="mx-auto grid max-w-6xl gap-10 border-t-4 border-current pt-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <Heading level={props.headingLevel} className="text-5xl leading-[0.95] font-bold tracking-tight text-balance sm:text-6xl">{heading}</Heading>
+            <Heading level={props.headingLevel} className="text-[min(3rem,9.5vw)] leading-[0.95] font-bold tracking-tight text-balance sm:text-6xl">{heading}</Heading>
             {intro && <p className={`mt-5 max-w-sm text-pretty ${t.muted}`}>{intro}</p>}
             {highlights.length > 0 && (
               <ol className="mt-8 space-y-4">
                 {highlights.map((h, i) => (
                   <li key={i} className="grid grid-cols-[2.5rem_1fr] border-t border-current pt-3">
-                    <span className="font-bold text-primary tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                    <span className={`font-bold tabular-nums ${tone === "default" ? "text-primary" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
                     <span><strong>{h.title}</strong> <span className={t.muted}>{h.description}</span></span>
                   </li>
                 ))}
@@ -397,8 +414,8 @@ function contactBody(props: ContactFormProps) {
     case "tag":
       // South West butcher's tag: kraft card with clipped corners and a punched hole, mono captions, hard underlines.
       return section(
-        <div className="mx-auto max-w-3xl bg-card p-6 pt-14 text-card-foreground [clip-path:polygon(2.5rem_0,calc(100%-2.5rem)_0,100%_2.5rem,100%_100%,0_100%,0_2.5rem)] sm:p-10 sm:pt-16">
-          <span aria-hidden className="mx-auto -mt-8 mb-6 block size-5 rounded-full border-[3px] border-current bg-background" />
+        <div data-ornament="shape" className="mx-auto max-w-3xl bg-card p-6 pt-14 text-card-foreground [clip-path:polygon(2.5rem_0,calc(100%-2.5rem)_0,100%_2.5rem,100%_100%,0_100%,0_2.5rem)] sm:p-10 sm:pt-16">
+          <span aria-hidden data-ornament="" className="mx-auto -mt-8 mb-6 block size-5 rounded-full border-[3px] border-current bg-background" />
           <Heading level={props.headingLevel} className="site-heading text-center text-3xl uppercase text-balance sm:text-5xl">{heading}</Heading>
           {intro && <p className="mx-auto mt-4 max-w-lg text-center text-pretty text-muted-foreground">{intro}</p>}
           {highlights.length > 0 && (
@@ -499,6 +516,8 @@ export const ContactFormConfig: ComponentConfig<ContactFormProps> = {
     submitLabel: { type: "text", label: "Submit label", contentEditable: true },
     tone: toneField,
     headingLevel: headingField,
+    image: { type: "text", label: "Photo URL (photo layout)" },
+    imageAlt: { type: "text", label: "Photo alt (photo layout)" },
   },
   defaultProps: {
     layout: "stacked",

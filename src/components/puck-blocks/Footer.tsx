@@ -70,6 +70,20 @@ const VARIANTS = [
   ["nightlog", "Night log (time-stamped mono rows)"],
   ["colossal", "Colossal (brand across the full width, ruled facts)"],
   ["ladder", "Ladder (brand on a size ladder, caption rows)"],
+  ["hoursled", "Hours first (facts huge)"],
+  ["addressled", "Address first"],
+  ["photoband", "Photo band + one line"],
+  ["oneline", "One ruled line"],
+  ["index2", "Two index columns"],
+  ["halfsplit", "Brand half / data half"],
+  ["stackrows", "Facts as full-width rows"],
+  ["corners", "Four corners"],
+  ["spinefoot", "Vertical brand"],
+  ["statement", "House line as statement"],
+  ["tablefoot", "Table"],
+  ["lowright", "Giant brand low right"],
+  ["slashes", "Facts with slashes, centred"],
+  ["letterfoot", "Letter (address, note, brand between rules)"],
 ] as const;
 export type FooterVariant = (typeof VARIANTS)[number][0];
 
@@ -82,6 +96,9 @@ export type FooterProps = {
   facts?: FooterFact[];
   /** One house line (colophon, plaque, receipt). */
   note?: string;
+  /** `photoband`. */
+  image?: string;
+  imageAlt?: string;
   text: string;
   email: string;
 } & Editable;
@@ -256,10 +273,10 @@ function footerBody(props: FooterProps) {
       // Art Nouveau: a whiplash curve as the top edge, a mosaic band, facts joined by fleurons.
       return (
         <footer className="bg-muted text-foreground">
-          <svg aria-hidden viewBox="0 0 1440 48" preserveAspectRatio="none" className="block h-8 w-full bg-background text-muted sm:h-12">
+          <svg aria-hidden viewBox="0 0 1440 48" preserveAspectRatio="none" data-ornament="" className="block h-8 w-full bg-background text-muted sm:h-12">
             <path d="M0 48V30C180 4 300 44 480 26S780 0 960 22s300 26 480-6v32Z" fill="currentColor" />
           </svg>
-          <div aria-hidden className="site-mosaic h-2" />
+          <div aria-hidden data-ornament="" className="site-mosaic h-2" />
           <div className="mx-auto max-w-4xl px-6 py-14 text-center">
             {brand && <p className="site-heading text-4xl sm:text-5xl">{brand}</p>}
             {address && <p className="mt-4 whitespace-pre-line text-sm text-muted-foreground">{address}</p>}
@@ -308,7 +325,7 @@ function footerBody(props: FooterProps) {
                 {mail && <p className="break-all">{mail}</p>}
                 <p className="mt-1 text-xs">{text}</p>
               </div>
-              <span aria-hidden className="block h-10 w-40 bg-[repeating-linear-gradient(90deg,var(--foreground)_0_2px,transparent_2px_4px,var(--foreground)_4px_7px,transparent_7px_9px)]" />
+              <span aria-hidden data-ornament="" className="block h-10 w-40 bg-[repeating-linear-gradient(90deg,var(--foreground)_0_2px,transparent_2px_4px,var(--foreground)_4px_7px,transparent_7px_9px)]" />
             </div>
           </div>
         </footer>
@@ -473,6 +490,8 @@ export const FooterConfig: ComponentConfig<FooterProps> = {
     note: { type: "text", label: "House line (all but simple / columns / wordmark)", contentEditable: true },
     text: { type: "text", label: "Text", contentEditable: true },
     email: { type: "text", label: "Contact email" },
+    image: { type: "text", label: "Photo URL (photo band)" },
+    imageAlt: { type: "text", label: "Photo alt (photo band)" },
   },
   defaultProps: { variant: "simple", text: `© ${new Date().getFullYear()} My Business`, email: "" },
   render: Footer,

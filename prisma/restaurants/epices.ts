@@ -25,11 +25,11 @@ export const epices: RestaurantSeed = {
   motion: "deco",
   signature: "Advieh",
   showcase: {
-    style: "Persian Miniature",
+    style: "Neo-Modernism",
     city: "Ixelles",
     concept: "Table iranienne, ragoûts et riz au safran",
-    layers: ["axe central, panneaux encadrés comme les textes d'une miniature", "double filet or, marges lapis, aplats sans ombre, 0 px", "Marcellus, Vazirmatn, petites capitales espacées"],
-    character: "La photo dans un panneau enluminé, filet d'or et marge lapis, le nom centré au-dessus ; puis chaque plat décomposé en son advieh, une bande de parts comme un mélange qu'on pèse.",
+    layers: ["axe central, panneaux réguliers", "aplats lapis et safran, filets or", "Marcellus, Vazirmatn"],
+    character: "Le nom centré au-dessus d'une table vue de haut ; puis chaque plat décomposé en son advieh, une bande de parts chiffrées.",
     heroImage: img(P.persianSpread, 900),
   },
   pages: sitePages(
@@ -156,7 +156,7 @@ export const epices: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "Quelques dates",
             items: [
               { title: "1986", description: "Naissance de Shirin à Ispahan." },

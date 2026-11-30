@@ -1,6 +1,6 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ItemActions, type Editable } from "./editing";
-import { TONES, toneField, type Tone } from "./tones";
+import { glue, TONES, toneField, type Tone } from "./tones";
 
 // The watches (Taverne du Phare signature, Op Art): the night told in the lighthouse keeper's watches — each watch a full-width
 // band of black and off-white stripes that tighten as the night goes on (Bridget Riley's acceleration), with a solid panel
@@ -26,13 +26,13 @@ export function Quarts({ eyebrow, heading, intro, watches, footnote, tone, puck,
       <div className="mx-auto max-w-6xl">
         <header className="max-w-2xl">
           {eyebrow && <p className="text-sm font-bold tracking-[0.3em] uppercase">{eyebrow}</p>}
-          {heading && <h2 className="mt-3 text-4xl leading-tight font-bold text-balance uppercase sm:text-5xl">{heading}</h2>}
+          {heading && <h2 className="mt-3 text-4xl leading-tight font-bold text-balance uppercase sm:text-5xl">{glue(heading)}</h2>}
           {intro && <p className={`mt-4 text-pretty ${t.muted}`}>{intro}</p>}
         </header>
         {list.length > 0 && (
           <ol className="mt-12 space-y-3">
             {list.map((w, i) => (
-              <li key={i} className="motion-card relative border-2 border-foreground py-6 sm:py-8" style={stripes(watchPeriod(i))}>
+              <li key={i} data-ornament="shape" className="motion-card relative border-2 border-foreground py-6 sm:py-8" style={stripes(watchPeriod(i))}>
                 <div className={`relative mx-4 max-w-md border-2 border-foreground bg-card p-5 text-card-foreground sm:mx-8 ${i % 2 ? "sm:ml-auto" : ""}`}>
                   <p className="font-mono text-sm tabular-nums">
                     <span className="sr-only">Quart {i + 1} : </span>

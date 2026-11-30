@@ -68,6 +68,7 @@ import { BocauxConfig, type BocauxProps } from "@/components/puck-blocks/Bocaux"
 import { FoudresConfig, type FoudresProps } from "@/components/puck-blocks/Foudres";
 import { TypologieConfig, type TypologieProps } from "@/components/puck-blocks/Typologie";
 import { DosageConfig, type DosageProps } from "@/components/puck-blocks/Dosage";
+import { DossierConfig, type DossierProps } from "@/components/puck-blocks/Dossier";
 import { EditionConfig, type EditionProps } from "@/components/puck-blocks/Edition";
 import { DegresConfig, type DegresProps } from "@/components/puck-blocks/Degres";
 import { PelliculeConfig, type PelliculeProps } from "@/components/puck-blocks/Pellicule";
@@ -75,7 +76,7 @@ import { MotsConfig, type MotsProps } from "@/components/puck-blocks/Mots";
 import { CalibresConfig, type CalibresProps } from "@/components/puck-blocks/Calibres";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
-import { motionField, siteMotion } from "@/components/puck-blocks/motion";
+import { motionField, ornamentsField, siteMotion, siteOrnaments } from "@/components/puck-blocks/motion";
 
 export type Components = {
   Navbar: NavbarProps;
@@ -148,6 +149,7 @@ export type Components = {
   Foudres: FoudresProps;
   Typologie: TypologieProps;
   Dosage: DosageProps;
+  Dossier: DossierProps;
   Edition: EditionProps;
   Degres: DegresProps;
   Pellicule: PelliculeProps;
@@ -156,7 +158,7 @@ export type Components = {
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
-export type RootProps = { title?: string; description?: string; theme?: string; motion?: string };
+export type RootProps = { title?: string; description?: string; theme?: string; motion?: string; ornaments?: string };
 
 // No "use client": this config is also used by <Render> in server components.
 export const puckConfig: Config<Components, RootProps> = {
@@ -166,7 +168,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
     Gallery: { components: ["Gallery"] },
     Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "HoursAndAddress"] },
+    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "Dossier", "HoursAndAddress"] },
     Contact: { components: ["ContactForm"] },
     Footer: { components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
@@ -178,14 +180,16 @@ export const puckConfig: Config<Components, RootProps> = {
       description: { type: "textarea", label: "Meta description" },
       theme: themeField,
       motion: motionField,
+      ornaments: ornamentsField,
     },
-    render: ({ children, theme, motion, puck }) => {
+    render: ({ children, theme, motion, ornaments, puck }) => {
       const m = siteMotion(motion);
       return (
         <div
           className="site-theme relative min-h-screen bg-background text-foreground"
           style={themeStyle(theme)}
           data-motion={m === "none" ? undefined : m}
+          data-ornaments={siteOrnaments(ornaments) === "none" ? "none" : undefined}
           // No scroll reveal while editing: blocks must stay fully visible when clients edit or drag them.
           data-editing={puck?.isEditing ? "" : undefined}
         >
@@ -265,6 +269,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Foudres: FoudresConfig,
     Typologie: TypologieConfig,
     Dosage: DosageConfig,
+    Dossier: DossierConfig,
     Edition: EditionConfig,
     Degres: DegresConfig,
     Pellicule: PelliculeConfig,

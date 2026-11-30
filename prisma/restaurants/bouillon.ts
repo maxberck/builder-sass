@@ -23,7 +23,7 @@ export const bouillon: RestaurantSeed = {
     city: "Saint-Gilles, Bruxelles",
     concept: "Comptoir à phở",
     layers: ["index étiqueté dense", "cadres 2 px, traits de coupe", "capitales pochoir, codes mono"],
-    character: "Le nom frappé sur une plaque d'équipement avec les horaires de nuit, la photo cadrée de repères de coupe, puis les bols en fiche technique, noms sur ruban embossé.",
+    character: "Le nom frappé sur une plaque d'équipement avec les horaires de nuit, la photo cadrée de repères de coupe, puis les bols en fiche technique, noms en réserve.",
     heroImage: img(P.phoBeef, 900),
   },
   pages: sitePages(
@@ -193,7 +193,7 @@ export const bouillon: RestaurantSeed = {
         description: "Groupes à partir de 8, commandes de bouillon à emporter : horaires et adresse de Bouillon Midi, rue de Russie.",
         sections: [
           ["HoursAndAddress", { headingLevel: "h1",
-            layout: "board",
+            layout: "table",
             heading: "Horaires de nuit",
             note: "Métro et tram, arrêt Gare du Midi, sortie rue de Russie. Pas de réservation au comptoir.",
             hours: HOURS,

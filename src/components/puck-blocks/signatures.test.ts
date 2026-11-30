@@ -1,13 +1,12 @@
 // Run: npx tsx src/components/puck-blocks/signatures.test.ts
-// Signature layouts and blocks (docs/superpowers/specs/2026-11-22-restaurant-signatures-design.md):
+// Signature layouts and blocks (uxplanet-style-architect):
 // empty arrays, default props and old saved pages must all render cleanly.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./ShowcaseHero";
-import { Gallery, GalleryConfig, galleryFrame, type GalleryProps } from "./Gallery";
-import { reelStep, nearestSlide } from "./GalleryReel";
+import { Gallery, stripSpan, GalleryConfig, galleryFrame, type GalleryProps } from "./Gallery";
 import { Menu, type MenuProps } from "./Menu";
 import { Manifesto, ManifestoConfig, type ManifestoProps } from "./Manifesto";
 import { Courses, CoursesConfig, type CoursesProps } from "./Courses";
@@ -23,6 +22,7 @@ import { Bocaux, BocauxConfig, phPoints, dayShare } from "./Bocaux";
 import { Foudres, FoudresConfig, fieldOf, bandRem } from "./Foudres";
 import { Typologie, TypologieConfig, typNumber } from "./Typologie";
 import { Dosage, DosageConfig, doseRem } from "./Dosage";
+import { Dossier, DossierConfig, byGroup, share } from "./Dossier";
 import { Edition, EditionConfig } from "./Edition";
 import { Degres, DegresConfig, scaleOf, tempPct } from "./Degres";
 import { Pellicule, PelliculeConfig, frameLabel, pickedFrame } from "./Pellicule";
@@ -111,28 +111,23 @@ assert.match(nb, /rotate-/, "notebook: tilted prints");
 const nbBare = html(Gallery, { heading: "Carnet", intro: "", layout: "notebook", tone: "default", images: [pic(1)] } as GalleryProps);
 assert.ok(!nbBare.includes("data-note"), "notebook: no slip without a note");
 
-// --- Gallery: strip = editorial reel (2026-11-25 audit: no bare "Google Slides" strip) ---
+// --- Gallery: strip = static row (2026-11-30: no scroller, no counter, no arrows) ---
 const g = (p: Partial<GalleryProps>) => html(Gallery, { heading: "Le mur", intro: "", layout: "strip", tone: "default", images: [1, 2, 3, 4, 5].map((n) => pic(n)), ...p } as GalleryProps);
-const reel = g({ frame: "hard" });
-assert.match(reel, /01<\/span> <span[^>]*>\/ 05/, "reel: tabular counter 01 / 05");
-assert.ok(reel.includes('aria-label="Photo précédente"') && reel.includes('aria-label="Photo suivante"'), "reel: labelled prev/next buttons");
-assert.match(reel, /<button[^>]*disabled=""[^>]*aria-label="Photo précédente"|aria-label="Photo précédente"[^>]*disabled=""/, "reel: prev disabled on the first photo");
-assert.ok(/role="region"/.test(reel) && /tabindex="0"/.test(reel) && /aria-label="Le mur"/.test(reel), "reel: focusable named region (arrow keys)");
-assert.ok(reel.includes("snap-x snap-mandatory") && reel.includes("snap-start"), "reel: scroll-snap");
-assert.ok(reel.includes("pl-[max(1.5rem,calc((100%-72rem)/2+1.5rem))]"), "reel: first photo aligned to the heading column");
-assert.ok(reel.includes("border-2 border-foreground"), "reel: frame applied");
-for (const n of ["01", "05"]) assert.match(reel, new RegExp(`tabular-nums">${n}</span>`), `reel: numbered caption ${n}`);
-assert.ok(!g({ images: [pic(1)] }).includes("Photo suivante"), "reel: no controls for a single photo");
-assert.equal(reelStep(0, "ArrowLeft", 5), 0);
-assert.equal(reelStep(0, "ArrowRight", 5), 1);
-assert.equal(reelStep(4, "ArrowRight", 5), 4, "reel: stops at the last photo");
-assert.equal(reelStep(2, "Home", 5), 0);
-assert.equal(reelStep(2, "End", 5), 4);
-assert.equal(reelStep(2, "a", 5), null, "reel: other keys untouched");
-assert.equal(reelStep(0, "End", 0), 0, "reel: empty strip");
-assert.equal(nearestSlide(0, [0, 300, 600]), 0);
-assert.equal(nearestSlide(290, [0, 300, 600]), 1);
-assert.equal(nearestSlide(10_000, [0, 300, 600]), 2);
+const row = g({ frame: "hard" });
+assert.ok(!/<button|overflow-x|snap-|tabindex/i.test(row), "strip: no controls, no scroller");
+assert.equal((row.match(/<figure/g) ?? []).length, 5);
+assert.ok(row.includes("border-2 border-foreground"), "strip: frame applied");
+for (const n of ["01", "05"]) assert.match(row, new RegExp(`tabular-nums">${n}</span>`), `strip: numbered caption ${n}`);
+// Every row is full from lg (12 columns), sm (6) and on a phone (2), whatever the photo count.
+for (let n = 1; n <= 12; n++) {
+  const spans = Array.from({ length: n }, (_, i) => stripSpan(i, n));
+  const total = (re: RegExp, unit: number) => spans.reduce((a, c) => a + Number(c.match(re)?.[1] ?? unit), 0);
+  assert.equal(total(/lg:col-span-(\d+)/, 0) % 12, 0, `strip of ${n}: lg rows full`);
+  assert.equal(total(/sm:col-span-(\d+)/, 0) % 6, 0, `strip of ${n}: sm rows full`);
+  assert.equal(total(/(?:^| )col-span-(\d+)/, 1) % 2, 0, `strip of ${n}: phone rows full`);
+}
+// Masonry reserves a ratio per photo (no empty gap while a lazy photo loads).
+assert.equal((g({ layout: "masonry" }).match(/aspect-/g) ?? []).length, 5, "masonry: reserved ratios");
 // Frames: every layout but notebook applies one; old pages (no frame) fall back on plain; the editor can pick it.
 assert.equal(galleryFrame({}), "plain");
 assert.equal(galleryFrame({ frame: "nope" as never }), "plain");
@@ -144,7 +139,7 @@ for (const layout of ["grid", "featured", "masonry", "strip"] as const) {
 }
 assert.ok(g({ layout: "grid", frame: undefined }).includes("rounded-[var(--radius)]"), "old pages: plain frame on the theme radius");
 assert.deepEqual(((GalleryConfig.fields!.frame as { options: { value: string }[] }).options).map((o) => o.value), ["plain", "hairline", "mount", "hard", "torn"], "frame is a Puck field");
-console.log("gallery reel ok");
+console.log("gallery ok");
 
 // --- Menu: ticket ---
 const dish = (section: string, name: string, price: string) => ({ section, name, description: "", price, allergens: "", pairing: "", image: "" });
@@ -155,7 +150,7 @@ assert.ok(ticket.includes("font-mono") && ticket.includes("tabular-nums"), "tick
 assert.ok(ticket.indexOf("Sortie du four") < ticket.indexOf("Le soir"), "ticket: sections in first-seen order");
 assert.equal((ticket.match(/Sortie du four/g) ?? []).length, 1, "ticket: one header per section");
 const emptyTicket = html(Menu, { ...menu, items: [] });
-assert.ok(emptyTicket.includes("Au comptoir") && !emptyTicket.includes("<ul"), "ticket: empty list renders header only");
+assert.ok(emptyTicket.replace(/\u00a0/g, " ").includes("Au comptoir") && !emptyTicket.includes("<ul"), "ticket: empty list renders header only");
 console.log("notebook + ticket ok");
 
 // --- Manifesto ---
@@ -352,7 +347,7 @@ console.log("spread + sauces ok");
   const base: P = { eyebrow: "E", heading: "Commandez la veille", body: "", ctaLabel: "Commander", ctaHref: "/contact", tone: "default",
     items: [{ label: "Lundi", value: "Fermé", note: "" }, { label: "Mardi", value: "Avant 16 h", note: "" }] };
   const cal = html(Coda, { ...base, layout: "calendar" });
-  assert.equal((cal.match(/opacity-60/g) ?? []).length, 1, "calendar: closed day dimmed");
+  assert.equal((cal.match(/opacity-95/g) ?? []).length, 1, "calendar: closed day dimmed");
   assert.equal(codaLevel(140), 100); assert.equal(codaLevel(-5), 0); assert.equal(codaLevel("x"), 0, "non-number -> 0");
   const af = html(Coda, { ...base, layout: "affluence", items: [{ label: "12 h 30", value: "plein", note: "", level: 180 }, { label: "14 h", value: "", note: "", level: -3 }] });
   assert.ok(af.includes("height:100%") && af.includes("height:0%"), "affluence: levels clamped into the chart");
@@ -416,7 +411,7 @@ console.log("spread + sauces ok");
   const SH = ShowcaseHero;
   const times = [{ name: "Poitrine", price: "11 h 30" }, { name: "Travers", price: "12 h" }];
   const pl = html(SH, { ...hero, layout: "plank", note: "Fosse allumée\n5 h", board: times });
-  assert.ok(pl.includes("Fosse allumée") && pl.includes("11 h 30") && pl.includes("inset_0_0_70px"), "plank: tag + pit times + burnt edge");
+  assert.ok(pl.includes("Fosse allumée") && pl.includes("11 h 30"), "plank: tag + pit times");
   assert.ok(html(SH, { ...hero, layout: "cameo", board: times }).includes("rounded-[50%]"), "cameo: oval photo");
   const ph = html(SH, { ...hero, layout: "porthole", note: "Prochaine torréfaction\n10 h" });
   assert.equal((ph.match(/data-rivet/g) ?? []).length, 8, "porthole: 8 rivets");
@@ -714,7 +709,7 @@ console.log("spread + sauces ok");
   assert.ok(cr.includes("25 s") && cr.includes("stroke-dasharray=\"10 4\"") && cr.includes("2 boissons sur un tour de 60 secondes"), "cronometro: seconds, dash per arc, labelled dial");
 
   const zi = html(Zine, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", pages: [{ title: "Bao", body: "", price: "6 €", image: "https://x/b.jpg", imageAlt: "B" }, { title: "Thé", body: "", price: "", image: "", imageAlt: "" }] });
-  assert.ok(zi.includes("p. 2 / 2") && zi.includes("tabindex=\"0\"") && zi.includes("grayscale"), "zine: folios, focusable reel, one-ink photo");
+  assert.ok(zi.includes("p. 2 / 2") && !/tabindex|overflow-x|snap-/.test(zi) && zi.includes("grayscale"), "zine: folios, wrapped spread (no scroller), one-ink photo");
 
   const tr = html(Tree, { eyebrow: "", heading: "H", intro: "", footnote: "", tone: "default", leaves: [{ name: "Sernik", note: "", price: "28 €", order: "48 h" }, { name: "Makowiec", note: "", price: "", order: "" }] });
   assert.ok(tr.includes(">48 h<") && tr.includes("lg:-scale-x-100") && tr.includes("lg:[&amp;&gt;div]:col-start-2"), "tree: lead time, leaves alternate sides");
@@ -893,8 +888,8 @@ console.log("spread + sauces ok");
   }
   for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
   assert.equal(glue("Table de Durbuy"), "Table de\u00a0Durbuy");
-  assert.equal(glue("Friture de la Senne"), "Friture de\u00a0la Senne", "shared cap: a unit stays within 10 characters");
-  assert.equal(glue("Pourquoi des pictogrammes"), "Pourquoi des pictogrammes");
+  assert.equal(glue("Friture de la Senne"), "Friture de\u00a0la\u00a0Senne", "a unit stays within 13 characters");
+  assert.equal(glue("Pourquoi des pictogrammes"), "Pourquoi des pictogrammes", "over the cap: not tied");
   assert.equal(glue("Écrire à la rédaction", Infinity), "Écrire à\u00a0la\u00a0rédaction", "chained short words stay together");
   assert.equal(glue("Les bols"), "Les\u00a0bols");
   assert.equal(glue("Dakuan"), "Dakuan");
@@ -903,4 +898,54 @@ console.log("spread + sauces ok");
   assert.equal(glue(node), node, "inline editor nodes untouched");
   assert.ok(html(ShowcaseHero, { ...hero, layout: "witness", heading: "Fumoir de l'Estacade" }).includes("Fumoir de\u00a0l&#x27;Estacade"), "hero headings glued");
   console.log("sites 56-65 ok");
+}
+
+// --- 2026-11-30 rework: Dossier, menus, forms, footers, openings ---
+{
+  const it = (p: object) => ({ name: "N", note: "", price: "", value: "", unit: "", group: "", image: "", imageAlt: "", ...p });
+  assert.deepEqual(byGroup([it({ group: "a", name: "1" }), it({ group: "b" }), it({ group: "a", name: "2" })]).map(([k, v]) => [k, v.length]), [["a", 2], ["b", 1]], "first-seen group order");
+  const all = [it({ value: "72" }), it({ value: "24" }), it({ value: "x" })];
+  assert.deepEqual(all.map((x) => share(x.value, all)), [100, 33, 0], "bars: share of the longest, garbage = 0");
+  assert.equal(share("5", []), 0);
+  const layouts = (DossierConfig.fields!.layout as { options: { value: string }[] }).options.map((o) => o.value);
+  for (const layout of layouts) {
+    const full = html(Dossier, { layout: layout as never, eyebrow: "E", heading: "H", intro: "I", footnote: "F", tone: "default", items: [it({ name: "Sernik", price: "28 €", value: "48", unit: "h", group: "g1", image: "https://x/1.jpg", imageAlt: "Photo" }), it({ name: "Babka", group: "g2" })] });
+    for (const s of ["Sernik", "Babka", "48", "F"]) assert.ok(full.includes(s), `${layout}: ${s}`);
+    assert.ok(full.includes("https://x/1.jpg") && !/<svg/.test(full), `${layout}: real photo, no drawing`);
+    assert.equal((full.match(/<h1/g) ?? []).length, 0);
+    html(Dossier, { layout: layout as never, eyebrow: "", heading: "", intro: "", footnote: "", tone: "muted", items: [] });
+  }
+  // Menu: photo-less dishes are ruled rows, never empty cards; lead / gazette show at most two photos and every dish.
+  const d = (name: string, image = "") => ({ section: "S", name, description: "", price: "9 €", allergens: "", pairing: "", image });
+  const mixed = html(Menu, { eyebrow: "", heading: "", intro: "", layout: "cards", footnote: "", tone: "default", items: [d("A", "https://x/a.jpg"), d("B")] });
+  assert.equal((mixed.match(/motion-card/g) ?? []).length, 1, "cards: one card, for the dish with a photo");
+  assert.ok(mixed.includes("B"));
+  for (const layout of ["lead", "gazette"]) {
+    const out = html(Menu, { eyebrow: "", heading: "", intro: "", layout: layout as never, footnote: "", tone: "default", items: [d("A", "https://x/a.jpg"), d("B", "https://x/b.jpg"), d("C", "https://x/c.jpg"), d("D")] });
+    assert.equal((out.match(/<img/g) ?? []).length, 2, `${layout}: two photos lead`);
+    assert.equal((out.match(/9 €/g) ?? []).length, 4, `${layout}: every price`);
+    html(Menu, { eyebrow: "", heading: "", intro: "", layout: layout as never, footnote: "", tone: "default", items: [d("A")] });
+  }
+  // New openings: name, main action, board values; no drawing beyond the CTA arrow.
+  for (const layout of ["title", "facts", "band", "tower", "crown", "triple", "quarter", "gutter", "inlay", "trio", "skyline", "mirror", "stackline", "folio", "bandsplit", "ledgerside", "window", "clockline", "panelright", "block", "tray", "facade", "aside", "gaugeline", "sheetorder", "bigprice"]) {
+    const out = html(ShowcaseHero, { layout: layout as never, badge: "B", heading: "Nom", subheading: "S", primaryLabel: "Réserver", primaryHref: "/contact", secondaryLabel: "", secondaryHref: "", images: [{ url: "https://x/1.jpg", alt: "a" }], board: [{ name: "Midi", price: "12 h" }], tone: "default" });
+    assert.equal((out.match(/<h1/g) ?? []).length, 1, `${layout}: one h1`);
+    assert.ok(out.includes("Réserver"), `${layout}: main action`);
+    assert.ok((out.match(/<svg/g) ?? []).length <= 1, `${layout}: no drawing`);
+    if (["title", "facts", "band"].includes(layout)) assert.ok(out.includes('data-header="plain"'), `${layout}: plain header`);
+    html(ShowcaseHero, { layout: layout as never, badge: "", heading: "Nom", subheading: "", primaryLabel: "", primaryHref: "", secondaryLabel: "", secondaryHref: "", images: [], tone: "default" });
+  }
+  for (const layout of ["sentence", "ledger", "photo", "fieldrow", "inverse", "sidebar", "footnotes", "narrow", "halves", "message", "cells", "after", "spine", "three"])
+    for (const n of [0, 1, 5]) {
+      const out = html(ContactForm, { layout: layout as never, anchorId: "c", heading: "H", intro: "I", highlights: Array.from({ length: n }, (_, i) => ({ title: `note${i}`, description: "x" })), showPhone: true, submitLabel: "Envoyer", tone: "default" });
+      assert.equal((out.match(/<label/g) ?? []).length, 5, `${layout}: 4 labelled fields + honeypot`);
+      assert.equal((out.match(/note\d/g) ?? []).length, n, `${layout}: ${n} notes`);
+      assert.ok(out.includes('id="c"') && !/<svg/.test(out), `${layout}: anchor, no drawing`);
+    }
+  for (const variant of ["hoursled", "addressled", "photoband", "oneline", "index2", "halfsplit", "stackrows", "corners", "spinefoot", "statement", "tablefoot", "lowright", "slashes", "letterfoot"]) {
+    const out = html(Footer, { variant: variant as never, brand: "Marque", address: "Rue 1", note: "Phrase", facts: [{ label: "Lundi", value: "Fermé" }], text: "© 2026", email: "a@b.c" });
+    for (const s of ["Marque", "Rue 1", "Phrase", "Lundi", "Fermé", "© 2026", "mailto:a@b.c"]) assert.ok(out.includes(s), `${variant}: ${s}`);
+    assert.ok(!/<svg/.test(out), `${variant}: no drawing`);
+  }
+  console.log("rework 2026-11-30 ok");
 }

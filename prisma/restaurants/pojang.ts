@@ -10,37 +10,30 @@ const HOURS = [
   { days: "Lundi – Mardi", time: "Fermé" },
 ];
 
-// 8 × 8 sprites: # = tarp orange (primary), + = soju green (ring).
-const DRUMSTICK = "..####..\n.######.\n.######.\n..####..\n...++...\n...++...\n..+..+..\n........";
-const TTEOK = "........\n.##..##.\n.##..##.\n........\n..##..##\n..##..##\n........\n........";
-const PANCAKE = "..####..\n.#+##+#.\n##+##+##\n##+##+##\n.#+##+#.\n..####..\n........\n........";
-const POT = "........\n..+..+..\n.+....+.\n########\n.######.\n.######.\n..####..\n........";
-const ROLL = "........\n########\n#++++++#\n########\n#++++++#\n########\n........\n........";
-
 export const pojang: RestaurantSeed = {
   id: "demo-resto-pojang",
   name: "Pojang",
   domain: "pojang.localhost",
   theme: "pojang",
   motion: "brutal",
-  signature: "Sprites",
+  signature: "Dossier:stats",
   showcase: {
-    style: "Pixel Art",
+    style: "Tech Spec",
     city: "Outremeuse, Liège",
     concept: "Pojangmacha coréenne",
-    layers: ["grille de 8 px, cases d'inventaire", "cadres en escalier, 0 px, fond de nuit", "display pixel, libellés mono, barres de stats"],
-    character: "Un écran de jeu : la photo en gros pixels dans un cadre en escalier, la barre de score avec l'heure de fermeture ; puis chaque plat en case d'inventaire, avec son sprite, son piquant et son croquant.",
+    layers: ["moitié photo, moitié chiffres", "nuit bleue, filets d'un pixel", "Pixelify, minutes et piquant chiffrés"],
+    character: "La moitié de l'écran pour le poulet, l'autre pour quatre chiffres ; puis chaque plat avec ses minutes, son piquant sur cinq et le nombre de personnes.",
     heroImage: img(P.friedChickenFries, 900),
   },
   pages: sitePages(
     "pojang",
     {
-      variant: "bar",
+      variant: "split",
       brand: "Pojang",
       links: [{ label: "Ce soir", href: "/" }, { label: "La carte", href: "/carte" }, { label: "La bâche", href: "/histoire" }, { label: "Groupes", href: "/contact" }],
     },
     {
-      variant: "hud",
+      variant: "stackrows",
       brand: "Pojang",
       address: ADDRESS,
       facts: [{ label: "Ouvert", value: "mer – dim, 18 h – 2 h" }, { label: "Dernière commande", value: "1 h 15" }, { label: "Places", value: "32 sous la bâche" }, { label: "Poulet", value: "18 min" }],
@@ -55,7 +48,7 @@ export const pojang: RestaurantSeed = {
         description: "Poulet frit coréen frit deux fois, tteokbokki et soju sous une bâche orange à Outremeuse, ouvert jusqu'à 2 h du mercredi au dimanche.",
         sections: [
           ["ShowcaseHero", {
-            layout: "arcade",
+            layout: "ledgerside",
             badge: "Pojangmacha · Outremeuse",
             heading: "Pojang",
             subheading: "Poulet frit deux fois, tteokbokki, soju glacé. Trente-deux places sous une bâche orange, jusqu'à 2 h.",
@@ -72,20 +65,21 @@ export const pojang: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Sprites", {
-            eyebrow: "Inventaire",
-            heading: "Chaque plat a sa fiche",
-            intro: "Piquant et croquant sur cinq, temps de cuisson, et pour combien de personnes. On choisit à la fiche, on commande au comptoir.",
+          ["Dossier", {
+            layout: "stats",
+            tone: "muted",
+            eyebrow: "La carte en chiffres",
+            heading: "Combien de minutes, pour combien",
+            intro: "Temps de cuisson au comptoir. Le piquant est noté sur cinq.",
             items: [
-              { name: "Yangnyeom", sprite: DRUMSTICK, heat: 3, crunch: 4, minutes: "18 min", share: "pour 2", price: "17,50 €" },
-              { name: "Huraideu", sprite: DRUMSTICK, heat: 0, crunch: 5, minutes: "18 min", share: "pour 2", price: "16 €" },
-              { name: "Tteokbokki", sprite: TTEOK, heat: 4, crunch: 1, minutes: "8 min", share: "pour 2", price: "11 €" },
-              { name: "Pajeon", sprite: PANCAKE, heat: 0, crunch: 3, minutes: "12 min", share: "pour 3", price: "12 €" },
-              { name: "Kimchi jjigae", sprite: POT, heat: 4, crunch: 0, minutes: "10 min", share: "pour 2", price: "13 €" },
-              { name: "Gyeran-mari", sprite: ROLL, heat: 0, crunch: 1, minutes: "6 min", share: "pour 2", price: "7 €" },
+              { name: "Huraideu", note: "Frit deux fois, sans sauce. Pour 2, piquant 0/5. Gluten, soja.", price: "16 €", value: "18", unit: "min", group: "", image: img(P.friedChickenPlate, 900), imageAlt: "Poulet frit sur une assiette" },
+              { name: "Yangnyeom", note: "Sauce rouge au gochujang. Pour 2, piquant 3/5. Gluten, soja, sésame.", price: "17,50 €", value: "18", unit: "min", group: "", image: "", imageAlt: "" },
+              { name: "Tteokbokki", note: "Galettes de riz, sauce piquante. Pour 2, piquant 4/5. Soja, poisson.", price: "11 €", value: "8", unit: "min", group: "", image: "", imageAlt: "" },
+              { name: "Pajeon", note: "Crêpe à la ciboule. Pour 3, piquant 0/5. Gluten, œuf.", price: "12 €", value: "12", unit: "min", group: "", image: "", imageAlt: "" },
+              { name: "Kimchi jjigae", note: "Ragoût de kimchi et tofu. Pour 2, piquant 4/5. Soja, poisson.", price: "13 €", value: "10", unit: "min", group: "", image: "", imageAlt: "" },
+              { name: "Gyeran-mari", note: "Omelette roulée. Pour 2, piquant 0/5. Œuf.", price: "7 €", value: "6", unit: "min", group: "", image: "", imageAlt: "" },
             ],
             footnote: "La friteuse est commune : dites-nous vos allergies à la commande.",
-            tone: "muted",
           }],
           ["Story", {
             layout: "quote",
@@ -104,8 +98,8 @@ export const pojang: RestaurantSeed = {
             intro: "Une bouteille pour quatre, c'est la règle de la maison.",
             layout: "cards",
             items: [
-              { section: "Soju", name: "Soju nature (360 ml)", description: "Servi glacé, petits verres", price: "12 €", allergens: "", pairing: "", image: img(P.sojuStack, 600) },
-              { section: "Soju", name: "Somaek", description: "Soju et bière blonde, la tour de verres", price: "7 €", allergens: "gluten", pairing: "", image: img(P.sojuShelf, 600) },
+              { section: "Soju", name: "Soju nature (360 ml)", description: "Servi glacé, petits verres", price: "12 €", allergens: "", pairing: "", image: "" },
+              { section: "Soju", name: "Somaek", description: "Soju et bière blonde, la tour de verres", price: "7 €", allergens: "gluten", pairing: "", image: "" },
               { section: "Riz", name: "Makgeolli", description: "Alcool de riz trouble, servi au bol", price: "6 €", allergens: "", pairing: "", image: "" },
             ],
             footnote: "",
@@ -142,7 +136,7 @@ export const pojang: RestaurantSeed = {
         description: "Poulet frit coréen, plats à partager, soju et makgeolli : la carte de Pojang, pojangmacha d'Outremeuse ouverte jusqu'à 2 h.",
         sections: [
           ["ShowcaseHero", {
-            layout: "split",
+            layout: "overlay",
             badge: "La carte",
             heading: "Frit deux fois, partagé au milieu",
             subheading: "Trois sauces de poulet, quatre plats à partager, et la bouteille verte.",
@@ -190,7 +184,7 @@ export const pojang: RestaurantSeed = {
         description: "Qu'est-ce qu'une pojangmacha, et comment une bâche orange s'est posée rue Puits-en-Sock à Liège en 2023.",
         sections: [
           ["ShowcaseHero", {
-            layout: "editorial",
+            layout: "band",
             badge: "La bâche",
             heading: "Une tente orange, à Liège",
             subheading: "À Séoul, la pojangmacha est une tente de rue où l'on mange tard. Ici, la tente est dans une ancienne boucherie.",
@@ -227,7 +221,7 @@ export const pojang: RestaurantSeed = {
             layout: "featured",
             images: [
               { url: img(P.friedChickenFries, 1200), caption: "Huraideu et frites, à minuit" },
-              { url: img(P.sojuShelf, 900), caption: "Le mur de bouteilles vertes" },
+              { url: img(P.friedBowl, 900), caption: "Le bol à partager" },
             ],
             tone: "default",
           }],
@@ -239,7 +233,7 @@ export const pojang: RestaurantSeed = {
         description: "Réserver pour un groupe de 8 à 16 personnes ou privatiser la bâche le lundi chez Pojang, rue Puits-en-Sock 41 à Liège.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "title",
             badge: "Groupes",
             heading: "À huit, on réserve",
             subheading: "En dessous, on vient et on attend son tour. Au-dessus, on vous garde la table du fond.",
@@ -247,19 +241,15 @@ export const pojang: RestaurantSeed = {
             primaryHref: "",
             secondaryLabel: "",
             secondaryHref: "",
-            images: [{ url: img(P.sojuStack, 1600), alt: "Bouteilles vertes de soju empilées" }],
+            images: [{ url: img(P.koreanTable, 1600), alt: "Table couverte de plats coréens" }],
             tone: "muted",
           }],
           ["ContactForm", {
-            layout: "dialog",
+            layout: "inverse",
             anchorId: "groupes",
-            heading: "Nouvelle partie",
+            heading: "Venir à huit",
             intro: "La date, combien vous serez, et si quelqu'un ne mange pas de porc ou de crustacés.",
-            highlights: [
-              { title: "Groupe 8-16", description: "48 h à l'avance, menu à 26 € par personne." },
-              { title: "Bâche privée", description: "le lundi, de 20 à 32 personnes." },
-              { title: "Allergies", description: "dites-le ici : la friteuse est commune." },
-            ],
+            highlights: [{ title: "Groupe 8-16", description: "48 h à l'avance, menu à 26 € par personne." }, { title: "Bâche privée", description: "le lundi, de 20 à 32 personnes." }],
             showPhone: true,
             submitLabel: "Envoyer",
             tone: "default",

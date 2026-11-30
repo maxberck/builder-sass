@@ -7,6 +7,8 @@ const LAYOUTS = [
   ["split", "Split (photo | text)"],
   ["overlap", "Overlap (wide photo + card)"],
   ["quote", "Pull-quote (no photo)"],
+  ["columns", "Columns (heading across, text in two columns, photo under)"],
+  ["inset", "Inset (large text, small photo low in the margin)"],
 ] as const;
 
 export type StoryProps = {
@@ -60,18 +62,62 @@ export function Story(props: StoryProps) {
       </section>
     );
   }
+  if (layout === "columns") {
+    return (
+      <section className={`px-6 py-16 sm:py-20 ${t.section}`}>
+        <div className="mx-auto max-w-6xl">
+          {eyebrow && <p className={`text-sm ${t.muted}`}>{eyebrow}</p>}
+          {heading && <Heading level={props.headingLevel} className="mt-2 text-5xl leading-[0.95] text-balance sm:text-7xl">{heading}</Heading>}
+          <div className="mt-8 gap-12 space-y-4 text-lg leading-relaxed text-pretty lg:columns-2">
+            {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+            {signature && <p className="font-medium">{signature}</p>}
+          </div>
+          {imageUrl && (
+            <div className="motion-media mt-10 overflow-hidden bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+              <img src={imageUrl} alt={imageAlt} loading="lazy" className="h-56 w-full object-cover sm:h-96" />
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+  if (layout === "inset") {
+    return (
+      <section className={`px-6 py-16 sm:py-24 ${t.section}`}>
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16">
+          <div>
+            {heading && <Heading level={props.headingLevel} className="text-xl text-balance">{heading}</Heading>}
+            <div className="site-heading mt-5 space-y-5 text-2xl leading-snug text-pretty sm:text-3xl">
+              {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+            </div>
+          </div>
+          <div className="self-end">
+            {imageUrl && (
+              <div className="motion-media overflow-hidden bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                <img src={imageUrl} alt={imageAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+              </div>
+            )}
+            {eyebrow && <p className={`mt-3 text-sm ${t.muted}`}>{eyebrow}</p>}
+            {signature && <p className="mt-1 text-sm font-medium">{signature}</p>}
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={`px-6 py-20 ${t.section}`}>
       <div className={`mx-auto grid max-w-6xl items-center gap-10 ${imageUrl ? "lg:grid-cols-2 lg:gap-16" : "max-w-3xl"}`}>
         {imageUrl && (
-          <div className={`motion-media overflow-hidden rounded-[var(--radius)] ${imageSide === "right" ? "lg:order-2" : ""}`}>
+          <div className={`motion-media overflow-hidden rounded-[var(--radius)] bg-muted ${imageSide === "right" ? "lg:order-2" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
             <img src={imageUrl} alt={imageAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
           </div>
         )}
         <div>
           {eyebrow && <p className={`text-xs font-semibold uppercase tracking-[0.25em] ${t.muted}`}>{eyebrow}</p>}
-          {heading && <Heading level={props.headingLevel} className="mt-3 text-4xl text-balance sm:text-5xl">{heading}</Heading>}
+          {heading && <Heading level={props.headingLevel} className="mt-3 text-[min(2.25rem,8.4vw)] leading-tight text-balance sm:text-5xl">{heading}</Heading>}
           <div className="mt-6 max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
             {paragraphs.map((p, i) => (
               <p key={i} className={i === 0 ? "" : t.muted}>{p}</p>

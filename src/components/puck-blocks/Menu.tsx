@@ -4,14 +4,15 @@ import { ItemActions } from "./editing";
 import { TONES, toneField, headingField, Heading, type Tone } from "./tones";
 
 // Restaurant menu. Dishes are a flat list tagged with a section (easier to edit in Puck than nested arrays);
-// the render groups them in first-seen order. Image is only shown by the "cards" layout.
+// the render groups them in first-seen order. Images are shown by "cards" (a dish without one becomes a ruled row under the cards) and
+// "lead" (the first two dishes with a photo lead; the whole price list is ruled beside them).
 export type MenuItem = { section: string; name: string; description: string; price: string; allergens: string; pairing: string; image?: string };
 
 export type MenuProps = {
   eyebrow: string;
   heading: string;
   intro: string;
-  layout: "list" | "columns" | "cards" | "ticket" | "accordion";
+  layout: "list" | "columns" | "cards" | "ticket" | "accordion" | "lead" | "gazette";
   /** Injected by Puck at render time (not fields). */
   puck?: { isEditing?: boolean };
   id?: string;
@@ -67,6 +68,7 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
   const edit = (item: MenuItem) => editing && <ItemActions id={id} prop="items" index={items.indexOf(item)} />;
   const add = (g: { title: string }) =>
     editing && <ItemActions id={id} prop="items" blank={{ ...blankDish, section: g.title }} addLabel="+ Ajouter un plat" />;
+  const leads = items.filter((i) => i.name && i.image).slice(0, 2);
   const sectionTitle = "text-xs font-semibold uppercase tracking-[0.25em]";
   return (
     <section className={`px-6 py-20 ${t.section}`}>
@@ -104,7 +106,7 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
           // Printed counter sheet: perforated edges come from the .ticket-perforated mask (globals.css);
           // motion-card sits on an unmasked wrapper so hover shadows are not clipped.
           <div className="motion-card mx-auto max-w-xl">
-            <div className="ticket-perforated bg-card px-5 py-10 font-mono text-card-foreground sm:px-10">
+            <div data-ornament="shape" className="ticket-perforated bg-card px-5 py-10 font-mono text-card-foreground sm:px-10">
               {groups.map((g, gi) => (
                 <div key={gi} className={gi ? "mt-8" : ""}>
                   {g.title && <h3 className="border-y-4 border-double border-current py-2 text-center text-xs font-bold tracking-[0.25em] uppercase">{g.title}</h3>}
@@ -127,30 +129,74 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
             </div>
           </div>
         )
+      ) : layout === "lead" || layout === "gazette" ? (
+        // Dish photos lead, the price list stays ruled: `lead` = photos in a left column, `gazette` = photos in a row over 3 columns.
+        <div className={`mx-auto grid max-w-6xl gap-12 ${layout === "lead" && leads.length ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16" : ""}`}>
+          {leads.length > 0 && (
+            <div className={layout === "gazette" ? `grid gap-4 ${leads.length > 1 ? "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}` : "grid content-start gap-8"}>
+              {leads.map((item, i) => (
+                <figure key={i}>
+                  <div className="motion-media overflow-hidden rounded-[var(--radius)] bg-muted">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
+                    <img src={item.image} alt={typeof item.name === "string" ? item.name : ""} loading="lazy" className={`w-full object-cover ${layout === "gazette" ? "h-56 sm:h-96" : i ? "aspect-[3/2]" : "aspect-[4/5]"}`} />
+                  </div>
+                </figure>
+              ))}
+            </div>
+          )}
+          <div className={layout === "gazette" ? "grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" : "space-y-10"}>
+            {groups.map((g, gi) => (
+              <div key={gi} className="min-w-0">
+                {g.title && <h3 className={`border-b-2 border-current pb-2 ${sectionTitle}`}>{g.title}</h3>}
+                <ul className="divide-y divide-current/15">
+                  {g.items.map((item, i) => (
+                    <li key={i} className="py-3">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h4 className="min-w-0 break-words font-medium">{item.name}</h4>
+                        {item.price && <span className="max-w-[50%] shrink-0 text-right font-medium tabular-nums">{item.price}</span>}
+                      </div>
+                      {item.description && <p className={`mt-1 max-w-prose text-sm ${t.muted}`}>{item.description}</p>}
+                      <Meta item={item} muted={t.muted} />
+                      {edit(item)}
+                    </li>
+                  ))}
+                </ul>
+                {add(g)}
+              </div>
+            ))}
+          </div>
+        </div>
       ) : layout === "cards" ? (
         <div className="mx-auto max-w-6xl space-y-14">
           {groups.map((g, gi) => (
             <div key={gi}>
               {g.title && <h3 className={`mb-6 ${sectionTitle}`}>{g.title}</h3>}
-              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {g.items.map((item, i) => (
-                  <li key={i} className={`motion-card motion-media flex flex-col overflow-hidden rounded-[var(--radius)] border ${t.card}`}>
-                    {item.image && (
-                      // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
+              {g.items.some((x) => x.image) && (
+                <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {g.items.filter((x) => x.image).map((item, i) => (
+                    <li key={i} className={`motion-card motion-media flex flex-col overflow-hidden rounded-[var(--radius)] border ${t.card}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
                       <img src={item.image} alt={typeof item.name === "string" ? item.name : ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                    )}
-                    <div className="flex flex-1 flex-col p-5">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <h4 className="min-w-0 break-words text-lg font-medium">{item.name}</h4>
-                        {item.price && <span className="shrink-0 font-medium tabular-nums">{item.price}</span>}
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="flex items-baseline justify-between gap-4">
+                          <h4 className="min-w-0 break-words text-lg font-medium">{item.name}</h4>
+                          {item.price && <span className="shrink-0 font-medium tabular-nums">{item.price}</span>}
+                        </div>
+                        {item.description && <p className={`mt-2 text-sm ${t.muted}`}>{item.description}</p>}
+                        <Meta item={item} muted={t.muted} />
+                        {edit(item)}
                       </div>
-                      {item.description && <p className={`mt-2 text-sm ${t.muted}`}>{item.description}</p>}
-                      <Meta item={item} muted={t.muted} />
-                      {edit(item)}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {g.items.some((x) => !x.image) && (
+                <ul className={`grid gap-x-16 divide-y divide-current/10 border-y border-current/20 lg:grid-cols-2 lg:divide-y-0 ${g.items.some((x) => x.image) ? "mt-6" : ""}`}>
+                  {g.items.filter((x) => !x.image).map((item, i) => (
+                    <Row key={i} item={item} muted={t.muted} edit={edit(item)} />
+                  ))}
+                </ul>
+              )}
               {add(g)}
             </div>
           ))}
@@ -190,6 +236,8 @@ export const MenuConfig: ComponentConfig<MenuProps> = {
         { label: "Single column (dotted leaders)", value: "list" },
         { label: "Two columns", value: "columns" },
         { label: "Cards with photos", value: "cards" },
+        { label: "Dish photos + ruled price list", value: "lead" },
+        { label: "Two dish photos over price columns", value: "gazette" },
         { label: "Printed ticket (counter sheet)", value: "ticket" },
         { label: "Accordion index (sections you open)", value: "accordion" },
       ],
@@ -204,7 +252,7 @@ export const MenuConfig: ComponentConfig<MenuProps> = {
         price: { type: "text", label: "Price (e.g. 24 €)", contentEditable: true },
         allergens: { type: "text", label: "Allergens", contentEditable: true },
         pairing: { type: "text", label: "Wine / drink pairing", contentEditable: true },
-        image: { type: "text", label: "Image URL (cards layout)" },
+        image: { type: "text", label: "Image URL (cards, lead, gazette)" },
       },
       defaultItemProps: blankDish,
       getItemSummary: (item) => [item.section, item.name].filter(Boolean).join(" · ") || "Plat",

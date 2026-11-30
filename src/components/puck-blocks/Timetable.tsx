@@ -40,7 +40,7 @@ export function Timetable({ eyebrow, heading, intro, labels, days, footnote, ton
                 <td className="w-24" />
                 {cols.map((d, i) => (
                   <th key={i} scope="col" className="px-3 pb-3 text-left align-bottom">
-                    <span aria-hidden className={`mb-3 block h-5 rounded-full border-[3px] border-current ${STRIPS[i % STRIPS.length]}`} />
+                    <span aria-hidden data-ornament="" className={`mb-3 block h-5 rounded-full border-[3px] border-current ${STRIPS[i % STRIPS.length]}`} />
                     <span className="site-heading text-2xl">{d.day}</span>
                     {editing && <ItemActions id={id} prop="days" index={days.indexOf(d)} />}
                   </th>
@@ -69,7 +69,7 @@ export function Timetable({ eyebrow, heading, intro, labels, days, footnote, ton
           <ol className="mx-auto mt-10 max-w-6xl space-y-10 lg:hidden">
             {cols.map((d, i) => (
               <li key={i}>
-                <span aria-hidden className={`block h-4 w-32 rounded-full border-[3px] border-current ${STRIPS[i % STRIPS.length]}`} />
+                <span aria-hidden data-ornament="" className={`block h-4 w-32 rounded-full border-[3px] border-current ${STRIPS[i % STRIPS.length]}`} />
                 <h3 className="mt-3 text-3xl">{d.day}</h3>
                 <dl className="mt-3 border-t-[3px] border-current">
                   {ROWS.filter((r) => d[r]).map((r) => (

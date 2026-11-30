@@ -15,25 +15,26 @@ export const bulle: RestaurantSeed = {
   domain: "bulle.localhost",
   theme: "bulle",
   motion: "brutal",
-  signature: "Planche",
+  signature: "Dossier:minutes",
   showcase: {
-    style: "Pop Art",
+    style: "Supergraphics",
     city: "Bruxelles",
     concept: "Comptoir à croques, rue de la BD",
-    layers: ["planche de BD : cases larges et étroites sur une gouttière noire", "contours noirs épais, cartouches jaunes, éclats plats", "Bangers en capitales, Archivo, prix en chiffres tabulaires"],
-    character: "Le premier écran est une planche : le nom dans un éclat rouge, la photo dans une case avec une bulle ; puis les croques du comptoir, une case chacun, avec ce que dit le cuisinier.",
+    layers: ["un champ plein, le mot d'un bord à l'autre", "jaune presse et bleu", "Bangers en capitales, minutes en grand"],
+    character: "Le nom énorme sur un champ bleu, la photo du croque dans l'angle, les horaires en pied ; puis le gril, chaque croque avec ses minutes.",
     heroImage: img(P.cheesePull, 900),
   },
   pages: sitePages(
     "bulle",
     {
-      variant: "ribbon",
+      variant: "action",
       brand: "Bulle",
-      tagline: "Lun – sam · 11 h 30 – 15 h 30 · un croque prêt en 6 minutes",
       links: [{ label: "Le comptoir", href: "/" }, { label: "La carte", href: "/carte" }, { label: "L'histoire", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+      actionLabel: "Voir les croques",
+      actionHref: "/contact",
     },
     {
-      variant: "comic",
+      variant: "halfsplit",
       brand: "Bulle",
       address: ADDRESS,
       facts: [{ label: "Ouvert", value: "lundi – samedi, 11 h 30 – 15 h 30" }, { label: "Croque", value: "prêt en 6 minutes" }, { label: "Dimanche", value: "fermé, on lit" }],
@@ -48,7 +49,7 @@ export const bulle: RestaurantSeed = {
         description: "Comptoir à croques en face du Centre belge de la bande dessinée, rue des Sables à Bruxelles : croque prêt en 6 minutes, du lundi au samedi de 11 h 30 à 15 h 30.",
         sections: [
           ["ShowcaseHero", {
-            layout: "panel",
+            layout: "block",
             badge: "Rue des Sables",
             heading: "Bulle",
             subheading: "Un croque, une soupe, un album. Prêt en six minutes, à lire sur place.",
@@ -63,18 +64,29 @@ export const bulle: RestaurantSeed = {
             ],
             tone: "default",
           }],
-          ["Planche", {
-            eyebrow: "Planche n° 1",
-            heading: "Ce qui sort du gril",
-            intro: "Cinq croques, une presse en fonte, six minutes chacun.",
-            panels: [
-              { name: "Le Bruxelles", line: "Jambon à l'os, gruyère, béchamel. Le classique.", sfx: "Crac !", caption: "8,50 €", image: img(P.grilledCheeseBlack, 1200), imageAlt: "Croque coupé en deux sur une assiette noire" },
-              { name: "Le Marolles", line: "Du fromage de Bruxelles et des radis. Ça pique.", sfx: "", caption: "8 €", image: img(P.pressedSandwich, 900), imageAlt: "Sandwich pressé doré, coupé en deux" },
-              { name: "Le Chicon", line: "Chicon braisé, jambon, gouda.", sfx: "Zoum", caption: "9 €", image: "", imageAlt: "" },
-              { name: "La soupe", line: "Tomate ou potiron, selon le jour.", sfx: "Slurp", caption: "5 €", image: img(P.soupGrilled, 1200), imageAlt: "Bol de soupe de tomate à côté d'un croque grillé" },
+          ["Dossier", {
+            layout: "minutes",
+            tone: "muted",
+            eyebrow: "Au gril",
+            heading: "Ce qui sort, en minutes",
+            intro: "Quatre croques, une presse en fonte, une soupe.",
+            items: [
+              { name: "Le Bruxelles", note: "Jambon à l'os, gruyère, béchamel. Gluten, lait.", price: "8,50 €", value: "6", unit: "min", group: "", image: img(P.cheesePull, 900), imageAlt: "Croque au fromage qui file" },
+              { name: "Le Marolles", note: "Fromage de Bruxelles et radis. Gluten, lait.", price: "8 €", value: "6", unit: "min", group: "", image: img(P.pressedSandwich, 900), imageAlt: "Sandwich pressé doré" },
+              { name: "Le Chicon", note: "Chicon braisé, jambon, gouda. Gluten, lait.", price: "9 €", value: "7", unit: "min", group: "", image: img(P.grilledCheeseBlack, 900), imageAlt: "Croque coupé en deux" },
+              { name: "Le Champignon", note: "Champignons de Paris, ail, gruyère. Gluten, lait.", price: "8,50 €", value: "6", unit: "min", group: "", image: "", imageAlt: "" },
+              { name: "La soupe", note: "Tomate ou potiron, selon le jour. Céleri.", price: "5 €", value: "2", unit: "min", group: "", image: "", imageAlt: "" },
             ],
             footnote: "Le Madame : n'importe quel croque + œuf au plat, 1 €.",
-            tone: "muted",
+          }],
+          ["Features", {
+            layout: "ruled",
+            heading: "Le règlement du comptoir",
+            items: [
+              { title: "Pas de réservation", description: "Douze tabourets, premier arrivé. La file avance vite : six minutes par croque." },
+              { title: "Un album par croque", description: "Il reste au comptoir ; les taches de béchamel sont pardonnées." },
+              { title: "Avant 12 h 15", description: "C'est le moment calme. Après, c'est la sortie des bureaux." },
+            ],
           }],
           ["Story", {
             eyebrow: "Au comptoir",
@@ -85,15 +97,6 @@ export const bulle: RestaurantSeed = {
             imageAlt: "Bande dessinée ouverte, cases et bulles de dialogue",
             imageSide: "right",
             tone: "default",
-          }],
-          ["Features", {
-            layout: "ruled",
-            heading: "Le règlement du comptoir",
-            items: [
-              { title: "Pas de réservation", description: "Douze tabourets, premier arrivé. La file avance vite : six minutes par croque." },
-              { title: "Un album par croque", description: "Il reste au comptoir ; les taches de béchamel sont pardonnées." },
-              { title: "Avant 12 h 15", description: "C'est le moment calme. Après, c'est la sortie des bureaux." },
-            ],
           }],
         ],
       },
@@ -121,16 +124,18 @@ export const bulle: RestaurantSeed = {
             footnote: "Le Madame : n'importe quel croque + œuf au plat, 1 € (œufs).",
             tone: "default",
           }],
-          ["Planche", {
-            eyebrow: "Planche n° 2",
-            heading: "À boire",
+          ["Dossier", {
+            layout: "minutes",
+            tone: "muted",
+            eyebrow: "Au gril",
+            heading: "Aussi au comptoir",
             intro: "",
-            panels: [
-              { name: "Fraise", line: "Mixé à la commande, pas avant.", sfx: "Vrrr", caption: "5,50 €", image: img(P.shakeStrawberry, 900), imageAlt: "Milk-shake à la fraise dans un verre, fraises autour" },
-              { name: "Spéculoos", line: "Le préféré des lecteurs.", sfx: "", caption: "6 €", image: img(P.shakeChoc, 900), imageAlt: "Milk-shake au chocolat surmonté d'un biscuit" },
+            items: [
+              { name: "Le Bruxelles", note: "Jambon à l'os, gruyère, béchamel. Gluten, lait.", price: "8,50 €", value: "6", unit: "min", group: "", image: img(P.cheesePull, 900), imageAlt: "Croque au fromage qui file" },
+              { name: "Le Marolles", note: "Fromage de Bruxelles et radis. Gluten, lait.", price: "8 €", value: "6", unit: "min", group: "", image: img(P.pressedSandwich, 900), imageAlt: "Sandwich pressé doré" },
+              { name: "Le Chicon", note: "Chicon braisé, jambon, gouda. Gluten, lait.", price: "9 €", value: "7", unit: "min", group: "", image: img(P.grilledCheeseBlack, 900), imageAlt: "Croque coupé en deux" },
             ],
             footnote: "",
-            tone: "muted",
           }],
           ["Features", {
             layout: "lead",
@@ -161,7 +166,7 @@ export const bulle: RestaurantSeed = {
             tone: "default",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "Les dates",
             items: [
               { title: "1906", description: "Victor Horta bâtit les magasins Waucquez, en face." },
@@ -190,7 +195,7 @@ export const bulle: RestaurantSeed = {
         description: "Commander des croques pour le bureau ou réserver le comptoir un samedi chez Bulle, rue des Sables 15 à Bruxelles.",
         sections: [
           ["HoursAndAddress", {
-            layout: "ruled",
+            layout: "address",
             headingLevel: "h1",
             heading: "Rue des Sables 15",
             note: "En face du Centre belge de la bande dessinée, à six minutes à pied de la Grand-Place.",
@@ -202,7 +207,7 @@ export const bulle: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "balloon",
+            layout: "cells",
             anchorId: "commander",
             heading: "Commander",
             intro: "Pour le bureau ou pour une fête. Dites-nous combien, quels croques, à quelle heure.",

@@ -31,7 +31,7 @@ export function Almanac({ eyebrow, heading, intro, highlight, months, footnote, 
         </header>
         {list.length > 0 && (
           <div className="relative mt-12 lg:mt-0 lg:aspect-square">
-            <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-[16%] hidden text-primary lg:block">
+            <svg aria-hidden viewBox="0 0 100 100" data-ornament="" className="absolute inset-[16%] hidden text-primary lg:block">
               <path d="M50 8c22 0 41 17 42 40 1 24-17 43-41 44C27 93 8 75 8 51 8 33 19 17 37 11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
             </svg>
             <ol className="border-t border-current/25 lg:contents">

@@ -19,3 +19,17 @@ export const motionField = {
     ["deco", "Deco (symmetric)"],
   ]),
 };
+
+// Puck root `ornaments`: "none" hides the drawn ornaments of the older layouts (CSS on data-ornament, globals.css). Opt-in:
+// pages saved before it (client clones) have no value and keep them.
+export const ORNAMENTS = ["full", "none"] as const;
+export type SiteOrnaments = (typeof ORNAMENTS)[number];
+export const siteOrnaments = (value: unknown): SiteOrnaments => pickVariant(value, ORNAMENTS);
+export const ornamentsField = {
+  type: "radio" as const,
+  label: "Drawn ornaments",
+  options: variantOptions([
+    ["full", "Show"],
+    ["none", "Hide (type, photos and data only)"],
+  ]),
+};

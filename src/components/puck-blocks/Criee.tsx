@@ -50,7 +50,7 @@ export function Criee({ eyebrow, heading, intro, lots, footnote, tone, puck, id 
               return (
                 <li key={i} className={`motion-card ${i % 3 === 1 ? "lg:mt-10" : ""}`}>
                   <div className={`relative aspect-[7/5] overflow-hidden bg-foreground ${i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}`}>
-                    <div aria-hidden className={`absolute inset-0 opacity-25 ${GOUGE}`} />
+                    <div aria-hidden data-ornament="" className={`absolute inset-0 opacity-25 ${GOUGE}`} />
                     {!out && <Fish shape={fishOf(l.shape)} className="absolute inset-[12%] size-[76%]" />}
                   </div>
                   <p className="mt-3 font-mono text-xs tracking-wide text-muted-foreground">

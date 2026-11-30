@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from "react";
 import type { FooterProps, FooterVariant } from "./Footer";
 import { FIELD_CLASSES } from "./Foudres";
+import { footer66 } from "./Footer66";
 
 // Footers for sites 56-65 (uxplanet-style-architect §2, column 5). Footer46.tsx chains here from its default. Type, rules and
 // surfaces only (no drawn ornaments, 2026-11-29 rule).
@@ -264,6 +265,6 @@ export function footer56(variant: FooterVariant, p: FooterProps, mail: ReactNode
         </footer>
       );
     default:
-      return null;
+      return footer66(variant, p, mail);
   }
 }

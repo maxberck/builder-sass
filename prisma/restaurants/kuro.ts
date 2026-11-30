@@ -95,7 +95,7 @@ export const kuro: RestaurantSeed = {
         description: "Yakitori au charbon binchōtan, petites assiettes, ramen de fin de soirée et carte de sakés.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "facts",
             badge: "お品書き",
             heading: "La carte",
             subheading: "Tout se partage. Comptez trois à quatre assiettes par personne.",
@@ -104,8 +104,7 @@ export const kuro: RestaurantSeed = {
             secondaryLabel: "",
             secondaryHref: "",
             images: [{ url: img(P.japanesePlates, 2000), alt: "Petites assiettes japonaises sur une table sombre" }],
-            tone: "default",
-          }],
+            tone: "default", board: HOURS.map((h) => ({ name: h.days, price: h.time })) }],
           ["Menu", {
             eyebrow: "",
             heading: "",
@@ -146,7 +145,7 @@ export const kuro: RestaurantSeed = {
         description: "Kuro, « noir » en japonais : l'histoire d'Aiko et Kenji, de Shinjuku à Saint-Gilles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "band",
             badge: "Depuis 2019",
             heading: "De Shinjuku à Saint-Gilles.",
             subheading: "Un comptoir en cèdre, un grill au charbon blanc, des lanternes ramenées de Tokyo.",
@@ -189,7 +188,7 @@ export const kuro: RestaurantSeed = {
         description: "Réservez le comptoir de Kuro Izakaya, rue de la Victoire à Saint-Gilles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "title",
             badge: "Rue de la Victoire 112",
             heading: "Réserver le comptoir",
             subheading: "Douze places face au grill, le soir à partir de 18 h.",

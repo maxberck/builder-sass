@@ -44,4 +44,31 @@ for (const name of ["fumoir", "fermenterie", "lambic", "grotte", "dosage", "edit
   for (const bg of ["--background", "--muted"]) assert.ok(contrast(v["--ring"], v[bg]) >= 3, `${name}: --ring on ${bg} < 3:1`);
 }
 
-console.log("themes ok");
+// Palettes stay apart (2026-11-30: 29 of 65 presets were a red primary on cream paper). Distance = OKLab, background + primary.
+const oklab = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+};
+const apart = (a: string, b: string) => Math.hypot(...oklab(a).map((x, i) => x - oklab(b)[i]));
+const MIN_APART = 0.03;
+const presets = Object.entries(THEMES).filter(([n]) => n !== "default") as [string, Record<string, string>][];
+let nearest: [number, string] = [9, ""];
+for (let i = 0; i < presets.length; i++)
+  for (let j = i + 1; j < presets.length; j++) {
+    const [[an, a], [bn, b]] = [presets[i], presets[j]];
+    const d = apart(a["--primary"], b["--primary"]) + apart(a["--background"], b["--background"]);
+    if (d < nearest[0]) nearest = [d, `${an} / ${bn}`];
+  }
+assert.ok(nearest[0] >= MIN_APART, `palettes too close: ${nearest[1]} (${nearest[0].toFixed(3)} < ${MIN_APART})`);
+const redOnPaper = presets.filter(([, v]) => {
+  const [bg, p] = [oklab(v["--background"]), oklab(v["--primary"])];
+  const hue = ((Math.atan2(p[2], p[1]) * 180) / Math.PI + 360) % 360;
+  return bg[0] >= 0.5 && Math.hypot(p[1], p[2]) >= 0.04 && hue < 45;
+});
+assert.ok(redOnPaper.length <= 16, `${redOnPaper.length} presets are a red primary on light paper (max 16): ${redOnPaper.map(([n]) => n).join(", ")}`);
+assert.equal(new Set(presets.map(([, v]) => `${v["--site-heading"]}|${v["--site-body"]}`)).size, presets.length, "one font pairing per preset");
+
+console.log(`themes ok (nearest palettes ${nearest[1]} ${nearest[0].toFixed(3)}, ${redOnPaper.length} red on paper)`);

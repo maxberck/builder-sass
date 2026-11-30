@@ -31,7 +31,7 @@ export function moreHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
             <div className="max-w-xl">
               {p.badge && <p className="site-heading text-lg italic text-primary">{p.badge}</p>}
               <h1 className="mt-3 text-6xl leading-[0.95] text-balance break-words sm:text-7xl">{p.heading}</h1>
-              <svg aria-hidden viewBox="0 0 200 24" className="mt-6 h-6 w-48 text-primary">
+              <svg aria-hidden viewBox="0 0 200 24" data-ornament="" className="mt-6 h-6 w-48 text-primary">
                 <path d="M2 12c30-16 46 14 72 2s34-14 52-2 30 16 72-8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
               {p.subheading && <p className={`mt-6 text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
@@ -51,7 +51,7 @@ export function moreHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
               <Ctas p={p} />
             </div>
             {img && (
-              <figure className="site-mosaic mx-auto w-full max-w-md rounded-[46%_54%_1.5rem_1.5rem/30%_38%_1.5rem_1.5rem] p-2">
+              <figure data-ornament="shape" className="site-mosaic mx-auto w-full max-w-md rounded-[46%_54%_1.5rem_1.5rem/30%_38%_1.5rem_1.5rem] p-2">
                 <div className="motion-media overflow-hidden rounded-[45%_53%_1rem_1rem/29%_37%_1rem_1rem]">
                   <img src={img.url} alt={img.alt} className="aspect-[4/5] w-full object-cover" />
                 </div>
@@ -187,7 +187,7 @@ export function moreHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
             </div>
             {img && (
               <figure className="lg:col-span-7 lg:col-start-6">
-                <div className="motion-media overflow-hidden [clip-path:polygon(3%_6%,22%_0,48%_4%,71%_1%,97%_5%,100%_38%,96%_70%,100%_100%,0_100%,2%_64%,0_31%)]">
+                <div data-ornament="shape" className="motion-media overflow-hidden [clip-path:polygon(3%_6%,22%_0,48%_4%,71%_1%,97%_5%,100%_38%,96%_70%,100%_100%,0_100%,2%_64%,0_31%)]">
                   <img src={img.url} alt={img.alt} className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
                 </div>
               </figure>
@@ -205,7 +205,6 @@ export function moreHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
               <figure className="relative mt-8">
                 <div className="motion-media relative overflow-hidden">
                   <img src={img.url} alt={img.alt} className="aspect-[16/10] w-full object-cover sm:aspect-[21/8]" />
-                  <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[inset_0_0_70px_rgb(0_0_0/0.6)]" />
                 </div>
                 {p.note && (
                   <p className="absolute -top-5 right-4 rotate-3 border-2 border-foreground bg-card px-4 pt-5 pb-3 font-mono text-xs leading-relaxed whitespace-pre-line text-card-foreground uppercase sm:right-10">
@@ -351,7 +350,7 @@ export function moreHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
             {img && (
               <figure className="mt-6">
                 {/* One photo seen through five column shafts (5 × 17.6 % + 4 × 3 % gaps = 100 %). */}
-                <img src={img.url} alt={img.alt} className="aspect-[4/3] w-full object-cover [mask-image:repeating-linear-gradient(90deg,#000_0_17.6%,transparent_17.6%_20.6%)] sm:aspect-[21/9]" />
+                <img src={img.url} alt={img.alt} className="aspect-[16/9] w-full object-cover [mask-image:repeating-linear-gradient(90deg,#000_0_17.6%,transparent_17.6%_20.6%)] sm:aspect-[21/9]" />
                 <span aria-hidden className="block h-3 border-y border-current" />
               </figure>
             )}

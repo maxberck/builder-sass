@@ -33,8 +33,8 @@ export function hero31(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
           <div className={`mx-auto max-w-6xl ${img ? "grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16" : ""}`}>
             {img && (
               // Photo first on phones, landscape crop, so the first 390 px screen holds photo, name and CTA.
-              <div className={`bg-muted p-4 sm:p-10 ${DAMASK}`}>
-                <div className={`mx-auto max-w-[15rem] sm:max-w-md ${GILT}`}>
+              <div data-ornament="shape" className={`bg-muted p-4 sm:p-10 ${DAMASK}`}>
+                <div data-ornament="shape" className={`mx-auto max-w-[15rem] sm:max-w-md ${GILT}`}>
                   <div className="motion-media overflow-hidden border-4 border-double border-ring/80">
                     <img src={img.url} alt={img.alt} className="aspect-[4/3] w-full object-cover sm:aspect-[4/5]" />
                   </div>
@@ -70,7 +70,7 @@ export function hero31(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
               {p.badge && <p className="w-fit bg-background px-2 py-0.5 text-sm font-bold uppercase">{p.badge}</p>}
               {/* The name sits on a flat burst; the h1 keeps its text. */}
               <div className="relative mt-4">
-                <span aria-hidden className={`absolute -inset-4 bg-primary ${BURST}`} />
+                <span aria-hidden data-ornament="" className={`absolute -inset-4 bg-primary ${BURST}`} />
                 <h1 className="relative px-6 py-8 text-center text-6xl leading-none tracking-wide text-primary-foreground uppercase sm:text-8xl">{p.heading}</h1>
               </div>
               <Ctas p={p} />

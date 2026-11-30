@@ -41,12 +41,15 @@ export const lamian: RestaurantSeed = {
   pages: sitePages(
     "lamian",
     {
-      variant: "centered",
+      variant: "stacked",
       brand: "Lamian de Forest",
       links: [{ label: "Le comptoir", href: "/" }, { label: "Les bols", href: "/carte" }, { label: "La pâte", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
+      tagline: "Nouilles tirées à la main, sept largeurs",
     },
     {
-      variant: "ladder",
+      variant: "photoband",
+      image: img(P.noodleFlourHands, 1800),
+      imageAlt: "Des mains farinées tiennent un faisceau de nouilles fraîches",
       brand: "Lamian",
       address: ADDRESS,
       facts: [
@@ -156,7 +159,7 @@ export const lamian: RestaurantSeed = {
         title: "La pâte — Lamian de Forest",
         description: "Comment se tire une nouille de Lanzhou : la pâte, le repos, l'étirage, chez Lamian de Forest, chaussée de Bruxelles.",
         sections: [
-          ["ShowcaseHero", STAGE("La pâte", "Farine, eau, sel, et du temps", "Pétrie à 7 h, reposée trois heures, tirée jusqu'à 22 h.", P.flourTable, "Des mains pétrissent la farine sur une table en bois")],
+          ["ShowcaseHero", { ...STAGE("La pâte", "Farine, eau, sel, et du temps", "Pétrie à 7 h, reposée trois heures, tirée jusqu'à 22 h.", P.flourTable, "Des mains pétrissent la farine sur une table en bois"), layout: "band" }],
           ["Story", {
             tone: "muted",
             layout: "split",
@@ -185,10 +188,10 @@ export const lamian: RestaurantSeed = {
         title: "Réserver — Lamian de Forest",
         description: "Réserver une table chez Lamian de Forest, chaussée de Bruxelles 211 à Forest.",
         sections: [
-          ["ShowcaseHero", STAGE("Réserver", "Chaussée de Bruxelles 211", "Arrêt Saint-Denis, trams 82 et 97, à cinq minutes à pied de l'abbaye de Forest.", P.chilis, "Des piments rouges en gros plan")],
+          ["ShowcaseHero", { ...STAGE("Réserver", "Chaussée de Bruxelles 211", "Arrêt Saint-Denis, trams 82 et 97, à cinq minutes à pied de l'abbaye de Forest.", P.chilis, "Des piments rouges en gros plan"), layout: "title" }],
           ["ContactForm", {
             tone: "default",
-            layout: "proof",
+            layout: "photo",
             anchorId: "reserver",
             heading: "Une table",
             intro: "Le comptoir ne se réserve pas ; les tables, oui, jusqu'à la veille.",
@@ -198,8 +201,7 @@ export const lamian: RestaurantSeed = {
               { title: "À emporter", description: "nouilles crues tirées, à cuire dans les 2 h." },
             ],
             showPhone: true,
-            submitLabel: "Envoyer",
-          }],
+            submitLabel: "Envoyer", image: img(P.flourTable, 1200), imageAlt: "Des mains pétrissent la farine sur une table en bois" }],
           ["HoursAndAddress", {
             tone: "muted",
             layout: "card",

@@ -199,7 +199,7 @@ export const cabinet: RestaurantSeed = {
         title: "Nous écrire — Le Cabinet, Ixelles",
         description: "Réservez un fauteuil, un goûter ou une lecture : Le Cabinet, 27 rue du Page, Ixelles.",
         sections: [
-          ["HoursAndAddress", { headingLevel: "h1", layout: "ruled",
+          ["HoursAndAddress", { headingLevel: "h1", layout: "table",
             heading: "Venir au Cabinet",
             note: "Tram 81 et 8, arrêt Bailli. Le mercredi après-midi, les enfants du quartier lisent dans la salle du fond.",
             hours: HOURS,

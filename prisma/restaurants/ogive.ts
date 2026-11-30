@@ -34,11 +34,11 @@ export const ogive: RestaurantSeed = {
   motion: "dramatic",
   signature: "Offices",
   showcase: {
-    style: "Gothic",
+    style: "Architectural Expressionism",
     city: "Bruges",
     concept: "Bar à cocktails sous voûte",
-    layers: ["page de manuscrit à deux colonnes, colonnes en arc brisé", "arcs brisés, réglure ambre, pierre sombre", "gothique lisible, rubriques en petites capitales, pieds-de-mouche"],
-    character: "Une lettrine géante encadrée, la photo de la voûte dans la boîte de la lettre ; puis la nuit en trois offices, chacun sous son arc brisé avec l'heure sur la clé.",
+    layers: ["page à deux colonnes, trois offices", "réglure ambre, pierre sombre", "gothique lisible, rubriques en petites capitales"],
+    character: "L'initiale, la voûte en petit, trois heures de service ; puis la carte de la nuit en trois offices, de Vêpres à Matines.",
     heroImage: img(P.cellarBarrels, 900),
   },
   pages: sitePages(
@@ -130,7 +130,7 @@ export const ogive: RestaurantSeed = {
         description: "Les trois cartes de la nuit chez Ogive à Bruges : cocktails de Vêpres, Complies et Matines, genièvres de Flandre et planches à grignoter.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "band",
             badge: "Les cartes",
             heading: "Douze cocktails, trois heures",
             subheading: "La carte change à 21 h et à 23 h 30. Les genièvres, eux, restent toute la nuit.",
@@ -187,7 +187,7 @@ export const ogive: RestaurantSeed = {
         description: "Une cave creusée en 1340 sous la Wollestraat, réserve de caviste en 1962, bar à cocktails depuis 2024 : l'histoire d'Ogive à Bruges.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "title",
             badge: "La cave",
             heading: "Sous la Wollestraat, depuis 1340",
             subheading: "Les marchands de laine y gardaient leurs ballots. Nous y gardons la glace.",

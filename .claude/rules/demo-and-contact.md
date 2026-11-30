@@ -13,7 +13,7 @@ paths:
 # Demo Sites, Template Previews & Contact Submissions
 
 ## Restaurant Demo Sites (`npm run seed:restaurants`)
-- `prisma/seed-restaurants.ts` upserts 65 admin-owned demo sites (`RESTAURANTS` in `prisma/restaurants/index.ts`) from `prisma/restaurants/*.ts` (fixed ids `demo-resto-*`, domains `<slug>.localhost`, 4 published pages each: `/`, `/carte`, `/histoire`, `/contact`, one theme preset and one `motion` preset each, both in the Puck root props). Run `prisma/seed.ts` first (needs the admin user). Re-running overwrites those pages (editor changes to them are lost).
+- `prisma/seed-restaurants.ts` upserts 65 admin-owned demo sites (`RESTAURANTS` in `prisma/restaurants/index.ts`) from `prisma/restaurants/*.ts` (fixed ids `demo-resto-*`, domains `<slug>.localhost`, 4 published pages each: `/`, `/carte`, `/histoire`, `/contact`, one theme preset and one `motion` preset each plus `ornaments: "none"`, all in the Puck root props). Run `prisma/seed.ts` first (needs the admin user). Re-running overwrites those pages (editor changes to them are lost).
 - `*.localhost` resolves to 127.0.0.1 in Chrome/Playwright with no hosts file: open `http://kuro-izakaya.localhost:3100/`.
 - Published pages are cached (`cacheLife("max")`) until the editor publishes them: restart `next dev` after re-seeding.
 - `prisma/restaurants/restaurants.test.ts` checks the structure; `CHECK_IMAGES=1` also HEAD-checks every Unsplash URL.

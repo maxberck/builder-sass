@@ -21,8 +21,8 @@ export const cendre: RestaurantSeed = {
     style: "Wabi Sabi",
     city: "Uccle, Bruxelles",
     concept: "Table autour du foyer",
-    layers: ["épars, irrégulier", "cadrages déchirés, grain", "serif lourd et doux, phrases simples"],
-    character: "Un champ couleur de cendre, une photo aux bords déchirés posée de travers, deux mots dans le vide ; puis l'année en cercle ouvert, un légume par mois.",
+    layers: ["épars, irrégulier", "grain, aucune bordure", "serif lourd et doux, phrases simples"],
+    character: "Un champ couleur de cendre, une grande photo, deux mots dans le vide ; puis l'année, un légume par mois.",
     heroImage: img(P.leeks, 900),
   },
   pages: sitePages(
@@ -114,7 +114,7 @@ export const cendre: RestaurantSeed = {
         description: "Le poireau en sept services, cuit à la cendre, à la braise et à la flamme : menu de novembre de Cendre.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "band",
             badge: "Novembre",
             heading: "Le poireau, sept fois",
             subheading: "95 € le menu. Accord de boissons sans alcool 38 €, vins nature 52 €.",
@@ -159,7 +159,7 @@ export const cendre: RestaurantSeed = {
         description: "Une grange de 1890 au bout de la Vieille rue du Moulin, transformée en table de dix places autour d'un feu.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "title",
             badge: "Depuis 2020",
             heading: "La grange",
             subheading: "Une grange à foin de 1890, au bout d'un chemin creux d'Uccle.",

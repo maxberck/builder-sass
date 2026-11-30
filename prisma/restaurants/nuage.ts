@@ -25,22 +25,23 @@ export const nuage: RestaurantSeed = {
   motion: "deco",
   signature: "Trompe",
   showcase: {
-    style: "Surrealism",
+    style: "Split Imagery",
     city: "Sablon, Bruxelles",
     concept: "Table en trompe-l'œil",
-    layers: ["une colonne, un objet déplacé", "tableau dans le tableau, aplats de ciel", "didone, légendes en italique sous chaque image"],
-    character: "Une photo, et posé dessus un tableau qui la continue exactement ; puis chaque plat avec ses deux noms : ce qu'on voit, ce que c'est.",
+    layers: ["grand carré, texte en diagonale", "ciel pâle, aucun cadre", "Bodoni, légendes en italique"],
+    character: "Un grand carré de photo, le nom en haut à gauche, la phrase en bas à droite ; puis cinq plats montrés deux fois : ce qu'on voit, ce que c'est.",
     heroImage: img(P.dessertGreen, 900),
   },
   pages: sitePages(
     "nuage",
     {
-      variant: "minimal",
+      variant: "stacked",
       brand: "Pomme Nuage",
       links: [{ label: "La table", href: "/" }, { label: "Le menu", href: "/carte" }, { label: "Le chef", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
+      tagline: "Sablon, un service à 19 h 30, vingt-deux chaises",
     },
     {
-      variant: "paradox",
+      variant: "statement",
       brand: "Pomme Nuage",
       address: ADDRESS,
       facts: [{ label: "le service", value: "Mercredi – samedi, 19 h 30" }, { label: "le menu", value: "7 plats, 95 €" }, { label: "la salle", value: "22 couverts" }, { label: "le musée", value: "Magritte, à dix minutes à pied" }],
@@ -55,7 +56,7 @@ export const nuage: RestaurantSeed = {
         description: "Vingt-deux couverts au Sablon, un service à 19 h 30 et sept plats en trompe-l'œil : chacun ressemble à autre chose. Menu unique à 95 €.",
         sections: [
           ["ShowcaseHero", {
-            layout: "easel",
+            layout: "window",
             badge: "Sablon · un service à 19 h 30",
             heading: "Pomme Nuage",
             subheading: "Sept plats, chacun ressemble à autre chose. Une pomme qui est un foie gras, un nuage qui est un chou-fleur. Vingt-deux chaises, un seul service.",
@@ -96,14 +97,11 @@ export const nuage: RestaurantSeed = {
             ],
           }],
           ["ContactForm", {
-            layout: "easel",
+            layout: "narrow",
             anchorId: "reserver-accueil",
             heading: "Réserver la carte blanche",
             intro: "Une table par soir, neuf plats au lieu de sept, 140 €. Écrivez-nous 72 h à l'avance.",
-            highlights: [
-              { title: "Carte blanche", description: "une table par soir, 2 à 4 personnes." },
-              { title: "Délai", description: "72 h à l'avance, confirmée par téléphone." },
-            ],
+            highlights: [{ title: "Carte blanche", description: "une table par soir, 2 à 4 personnes." }],
             showPhone: true,
             submitLabel: "Demander la carte blanche",
             tone: "default",
@@ -148,7 +146,7 @@ export const nuage: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "À table",
             items: [
               { title: "Le chapeau ne se mange pas", description: "Le reste, si. On vous le dira au moment de servir." },
@@ -164,7 +162,7 @@ export const nuage: RestaurantSeed = {
         description: "Théo Vandamme, la salle de vingt-deux couverts et pourquoi Pomme Nuage cuisine en trompe-l'œil, à dix minutes du musée Magritte.",
         sections: [
           ["ShowcaseHero", {
-            layout: "editorial",
+            layout: "overlay",
             badge: "Le chef",
             heading: "Le goût d'abord, la forme ensuite",
             subheading: "Théo dessine chaque plat avant de le cuisiner. Le dessin montre ce que vous verrez ; la recette, ce que vous mangerez.",
@@ -199,7 +197,7 @@ export const nuage: RestaurantSeed = {
             tone: "default",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "Les dates",
             items: [
               { title: "2014", description: "Théo entre en pâtisserie, rue Haute." },
@@ -215,7 +213,7 @@ export const nuage: RestaurantSeed = {
         description: "Réserver une table à Pomme Nuage, rue de Rollebeek 18 à Bruxelles : un service à 19 h 30 du mercredi au samedi, annulation 48 h avant.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "band",
             badge: "Réserver",
             heading: "Vingt-deux chaises, un service",
             subheading: "Du mercredi au samedi à 19 h 30. Réservation obligatoire, annulation 48 h avant.",
@@ -238,7 +236,7 @@ export const nuage: RestaurantSeed = {
             tone: "default",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "Les règles",
             items: [
               { title: "Annulation", description: "48 h avant, sinon 40 € par couvert." },
@@ -247,15 +245,11 @@ export const nuage: RestaurantSeed = {
             ],
           }],
           ["ContactForm", {
-            layout: "easel",
+            layout: "narrow",
             anchorId: "reserver",
             heading: "Réserver une table",
             intro: "La date, combien vous serez, et vos allergies : le chef refait la forme, pas le plat.",
-            highlights: [
-              { title: "Table du soir", description: "2 à 6 couverts, mercredi – samedi." },
-              { title: "Carte blanche", description: "9 plats, 72 h à l'avance, 140 €." },
-              { title: "Allergies", description: "dans le message, s'il vous plaît." },
-            ],
+            highlights: [{ title: "Table du soir", description: "2 à 6 couverts, mercredi – samedi." }],
             showPhone: true,
             submitLabel: "Envoyer la réservation",
             tone: "default",

@@ -11,39 +11,30 @@ const HOURS = [
   { days: "Lundi", time: "Fermé" },
 ];
 
-const LEAVES = [
-  { name: "Sernik", note: "Gâteau au fromage blanc twaróg, zeste d'orange", price: "28 € le gâteau", order: "48 h" },
-  { name: "Makowiec", note: "Roulé au pavot, miel, raisins", price: "16 € la bûche", order: "24 h" },
-  { name: "Szarlotka", note: "Pommes du Hainaut, pâte sablée, cannelle", price: "24 € le gâteau", order: "24 h" },
-  { name: "Babka", note: "Brioche marbrée au chocolat, la grande", price: "14 €", order: "24 h" },
-  { name: "Pączki, la douzaine", note: "Beignets à la confiture de rose", price: "18 €", order: "la veille" },
-  { name: "Tort Kogut", note: "Le gâteau de la maison : génoise, crème au miel, noix, pour 12", price: "42 €", order: "72 h" },
-];
-
 export const kogut: RestaurantSeed = {
   id: "demo-resto-kogut",
   name: "Kogut",
   domain: "kogut.localhost",
   theme: "kogut",
   motion: "deco",
-  signature: "Tree",
+  signature: "Dossier:delays",
   showcase: {
-    style: "Folk Art (Wycinanki)",
+    style: "Organic Modern",
     city: "Charleroi",
     concept: "Boulangerie-pâtisserie polonaise",
-    layers: ["axe symétrique : rosace au sommet, feuilles alternées autour d'un tronc", "papier découpé rouge, jaune et vert sur crème, festons, coins 0,5 rem", "Yeseva One, Cabin, délais de commande en pastilles"],
-    character: "Une photo ronde dans une rosace de papier découpé, le nom centré en rouge ; puis les gâteaux sur commande accrochés à un arbre de vie symétrique, une feuille par gâteau.",
+    layers: ["le nom d'un bord à l'autre, photo en bande", "sapin sombre, rose de confiture", "Yeseva One, Cabin, heures de délai"],
+    character: "Le nom sur toute la largeur, une bande de gâteau, les délais en colonne ; puis six gâteaux à commander, une barre aussi longue que l'attente.",
     heroImage: img(P.cheesecake, 900),
   },
   pages: sitePages(
     "kogut",
     {
-      variant: "centered",
+      variant: "split",
       brand: "Kogut",
       links: [{ label: "Piekarnia", href: "/" }, { label: "La carte", href: "/carte" }, { label: "La famille", href: "/histoire" }, { label: "Commander", href: "/contact" }],
     },
     {
-      variant: "wycinanki",
+      variant: "addressled",
       brand: "Kogut",
       address: ADDRESS,
       facts: [{ label: "Pain", value: "seigle au levain, 4 €" }, { label: "Pączki", value: "le jeudi gras, 2 000" }, { label: "Paiement", value: "carte, espèces" }, { label: "Métro", value: "Janson, 5 min" }],
@@ -58,7 +49,7 @@ export const kogut: RestaurantSeed = {
         description: "Boulangerie-pâtisserie polonaise rue de Marcinelle à Charleroi : pain de seigle au levain, pączki, sernik et makowiec sur commande.",
         sections: [
           ["ShowcaseHero", {
-            layout: "papercut",
+            layout: "crown",
             badge: "Piekarnia · Charleroi",
             heading: "Kogut",
             subheading: "Le pain de seigle de Kraków, les pączki à la rose et le sernik de Bogusia, faits ici depuis 1962 par la troisième génération.",
@@ -89,20 +80,28 @@ export const kogut: RestaurantSeed = {
             footnote: "",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "photos",
             heading: "Trois générations",
             items: [
-              { title: "1951", description: "Kazimierz arrive à Marcinelle." },
-              { title: "1962", description: "Bogusia et Kazimierz ouvrent Kogut." },
-              { title: "2019", description: "Ania reprend le fournil." },
+              { title: "1951", description: "Kazimierz arrive à Marcinelle.", image: img(P.ryeLoaf, 900), imageAlt: "Miche de seigle tranchée" },
+              { title: "1962", description: "Bogusia et Kazimierz ouvrent Kogut.", image: img(P.swirlBuns, 900), imageAlt: "Brioches roulées" },
+              { title: "2019", description: "Ania reprend le fournil.", image: img(P.pierogiRaw, 900), imageAlt: "Pierogi avant cuisson" },
             ],
           }],
-          ["Tree", {
+          ["Dossier", {
+            layout: "delays",
             tone: "muted",
             eyebrow: "Sur commande",
-            heading: "L'arbre aux gâteaux",
-            intro: "Les grands gâteaux se commandent. Chaque feuille porte le délai qu'il nous faut.",
-            leaves: LEAVES,
+            heading: "Combien de temps à l'avance",
+            intro: "Les grands gâteaux se commandent. La barre est aussi longue que le délai.",
+            items: [
+              { name: "Tort Kogut", note: "Génoise, crème au miel, noix, pour 12. Gluten, lait, œufs, fruits à coque.", price: "42 €", value: "72", unit: "h", group: "", image: "", imageAlt: "" },
+              { name: "Sernik", note: "Gâteau au fromage blanc twaróg, zeste d'orange. Gluten, lait, œufs.", price: "28 € le gâteau", value: "48", unit: "h", group: "", image: img(P.cheesecake, 900), imageAlt: "Part de gâteau au fromage blanc" },
+              { name: "Makowiec", note: "Roulé au pavot, miel, raisins. Gluten, lait, œufs, fruits à coque.", price: "16 € la bûche", value: "24", unit: "h", group: "", image: "", imageAlt: "" },
+              { name: "Szarlotka", note: "Pommes du Hainaut, pâte sablée, cannelle. Gluten, lait, œufs.", price: "24 € le gâteau", value: "24", unit: "h", group: "", image: "", imageAlt: "" },
+              { name: "Babka", note: "Brioche marbrée au chocolat, la grande. Gluten, lait, œufs.", price: "14 €", value: "24", unit: "h", group: "", image: img(P.swirlBuns, 900), imageAlt: "Brioches roulées dorées" },
+              { name: "Pączki, la douzaine", note: "Beignets à la confiture de rose. Gluten, lait, œufs.", price: "18 €", value: "16", unit: "h", group: "", image: "", imageAlt: "" },
+            ],
             footnote: "Paiement au retrait. Les boîtes en carton se rapportent, 1 € rendu.",
           }],
           ["Gallery", {
@@ -130,24 +129,29 @@ export const kogut: RestaurantSeed = {
             eyebrow: "Du mardi au dimanche",
             heading: "La carte",
             intro: "Les pains sortent à 7 h et à 11 h. Les pierogi, seulement le samedi.",
-            layout: "columns",
+            layout: "lead",
             items: [
               { section: "Pains", name: "Chleb żytni", description: "Seigle au levain, carvi, 800 g", price: "4 €", allergens: "gluten", pairing: "", image: "" },
               { section: "Pains", name: "Chałka", description: "Brioche tressée, pavot", price: "3,50 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
-              { section: "Douceurs", name: "Pączek à la rose", description: "", price: "1,60 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
+              { section: "Douceurs", name: "Pączek à la rose", description: "", price: "1,60 €", allergens: "gluten, lait, œufs", pairing: "", image: img(P.doughnutsTray, 900) },
               { section: "Douceurs", name: "Sernik, la part", description: "Twaróg, orange", price: "3,80 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
               { section: "Douceurs", name: "Makowiec, la tranche", description: "Pavot, miel", price: "2,60 €", allergens: "gluten, lait, œufs, fruits à coque", pairing: "", image: "" },
-              { section: "Le samedi", name: "Pierogi ruskie, les huit", description: "Pomme de terre, twaróg, oignon frit", price: "9 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
+              { section: "Le samedi", name: "Pierogi ruskie, les huit", description: "Pomme de terre, twaróg, oignon frit", price: "9 €", allergens: "gluten, lait, œufs", pairing: "", image: img(P.pierogiBowl, 900) },
               { section: "Le samedi", name: "Pierogi au chou et champignons", description: "Les huit", price: "9,50 €", allergens: "gluten, œufs", pairing: "", image: "" },
             ],
             footnote: "Les pierogi se vendent crus ou cuits, à réchauffer à la poêle.",
           }],
-          ["Tree", {
+          ["Dossier", {
+            layout: "delays",
             tone: "muted",
-            eyebrow: "Les grands",
-            heading: "Sur commande",
+            eyebrow: "Sur commande",
+            heading: "Aussi au comptoir",
             intro: "",
-            leaves: LEAVES.slice(0, 4),
+            items: [
+              { name: "Tort Kogut", note: "Génoise, crème au miel, noix, pour 12. Gluten, lait, œufs, fruits à coque.", price: "42 €", value: "72", unit: "h", group: "", image: "", imageAlt: "" },
+              { name: "Sernik", note: "Gâteau au fromage blanc twaróg, zeste d'orange. Gluten, lait, œufs.", price: "28 € le gâteau", value: "48", unit: "h", group: "", image: img(P.cheesecake, 900), imageAlt: "Part de gâteau au fromage blanc" },
+              { name: "Makowiec", note: "Roulé au pavot, miel, raisins. Gluten, lait, œufs, fruits à coque.", price: "16 € la bûche", value: "24", unit: "h", group: "", image: "", imageAlt: "" },
+            ],
             footnote: "",
           }],
         ],
@@ -179,7 +183,7 @@ export const kogut: RestaurantSeed = {
           ["HoursAndAddress", {
             tone: "default",
             headingLevel: "h1",
-            layout: "card",
+            layout: "table",
             heading: "Rue de Marcinelle 58",
             note: "À cinq minutes à pied du métro Janson. Le coq rouge dans la vitrine, vous ne pouvez pas le rater.",
             hours: HOURS,
@@ -202,7 +206,7 @@ export const kogut: RestaurantSeed = {
           }],
           ["ContactForm", {
             tone: "default",
-            layout: "folk",
+            layout: "halves",
             anchorId: "commander",
             heading: "Commander",
             intro: "Dites-nous le gâteau, la date et l'heure de retrait. On confirme par téléphone.",

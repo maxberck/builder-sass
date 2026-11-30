@@ -41,12 +41,12 @@ export const edition: RestaurantSeed = {
   pages: sitePages(
     "edition",
     {
-      variant: "bar",
+      variant: "split",
       brand: "L'Édition",
       links: [{ label: "À la une", href: "/" }, { label: "La carte", href: "/carte" }, { label: "La rédaction", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
     {
-      variant: "imprint",
+      variant: "letterfoot",
       brand: "L'Édition",
       address: ADDRESS,
       facts: [
@@ -130,7 +130,7 @@ export const edition: RestaurantSeed = {
         title: "La carte — L'Édition, Verviers",
         description: "La carte de L'Édition à Verviers : plats du jour, boulets à la liégeoise, vol-au-vent, tarte au riz, vins au verre.",
         sections: [
-          ["ShowcaseHero", STAGE("La carte", "Écrite à 9 h, finie à 14 h 30", "Ce qui n'est plus disponible est barré au tableau à midi et quart.", P.chalkWipe, "Une main efface un menu écrit à la craie sur un tableau noir")],
+          ["ShowcaseHero", { ...STAGE("La carte", "Écrite à 9 h, finie à 14 h 30", "Ce qui n'est plus disponible est barré au tableau à midi et quart.", P.chalkWipe, "Une main efface un menu écrit à la craie sur un tableau noir"), layout: "band" }],
           ["Menu", {
             tone: "default",
             eyebrow: "Du lundi au vendredi",
@@ -167,7 +167,7 @@ export const edition: RestaurantSeed = {
         title: "La rédaction — L'Édition, Verviers",
         description: "L'Édition occupe l'ancienne imprimerie Dethier rue du Brou à Verviers : la salle, l'équipe et l'histoire du lieu.",
         sections: [
-          ["ShowcaseHero", STAGE("La rédaction", "Rue du Brou, depuis 2022", "Une imprimerie de 1952 devenue bistrot, sans changer les murs.", P.bistroWicker, "Une salle de restaurant aux chaises en osier, éclairée le soir")],
+          ["ShowcaseHero", { ...STAGE("La rédaction", "Rue du Brou, depuis 2022", "Une imprimerie de 1952 devenue bistrot, sans changer les murs.", P.bistroWicker, "Une salle de restaurant aux chaises en osier, éclairée le soir"), layout: "editorial" }],
           ["Gallery", {
             tone: "default",
             frame: "hairline",
@@ -192,7 +192,7 @@ export const edition: RestaurantSeed = {
             imageSide: "right",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "Les éditions",
             items: [
               { title: "1952", description: "L'imprimerie Dethier s'installe rue du Brou." },
@@ -207,10 +207,10 @@ export const edition: RestaurantSeed = {
         title: "Réserver — L'Édition, Verviers",
         description: "Réserver une table pour le midi ou le jeudi soir à L'Édition, rue du Brou 23 à Verviers.",
         sections: [
-          ["ShowcaseHero", STAGE("Réserver", "Rue du Brou 23", "Sept minutes à pied de la gare de Verviers-Central.", P.waiterTray, "Un serveur en chemise blanche porte un plateau dans la rue")],
+          ["ShowcaseHero", { ...STAGE("Réserver", "Rue du Brou 23", "Sept minutes à pied de la gare de Verviers-Central.", P.waiterTray, "Un serveur en chemise blanche porte un plateau dans la rue"), layout: "title" }],
           ["ContactForm", {
             tone: "default",
-            layout: "column",
+            layout: "three",
             anchorId: "reserver",
             heading: "Écrire à la rédaction",
             intro: "Pour une table, un groupe ou un repas d'entreprise. On répond avant 11 h pour le midi même.",

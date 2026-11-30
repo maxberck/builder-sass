@@ -93,7 +93,7 @@ export const gua: RestaurantSeed = {
           }],
           ["ContactForm", {
             tone: "default",
-            layout: "riso",
+            layout: "pop",
             anchorId: "plateau",
             heading: "Un plateau pour la fête",
             intro: "Pour un kot, un cercle ou un anniversaire : 20 bao assortis, prêts à l'heure que vous choisissez.",
@@ -189,7 +189,7 @@ export const gua: RestaurantSeed = {
           ["ContactForm", {
             tone: "muted",
             headingLevel: "h1",
-            layout: "riso",
+            layout: "pop",
             anchorId: "commander",
             heading: "Commander",
             intro: "La fenêtre ne prend pas de réservations. Les plateaux, si.",

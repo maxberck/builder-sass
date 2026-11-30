@@ -24,8 +24,8 @@ export function contact31(layout: ContactFormLayout, { p, t, btn, fields, sectio
   switch (layout) {
     case "gilt":
       return section(
-        <div className={`mx-auto max-w-4xl bg-muted p-4 sm:p-10 ${DAMASK}`}>
-          <div className={GILT}>
+        <div data-ornament="shape" className={`mx-auto max-w-4xl bg-muted p-4 sm:p-10 ${DAMASK}`}>
+          <div data-ornament="shape" className={GILT}>
             <div className="border-4 border-double border-ring/80 bg-card px-6 py-10 text-card-foreground sm:px-12">
               <Scroll className="mx-auto h-6 w-28 text-ring" />
               <Heading level={p.headingLevel} className="site-heading mt-3 text-center text-4xl text-balance sm:text-5xl">{heading}</Heading>

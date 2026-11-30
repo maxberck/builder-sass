@@ -122,7 +122,7 @@ export function contact26(layout: ContactFormLayout, { p, t, btn, fields, sectio
       );
     case "rubric":
       return section(
-        <div className="mx-auto max-w-4xl border-y border-primary/40 bg-[repeating-linear-gradient(transparent_0_31px,color-mix(in_oklab,var(--primary)_14%,transparent)_31px_32px)] py-10">
+        <div data-ornament="shape" className="mx-auto max-w-4xl border-y border-primary/40 bg-[repeating-linear-gradient(transparent_0_31px,color-mix(in_oklab,var(--primary)_14%,transparent)_31px_32px)] py-10">
           <p className="text-sm tracking-[0.3em] text-primary uppercase [font-variant:small-caps]">Incipit</p>
           <Heading level={p.headingLevel} className="site-heading mt-2 text-4xl sm:text-6xl">{heading}</Heading>
           {intro && <p className={`mt-4 max-w-2xl text-pretty ${t.muted}`}>{intro}</p>}

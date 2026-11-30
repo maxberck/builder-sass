@@ -47,12 +47,12 @@ export function Salon({ eyebrow, heading, intro, courses, price, footnote, tone,
         {price && <p className="site-heading mt-4 text-2xl tabular-nums">{price}</p>}
       </header>
       {list.length > 0 && (
-        <ol className={`mx-auto mt-12 flex max-w-6xl flex-wrap items-center justify-center gap-8 bg-muted p-5 text-foreground sm:gap-6 sm:p-8 lg:gap-8 ${DAMASK}`}>
+        <ol data-ornament="shape" className={`mx-auto mt-12 flex max-w-6xl flex-wrap items-center justify-center gap-8 bg-muted p-5 text-foreground sm:gap-6 sm:p-8 lg:gap-8 ${DAMASK}`}>
           {list.map((c, i) => {
             const size = hangSize(c.size);
             return (
               <li key={i} className={`w-full sm:w-[calc(50%-0.75rem)] ${HANG_W[size]}`}>
-                <div className={`motion-card ${GILT}`}>
+                <div data-ornament="shape" className={`motion-card ${GILT}`}>
                   <div className={`overflow-hidden border-4 border-double border-ring/80 ${HANG_RATIO[size]}`}>
                     {c.image ? (
                       <div className="motion-media h-full overflow-hidden">

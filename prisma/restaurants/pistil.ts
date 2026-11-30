@@ -18,22 +18,22 @@ export const pistil: RestaurantSeed = {
   motion: "warm",
   signature: "FlavourMap",
   showcase: {
-    style: "Pointillism",
+    style: "Still Visuals",
     city: "Ixelles, Bruxelles",
     concept: "Glacier artisanal",
-    layers: ["champ ouvert", "trames de points, pilules", "display arrondi, sans simple"],
-    character: "Une photo qui n'apparaît qu'à travers une trame de points, le nom en grosses lettres rondes dans le vide ; puis les douze parfums du jour placés sur deux axes, de l'acidulé au crémeux.",
+    layers: ["photo carrée à fond perdu, texte aligné à droite", "papier pistache, aucune bordure", "Fredoka, Nunito"],
+    character: "Un grand carré de glace à gauche, le nom immense aligné à droite ; puis les douze parfums placés sur deux axes, de l'acidulé au crémeux.",
     heroImage: img(P.strawberryCones, 900),
   },
   pages: sitePages(
     "pistil",
     {
-      variant: "overlay",
+      variant: "index",
       brand: "Pistil",
       links: [{ label: "Aujourd'hui", href: "/" }, { label: "Les prix", href: "/carte" }, { label: "Le labo", href: "/histoire" }, { label: "Écrire", href: "/contact" }],
     },
     {
-      variant: "stipple",
+      variant: "halfsplit",
       brand: "Pistil",
       address: "Place Flagey 18 · Ixelles",
       facts: [{ label: "Avril – oct", value: "tous les jours 12 h – 22 h" }, { label: "Nov – mars", value: "ven – dim 13 h – 19 h" }],
@@ -48,7 +48,7 @@ export const pistil: RestaurantSeed = {
         description: "Douze parfums turbinés à 8 h avec le lait de la ferme du Hayon et les fruits du marché de Flagey. Cornets, pots, et une carte des parfums du jour.",
         sections: [
           ["ShowcaseHero", {
-            layout: "dots",
+            layout: "mirror",
             badge: "Place Flagey · douze parfums turbinés à 8 h",
             heading: "Pistil",
             subheading: "Des glaces et des sorbets faits le matin même, avec le lait de la ferme du Hayon et les fruits du marché de Flagey. Quand un bac est vide, il est vide.",
@@ -129,7 +129,7 @@ export const pistil: RestaurantSeed = {
         description: "Cornets, pots et bacs à emporter chez Pistil, glacier place Flagey à Ixelles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "title",
             badge: "Les prix",
             heading: "Une boule, deux boules, un pot",
             subheading: "Les parfums changent ; les prix, non.",
@@ -144,10 +144,10 @@ export const pistil: RestaurantSeed = {
             eyebrow: "Toute l'année",
             heading: "Au comptoir",
             intro: "",
-            layout: "columns",
+            layout: "lead",
             items: [
-              { section: "Cornets", name: "Une boule", description: "Cornet gaufré cuit sur place.", price: "3,20 €", allergens: "gluten, lait, œuf", pairing: "" },
-              { section: "Cornets", name: "Deux boules", description: "", price: "5,40 €", allergens: "gluten, lait, œuf", pairing: "" },
+              { section: "Cornets", name: "Une boule", description: "Cornet gaufré cuit sur place.", price: "3,20 €", allergens: "gluten, lait, œuf", pairing: "", image: img(P.chocScoop, 900) },
+              { section: "Cornets", name: "Deux boules", description: "", price: "5,40 €", allergens: "gluten, lait, œuf", pairing: "", image: img(P.pistachioScoops, 900) },
               { section: "Cornets", name: "Trois boules", description: "Pour les plus de douze ans.", price: "7,20 €", allergens: "gluten, lait, œuf", pairing: "" },
               { section: "Pots", name: "Petit pot", description: "Deux parfums.", price: "4,80 €", allergens: "", pairing: "" },
               { section: "Pots", name: "Pot de 500 ml", description: "À emporter, deux parfums au choix.", price: "11 €", allergens: "", pairing: "" },
@@ -175,7 +175,7 @@ export const pistil: RestaurantSeed = {
         description: "Une turbine, huit litres à la fois, des fruits du marché de Flagey : comment travaille Pistil.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "editorial",
             badge: "Le labo",
             heading: "Derrière le comptoir",
             subheading: "Un labo de douze mètres carrés, une turbine italienne de 2009, un congélateur qui fait du bruit.",
@@ -214,7 +214,7 @@ export const pistil: RestaurantSeed = {
         description: "Commander un pot ou un bac pour une fête, ou demander si c'est ouvert : Pistil, place Flagey à Ixelles.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "centered",
             badge: "Écrire",
             heading: "Un bac pour samedi ?",
             subheading: "Commandez la veille avant 18 h.",
@@ -226,15 +226,11 @@ export const pistil: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "pop",
+            layout: "halves",
             anchorId: "ecrire",
             heading: "Votre commande",
             intro: "Les parfums, la quantité, l'heure de passage. On répond avant 18 h le jour même.",
-            highlights: [
-              { title: "Pot 500 ml", description: "11 €, deux parfums" },
-              { title: "Bac 2,5 l", description: "42 €, la veille" },
-              { title: "Anniversaire", description: "gâteau glacé, 48 h avant" },
-            ],
+            highlights: [{ title: "Pot 500 ml", description: "11 €, deux parfums" }, { title: "Bac 2,5 l", description: "42 €, la veille" }],
             showPhone: true,
             submitLabel: "Envoyer",
             tone: "muted",

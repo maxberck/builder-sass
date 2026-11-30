@@ -43,19 +43,21 @@ export const velocita: RestaurantSeed = {
     style: "Futurism",
     city: "Malines",
     concept: "Bar à espresso debout et aperitivo",
-    layers: ["plein cadre et diagonales : la vitesse avant la grille", "lignes de vitesse, orange émaillé, noir, 0 px", "Exo 2 oblique extra-gras, Public Sans, secondes en mono"],
+    layers: ["plein cadre, obliques : la vitesse avant la grille", "aluminium et bleu de course, 0 px", "Exo 2 oblique extra-gras, Public Sans, secondes en mono"],
     character: "La photo du comptoir sous des lignes de vitesse, le nom oblique et énorme ; puis chaque boisson chronométrée sur un cadran, en secondes.",
     heroImage: img(P.espressoMachine, 900),
   },
   pages: sitePages(
     "velocita",
     {
-      variant: "overlay",
+      variant: "action",
       brand: "Velocità",
       links: [{ label: "Il banco", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Les Rossi", href: "/histoire" }, { label: "Contact", href: "/contact" }],
+      actionLabel: "Au comptoir",
+      actionHref: "/contact",
     },
     {
-      variant: "speed",
+      variant: "oneline",
       brand: "Velocità",
       address: ADDRESS,
       facts: [{ label: "Moyenne", value: "41 s par café" }, { label: "Machine", value: "3 groupes, levier, 1987" }, { label: "Tabourets", value: "aucun" }, { label: "Gare", value: "Malines-Nekkerspoel, 9 min" }],
@@ -116,7 +118,7 @@ export const velocita: RestaurantSeed = {
         title: "La carte — Velocità, Malines",
         description: "Cafés, cornetti, tramezzini et aperitivo au comptoir de Velocità à Malines : prix et allergènes.",
         sections: [
-          ["ShowcaseHero", BAR("La carte", "Al banco", "Tout se commande et se boit au comptoir. Prix debout, il n'y en a pas d'autres.", P.espressoGlass, "Espresso tombant dans un verre")],
+          ["ShowcaseHero", { ...BAR("La carte", "Al banco", "Tout se commande et se boit au comptoir. Prix debout, il n'y en a pas d'autres.", P.espressoGlass, "Espresso tombant dans un verre"), layout: "overlay" }],
           ["Story", {
             tone: "muted",
             layout: "quote",
@@ -133,13 +135,13 @@ export const velocita: RestaurantSeed = {
             eyebrow: "Du lundi au samedi",
             heading: "La carte",
             intro: "",
-            layout: "list",
+            layout: "gazette",
             items: [
               { section: "Caffè", name: "Espresso", description: "Mélange de Trieste, torréfié à Anvers", price: "1,80 €", allergens: "", pairing: "", image: "" },
               { section: "Caffè", name: "Macchiato", description: "", price: "2 €", allergens: "lait", pairing: "", image: "" },
               { section: "Caffè", name: "Cappuccino", description: "Jusqu'à 11 h", price: "2,80 €", allergens: "lait", pairing: "", image: "" },
               { section: "Caffè", name: "Shakerato", description: "Espresso secoué sur glace, l'été", price: "3,50 €", allergens: "", pairing: "", image: "" },
-              { section: "Le matin", name: "Cornetto vuoto", description: "Croissant italien, beurre et zeste", price: "1,90 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
+              { section: "Le matin", name: "Cornetto vuoto", description: "Croissant italien, beurre et zeste", price: "1,90 €", allergens: "gluten, lait, œufs", pairing: "", image: img(P.cornettoCappuccino, 900) },
               { section: "Le matin", name: "Cornetto alla crema", description: "Crème pâtissière au citron", price: "2,40 €", allergens: "gluten, lait, œufs", pairing: "", image: "" },
               { section: "Midi", name: "Tramezzino tonno e olive", description: "Pain de mie, thon, olives", price: "4 €", allergens: "gluten, poisson, œufs", pairing: "", image: "" },
               { section: "Midi", name: "Tramezzino prosciutto", description: "Jambon cuit, roquette", price: "4 €", allergens: "gluten, œufs", pairing: "", image: "" },
@@ -155,7 +157,7 @@ export const velocita: RestaurantSeed = {
         title: "Les Rossi — Velocità, Malines",
         description: "Marco et Giulia Rossi ont ouvert Velocità sur le Bruul en 2019, avec une machine à levier de 1987 venue de Turin.",
         sections: [
-          ["ShowcaseHero", BAR("Depuis 2019", "Les Rossi", "Une machine à levier de 1987, deux baristas, aucun tabouret.", P.barCounterWood, "Comptoir de bar en bois avec bouteilles et plantes")],
+          ["ShowcaseHero", { ...BAR("Depuis 2019", "Les Rossi", "Une machine à levier de 1987, deux baristas, aucun tabouret.", P.barCounterWood, "Comptoir de bar en bois avec bouteilles et plantes"), layout: "band" }],
           ["Features", {
             layout: "numbered",
             heading: "Les règles du banco",
@@ -183,7 +185,7 @@ export const velocita: RestaurantSeed = {
         title: "Contact — Velocità, Malines",
         description: "Horaires, adresse et demandes de groupes ou de café pour un bureau chez Velocità, Bruul 77 à Malines.",
         sections: [
-          ["ShowcaseHero", BAR("Contact", "Bruul 77", "Ouvert dès 6 h 45 en semaine, l'aperitivo jusqu'à 20 h.", P.espressoMachine, "Machine à espresso en acier")],
+          ["ShowcaseHero", { ...BAR("Contact", "Bruul 77", "Ouvert dès 6 h 45 en semaine, l'aperitivo jusqu'à 20 h.", P.espressoMachine, "Machine à espresso en acier"), layout: "title" }],
           ["HoursAndAddress", {
             tone: "muted",
             layout: "ruled",
@@ -197,7 +199,7 @@ export const velocita: RestaurantSeed = {
           }],
           ["ContactForm", {
             tone: "default",
-            layout: "dash",
+            layout: "fieldrow",
             anchorId: "ecrire",
             heading: "Écrire",
             intro: "Pour les bureaux et les fêtes, pas pour réserver le comptoir (on ne réserve pas).",

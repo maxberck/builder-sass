@@ -21,7 +21,7 @@ export function footer26(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "jali":
       return (
         <footer className="bg-muted text-foreground">
-          <div aria-hidden className={LATTICE} />
+          <div aria-hidden data-ornament="" className={LATTICE} />
           <div className="mx-auto max-w-5xl px-6 py-14 text-center">
             <p className="site-heading text-4xl">{brand}</p>
             <span aria-hidden className="mx-auto mt-3 block h-px w-40 bg-ring" />
@@ -76,7 +76,7 @@ export function footer26(variant: FooterVariant, p: FooterProps, mail: ReactNode
       return (
         <footer className="bg-background text-foreground">
           <div className="relative overflow-hidden bg-muted px-6 pt-16 pb-12">
-            <span aria-hidden className={`absolute top-6 right-[12%] h-24 w-48 ${CLOUD}`} />
+            <span aria-hidden data-ornament="" className={`absolute top-6 right-[12%] h-24 w-48 ${CLOUD}`} />
             <div className="relative mx-auto max-w-5xl">
               <p className="site-heading text-5xl sm:text-7xl">{brand}</p>
               {note && <p className="site-heading mt-3 text-lg italic">{note}</p>}

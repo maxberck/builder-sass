@@ -38,9 +38,9 @@ export function footer46(variant: FooterVariant, p: FooterProps, mail: ReactNode
       return (
         <footer className="bg-muted text-muted-foreground">
           <div aria-hidden className="grid grid-cols-3">
-            <span className={`h-5 bg-primary ${SCALLOPS}`} />
-            <span className={`h-5 bg-ring ${SCALLOPS}`} />
-            <span className={`h-5 bg-foreground ${SCALLOPS}`} />
+            <span data-ornament="" className={`h-5 bg-primary ${SCALLOPS}`} />
+            <span data-ornament="" className={`h-5 bg-ring ${SCALLOPS}`} />
+            <span data-ornament="" className={`h-5 bg-foreground ${SCALLOPS}`} />
           </div>
           <div className="mx-auto max-w-6xl px-6 py-14">
             <p className="site-heading text-6xl leading-none text-primary sm:text-7xl">{brand}</p>
@@ -109,7 +109,7 @@ export function footer46(variant: FooterVariant, p: FooterProps, mail: ReactNode
       return (
         <footer className="bg-background text-foreground">
           <div aria-hidden className="grid h-14 grid-cols-4 border-y-2 border-foreground">
-            {[16, 12, 8, 5].map((px) => <span key={px} style={stripes(px)} />)}
+            {[16, 12, 8, 5].map((px) => <span key={px} data-ornament="" style={stripes(px)} />)}
           </div>
           <div className="mx-auto max-w-6xl px-6 py-14">
             <p className="site-heading text-4xl font-bold uppercase sm:text-6xl">{brand}</p>
@@ -182,7 +182,7 @@ export function footer46(variant: FooterVariant, p: FooterProps, mail: ReactNode
     case "relief":
       return (
         <footer className="relative overflow-hidden bg-foreground px-6 py-16 text-background">
-          <div aria-hidden className={`absolute inset-0 opacity-15 ${GOUGE}`} />
+          <div aria-hidden data-ornament="" className={`absolute inset-0 opacity-15 ${GOUGE}`} />
           <div className="relative mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.4fr]">
             <div>
               <Fish shape="long" className="h-20 w-28" />

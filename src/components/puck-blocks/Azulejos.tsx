@@ -39,7 +39,7 @@ export function Azulejos({ eyebrow, heading, intro, tiles, footnote, tone, puck,
           {intro && <p className={`mt-4 text-pretty ${t.muted}`}>{intro}</p>}
         </header>
         {list.length > 0 && (
-          <div className={`mt-12 p-3 sm:p-5 ${TILEWORK}`}>
+          <div data-ornament="shape" className={`mt-12 p-3 sm:p-5 ${TILEWORK}`}>
             <ul className="grid grid-cols-2 border-t border-l border-primary/40 bg-card text-card-foreground sm:grid-cols-3 lg:grid-cols-4">
               {list.map((x, i) => {
                 const gone = sold(x.status);

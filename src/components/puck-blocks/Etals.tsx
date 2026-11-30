@@ -41,7 +41,7 @@ export function Etals({ eyebrow, heading, intro, stalls, footnote, tone, puck, i
                   <p className="site-heading text-4xl leading-none">{s.stall}</p>
                   {s.merchant && <p className="mt-1 text-sm font-semibold">{s.merchant}</p>}
                 </div>
-                <div aria-hidden className={`-mt-px h-3.5 ${FILLS[i % FILLS.length]} ${SCALLOPS}`} />
+                <div aria-hidden data-ornament="" className={`-mt-px h-3.5 ${FILLS[i % FILLS.length]} ${SCALLOPS}`} />
                 <dl className="space-y-2 px-5 pt-3 pb-5">
                   {s.product && (
                     <div>

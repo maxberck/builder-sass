@@ -21,8 +21,8 @@ export const teglia: RestaurantSeed = {
     style: "Bauhaus",
     city: "Anvers",
     concept: "Pizza romaine en plaques",
-    layers: ["grille stricte", "cadres 2 px, cercle, carré, triangle", "sans géométrique capitale, rangs numérotés"],
-    character: "Le nom en capitales dans un cadre noir de 2 px, un cercle rouge, un carré jaune, un triangle bleu ; puis chaque plaque dessinée en rectangle, coupée en parts, les parts vendues hachurées.",
+    layers: ["grille stricte", "cadres 2 px, trois aplats primaires", "sans géométrique capitale, rangs numérotés"],
+    character: "Le nom en capitales dans un cadre noir de 2 px, les plaques et leurs prix numérotés ; puis chaque plaque coupée en parts, les parts vendues hachurées.",
     heroImage: img(P.squareSlices, 900),
   },
   pages: sitePages(
@@ -119,7 +119,7 @@ export const teglia: RestaurantSeed = {
         description: "Les plaques de pizza romaine de Teglia au poids, les supplì et fritti, et les boissons, Kammenstraat à Anvers.",
         sections: [
           ["ShowcaseHero", {
-            layout: "editorial",
+            layout: "centered",
             badge: "Les plaques",
             heading: "Au poids, au comptoir",
             subheading: "Les prix sont aux 100 g. La balance est tournée vers vous.",
@@ -134,10 +134,10 @@ export const teglia: RestaurantSeed = {
             eyebrow: "Tous les jours",
             heading: "La carte",
             intro: "",
-            layout: "list",
+            layout: "gazette",
             items: [
-              { section: "Plaques · les 100 g", name: "Rossa", description: "Tomate, origan, huile d'olive.", price: "2,20 €", allergens: "gluten", pairing: "", image: "" },
-              { section: "Plaques · les 100 g", name: "Bianca", description: "Huile, sel, romarin.", price: "2,20 €", allergens: "gluten", pairing: "", image: "" },
+              { section: "Plaques · les 100 g", name: "Rossa", description: "Tomate, origan, huile d'olive.", price: "2,20 €", allergens: "gluten", pairing: "", image: img(P.squareSlices, 900) },
+              { section: "Plaques · les 100 g", name: "Bianca", description: "Huile, sel, romarin.", price: "2,20 €", allergens: "gluten", pairing: "", image: img(P.focacciaRosemary, 900) },
               { section: "Plaques · les 100 g", name: "Patate e rosmarino", description: "", price: "2,60 €", allergens: "gluten", pairing: "", image: "" },
               { section: "Plaques · les 100 g", name: "Margherita", description: "", price: "2,80 €", allergens: "gluten, lait", pairing: "", image: "" },
               { section: "Plaques · les 100 g", name: "Zucca e gorgonzola", description: "D'octobre à février.", price: "3,10 €", allergens: "gluten, lait", pairing: "", image: "" },
@@ -206,7 +206,7 @@ export const teglia: RestaurantSeed = {
         description: "Commander des plaques entières de pizza romaine pour un groupe ou un bureau chez Teglia, Kammenstraat 41 à Anvers.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "band",
             badge: "Commander",
             heading: "Une plaque entière, pour un groupe",
             subheading: "Douze parts par plaque, à commander 24 h avant, à emporter au comptoir.",

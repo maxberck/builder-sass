@@ -179,7 +179,7 @@ export const verre: RestaurantSeed = {
           ["HoursAndAddress", {
             tone: "default",
             headingLevel: "h1",
-            layout: "board",
+            layout: "address",
             heading: "Rue du Val 41",
             note: "Dix minutes à pied des anciennes cristalleries, bus 2 arrêt Val. La porte vitrée sous l'enseigne émaillée.",
             hours: HOURS,

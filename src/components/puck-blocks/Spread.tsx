@@ -43,7 +43,7 @@ export function Spread({ eyebrow, heading, intro, image, imageAlt, pins, tone, p
                   href={`#${anchor(i)}`}
                   aria-label={typeof p.name === "string" ? `${i + 1}. ${p.name}` : undefined}
                   style={{ left: `${clampPct(p.x)}%`, top: `${clampPct(p.y)}%` }}
-                  className="absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary font-mono text-xs font-bold text-primary-foreground shadow-md ring-2 ring-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  className="absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary font-mono text-xs font-bold text-primary-foreground ring-2 ring-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                 >
                   {i + 1}
                 </a>

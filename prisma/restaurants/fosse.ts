@@ -134,7 +134,7 @@ export const fosse: RestaurantSeed = {
         description: "Les prix au poids de La Fosse : poitrine de bœuf 7,50 € les 100 g, épaule, travers, saucisses et accompagnements.",
         sections: [
           ["ShowcaseHero", {
-            layout: "split",
+            layout: "overlay",
             badge: "Au poids",
             heading: "On pèse, on coupe, on emballe.",
             subheading: "Dites un poids ou un nombre de personnes : comptez 250 g de viande par adulte qui a faim.",
@@ -149,11 +149,11 @@ export const fosse: RestaurantSeed = {
             eyebrow: "Jeudi – dimanche",
             heading: "La balance",
             intro: "Prix au poids, sauf mention. Le pain de mie et les cornichons sont offerts.",
-            layout: "columns",
+            layout: "lead",
             items: [
-              { section: "Au poids (100 g)", name: "Poitrine de bœuf", description: "Gras ou maigre, à préciser. Sel, poivre, rien d'autre.", price: "7,50 €", allergens: "", pairing: "" },
+              { section: "Au poids (100 g)", name: "Poitrine de bœuf", description: "Gras ou maigre, à préciser. Sel, poivre, rien d'autre.", price: "7,50 €", allergens: "", pairing: "", image: img(P.brisketPink, 900) },
               { section: "Au poids (100 g)", name: "Épaule de porc effilochée", description: "Arrosée de vinaigre de cidre à la sortie.", price: "5,20 €", allergens: "", pairing: "" },
-              { section: "Au poids (100 g)", name: "Travers de porc", description: "Glacés au sirop de Liège.", price: "6,40 €", allergens: "", pairing: "" },
+              { section: "Au poids (100 g)", name: "Travers de porc", description: "Glacés au sirop de Liège.", price: "6,40 €", allergens: "", pairing: "", image: img(P.ribsGrate, 900) },
               { section: "À la pièce", name: "Saucisse des Abattoirs", description: "Porc et poivre noir, boyau naturel.", price: "4,80 €", allergens: "", pairing: "" },
               { section: "À la pièce", name: "Poulet entier fumé", description: "Au pommier, 3 h 30.", price: "16 €", allergens: "", pairing: "" },
               { section: "À côté", name: "Chou au vinaigre", description: "Chou blanc, carotte, vinaigre de cidre.", price: "4 €", allergens: "moutarde", pairing: "" },
@@ -182,7 +182,7 @@ export const fosse: RestaurantSeed = {
         description: "De la boucherie Peeters à la fosse en briques : l'histoire de La Fosse, rue Ropsy-Chaudron à Anderlecht.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "editorial",
             badge: "Rue Ropsy-Chaudron",
             heading: "Cinquante mètres des halles",
             subheading: "La boucherie Peeters est devenue une fosse. Le comptoir, lui, n'a pas bougé.",
@@ -194,7 +194,7 @@ export const fosse: RestaurantSeed = {
             tone: "default",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "years",
             heading: "Quatre dates",
             items: [
               { title: "1974", description: "Jos Peeters ouvre sa boucherie face au marché des Abattoirs." },
@@ -222,7 +222,7 @@ export const fosse: RestaurantSeed = {
         description: "Commander un plateau pour dix, une poitrine entière ou la petite fosse pour une fête : La Fosse, Anderlecht.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "split",
             badge: "Groupes",
             heading: "Pour dix, pour quarante",
             subheading: "Commandé au plus tard le mardi pour le week-end.",
@@ -245,7 +245,7 @@ export const fosse: RestaurantSeed = {
             tone: "muted",
           }],
           ["ContactForm", {
-            layout: "tag",
+            layout: "workorder",
             anchorId: "groupes",
             heading: "Commander",
             intro: "Dites-nous le jour, le nombre de personnes et ce que vous voulez. On répond le lendemain, après le service.",

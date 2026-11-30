@@ -50,7 +50,7 @@ export function Sauces({ eyebrow, heading, intro, sauces, footnote, tone, puck, 
             return (
               <li key={i} className="text-center">
                 <div className={`motion-card relative mx-auto grid aspect-square w-full max-w-[11rem] place-items-center overflow-hidden rounded-full p-4 ${SWATCH_CLASS[sauceSwatch(s.swatch)]}`}>
-                  <span aria-hidden className="absolute inset-0 opacity-20 [background-image:radial-gradient(currentColor_1.5px,transparent_1.7px)] [background-size:10px_10px]" />
+                  <span aria-hidden data-ornament="" className="absolute inset-0 opacity-20 [background-image:radial-gradient(currentColor_1.5px,transparent_1.7px)] [background-size:10px_10px]" />
                   <h3 className="site-heading relative text-lg leading-tight break-words sm:text-2xl">{s.name}</h3>
                 </div>
                 {s.base && <p className={`mt-3 text-sm ${t.muted}`}>{s.base}</p>}

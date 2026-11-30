@@ -335,7 +335,7 @@
 
 /* Site motion presets (Puck root `motion`, src/components/puck-blocks/motion.ts). transform/opacity only (no layout shift),
    off under prefers-reduced-motion, no reveal in the editor ([data-editing]). Longhands on purpose: the `animation`
-   shorthand resets animation-timeline. The first block after the navbar (children 1-2) never reveals: it is above the fold and would load half-faded on short viewports. Range ends before "entry 100%" so the last section is never left half-revealed. */
+   shorthand resets animation-timeline. The first block after the navbar (children 1-2) never reveals: it is above the fold and would load half-faded on short viewports. The range is a length, not a share of the viewport: a section is fully shown once its first 120px are in, so scrolling never shows a blank screen (2026-11-29: `entry 80%` left up to 55 % empty). */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .site-theme[data-motion]:not([data-editing]) > section:nth-child(n + 3) {
@@ -343,12 +343,12 @@
       animation-fill-mode: both;
       animation-timing-function: ease-out;
       animation-timeline: view();
-      animation-range: entry 5% entry 80%;
+      animation-range: entry 0px entry 120px;
     }
     .site-theme[data-motion="calm"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-calm; }
     .site-theme[data-motion="warm"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-warm; }
     .site-theme[data-motion="dramatic"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-dramatic; }
-    .site-theme[data-motion="brutal"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-brutal; animation-timing-function: steps(3, end); }
+    .site-theme[data-motion="brutal"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-brutal; animation-timing-function: steps(3, start); }
     .site-theme[data-motion="deco"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-deco; }
   }
 }
@@ -448,6 +448,29 @@
     .site-theme[data-motion="deco"] .site-menu:popover-open { opacity: 0; clip-path: inset(0 8% 0 8%); }
   }
 }
+
+/* Navbar `rail`: the links sit in a fixed left column from lg; the page makes room for it. */
+@media (min-width: 64rem) {
+  .site-theme:has(> .site-rail) { padding-left: 15rem; }
+  .site-rail { position: fixed; inset: 0 auto 0 0; width: 15rem; overflow-y: auto; z-index: 10; }
+}
+/* Navbar `overlay` above a page header without a photo: it becomes a solid bar (the header carries data-header="plain"). */
+.site-overlay:has(+ [data-header="plain"]) { position: static; background: #000; }
+
+/* Puck root `ornaments: "none"` (opt-in; pages saved without it keep their drawings): `data-ornament` = a drawn object,
+   hidden; "shape" = a decorated box that keeps its content and loses the shape. */
+.site-theme[data-ornaments="none"] [data-ornament=""] { display: none; }
+.site-theme[data-ornaments="none"] [data-ornament="shape"] {
+  clip-path: none !important;
+  mask: none !important;
+  border-radius: var(--radius) !important;
+  background-image: none !important; /* some are inline styles */
+  border-image: none !important;
+  rotate: none !important;
+}
+.site-theme[data-ornaments="none"] form :is(input, textarea) { clip-path: none; }
+/* Tally without its strokes: the count they stood for becomes the visible text. */
+.site-theme[data-ornaments="none"] .tally-count { position: static; width: auto; height: auto; clip-path: none; font-weight: 700; white-space: normal; }
 
 /* Postage-stamp edge (souvenir hero, postcard footer/form): holes punched along all four sides, interior solid. */
 .site-perforated {

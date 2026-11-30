@@ -21,10 +21,10 @@ export function Toasts({ eyebrow, heading, intro, toasts, footnote, tone, puck, 
   const editing = puck?.isEditing && id;
   return (
     <section className={`relative overflow-hidden px-6 py-20 sm:py-24 ${t.section}`}>
-      <span aria-hidden className={`${DIAGONAL} top-24 -left-1/4 hidden opacity-15 lg:block`} />
+      <span aria-hidden data-ornament="" className={`${DIAGONAL} top-24 -left-1/4 hidden opacity-15 lg:block`} />
       <div className="relative mx-auto max-w-6xl">
         <header className="max-w-xl">
-          {eyebrow && <p className={`w-fit bg-foreground px-4 py-1 text-sm font-semibold tracking-[0.2em] text-background uppercase ${SLANT}`}>{eyebrow}</p>}
+          {eyebrow && <p data-ornament="shape" className={`w-fit bg-foreground px-4 py-1 text-sm font-semibold tracking-[0.2em] text-background uppercase ${SLANT}`}>{eyebrow}</p>}
           {heading && <h2 className="mt-4 text-6xl leading-[0.9] font-bold text-balance uppercase sm:text-7xl">{heading}</h2>}
           {intro && <p className={`mt-5 text-pretty ${t.muted}`}>{intro}</p>}
         </header>
@@ -36,7 +36,7 @@ export function Toasts({ eyebrow, heading, intro, toasts, footnote, tone, puck, 
                 style={{ ["--i" as string]: i }}
                 className="motion-card grid grid-cols-[4.5rem_1fr] items-stretch gap-4 lg:ml-[min(calc(var(--i)*6%),40%)]"
               >
-                <span className={`grid place-items-center bg-primary text-4xl font-bold text-primary-foreground tabular-nums ${SLANT}`} aria-hidden>{i + 1}</span>
+                <span data-ornament="shape" className={`grid place-items-center bg-primary text-4xl font-bold text-primary-foreground tabular-nums ${SLANT}`} aria-hidden>{i + 1}</span>
                 <div className="border-b-[3px] border-current py-2">
                   <p className="sr-only">Toast {i + 1} :</p>
                   <h3 className="site-heading text-2xl leading-tight font-bold uppercase">{x.to}</h3>

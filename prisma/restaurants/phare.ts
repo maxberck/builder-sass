@@ -25,11 +25,11 @@ export const phare: RestaurantSeed = {
   motion: "brutal",
   signature: "Quarts",
   showcase: {
-    style: "Op Art",
+    style: "Flat Design",
     city: "Oostduinkerke",
     concept: "Taverne de digue, crevettes grises jusqu'à 1 h",
-    layers: ["bandes pleine largeur, un panneau plein par quart de nuit", "rayures noires et blanches qui se resserrent, moiré, cadres 2 px, 0 px", "Syncopate large en capitales, Space Grotesk, heures en mono"],
-    character: "Une photo ronde au centre de rayures qui se tordent, le nom en capitales larges ; puis la nuit découpée en quarts de veille, des bandes de rayures de plus en plus serrées.",
+    layers: ["bandes pleine largeur, un quart de nuit par bande", "noir et blanc en aplats, cadres de 2 px", "Syncopate, Space Grotesk, heures en mono"],
+    character: "Le nom en capitales larges, le phare en rond, trois heures ; puis la nuit en quarts, de l'ouverture au dernier verre.",
     heroImage: img(P.lighthouseDunes, 900),
   },
   pages: sitePages(
@@ -116,12 +116,12 @@ export const phare: RestaurantSeed = {
             eyebrow: "Mercredi – dimanche, dès 17 h 30",
             heading: "La carte",
             intro: "La crevette grise vient de la plage d'en face. Le reste vient de la criée de Nieuport, à six kilomètres.",
-            layout: "list",
+            layout: "lead",
             items: [
               { section: "Crevettes grises", name: "Croquettes de crevettes", description: "Deux pièces, persil frit, citron", price: "16 €", allergens: "crustacés, gluten, lait, œufs", pairing: "", image: "" },
               { section: "Crevettes grises", name: "Tomate-crevettes", description: "Tomate de serre, crevettes décortiquées à la main", price: "19 €", allergens: "crustacés, œufs", pairing: "", image: "" },
               { section: "Crevettes grises", name: "Tartine de crevettes", description: "Pain gris, beurre", price: "12 €", allergens: "crustacés, gluten, lait", pairing: "", image: "" },
-              { section: "Plats", name: "Moules au céleri", description: "Un kilo, frites, mayonnaise", price: "24 €", allergens: "mollusques, céleri, œufs", pairing: "", image: "" },
+              { section: "Plats", name: "Moules au céleri", description: "Un kilo, frites, mayonnaise", price: "24 €", allergens: "mollusques, céleri, œufs", pairing: "", image: img(P.musselsPot, 900) },
               { section: "Plats", name: "Soupe de poisson", description: "Rouille, croûtons, gruyère", price: "14 €", allergens: "poisson, crustacés, gluten, œufs, lait", pairing: "", image: "" },
               { section: "Au bar", name: "Blonde de la côte", description: "25 cl", price: "3,80 €", allergens: "gluten", pairing: "", image: "" },
               { section: "Au bar", name: "Triple du Westhoek", description: "33 cl, 8,5 %", price: "5,50 €", allergens: "gluten", pairing: "", image: "" },
@@ -159,7 +159,7 @@ export const phare: RestaurantSeed = {
           ["Story", {
             tone: "default",
             headingLevel: "h1",
-            layout: "split",
+            layout: "inset",
             eyebrow: "Depuis 1958",
             heading: "Face aux pêcheurs à cheval",
             body: "Deux fois par semaine à marée basse, les pêcheurs entrent dans la mer à cheval et traînent leurs filets dans les vagues. La taverne leur achète la pêche à 16 h, sur la digue.\n\nWard Vermeulen a repris le comptoir de son oncle en 2019. Il a gardé les tabourets, repeint les volets en noir et blanc, comme le phare.",

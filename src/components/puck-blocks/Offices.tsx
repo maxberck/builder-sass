@@ -36,7 +36,7 @@ export function Offices({ eyebrow, heading, intro, offices, current, footnote, t
           {list.map((o, i) => (
             <li key={i} className="motion-card relative">
               <div className="relative">
-                <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="block h-24 w-full text-primary sm:h-28">
+                <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" data-ornament="" className="block h-24 w-full text-primary sm:h-28">
                   <path d={ARCH} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
                 </svg>
                 <p className="site-heading absolute inset-x-0 top-10 text-center text-2xl text-primary sm:top-12">{o.time}</p>

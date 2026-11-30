@@ -55,7 +55,7 @@ export function Pit({ eyebrow, heading, intro, start, end, cuts, footnote, tone,
               return (
                 <li key={i} className="grid gap-2 border-b border-current/30 py-4 lg:grid-cols-[15rem_1fr] lg:items-center lg:gap-4">
                   <div>
-                    <p className={`site-heading text-xl uppercase ${out ? "line-through opacity-60" : ""}`}>{c.name}</p>
+                    <p className={`site-heading text-xl uppercase ${out ? "line-through opacity-80" : ""}`}>{c.name}</p>
                     <p className={`font-mono text-xs ${t.muted}`}>{[c.wood, c.price].filter(Boolean).join(" · ")}</p>
                     {editing && <ItemActions id={id} prop="cuts" index={cuts.indexOf(c)} />}
                   </div>

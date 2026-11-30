@@ -175,9 +175,9 @@ export const saumure: RestaurantSeed = {
         title: "Le sel — La Saumure, Tournai",
         description: "Pourquoi 2 % de sel et 14 °C : la lacto-fermentation telle qu'on la pratique à La Saumure, rue des Chapeliers à Tournai.",
         sections: [
-          ["ShowcaseHero", STAGE("Le sel", "2 %, 14 °C, trois semaines", "Les trois chiffres qui font une choucroute.", P.cabbageHalf, "Un demi-chou rouge coupé sur fond noir")],
+          ["ShowcaseHero", { ...STAGE("Le sel", "2 %, 14 °C, trois semaines", "Les trois chiffres qui font une choucroute.", P.cabbageHalf, "Un demi-chou rouge coupé sur fond noir"), layout: "title" }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "Rue des Chapeliers",
             items: [
               { title: "1921", description: "Albert Mahieu ouvre sa chapellerie et creuse la cave." },
@@ -203,7 +203,7 @@ export const saumure: RestaurantSeed = {
         title: "Bocaux — La Saumure, Tournai",
         description: "Réserver des bocaux de légumes lacto-fermentés à La Saumure, rue des Chapeliers 18 à Tournai.",
         sections: [
-          ["ShowcaseHero", STAGE("Bocaux", "Rue des Chapeliers 18", "À neuf minutes à pied de la gare de Tournai, derrière la cathédrale.", P.preservesShelf, "Une étagère de bocaux de légumes conservés")],
+          ["ShowcaseHero", { ...STAGE("Bocaux", "Rue des Chapeliers 18", "À neuf minutes à pied de la gare de Tournai, derrière la cathédrale.", P.preservesShelf, "Une étagère de bocaux de légumes conservés"), layout: "band" }],
           ["ContactForm", {
             tone: "default",
             layout: "metadata",

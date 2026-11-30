@@ -13,7 +13,7 @@ export type AlbumProps = { eyebrow: string; heading: string; intro: string; entr
 export function PhotoCorners({ className = "text-foreground/75" }: { className?: string }) {
   const c = "absolute size-5 bg-current sm:size-6";
   return (
-    <span aria-hidden className={className}>
+    <span aria-hidden data-ornament="" className={className}>
       <span className={`${c} -top-1.5 -left-1.5 [clip-path:polygon(0_0,100%_0,0_100%)]`} />
       <span className={`${c} -top-1.5 -right-1.5 [clip-path:polygon(0_0,100%_0,100%_100%)]`} />
       <span className={`${c} -bottom-1.5 -left-1.5 [clip-path:polygon(0_0,100%_100%,0_100%)]`} />
@@ -38,7 +38,7 @@ export function Album({ eyebrow, heading, intro, entries, footnote, tone, puck, 
       </header>
       {list.length > 0 && (
         // The open album: two pages and a shaded gutter at lg.
-        <ol className="relative mx-auto mt-12 grid max-w-6xl gap-12 rounded-[var(--radius)] border border-border bg-card px-6 py-10 text-card-foreground sm:px-10 lg:grid-cols-2 lg:gap-x-20 lg:gap-y-14 lg:bg-[linear-gradient(90deg,transparent_calc(50%-1.5rem),color-mix(in_oklab,var(--foreground)_9%,transparent)_50%,transparent_calc(50%+1.5rem))]">
+        <ol data-ornament="shape" className="relative mx-auto mt-12 grid max-w-6xl gap-12 rounded-[var(--radius)] border border-border bg-card px-6 py-10 text-card-foreground sm:px-10 lg:grid-cols-2 lg:gap-x-20 lg:gap-y-14 lg:bg-[linear-gradient(90deg,transparent_calc(50%-1.5rem),color-mix(in_oklab,var(--foreground)_9%,transparent)_50%,transparent_calc(50%+1.5rem))]">
           {list.map((e, i) => (
             <li key={i} className={`grid gap-5 sm:grid-cols-[11rem_1fr] sm:items-start ${i % 2 ? "lg:mt-16" : ""}`}>
               {e.image ? (

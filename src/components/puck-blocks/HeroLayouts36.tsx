@@ -43,7 +43,7 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
             {img && (
               <div className="motion-media relative overflow-hidden rounded-[var(--radius)]">
                 <img src={img.url} alt={img.alt} className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]" />
-                <div aria-hidden className={`absolute inset-x-0 bottom-0 h-2/3 rotate-180 ${MIST}`} />
+                <div aria-hidden data-ornament="" className={`absolute inset-x-0 bottom-0 h-2/3 rotate-180 ${MIST}`} />
               </div>
             )}
             <div className={`relative mx-auto max-w-2xl text-center ${img ? "-mt-12 sm:-mt-24" : ""}`}>
@@ -106,7 +106,7 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
         <section className={`relative overflow-hidden px-6 py-12 sm:py-20 ${t.section}`}>
           <div className={`relative mx-auto max-w-6xl ${img ? "grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]" : ""}`}>
             <div className="relative min-w-0">
-              {p.badge && <p className={`w-fit bg-foreground px-4 py-1 text-sm font-semibold tracking-[0.2em] text-background uppercase ${SLANT}`}>{p.badge}</p>}
+              {p.badge && <p data-ornament="shape" className={`w-fit bg-foreground px-4 py-1 text-sm font-semibold tracking-[0.2em] text-background uppercase ${SLANT}`}>{p.badge}</p>}
               <h1 className="mt-4 text-7xl leading-[0.85] font-bold break-words uppercase sm:text-9xl">{p.heading}</h1>
               <span aria-hidden className="mt-3 block h-3 w-2/3 bg-primary" />
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
@@ -127,7 +127,7 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
                 <div className="motion-media overflow-hidden rounded-full border-[6px] border-foreground">
                   <img src={img.url} alt={img.alt} className="aspect-square w-full object-cover grayscale contrast-125" />
                 </div>
-                <span aria-hidden className={`${DIAGONAL} top-1/2 -left-1/4 h-8 mix-blend-multiply`} />
+                <span aria-hidden data-ornament="" className={`${DIAGONAL} top-1/2 -left-1/4 h-8 mix-blend-multiply`} />
               </div>
             )}
           </div>
@@ -138,7 +138,7 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
         <section className={`px-6 py-12 sm:py-20 ${t.section}`}>
           <div className={`mx-auto max-w-6xl ${img ? "grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16" : ""}`}>
             {img && (
-              <div className={`mx-auto w-full max-w-[17rem] p-3 sm:max-w-md sm:p-5 ${TILEWORK}`}>
+              <div data-ornament="shape" className={`mx-auto w-full max-w-[17rem] p-3 sm:max-w-md sm:p-5 ${TILEWORK}`}>
                 <div className="motion-media overflow-hidden border-2 border-primary">
                   <img src={img.url} alt={img.alt} className="aspect-[4/3] w-full object-cover sm:aspect-[4/5]" />
                 </div>
@@ -175,7 +175,7 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
           <img src={img.url} alt={img.alt} className="absolute inset-0 -z-20 size-full object-cover" />
           {/* Same 55% scrim floor as "overlay": white text stays >= 4.7:1 on any photo. */}
           <div aria-hidden className="absolute inset-0 -z-10 bg-black/55" />
-          <div aria-hidden className={`absolute inset-0 -z-10 text-white/15 ${SPEED}`} />
+          <div aria-hidden data-ornament="" className={`absolute inset-0 -z-10 text-white/15 ${SPEED}`} />
           <div className="mx-auto w-full max-w-6xl">
             {p.badge && <p className="w-fit bg-primary px-3 py-1 text-sm font-semibold tracking-[0.2em] text-primary-foreground uppercase italic">{p.badge}</p>}
             <h1 className="mt-4 -skew-x-12 px-[0.12em] text-6xl leading-[0.85] font-extrabold break-words uppercase italic [text-shadow:6px_0_0_var(--primary)] sm:text-[9rem]">{p.heading}</h1>
@@ -271,7 +271,7 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
               )}
             </div>
             {img && (
-              <div className={`order-first mx-auto w-full max-w-[16rem] rounded-t-full p-4 sm:max-w-sm sm:p-6 lg:order-none lg:max-w-md ${MORRIS}`}>
+              <div data-ornament="shape" className={`order-first mx-auto w-full max-w-[16rem] rounded-t-full p-4 sm:max-w-sm sm:p-6 lg:order-none lg:max-w-md ${MORRIS}`}>
                 <div className="motion-media overflow-hidden rounded-t-full border-2 border-foreground/60">
                   <img src={img.url} alt={img.alt} className="aspect-[4/5] w-full object-cover" />
                 </div>
@@ -285,7 +285,7 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
         <section className={`relative overflow-hidden px-6 pt-24 pb-14 sm:pt-28 sm:pb-20 ${t.section}`}>
           <div className={`mx-auto max-w-6xl ${img ? "grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16" : "text-center"}`}>
             {img && (
-              <div className={`mx-auto w-full max-w-[15rem] rounded-full p-5 sm:max-w-sm sm:p-8 ${RINGS}`}>
+              <div data-ornament="shape" className={`mx-auto w-full max-w-[15rem] rounded-full p-5 sm:max-w-sm sm:p-8 ${RINGS}`}>
                 <div className="motion-media overflow-hidden rounded-full border-4 border-background">
                   <img src={img.url} alt={img.alt} className="aspect-square w-full object-cover" />
                 </div>
@@ -316,13 +316,13 @@ export function hero36(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
             <div className="min-w-0">
               {p.badge && <p className="text-sm font-semibold tracking-[0.25em] uppercase">{p.badge}</p>}
               <h1 className="mt-3 text-5xl leading-[0.9] font-extrabold break-words sm:text-7xl">{p.heading}</h1>
-              <span aria-hidden className="mt-4 block h-2 w-24 bg-primary [clip-path:polygon(0_0,100%_0,85%_100%,0_100%)]" />
+              <span aria-hidden data-ornament="" className="mt-4 block h-2 w-24 bg-primary [clip-path:polygon(0_0,100%_0,85%_100%,0_100%)]" />
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
               <Ctas p={p} />
               {lines.length > 0 && (
                 <ul className="mt-8 flex flex-wrap gap-2">
                   {lines.map((l, i) => (
-                    <li key={i} className="border border-current/40 px-3 py-1 text-sm [clip-path:polygon(6%_0,100%_0,94%_100%,0_100%)]">
+                    <li key={i} data-ornament="shape" className="border border-current/40 px-3 py-1 text-sm [clip-path:polygon(6%_0,100%_0,94%_100%,0_100%)]">
                       {l.name} <span className="font-semibold tabular-nums">{l.price}</span>
                     </li>
                   ))}

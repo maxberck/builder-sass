@@ -46,8 +46,8 @@ export function hero46(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
       return (
         <section className={`relative overflow-hidden px-6 py-12 sm:py-20 ${t.section}`}>
           {/* Flat cut-out fields behind the photo: unmixed colour, no gradient, no shadow. */}
-          <span aria-hidden className="absolute -top-16 -right-20 size-72 rounded-[40%_60%_55%_45%] bg-muted sm:size-[28rem]" />
-          <span aria-hidden className="absolute bottom-0 -left-24 h-40 w-80 rounded-[50%_50%_0_0] bg-ring/80" />
+          <span aria-hidden data-ornament="" className="absolute -top-16 -right-20 size-72 rounded-[40%_60%_55%_45%] bg-muted sm:size-[28rem]" />
+          <span aria-hidden data-ornament="" className="absolute bottom-0 -left-24 h-40 w-80 rounded-[50%_50%_0_0] bg-ring/80" />
           <div className={`relative mx-auto max-w-6xl ${img ? "grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16" : ""}`}>
             <div className="min-w-0">
               {p.badge && <p className="w-fit rounded-full bg-foreground px-3 py-1 text-sm font-semibold text-background">{p.badge}</p>}
@@ -59,7 +59,7 @@ export function hero46(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
                   {lines.map((l, i) => (
                     <li key={i} className="overflow-hidden rounded-t-[var(--radius)] text-sm">
                       <span className={`block px-4 pt-1.5 font-semibold ${i % 2 ? "bg-ring text-background" : "bg-primary text-primary-foreground"}`}>{l.name}</span>
-                      <span aria-hidden className={`block h-2.5 ${i % 2 ? "bg-ring" : "bg-primary"} ${SCALLOPS}`} />
+                      <span aria-hidden data-ornament="" className={`block h-2.5 ${i % 2 ? "bg-ring" : "bg-primary"} ${SCALLOPS}`} />
                       <span className="block px-4 pb-1 tabular-nums">{l.price}</span>
                     </li>
                   ))}
@@ -144,14 +144,14 @@ export function hero46(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
             <div className="min-w-0">
               {p.badge && <p className="w-fit border-2 border-foreground bg-card px-3 py-1 text-sm font-bold tracking-[0.2em] uppercase">{p.badge}</p>}
               <h1 className="mt-4 text-5xl leading-none font-bold break-words uppercase sm:text-7xl">{p.heading}</h1>
-              <span aria-hidden className="mt-4 block h-4 w-2/3 border-2 border-foreground" style={stripes(8, 0)} />
+              <span aria-hidden data-ornament="" className="mt-4 block h-4 w-2/3 border-2 border-foreground" style={stripes(8, 0)} />
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
               <Ctas p={p} />
               {lines.length > 0 && (
                 <ul className="mt-8 flex flex-wrap gap-2">
                   {lines.map((l, i) => (
                     <li key={i} className="flex border-2 border-foreground text-sm">
-                      <span aria-hidden className="w-3" style={stripes(4, 0)} />
+                      <span aria-hidden data-ornament="" className="w-3" style={stripes(4, 0)} />
                       <span className="bg-card px-3 py-1 font-bold uppercase">{l.name} <span className="font-mono font-normal tabular-nums">{l.price}</span></span>
                     </li>
                   ))}
@@ -161,8 +161,8 @@ export function hero46(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
             {img && (
               <div className="relative order-first mx-auto grid w-full max-w-[12rem] place-items-center sm:max-w-md lg:order-none">
                 {/* Two stripe fields at a slight angle: the moiré around the lens. */}
-                <div aria-hidden className="absolute inset-0 rounded-full border-2 border-foreground" style={stripes(10)} />
-                <div aria-hidden className="absolute inset-0 rotate-[8deg] rounded-full opacity-60 mix-blend-multiply" style={stripes(10)} />
+                <div aria-hidden data-ornament="" className="absolute inset-0 rounded-full border-2 border-foreground" style={stripes(10)} />
+                <div aria-hidden data-ornament="" className="absolute inset-0 rotate-[8deg] rounded-full opacity-60 mix-blend-multiply" style={stripes(10)} />
                 <div className="motion-media relative m-[16%] overflow-hidden rounded-full border-4 border-foreground">
                   <img src={img.url} alt={img.alt} className="aspect-square w-full object-cover grayscale contrast-125" />
                 </div>
@@ -211,7 +211,7 @@ export function hero46(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
               {img && (
                 <div className="flex flex-col border border-foreground">
                   {/* Bokashi: the graded sky strip printed above the scene. */}
-                  <div aria-hidden className={`h-8 border-b border-foreground sm:h-14 ${BOKASHI}`} />
+                  <div aria-hidden data-ornament="" className={`h-8 border-b border-foreground sm:h-14 ${BOKASHI}`} />
                   <div className="motion-media overflow-hidden lg:flex-1">
                     <img src={img.url} alt={img.alt} className="aspect-[16/10] w-full object-cover saturate-[.8] sm:aspect-[16/9] lg:aspect-auto lg:h-full" />
                   </div>
@@ -241,7 +241,7 @@ export function hero46(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[], t
     case "linocut":
       return (
         <section className="relative overflow-hidden bg-foreground px-6 pt-24 pb-14 text-background sm:pt-28 sm:pb-20">
-          <div aria-hidden className={`absolute inset-0 opacity-15 ${GOUGE}`} />
+          <div aria-hidden data-ornament="" className={`absolute inset-0 opacity-15 ${GOUGE}`} />
           <div className={`relative mx-auto max-w-6xl ${img ? "grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16" : ""}`}>
             <div className="min-w-0">
               {p.badge && <p className="w-fit bg-primary px-3 py-1 text-sm font-bold text-primary-foreground uppercase">{p.badge}</p>}

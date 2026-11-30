@@ -24,7 +24,7 @@ export function FacetPhoto({ src, alt, className = "aspect-[4/3]" }: { src: stri
         // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
         <img key={k} src={src} alt={k ? "" : alt} aria-hidden={k ? true : undefined} loading="lazy" className={`absolute inset-0 size-full object-cover ${clip} ${look}`} />
       ))}
-      <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
+      <svg aria-hidden data-ornament="" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
         <path d="M58 0 42 55 0 70M42 55l58-10M42 55l20 45" fill="none" className="stroke-foreground" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
@@ -64,7 +64,7 @@ export function Facets({ eyebrow, heading, intro, courses, price, footnote, tone
                   {facetTags(c.components).length > 0 && (
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {facetTags(c.components).map((tag) => (
-                        <li key={tag} className="border border-current/40 px-3 py-1 text-sm [clip-path:polygon(6%_0,100%_0,94%_100%,0_100%)]">{tag}</li>
+                        <li key={tag} data-ornament="shape" className="border border-current/40 px-3 py-1 text-sm [clip-path:polygon(6%_0,100%_0,94%_100%,0_100%)]">{tag}</li>
                       ))}
                     </ul>
                   )}

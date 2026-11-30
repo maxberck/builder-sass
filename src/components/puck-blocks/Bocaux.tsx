@@ -32,7 +32,7 @@ function Spark({ points }: { points: { day: number; ph: number }[] }) {
   // pH 3 (bottom) to 7 (top): the range a lacto-ferment travels.
   const xy = points.map((p) => `${((p.day / last) * 116 + 2).toFixed(1)},${(40 - ((Math.min(7, Math.max(3, p.ph)) - 3) / 4) * 36 - 2).toFixed(1)}`);
   return (
-    <svg viewBox="0 0 120 40" className="h-10 w-full text-ring" aria-hidden>
+    <svg viewBox="0 0 120 40" data-mark="" className="h-10 w-full text-ring" aria-hidden>
       <line x1="0" x2="120" y1="38" y2="38" stroke="currentColor" strokeOpacity=".3" strokeWidth="1" />
       <polyline points={xy.join(" ")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
       <circle cx={xy[xy.length - 1].split(",")[0]} cy={xy[xy.length - 1].split(",")[1]} r="2.5" fill="currentColor" />

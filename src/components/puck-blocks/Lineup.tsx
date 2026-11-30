@@ -21,7 +21,7 @@ export function Lineup({ eyebrow, heading, intro, nights, footnote, tone, puck, 
   const editing = puck?.isEditing && id;
   return (
     <section className={`px-4 py-20 sm:px-6 sm:py-24 ${t.section}`}>
-      <div className={`mx-auto max-w-4xl rounded-[calc(var(--radius)*2)] p-3 sm:p-5 ${RINGS}`}>
+      <div data-ornament="shape" className={`mx-auto max-w-4xl rounded-[calc(var(--radius)*2)] p-3 sm:p-5 ${RINGS}`}>
         <div className="rounded-[var(--radius)] bg-background px-5 py-12 text-center text-foreground sm:px-12">
           {eyebrow && <p className="text-sm tracking-[0.35em] uppercase">{eyebrow}</p>}
           {heading && <h2 className="mt-3 text-5xl leading-none text-balance text-primary sm:text-7xl">{heading}</h2>}

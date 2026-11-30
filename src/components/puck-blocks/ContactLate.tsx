@@ -85,7 +85,7 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
         <div className="mx-auto max-w-5xl border-2 border-current">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-current p-5">
             <Heading level={p.headingLevel} className="text-3xl font-bold uppercase sm:text-4xl">{heading}</Heading>
-            <div aria-hidden className="flex gap-2">{SHAPES.map((s) => <span key={s} className={`size-6 ${s}`} />)}</div>
+            <div aria-hidden data-ornament="" className="flex gap-2">{SHAPES.map((s) => <span key={s} className={`size-6 ${s}`} />)}</div>
           </div>
           <div className="grid lg:grid-cols-[1fr_1.5fr]">
             <div className="border-b-2 border-current p-6 lg:border-r-2 lg:border-b-0">
@@ -93,8 +93,8 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
               {highlights.length > 0 && (
                 <ul className="mt-6 space-y-4">
                   {highlights.map((h, i) => (
-                    <li key={i} className="grid grid-cols-[1rem_1fr] gap-3">
-                      <span aria-hidden className={`mt-1 size-4 ${SHAPES[i % 3]}`} />
+                    <li key={i} className="flex gap-3">
+                      <span aria-hidden data-ornament="" className={`mt-1 size-4 shrink-0 ${SHAPES[i % 3]}`} />
                       <p><strong className="font-semibold uppercase">{h.title}</strong> <span className={`block text-sm ${t.muted}`}>{h.description}</span></p>
                     </li>
                   ))}
@@ -114,7 +114,7 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
     case "poster":
       return section(
         <div className="site-grain mx-auto max-w-5xl">
-          <Heading level={p.headingLevel} className={`site-heading inline-block -rotate-1 bg-primary px-4 pt-2 text-4xl text-primary-foreground uppercase sm:text-6xl ${TORN}`}>{heading}</Heading>
+          <Heading level={p.headingLevel} data-ornament="shape" className={`site-heading inline-block -rotate-1 bg-primary px-4 pt-2 text-4xl text-primary-foreground uppercase sm:text-6xl ${TORN}`}>{heading}</Heading>
           {intro && <p className={`mt-6 max-w-xl text-pretty ${t.muted}`}>{intro}</p>}
           <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.5fr]">
             {highlights.length > 0 ? (
@@ -139,7 +139,7 @@ export function lateContact(layout: ContactFormLayout, { p, t, btn, fields, sect
       return section(
         <div className="mx-auto max-w-3xl rounded-[var(--radius)] border border-border bg-card p-6 text-card-foreground sm:p-10">
           <Heading level={p.headingLevel} className="site-heading text-center text-4xl text-balance sm:text-5xl">{heading}</Heading>
-          <span aria-hidden className="mx-auto mt-4 block h-3 w-32 bg-[radial-gradient(circle,var(--primary)_1.5px,transparent_2px)] bg-[length:10px_10px] opacity-60" />
+          <span aria-hidden data-ornament="" className="mx-auto mt-4 block h-3 w-32 bg-[radial-gradient(circle,var(--primary)_1.5px,transparent_2px)] bg-[length:10px_10px] opacity-60" />
           {intro && <p className="mx-auto mt-4 max-w-xl text-center text-pretty text-muted-foreground">{intro}</p>}
           {highlights.length > 0 && (
             <ol className="mt-8 divide-y divide-border border-y border-border">

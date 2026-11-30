@@ -137,9 +137,9 @@ export function lateHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
               {p.badge && <p className="text-xs font-semibold tracking-[0.3em] uppercase">{p.badge}</p>}
               <h1 className="mt-4 text-6xl leading-[0.85] font-bold uppercase break-words sm:text-8xl">{p.heading}</h1>
               <div aria-hidden className="mt-6 flex items-end gap-3">
-                <span className="size-10 rounded-full bg-primary" />
-                <span className="size-10 bg-muted" />
-                <span className="size-10 bg-ring [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
+                <span data-ornament="" className="size-10 rounded-full bg-primary" />
+                <span data-ornament="" className="size-10 bg-muted" />
+                <span data-ornament="" className="size-10 bg-ring [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
               </div>
               {p.subheading && <p className={`mt-6 max-w-lg text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
               {lines.length > 0 && (
@@ -160,7 +160,7 @@ export function lateHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
                 <div className="motion-media h-full overflow-hidden">
                   <img src={img.url} alt={img.alt} className="aspect-square size-full object-cover" />
                 </div>
-                <span aria-hidden className="absolute top-6 left-6 size-14 rounded-full bg-primary" />
+                <span aria-hidden data-ornament="" className="absolute top-6 left-6 size-14 rounded-full bg-primary" />
                 {p.note && (
                   <p className="absolute right-0 bottom-0 grid aspect-square w-36 place-items-center bg-muted p-4 text-center text-sm font-bold whitespace-pre-line text-muted-foreground uppercase">{p.note}</p>
                 )}
@@ -179,7 +179,7 @@ export function lateHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
                 <div className="motion-media overflow-hidden">
                   <img src={img.url} alt={img.alt} className="aspect-[4/3] w-full object-cover contrast-125 saturate-[.85]" />
                 </div>
-                <span aria-hidden className="absolute -top-3 left-10 h-6 w-28 -rotate-6 bg-foreground/70" />
+                <span aria-hidden data-ornament="" className="absolute -top-3 left-10 h-6 w-28 -rotate-6 bg-foreground/70" />
                 {p.note && (
                   <p className="absolute right-4 -bottom-5 rotate-2 bg-primary px-3 py-2 font-mono text-sm whitespace-pre-line text-primary-foreground">{p.note}</p>
                 )}
@@ -189,7 +189,7 @@ export function lateHero(layout: HeroLayout, p: ShowcaseHeroProps, shown: Img[],
               {p.badge && <p className="inline-block bg-foreground px-2 py-1 font-mono text-xs text-background uppercase">{p.badge}</p>}
               <h1 className="mt-5 text-6xl leading-none uppercase sm:text-7xl" aria-label={typeof p.heading === "string" ? p.heading : undefined}>
                 {words.map((w, i) => (
-                  <span key={i} aria-hidden className={`mr-2 mb-2 inline-block bg-foreground px-3 pt-2 pb-1 text-background ${TORN} ${i % 2 ? "rotate-1" : "-rotate-1"}`}>{w}</span>
+                  <span key={i} aria-hidden data-ornament="shape" className={`mr-2 mb-2 inline-block bg-foreground px-3 pt-2 pb-1 text-background ${TORN} ${i % 2 ? "rotate-1" : "-rotate-1"}`}>{w}</span>
                 ))}
               </h1>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}

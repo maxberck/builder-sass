@@ -139,7 +139,7 @@ export const glacier: RestaurantSeed = {
             footnote: "Cornets cuits sur place : gluten, œuf, lait. Traces de fruits à coque dans tous les bacs.",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "Au comptoir",
             items: [
               { title: "Goûter avant", description: "une petite cuillère par parfum, sans limite." },
@@ -154,7 +154,7 @@ export const glacier: RestaurantSeed = {
         title: "Le labo — Glacier Mosan, Dinant",
         description: "Le laboratoire du Glacier Mosan à Dinant : la turbine de 8 litres, le lait de Sorinnes et les températures de service.",
         sections: [
-          ["ShowcaseHero", STAGE("Le labo", "Une turbine, huit litres", "Trois heures de turbinage chaque matin, de 6 h à 9 h.", P.fiveBowls, "Cinq petits bols de glaces colorées alignés")],
+          ["ShowcaseHero", { ...STAGE("Le labo", "Une turbine, huit litres", "Trois heures de turbinage chaque matin, de 6 h à 9 h.", P.fiveBowls, "Cinq petits bols de glaces colorées alignés"), layout: "split" }],
           ["Story", {
             tone: "default",
             layout: "quote",
@@ -173,7 +173,7 @@ export const glacier: RestaurantSeed = {
         title: "Commander — Glacier Mosan, Dinant",
         description: "Commander un bac de glace à emporter au Glacier Mosan, rue Grande 88 à Dinant.",
         sections: [
-          ["ShowcaseHero", STAGE("Commander", "Rue Grande 88", "Sur la rive droite, à six minutes à pied de la gare de Dinant.", P.sorbetVitrine, "Une vitrine de sorbets aux parfums variés")],
+          ["ShowcaseHero", { ...STAGE("Commander", "Rue Grande 88", "Sur la rive droite, à six minutes à pied de la gare de Dinant.", P.scoopVanilla, "Une cuillère à glace dans un bac de vanille"), layout: "band" }],
           ["HoursAndAddress", {
             tone: "default",
             layout: "card",

@@ -18,22 +18,23 @@ export const ghislain: RestaurantSeed = {
   motion: "deco",
   signature: "Strata",
   showcase: {
-    style: "Victorian",
+    style: "Quiet Luxury",
     city: "Sablon, Bruxelles",
     concept: "Chocolatier",
-    layers: ["axe centré", "doubles filets gravés, camée ovale", "Fell et Garamond, petites capitales"],
-    character: "Un portrait ovale dans un cadre gravé, le nom sur un ruban, une affiche aux tailles de lettres mêlées ; puis chaque praline coupée en deux, couche par couche, au millimètre.",
+    layers: ["copie et photo en quarts opposés", "champ chocolat, cartes à peine plus claires", "Fell et Garamond, millimètres en chiffres"],
+    character: "Un champ couleur chocolat noir, le nom en haut à gauche, la vitrine en grand à droite, les prix en bas ; puis chaque praline coupée, couche par couche, au millimètre.",
     heroImage: img(P.chocCase, 900),
   },
   pages: sitePages(
     "ghislain",
     {
-      variant: "centered",
+      variant: "stacked",
       brand: "Maison Ghislain",
       links: [{ label: "La boutique", href: "/" }, { label: "Les pralines", href: "/carte" }, { label: "Depuis 1891", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+      tagline: "Chocolatier au Grand Sablon, quatre générations",
     },
     {
-      variant: "bill",
+      variant: "letterfoot",
       brand: "Maison Ghislain",
       address: "Rue de Rollebeek 9, au pied du Grand Sablon",
       facts: [{ label: "Mardi – samedi", value: "10 h – 18 h 30" }, { label: "Dimanche", value: "10 h – 14 h" }, { label: "Lundi", value: "fermé, on tempère" }],
@@ -48,7 +49,7 @@ export const ghislain: RestaurantSeed = {
         description: "Pralines, manons et mendiants faits dans l'atelier derrière la boutique, rue de Rollebeek au Grand Sablon. Ballotins de 250 g à 1 kg, commandés 48 h à l'avance.",
         sections: [
           ["ShowcaseHero", {
-            layout: "cameo",
+            layout: "quarter",
             badge: "Chocolatier · Grand Sablon · depuis 1891",
             heading: "Maison Ghislain",
             subheading: "Pralines, manons et mendiants faits chaque matin dans l'atelier derrière la boutique, quatre générations après Léon Ghislain.",
@@ -106,15 +107,11 @@ export const ghislain: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "vignette",
+            layout: "sidebar",
             anchorId: "ballotin",
             heading: "Commander un ballotin",
             intro: "48 h à l'avance, à retirer en boutique. Pour Saint-Nicolas et Pâques, les listes ouvrent un mois avant : dites-nous la date, le poids et ce que la personne n'aime pas.",
-            highlights: [
-              { title: "250 g", description: "22 €, une vingtaine de pralines" },
-              { title: "500 g", description: "42 €" },
-              { title: "1 kg", description: "80 €, avec la carte des pralines" },
-            ],
+            highlights: [{ title: "250 g", description: "22 €, une vingtaine de pralines" }, { title: "500 g", description: "42 €" }],
             showPhone: true,
             submitLabel: "Envoyer la commande",
             tone: "muted",
@@ -127,7 +124,7 @@ export const ghislain: RestaurantSeed = {
         description: "Pralines à la pièce, ballotins de 250 g à 1 kg, mendiants, orangettes et moulages de saison chez Maison Ghislain.",
         sections: [
           ["ShowcaseHero", {
-            layout: "editorial",
+            layout: "split",
             badge: "Les pralines",
             heading: "À la pièce ou au ballotin",
             subheading: "On compose le ballotin devant vous, praline par praline, ou on le prépare pour le surlendemain.",
@@ -173,7 +170,7 @@ export const ghislain: RestaurantSeed = {
         description: "Quatre générations de chocolatiers rue de Rollebeek, de Léon Ghislain en 1891 à Hélène aujourd'hui.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "band",
             badge: "Depuis 1891",
             heading: "Quatre générations, une table de marbre",
             subheading: "La boutique n'a déménagé qu'une fois : de trois numéros, en 1903.",
@@ -185,7 +182,7 @@ export const ghislain: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "La maison",
             items: [
               { title: "1891", description: "Léon Ghislain ouvre au numéro 12 et vend le premier Léon, au praliné noisette." },
@@ -218,7 +215,7 @@ export const ghislain: RestaurantSeed = {
         description: "Commander un ballotin 48 h à l'avance, ou les listes de Saint-Nicolas et de Pâques, chez Maison Ghislain au Sablon.",
         sections: [
           ["ShowcaseHero", {
-            layout: "split",
+            layout: "title",
             badge: "Commander",
             heading: "48 heures, pas moins",
             subheading: "Le temps de tempérer, de mouler, de laisser cristalliser une nuit.",
@@ -230,15 +227,11 @@ export const ghislain: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "vignette",
+            layout: "sidebar",
             anchorId: "commander",
             heading: "Votre commande",
             intro: "Le poids, la date de retrait, et ce que la personne n'aime pas. Nous confirmons par e-mail dans la journée.",
-            highlights: [
-              { title: "Saint-Nicolas", description: "liste ouverte du 1er novembre" },
-              { title: "Pâques", description: "liste ouverte un mois avant" },
-              { title: "Mariages", description: "dragées et ballotins, trois mois avant" },
-            ],
+            highlights: [{ title: "Saint-Nicolas", description: "liste ouverte du 1er novembre" }, { title: "Pâques", description: "liste ouverte un mois avant" }],
             showPhone: true,
             submitLabel: "Envoyer",
             tone: "muted",

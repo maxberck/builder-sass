@@ -19,11 +19,11 @@ export const lierre: RestaurantSeed = {
   motion: "deco",
   signature: "Vitrine",
   showcase: {
-    style: "Art Nouveau",
+    style: "Photos in Custom Shapes",
     city: "Saint-Gilles, Bruxelles",
     concept: "Pâtisserie et salon de thé",
-    layers: ["axe ornemental", "cadres courbes, bande de mosaïque", "serif ornemental et Garamond"],
-    character: "Une photo dans une fenêtre courbe posée sur une frise de mosaïque, puis la vitrine du matin : étagères de verre et étiquettes au bout d'un fil.",
+    layers: ["axe centré, vitrine par étagères", "photo à coins ronds, filets fins", "serif ornemental et Garamond"],
+    character: "Le nom à gauche, la vitrine dans un grand cadre à droite, les pâtisseries du jour ; puis le comptoir rangé par étagère, avec les prix.",
     heroImage: img(P.pastryCase, 900),
   },
   pages: sitePages(
@@ -124,15 +124,15 @@ export const lierre: RestaurantSeed = {
             eyebrow: "Au comptoir et au salon",
             heading: "La carte",
             intro: "Les prix au salon sont ceux du comptoir. Le thé se sert en théière de 50 cl.",
-            layout: "list",
+            layout: "gazette",
             items: [
               { section: "Viennoiseries", name: "Croissant au beurre d'Isigny", description: "Feuilletage de trois jours.", price: "1,70 €", allergens: "gluten, lait, œuf", pairing: "" },
               { section: "Viennoiseries", name: "Pain à la grecque", description: "Sucre perlé, cannelle, la recette de Bruxelles.", price: "2,40 €", allergens: "gluten, lait, œuf", pairing: "" },
               { section: "Viennoiseries", name: "Craquelin", description: "Brioche au sucre perlé, le dimanche seulement.", price: "3,20 €", allergens: "gluten, lait, œuf", pairing: "" },
               { section: "Pâtisseries", name: "Éclair au café", description: "Café du Rwanda torréfié à Forest, fondant au café.", price: "4,80 €", allergens: "gluten, lait, œuf", pairing: "" },
               { section: "Pâtisseries", name: "Merveilleux au praliné", description: "Meringue, crème au praliné noisette, copeaux de chocolat noir.", price: "4,20 €", allergens: "lait, œuf, noisettes", pairing: "" },
-              { section: "Pâtisseries", name: "Tarte au citron", description: "Citron de Menton, meringue italienne.", price: "5,20 €", allergens: "gluten, lait, œuf", pairing: "" },
-              { section: "Pâtisseries", name: "Royal au chocolat", description: "Feuillantine, mousse 70 %.", price: "5,80 €", allergens: "gluten, lait, œuf, soja", pairing: "" },
+              { section: "Pâtisseries", name: "Tarte au citron", description: "Citron de Menton, meringue italienne.", price: "5,20 €", allergens: "gluten, lait, œuf", pairing: "", image: img(P.lemonTart, 900) },
+              { section: "Pâtisseries", name: "Royal au chocolat", description: "Feuillantine, mousse 70 %.", price: "5,80 €", allergens: "gluten, lait, œuf, soja", pairing: "", image: img(P.chocCake, 900) },
               { section: "Entremets (48 h)", name: "Saint-Honoré", description: "Pour 6 ou 8.", price: "38 € / 48 €", allergens: "gluten, lait, œuf", pairing: "" },
               { section: "Entremets (48 h)", name: "Fraisier", description: "Pour 6 ou 10, de mai à octobre.", price: "36 € / 54 €", allergens: "gluten, lait, œuf, amandes", pairing: "" },
               { section: "Au salon", name: "Thé noir de Ceylan, Darjeeling ou Sencha", description: "En théière, eau filtrée.", price: "4,50 €", allergens: "", pairing: "" },
@@ -185,7 +185,7 @@ export const lierre: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "chronology",
+            layout: "sentence",
             heading: "Quatre dates",
             items: [
               { title: "1903", description: "Construction de la maison pour la mercerie Wauters." },

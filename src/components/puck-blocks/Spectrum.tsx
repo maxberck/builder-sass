@@ -35,10 +35,10 @@ export function Spectrum({ eyebrow, heading, intro, courses, price, footnote, to
                 {/* The wash: solid at the base, fading into the paper at the top (mist), taller in the middle of the meal. */}
                 <div
                   aria-hidden
-                  className="relative h-20 w-14 overflow-hidden rounded-[var(--radius)] lg:h-[var(--h)] lg:w-full"
+                  data-mark="" className="relative h-20 w-14 overflow-hidden rounded-[var(--radius)] lg:h-[var(--h)] lg:w-full"
                   style={{ backgroundColor: swatchOf(c.swatch), ["--h" as string]: `${12 + Math.round(Math.sin(((i + 0.5) / list.length) * Math.PI) * 8)}rem` }}
                 >
-                  <div className={`absolute inset-x-0 top-0 h-1/2 ${MIST}`} />
+                  <div data-ornament="shape" className={`absolute inset-x-0 top-0 h-1/2 ${MIST}`} />
                 </div>
                 <div className="lg:mt-5">
                   <p className="font-mono text-xs tabular-nums opacity-70">{String(i + 1).padStart(2, "0")}</p>

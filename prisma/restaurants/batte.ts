@@ -18,22 +18,25 @@ export const batte: RestaurantSeed = {
   motion: "calm",
   signature: "RoastCurve",
   showcase: {
-    style: "Steampunk",
+    style: "Industrial Loft",
     city: "Liège",
     concept: "Torréfaction de café",
-    layers: ["plaques boulonnées", "laiton, rivets, cadrans", "petites capitales gravées, températures mono"],
-    character: "Une photo ronde dans un anneau de laiton riveté, un cadran qui annonce la prochaine torréfaction ; puis les courbes de la semaine, la température du grain minute par minute.",
+    layers: ["ligne de données puis panorama", "noir de tambour, filets clairs, colonne fixe à gauche", "Spectral petites capitales, Crimson, degrés en mono"],
+    character: "Le nom, une ligne de quatre prix, une photo panoramique du tambour ; puis les trois courbes de la semaine, en degrés et en minutes.",
     heroImage: img(P.roasterBowl, 900),
   },
   pages: sitePages(
     "batte",
     {
-      variant: "bar",
+      variant: "rail",
       brand: "Brûlerie de la Batte",
       links: [{ label: "Le comptoir", href: "/" }, { label: "Les cafés", href: "/carte" }, { label: "Le tambour", href: "/histoire" }, { label: "Commander", href: "/contact" }],
+      tagline: "Torréfaction mardi et vendredi, 10 h\nEspresso 2,40 €",
+      actionLabel: "Les cafés de la semaine",
+      actionHref: "/contact",
     },
     {
-      variant: "gauge",
+      variant: "tablefoot",
       brand: "Brûlerie de la Batte",
       address: "Quai de la Batte 31\n4000 Liège",
       facts: [{ label: "Comptoir", value: "mar – sam 8 h – 17 h\ndim 8 h – 14 h" }, { label: "Torréfaction", value: "mardi et vendredi, 10 h" }, { label: "Lundi", value: "fermé" }],
@@ -48,7 +51,7 @@ export const batte: RestaurantSeed = {
         description: "Un tambour Probat de 1931 sur le quai de la Batte à Liège : torréfaction le mardi et le vendredi, café au comptoir, grains par 250 g et abonnement.",
         sections: [
           ["ShowcaseHero", {
-            layout: "porthole",
+            layout: "gaugeline",
             badge: "Torréfacteur · Quai de la Batte, Liège",
             heading: "Brûlerie de la Batte",
             subheading: "Un tambour de 1931, deux torréfactions par semaine, et un comptoir où l'espresso coûte le prix d'un ticket de bus.",
@@ -126,7 +129,7 @@ export const batte: RestaurantSeed = {
         description: "Les cafés du comptoir et les grains de la semaine, par 250 g, à la Brûlerie de la Batte à Liège.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "facts",
             badge: "Les cafés",
             heading: "Moulu devant vous",
             subheading: "Grains entiers, ou moulus à la demande pour votre cafetière.",
@@ -135,17 +138,16 @@ export const batte: RestaurantSeed = {
             secondaryLabel: "",
             secondaryHref: "",
             images: [{ url: img(P.cuppingBoard, 1600), alt: "Grains, mouture et tasses de café alignés sur une planche" }],
-            tone: "default",
-          }],
+            tone: "default", board: HOURS.map((h) => ({ name: h.days, price: h.time })) }],
           ["Menu", {
             eyebrow: "Mardi – dimanche",
             heading: "Au comptoir et à emporter",
             intro: "",
-            layout: "list",
+            layout: "gazette",
             items: [
-              { section: "Au comptoir", name: "Espresso", description: "Moka de la Batte.", price: "2,40 €", allergens: "", pairing: "" },
+              { section: "Au comptoir", name: "Espresso", description: "Moka de la Batte.", price: "2,40 €", allergens: "", pairing: "", image: img(P.espressoTop, 900) },
               { section: "Au comptoir", name: "Cortado", description: "Lait entier de la ferme de Hesbaye.", price: "3,00 €", allergens: "lait", pairing: "" },
-              { section: "Au comptoir", name: "Filtre du jour", description: "Le café torréfié le matin même, au V60.", price: "3,20 €", allergens: "", pairing: "" },
+              { section: "Au comptoir", name: "Filtre du jour", description: "Le café torréfié le matin même, au V60.", price: "3,20 €", allergens: "", pairing: "", image: img(P.pourOver, 900) },
               { section: "Grains, 250 g", name: "Sidamo, Éthiopie", description: "Bergamote, abricot. Pour le filtre.", price: "11 €", allergens: "", pairing: "" },
               { section: "Grains, 250 g", name: "Huila, Colombie", description: "Cacao, pomme cuite.", price: "10 €", allergens: "", pairing: "" },
               { section: "Grains, 250 g", name: "Moka de la Batte", description: "Assemblage espresso, noisette et caramel.", price: "9 €", allergens: "", pairing: "" },
@@ -156,7 +158,7 @@ export const batte: RestaurantSeed = {
             tone: "muted",
           }],
           ["Features", {
-            layout: "ruled",
+            layout: "margin",
             heading: "Mouture",
             items: [
               { title: "Espresso", description: "Très fine. Gardez les grains entiers si vous n'avez pas de moulin." },
@@ -172,7 +174,7 @@ export const batte: RestaurantSeed = {
         description: "L'histoire d'un Probat de 1931, de Verviers au quai de la Batte à Liège.",
         sections: [
           ["ShowcaseHero", {
-            layout: "split",
+            layout: "overlay",
             badge: "Le tambour",
             heading: "Fabriqué en 1931, remis en route en 2019",
             subheading: "Huit mois de démontage, de pièces refaites au tour, et un brûleur neuf.",
@@ -211,7 +213,7 @@ export const batte: RestaurantSeed = {
         description: "Commander des grains, s'abonner tous les quinze jours ou réserver une séance de dégustation à la Brûlerie de la Batte.",
         sections: [
           ["ShowcaseHero", {
-            layout: "centered",
+            layout: "band",
             badge: "Commander",
             heading: "Grains, abonnement, dégustation",
             subheading: "Les commandes de la semaine partent avec la torréfaction du mardi.",
@@ -234,15 +236,11 @@ export const batte: RestaurantSeed = {
             tone: "default",
           }],
           ["ContactForm", {
-            layout: "docket",
+            layout: "after",
             anchorId: "commande",
             heading: "Bon de commande",
             intro: "Dites-nous les cafés, la mouture et le rythme. On confirme par e-mail avant la torréfaction.",
-            highlights: [
-              { title: "Abonnement", description: "250 g tous les quinze jours, 8 €" },
-              { title: "Bureaux", description: "1 kg par semaine, livré à vélo dans Liège" },
-              { title: "Dégustation", description: "le samedi à 15 h, 6 places, 12 €" },
-            ],
+            highlights: [{ title: "Abonnement", description: "250 g tous les quinze jours, 8 €" }],
             showPhone: false,
             submitLabel: "Envoyer le bon",
             tone: "muted",
