@@ -14,25 +14,25 @@ export type Editable = { puck?: { isEditing?: boolean }; id?: string };
 export const addItem =<T,>(list: T[], item: T, at = list.length): T[] => [...list.slice(0, at), item, ...list.slice(at)];
 export const removeItem = <T,>(list: T[], at: number): T[] => list.filter((_, i) => i !== at);
 
-// Rewrites one array prop of block `id` from the store's raw data (render props may hold inline-edit nodes):
+type Puck = Pick<PuckApi, "dispatch" | "getItemById" | "getSelectorForId">;
+
+// Rewrites props of block `id` from the store's raw data (render props may hold inline-edit nodes):
 // a single history entry, so undo/redo and the sidebar stay in sync.
-export function updateList(
-  puck: Pick<PuckApi, "dispatch" | "getItemById" | "getSelectorForId">,
-  id: string,
-  prop: string,
-  change: (list: unknown[]) => unknown[],
-) {
+export function updateProps(puck: Puck, id: string, change: (props: Record<string, unknown>) => Record<string, unknown>) {
   const item = puck.getItemById(id);
   const at = puck.getSelectorForId(id);
   if (!item || !at) return;
-  const list = Array.isArray(item.props[prop]) ? (item.props[prop] as unknown[]) : [];
   puck.dispatch({
     type: "replace",
-    data: { ...item, props: { ...item.props, [prop]: change(list) } },
+    data: { ...item, props: { ...item.props, ...change(item.props) } },
     destinationIndex: at.index,
     destinationZone: at.zone,
   });
 }
+
+/** `updateProps` on one array prop. */
+export const updateList = (puck: Puck, id: string, prop: string, change: (list: unknown[]) => unknown[]) =>
+  updateProps(puck, id, (props) => ({ [prop]: change(Array.isArray(props[prop]) ? props[prop] : []) }));
 
 type Props = {
   /** The block id Puck passes to `render`. */

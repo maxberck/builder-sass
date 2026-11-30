@@ -8,6 +8,7 @@ import { chipState, Fill, link } from "@/components/landing/ui";
 import { Button } from "@/components/ui/button";
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
 import { savePageAction } from "./actions";
+import { StyleOverlay, StylePreview, previewable, useStylePreview } from "./StyleCarousel";
 import { editorHref, pageLabel, puckPermissions, type EditorPermissions } from "./slug";
 
 const noop = () => () => {};
@@ -38,8 +39,10 @@ const header: Overrides["header"] = function EditorHeader({ children }) {
 
 const headerActions: Overrides["headerActions"] = function EditorActions() {
   const { publish } = useContext(Editor);
+  const { setPending } = useStylePreview();
   const getPuck = useGetPuck();
-  return <Button size="sm" onClick={() => publish(getPuck().appState.data)}>Publier</Button>;
+  // An unconfirmed style is not published: the canvas goes back to what is.
+  return <Button size="sm" onClick={() => { setPending(null); void publish(getPuck().appState.data); }}>Publier</Button>;
 };
 
 // Nothing can be inserted, so the block drawer would only show dead drag handles.
@@ -63,8 +66,11 @@ function keptDraft(key: string, saved: string): Data | null {
   return draft?.saved === saved ? draft.data : null;
 }
 
-const overrides = { header, headerActions };
-const lockedOverrides = { ...overrides, drawer: lockedDrawer };
+const overrides = { header, headerActions, componentOverlay: StyleOverlay };
+// Locked blocks have no actions: Puck's bar would only repeat the block name, where the style carousel goes.
+const lockedOverrides = { ...overrides, drawer: lockedDrawer, actionBar: () => <></> };
+// Module level: a new `render` identity would remount every block.
+const components = previewable(puckConfig.components);
 
 export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories }: Props) {
   const draftKey = `draft:${siteId}:${slug}`;
@@ -96,6 +102,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
   // Hide every drawer category the role isn't allowed to insert from (incl. uncategorized "other").
   const config = {
     ...puckConfig,
+    components,
     categories: {
       ...Object.fromEntries(
         Object.entries(puckConfig.categories ?? {}).map(([k, c]) => [
@@ -150,15 +157,17 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
 
   return (
     <Editor value={{ bar, publish }}>
-      <Puck
-        config={config}
-        data={draft ?? initialData}
-        permissions={puckPermissions(permissions)}
-        overrides={permissions.canInsert ? overrides : lockedOverrides}
-        onChange={(data) => {
-          edited.current = data;
-        }}
-      />
+      <StylePreview>
+        <Puck
+          config={config}
+          data={draft ?? initialData}
+          permissions={puckPermissions(permissions)}
+          overrides={permissions.canInsert ? overrides : lockedOverrides}
+          onChange={(data) => {
+            edited.current = data;
+          }}
+        />
+      </StylePreview>
       {status && (
         <div role="status" className="fixed bottom-4 right-4 left-4 z-50 ml-auto w-fit border border-background bg-foreground px-4 py-2 text-sm text-background">
           {status}
