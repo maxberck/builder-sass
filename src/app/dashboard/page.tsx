@@ -42,7 +42,7 @@ export default async function DashboardPage() {
                 {s.pages.length > 1 && <div className="mt-2"><PageLinks siteId={s.id} slugs={s.pages.map((p) => p.slug)} /></div>}
               </div>
               <ul className="flex flex-wrap gap-2 md:justify-end">
-                <li><Link href={`/editor/${s.id}`} className={cn(chipInverse, "min-h-9 px-2.5")}><Fill>modifier<span className="sr-only"> {s.name}</span></Fill></Link></li>
+                <li><a href={`/editor/${s.id}`} className={cn(chipInverse, "min-h-9 px-2.5")}><Fill>modifier<span className="sr-only"> {s.name}</span></Fill></a></li>
                 <li><Link href={`/dashboard/sites/${s.id}/domains`} className={chipState}><Fill>domaines<span className="sr-only"> de {s.name}</span></Fill></Link></li>
                 <li><Link href={`/dashboard/sites/${s.id}/messages`} className={chipState}><Fill>messages<span className="sr-only"> de {s.name}</span></Fill></Link></li>
               </ul>

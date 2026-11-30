@@ -64,3 +64,27 @@ assert.equal(unsafeUrl({ root: { props: { image: "javascript:x" } }, content: []
 assert.equal(unsafeUrl(RESTAURANTS), null, "no seeded demo would be refused");
 assert.equal(unsafeUrl(Object.values(puckConfig.components).map((c) => c.defaultProps)), null, "no block default would be refused");
 console.log("unsafe url ok");
+
+// Page switcher: every stored page is listed once, home first, and its link opens that exact page.
+import { editorHref, editorPages, pageLabel } from "./slug";
+assert.deepEqual(editorPages(["/histoire", "/contact", "/", "/carte"], "/carte"), ["/", "/carte", "/contact", "/histoire"]);
+assert.deepEqual(editorPages(["/"], "/menu/vins"), ["/", "/menu/vins"], "a page that isn't saved yet is listed while it is open");
+assert.deepEqual(editorPages([], "/carte"), ["/", "/carte"], "home is always reachable");
+assert.equal(editorHref("s1", "/"), "/editor/s1");
+for (const slug of ["/", "/carte", "/menu/vins-2026"])
+  assert.equal(editorSlug(new URL(editorHref("s1", slug), "http://x").searchParams.get("slug") ?? undefined), slug, `${slug}: link opens the page it names`);
+assert.equal(pageLabel("/"), "accueil");
+assert.equal(pageLabel("/carte"), "/carte");
+for (const r of RESTAURANTS) {
+  const slugs = r.pages.map((p) => p.slug);
+  assert.deepEqual([...editorPages(slugs, "/")].sort(), [...slugs].sort(), `${r.id}: every page is in the switcher`);
+  for (const s of slugs) assert.equal(editorSlug(s), s, `${r.id}${s}: editable`);
+}
+console.log("page switcher ok");
+
+// Hard navigations only: a soft one keeps the previous editor hidden (Activity), and Puck finds its canvas by the
+// document-wide id #preview-frame, so a second editor would drive the hidden one's iframe.
+import { readFileSync } from "node:fs";
+for (const f of ["src/components/app/PageLinks.tsx", "src/app/dashboard/page.tsx", "src/app/admin/sites/SitesCatalog.tsx", "src/components/app/AppShell.tsx", "src/app/editor/[siteId]/EditorClient.tsx"])
+  assert.doesNotMatch(readFileSync(f, "utf8"), /<Link\b[^>]*(editorHref|\/editor\/)/, `${f}: plain <a> to the editor`);
+console.log("hard editor links ok");

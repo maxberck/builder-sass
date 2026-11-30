@@ -18,16 +18,19 @@ const NAV: Record<Session["role"], Item[]> = {
 };
 
 function Chips({ items, current }: { items: Item[]; current: string }) {
-  return items.map((n) => (
-    <li key={n.href}>
-      <Link href={n.href} className={chipState} aria-current={n.href === current ? "page" : undefined}>
-        <Fill>
-          <span aria-hidden className={n.href === current ? "" : "text-cobalt"}>/</span>
-          {n.label}
-        </Fill>
-      </Link>
-    </li>
-  ));
+  return items.map((n) => {
+    const A = n.href.startsWith("/editor/") ? "a" : Link; // see PageLinks
+    return (
+      <li key={n.href}>
+        <A href={n.href} className={chipState} aria-current={n.href === current ? "page" : undefined}>
+          <Fill>
+            <span aria-hidden className={n.href === current ? "" : "text-cobalt"}>/</span>
+            {n.label}
+          </Fill>
+        </A>
+      </li>
+    );
+  });
 }
 
 /** Frame of every dashboard page: the landing's header, container and h1. Not a guard: the page calls require*() itself. */

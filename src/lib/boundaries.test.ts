@@ -54,7 +54,7 @@ while (stack.length) {
 }
 
 // Sensitive modules carry the marker, so next build refuses them in a client bundle.
-for (const f of ["auth", "authorization", "prisma", "rate-limit", "contact-messages", "site-admin"])
+for (const f of ["auth", "authorization", "prisma", "rate-limit", "contact-messages", "site-admin", "../app/editor/[siteId]/pages"])
   assert.match(readFileSync(join(SRC, "lib", `${f}.ts`), "utf8"), SERVER_ONLY, `src/lib/${f}.ts imports "server-only"`);
 // Every server action file is a "use server" module.
 for (const f of files(join(SRC, "app")).filter((f) => /\/actions\.ts$/.test(f)))

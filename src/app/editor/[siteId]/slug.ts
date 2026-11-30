@@ -4,6 +4,14 @@ export function editorSlug(raw: string | string[] | undefined) {
   return s && /^(\/[a-z0-9-]+)+$/.test(s) ? s : "/";
 }
 
+/** Editor link that opens `slug` of a site. */
+export const editorHref = (siteId: string, slug: string) => (slug === "/" ? `/editor/${siteId}` : `/editor/${siteId}?slug=${encodeURIComponent(slug)}`);
+
+export const pageLabel = (slug: string) => (slug === "/" ? "accueil" : slug);
+
+/** Pages of the editor's switcher, home first: all stored slugs, plus the open page when it isn't saved yet. */
+export const editorPages = (stored: string[], current: string) => [...new Set(["/", ...stored, current])].sort();
+
 /** Root props for a page that has no saved data yet: inherits the home page's theme so the site stays consistent. */
 export function newPageRoot(slug: string, homeRoot: Record<string, unknown> | undefined): { title: string; theme?: string } {
   const theme = homeRoot?.theme;

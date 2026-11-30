@@ -1,0 +1,89 @@
+// Run: npx tsx --conditions=react-server --env-file=.env "src/app/editor/[siteId]/pages.test.ts"  (hits the real database, temporary sites)
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import type { Data } from "@measured/puck";
+import { prisma } from "@/lib/prisma";
+import { loadEditorPage, savePage } from "./pages";
+import { BLANK_PAGE } from "./slug";
+
+const data = (heading: string): Data => ({
+  root: { props: { title: heading, theme: "izakaya" } as { title: string } },
+  content: [
+    { type: "Navbar", props: { id: `${heading}-nav`, brand: heading } },
+    { type: "Footer", props: { id: `${heading}-foot`, brand: heading } },
+  ],
+});
+const rows = (siteId: string) => prisma.page.findMany({ where: { siteId }, orderBy: { slug: "asc" } });
+const create = (name: string, slugs: string[], domain?: string) =>
+  prisma.site.create({
+    data: {
+      name,
+      domains: domain ? { create: { domain } } : undefined,
+      pages: { create: slugs.map((slug) => ({ slug, title: slug, published: true, puckData: JSON.parse(JSON.stringify(data(slug))) })) },
+    },
+  });
+
+async function main() {
+  const domain = `tmp-${randomUUID()}.test`;
+  const site = await create("tmp pages", ["/histoire", "/", "/contact", "/carte"], domain);
+  const other = await create("tmp pages (other tenant)", ["/", "/carte"]);
+  try {
+    // Loading: each slug gets its own tree, plus the list of all the site's pages.
+    for (const slug of ["/", "/carte", "/contact", "/histoire"]) {
+      const p = await loadEditorPage(site.id, slug);
+      assert.deepEqual(p?.stored?.content, data(slug).content, `${slug}: own content`);
+      assert.deepEqual(p?.slugs, ["/", "/carte", "/contact", "/histoire"]);
+      assert.equal(p?.siteName, "tmp pages");
+    }
+    const fresh = await loadEditorPage(site.id, "/vins");
+    assert.equal(fresh?.stored, undefined, "page not saved yet: no data");
+    assert.equal(fresh?.homeRoot?.theme, "izakaya", "new pages inherit the home theme");
+    assert.equal(await loadEditorPage("missing", "/"), null);
+
+    // Saving: only the target page changes, on this site only.
+    const before = await rows(site.id);
+    const otherBefore = JSON.stringify(await rows(other.id));
+    const edited = data("/carte");
+    edited.content[0].props.brand = "Nouvelle carte";
+    assert.deepEqual(await savePage(site.id, "/carte", edited), [domain], "returns the domains to refresh");
+    const after = await rows(site.id);
+    assert.deepEqual(after.filter((p) => p.slug !== "/carte"), before.filter((p) => p.slug !== "/carte"), "other pages untouched");
+    const carte = after.find((p) => p.slug === "/carte")!;
+    assert.equal(carte.id, before.find((p) => p.slug === "/carte")!.id, "updated in place");
+    assert.deepEqual(carte.puckData, JSON.parse(JSON.stringify(edited)));
+    assert.equal(JSON.stringify(await rows(other.id)), otherBefore, "same slug on another site untouched");
+
+    // Two pages saved at the same time both land.
+    const home = data("/");
+    home.content[0].props.brand = "Accueil 2";
+    const contact = data("/contact");
+    contact.content[0].props.brand = "Contact 2";
+    await Promise.all([savePage(site.id, "/", home), savePage(site.id, "/contact", contact)]);
+    assert.deepEqual((await loadEditorPage(site.id, "/"))?.stored?.content, home.content);
+    assert.deepEqual((await loadEditorPage(site.id, "/contact"))?.stored?.content, contact.content);
+    assert.deepEqual((await loadEditorPage(site.id, "/carte"))?.stored?.content, edited.content);
+
+    // Refused: another page's blocks on this slug, bad slugs, hostile links. Nothing is written.
+    const snap = JSON.stringify(await rows(site.id));
+    await assert.rejects(savePage(site.id, "/histoire", home), /verrouillée/, "a page's tree can't overwrite another page");
+    for (const slug of ["", "carte", "/Carte", "/carte/", "//x", "/a b"]) await assert.rejects(savePage(site.id, slug, home), /Invalid page/, `slug ${JSON.stringify(slug)}`);
+    await assert.rejects(savePage(site.id, "/carte", { ...edited, root: { props: { title: "javascript:alert(1)" } } }), /Lien non autorisé/);
+    await assert.rejects(savePage("missing", "/", home), /Site not found/);
+    assert.equal(JSON.stringify(await rows(site.id)), snap, "nothing written");
+
+    // A page that doesn't exist yet starts from the locked blank page, then is listed like the others.
+    await assert.rejects(savePage(site.id, "/vins", home), /verrouillée/);
+    await savePage(site.id, "/vins", { root: { props: { title: "Vins" } }, content: BLANK_PAGE });
+    assert.deepEqual((await loadEditorPage(site.id, "/vins"))?.slugs, ["/", "/carte", "/contact", "/histoire", "/vins"]);
+    console.log("editor pages ok");
+  } finally {
+    await prisma.site.deleteMany({ where: { id: { in: [site.id, other.id] } } });
+  }
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

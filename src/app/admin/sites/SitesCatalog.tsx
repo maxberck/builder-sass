@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useActionState, useMemo, useState, useTransition } from "react";
+import { Modal } from "@/components/app/Modal";
 import { PageLinks } from "@/components/app/PageLinks";
 import { chipState, Fill, textLink } from "@/components/landing/ui";
 import { Badge } from "@/components/ui/badge";
@@ -188,27 +189,6 @@ function TagEditor({ site }: { site: CatalogRow }) {
   );
 }
 
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => ref.current?.showModal(), []);
-  return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      aria-labelledby="catalog-dialog-title"
-      className="m-auto w-[min(36rem,calc(100vw-2rem))] border border-foreground bg-background p-0 text-foreground backdrop:bg-black/60"
-    >
-      <div className="space-y-6 p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="catalog-dialog-title" className="min-w-0 text-xl font-bold tracking-tight text-cobalt break-words">{title}</h2>
-          <Button size="sm" variant="outline" onClick={() => ref.current?.close()}>Fermer</Button>
-        </div>
-        {children}
-      </div>
-    </dialog>
-  );
-}
-
 function CloneForm({ source, clients, onShare }: { source: CatalogRow; clients: User[]; onShare: (siteId: string) => void }) {
   const [state, action, pending] = useActionState(cloneSiteForClientAction, null);
   const [owner, setOwner] = useState<"none" | "existing" | "new">("none");
@@ -217,7 +197,7 @@ function CloneForm({ source, clients, onShare }: { source: CatalogRow; clients: 
       <div role="status" className="space-y-3 text-sm">
         <p>Copie créée{state.clientEmail ? ` et attribuée à ${state.clientEmail}` : " (non attribuée)"}. Le site d’origine n’a pas été modifié.</p>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/editor/${state.siteId}`} className={textLink}>Ouvrir dans l’éditeur</Link>
+          <a href={`/editor/${state.siteId}`} className={textLink}>Ouvrir dans l’éditeur</a>
           <button type="button" className={textLink} onClick={() => onShare(state.siteId)}>Partager la copie</button>
         </div>
       </div>

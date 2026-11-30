@@ -41,7 +41,7 @@ const forgeNext = (page: Page, next: string) =>
 
 type Args = [string, string, { content: { type: string; props: Record<string, unknown> }[]; root: { props: Record<string, unknown> } }];
 
-/** Click Publish in the editor, optionally rewriting the server-action body ([siteId, slug, data]) in flight. */
+/** Click Publier in the editor, optionally rewriting the server-action body ([siteId, slug, data]) in flight. */
 async function publish(page: Page, tamper?: (args: Args) => void) {
   const isAction = (r: { method(): string; headers(): Record<string, string> }) => r.method() === "POST" && !!r.headers()["next-action"];
   const handler = async (route: Route) => {
@@ -53,9 +53,9 @@ async function publish(page: Page, tamper?: (args: Args) => void) {
   };
   await page.route("**/editor/**", handler);
   const done = page.waitForResponse((r) => isAction(r.request()));
-  await page.getByText("Publish", { exact: true }).first().click({ force: true });
+  await page.getByRole("button", { name: "Publier" }).first().click({ force: true });
   await done;
-  const status = page.getByRole("status").filter({ hasText: /Published|Save failed/ });
+  const status = page.getByRole("status").filter({ hasText: /Page publiée|pas été publiée/ });
   await status.waitFor({ timeout: 15_000 });
   await page.unroute("**/editor/**", handler);
   return (await status.textContent()) ?? "";
@@ -127,21 +127,21 @@ async function main() {
 
     // ---- 3. Tenant isolation + editor lock: tampered server-action requests ----
     await b.goto(`${BASE}/editor/${siteB.siteId}`);
-    await b.getByText("Publish", { exact: true }).first().waitFor({ timeout: 120_000 });
+    await b.getByRole("button", { name: "Publier" }).first().waitFor({ timeout: 120_000 });
     const aBefore = await pageJson(siteA.siteId);
-    assert.match(await publish(b, (args) => (args[0] = siteA.siteId)), /Save failed/, "B cannot save into A's site");
-    assert.match(await publish(b, (args) => (args[0] = template.id)), /Save failed/, "B cannot save into a template");
+    assert.match(await publish(b, (args) => (args[0] = siteA.siteId)), /pas été publiée/, "B cannot save into A's site");
+    assert.match(await publish(b, (args) => (args[0] = template.id)), /pas été publiée/, "B cannot save into a template");
     assert.equal(await pageJson(siteA.siteId), aBefore, "A's pages untouched");
     step("B's save requests retargeted at A's site or a template are refused, nothing written");
 
     await a.goto(`${BASE}/editor/${siteA.siteId}`);
-    await a.getByText("Publish", { exact: true }).first().waitFor({ timeout: 120_000 });
-    assert.match(await publish(a), /Published/, "owner can publish");
-    assert.match(await publish(a, (args) => args[2].content.reverse()), /Save failed/, "reordering refused");
-    assert.match(await publish(a, (args) => args[2].content.pop()), /Save failed/, "deleting a section refused");
-    assert.match(await publish(a, (args) => args[2].content.push({ ...args[2].content[0], props: { ...args[2].content[0].props, id: "x" } })), /Save failed/, "inserting refused");
+    await a.getByRole("button", { name: "Publier" }).first().waitFor({ timeout: 120_000 });
+    assert.match(await publish(a), /Page publiée/, "owner can publish");
+    assert.match(await publish(a, (args) => args[2].content.reverse()), /pas été publiée/, "reordering refused");
+    assert.match(await publish(a, (args) => args[2].content.pop()), /pas été publiée/, "deleting a section refused");
+    assert.match(await publish(a, (args) => args[2].content.push({ ...args[2].content[0], props: { ...args[2].content[0].props, id: "x" } })), /pas été publiée/, "inserting refused");
     for (const evil of ["javascript:alert(1)", " JaVaScRiPt:alert(1)", "data:text/html,<script>alert(1)</script>"]) {
-      assert.match(await publish(a, (args) => (args[2].content[0].props.e2eLink = evil)), /Save failed/, `${evil} refused`);
+      assert.match(await publish(a, (args) => (args[2].content[0].props.e2eLink = evil)), /pas été publiée/, `${evil} refused`);
     }
     // Inline (contentEditable) edit in the canvas, with a <script> payload: saved as plain text, never executed.
     const canvas = a.frameLocator("#preview-frame");
@@ -150,10 +150,11 @@ async function main() {
     await inline.and(canvas.locator('[contenteditable="plaintext-only"]')).waitFor();
     const script = `<script>window.__xss=2</script>e2e-inline-${run}`;
     await inline.fill(script);
-    assert.match(await publish(a), /Published/, "inline edit publishes");
-    assert.ok((await pageJson(siteA.siteId)).includes(`e2e-inline-${run}`), "inline edit stored");
+    assert.match(await publish(a), /Page publiée/, "inline edit publishes");
+    // Case-insensitive: Puck reads innerText, so text shown in CSS uppercase is stored uppercased.
+    assert.ok((await pageJson(siteA.siteId)).toLowerCase().includes(`e2e-inline-${run}`), "inline edit stored");
     const marker = `<img src=x onerror="window.__xss=1">e2e-${run}`;
-    assert.match(await publish(a, (args) => (args[2].root.props.title = marker)), /Published/, "HTML in text is stored as text");
+    assert.match(await publish(a, (args) => (args[2].root.props.title = marker)), /Page publiée/, "HTML in text is stored as text");
     const stored = await pageJson(siteA.siteId);
     assert.ok(!/javascript:|data:text/i.test(stored), "no hostile URL stored");
     step("owner publishes and edits inline; reorder/delete/insert and javascript:/data: URLs refused server-side");
@@ -169,7 +170,8 @@ async function main() {
     const pa = await anon.newPage();
     await pa.goto(`${BASE}/preview/${previewToken}`);
     assert.equal(await pa.evaluate(() => (window as { __xss?: number }).__xss), undefined, "no script execution from stored HTML");
-    assert.ok(!html.includes(script) && html.includes(`&lt;script&gt;window.__xss=2&lt;/script&gt;e2e-inline-${run}`), "inline <script> rendered as inert text");
+    const low = html.toLowerCase();
+    assert.ok(!low.includes(script) && low.includes(`&lt;script&gt;window.__xss=2&lt;/script&gt;e2e-inline-${run}`), "inline <script> rendered as inert text");
     await anon.close();
     assert.equal((await a.request.get(`${BASE}/preview/${"x".repeat(43)}`)).status(), 404, "junk token 404");
     assert.equal((await a.request.get(`${BASE}/preview/${previewToken}/nope`)).status(), 404, "unknown page 404");
@@ -187,7 +189,7 @@ async function main() {
     await other.addCookies([oldCookie]); // e.g. a second device, or a stolen cookie
     const stale = await other.newPage(); // editor already open on the other device when the password changes
     await stale.goto(`${BASE}/editor/${siteA.siteId}`);
-    await stale.getByText("Publish", { exact: true }).first().waitFor({ timeout: 120_000 });
+    await stale.getByRole("button", { name: "Publier" }).first().waitFor({ timeout: 120_000 });
     await a.goto(`${BASE}/change-password`);
     await submit(a, { current: PW_A, password: PW_A2, confirm: PW_A2 }, "Enregistrer");
     assert.equal(new URL(a.url()).pathname, "/dashboard", "password changed, this tab stays signed in");
@@ -195,7 +197,7 @@ async function main() {
     await op.goto(`${BASE}/dashboard`);
     assert.equal(new URL(op.url()).pathname, "/login", "old cookie rejected immediately (sessionVersion bump)");
     const aBeforeStale = await pageJson(siteA.siteId);
-    await stale.getByText("Publish", { exact: true }).first().click({ force: true });
+    await stale.getByRole("button", { name: "Publier" }).first().click({ force: true });
     await stale.waitForURL(/\/login/, { timeout: 15_000 }); // requireUser() redirects the stale action to /login
     assert.equal(await pageJson(siteA.siteId), aBeforeStale, "nothing written by the stale session");
     await other.close();
