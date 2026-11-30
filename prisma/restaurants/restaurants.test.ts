@@ -8,12 +8,20 @@ import { pinsOverlap } from "../../src/components/puck-blocks/Spread";
 import { RESTAURANTS } from "./index";
 import { DEMO_TAGS } from "./tags";
 import { normalizeTags } from "../../src/lib/catalog";
-import { CONFIRM_PRODUCTION, seedRefusal } from "../seed-guard";
+import { bootstrapAdminEmail, bootstrapAdminPassword, CONFIRM_PRODUCTION, seedRefusal } from "../seed-guard";
 
 assert.ok(seedRefusal({ NODE_ENV: "production" }, []), "production seed refused by default");
 assert.equal(seedRefusal({ NODE_ENV: "production" }, [CONFIRM_PRODUCTION]), null, "explicit flag overrides");
 assert.equal(seedRefusal({ NODE_ENV: "development" }, []), null);
 assert.equal(seedRefusal({}, []), null);
+
+for (const blank of [undefined, "", "  "]) {
+  assert.throws(() => bootstrapAdminEmail({ BOOTSTRAP_ADMIN_EMAIL: blank }), /BOOTSTRAP_ADMIN_EMAIL.*\.env/, "missing email refused");
+  assert.throws(() => bootstrapAdminPassword({ BOOTSTRAP_ADMIN_PASSWORD: blank }), /BOOTSTRAP_ADMIN_PASSWORD.*\.env/, "missing password refused");
+}
+assert.throws(() => bootstrapAdminPassword({ BOOTSTRAP_ADMIN_PASSWORD: "change-me-before-seeding" }), /placeholder/, ".env.example password refused");
+assert.equal(bootstrapAdminEmail({ BOOTSTRAP_ADMIN_EMAIL: " Admin@Example.com " }), "admin@example.com", "emails are stored lowercase");
+assert.equal(bootstrapAdminPassword({ BOOTSTRAP_ADMIN_PASSWORD: " a b " }), " a b ", "password kept verbatim: login does not trim");
 
 const N = RESTAURANTS.length;
 assert.equal(N, 65);

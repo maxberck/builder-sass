@@ -14,7 +14,7 @@
 - **Modular Puck Blocks**: Every visual component lives in its own file inside `src/components/puck-blocks/[ComponentName].tsx` and is registered in `src/config/puck.config.tsx` with full `fields` configuration. Block catalog and conversion rules: `.claude/rules/components-astryx.md` (loads with block, Puck config and demo files).
 
 ## Auth & Landing Rules
-- Follow `.claude/rules/auth-and-landing.md` for admin bootstrap (`<bootstrap-admin-email>` / `<bootstrap-admin-password>` with forced first-login password change), and protected routes; landing page design rules are in `.claude/rules/landing.md` (loads with `src/app/page.tsx`).
+- Follow `.claude/rules/auth-and-landing.md` for admin bootstrap (`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` env vars, never hardcoded, with forced first-login password change), and protected routes; landing page design rules are in `.claude/rules/landing.md` (loads with `src/app/page.tsx`).
 
 ## Design Pipeline (restaurant / client sites)
 - Follow `.claude/rules/design-pipeline.md` (loads with demo, block and skill files): run the project skills `restaurant-brief-strategist` → `brand-color-typography-director` → `uxplanet-style-architect` → `anti-slop-ui-auditor` (in `.claude/skills/`) for any new or reworked site design, including its root `motion` preset and the editor-usability check.

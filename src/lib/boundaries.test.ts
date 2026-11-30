@@ -78,3 +78,19 @@ const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" 
 assert.deepEqual(tracked.filter((f) => /(^|\/)\.env(?!\.example$)|\.(pem|key|p12|pfx|sqlite|db|dump)$/.test(f)), [], "no secret file tracked");
 assert.ok(!/^NEXT_PUBLIC_(?!APP_DOMAIN=)/m.test(readFileSync(join(ROOT, ".env.example"), "utf8")), ".env.example: NEXT_PUBLIC_APP_DOMAIN is the only public var");
 console.log("gitignore ok");
+
+// Bootstrap admin credentials come from the environment only: no email, password literal or literal fallback in the seeds.
+for (const f of ["prisma/seed.ts", "prisma/seed-restaurants.ts", "prisma/seed-guard.ts"]) {
+  const src = readFileSync(join(ROOT, f), "utf8");
+  assert.doesNotMatch(src, /[\w.+-]+@[\w-]+\.\w+/, `${f}: no hardcoded email`);
+  assert.doesNotMatch(src, /hashPassword\(\s*["'`]|password\w*\s*[:=]\s*["'`]/i, `${f}: no hardcoded password`);
+  assert.doesNotMatch(src, /(\?\?|\|\|)=?\s*["'`]/, `${f}: no literal fallback`);
+}
+assert.match(readFileSync(join(ROOT, "prisma/seed.ts"), "utf8"), /bootstrapAdminEmail\(process\.env\)[\s\S]*bootstrapAdminPassword\(process\.env\)/);
+assert.match(readFileSync(join(ROOT, "prisma/seed-restaurants.ts"), "utf8"), /bootstrapAdminEmail\(process\.env\)/);
+// The email is configurable, so neither seed may give sites or templates to a client account.
+assert.match(readFileSync(join(ROOT, "prisma/seed.ts"), "utf8"), /admin\.role !== "ADMIN"\) throw[\s\S]*updateMany/);
+assert.match(readFileSync(join(ROOT, "prisma/seed-restaurants.ts"), "utf8"), /where: \{ email, role: "ADMIN" \}/);
+for (const line of ['BOOTSTRAP_ADMIN_EMAIL="admin@example.com"', 'BOOTSTRAP_ADMIN_PASSWORD="change-me-before-seeding"'])
+  assert.ok(readFileSync(join(ROOT, ".env.example"), "utf8").split("\n").includes(line), `.env.example: ${line}`);
+console.log("seed credentials ok");

@@ -6,7 +6,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { RESTAURANTS } from "./restaurants";
 import { DEMO_TAGS } from "./restaurants/tags";
-import { seedRefusal } from "./seed-guard";
+import { bootstrapAdminEmail, seedRefusal } from "./seed-guard";
 
 const refusal = seedRefusal(process.env, process.argv);
 if (refusal) {
@@ -19,8 +19,9 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
-  const admin = await prisma.user.findUnique({ where: { email: "maxence@ipn.be" }, select: { id: true } });
-  if (!admin) throw new Error("Admin user missing: run `npx prisma db seed` (prisma/seed.ts) first.");
+  const email = bootstrapAdminEmail(process.env);
+  const admin = await prisma.user.findUnique({ where: { email, role: "ADMIN" }, select: { id: true } });
+  if (!admin) throw new Error("No admin matches BOOTSTRAP_ADMIN_EMAIL: check it in .env, or run `npx prisma db seed` (prisma/seed.ts) first.");
 
   for (const r of RESTAURANTS) {
     await prisma.$transaction(async (tx) => {

@@ -4,9 +4,10 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 
 ## Bootstrap Admin Account
 - Initial admin user (created/ensured via seed or first-run bootstrap):
-  - Email: `<bootstrap-admin-email>`
-  - Initial password: `<bootstrap-admin-password>` (hashed with `scrypt` / `crypto.scryptSync` + per-user random salt, never stored in plain text)
-  - Flag: `mustChangePassword: true` on initial creation.
+  - Email: `BOOTSTRAP_ADMIN_EMAIL` (trimmed, lowercased). On an existing database keep the current admin's address: another one creates a second admin, and a client's address is refused by both seeds.
+  - Initial password: `BOOTSTRAP_ADMIN_PASSWORD` (hashed with `scrypt` / `crypto.scryptSync` + per-user random salt, never stored in plain text)
+  - Flag: `mustChangePassword: true` on initial creation; re-seeding never resets an existing account's password.
+  - No credential in code: `prisma/seed.ts` (both vars) and `prisma/seed-restaurants.ts` (email only) read them through `prisma/seed-guard.ts`, which throws before any write when one is missing, and refuses the `.env.example` placeholder password. Guards tested in `restaurants.test.ts`; `boundaries.test.ts` fails on an email, password literal or literal fallback in those files.
 - Forced password change flow:
   - When a user with `mustChangePassword === true` logs in, redirect them to `/change-password` and block access to `/admin`, `/dashboard`, and `/editor` until they set a new password (updating `passwordHash` and setting `mustChangePassword: false`).
 
