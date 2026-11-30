@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { decodeSession, SESSION_COOKIE } from "@/lib/auth";
+import { decodeSession, homePath, SESSION_COOKIE } from "@/lib/auth";
 import { cleanHost } from "@/lib/hosts";
 import { findPreviewPage } from "@/lib/site-admin";
 
@@ -37,6 +37,7 @@ function gate(req: NextRequest) {
   if (!isProtected) return NextResponse.next();
   if (session.mcp) return to("/change-password");
   if (pathname.startsWith("/admin") && session.role !== "ADMIN") return to("/dashboard");
+  if (pathname === "/admin") return to(homePath("ADMIN")); // no /admin page: the catalog is the admin landing view
   return NextResponse.next();
 }
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { DemoCard } from "@/components/landing/DemoCard";
 import { ArrivingFooter, PixelDisplayText, Raster, Reveal, RevealItem, ScrollRail, StickyHeader } from "@/components/landing/motion";
-import { BRAND, btnDark, btnLine, chip, chipInverse, chipOnDark, DemoCard, Fill, focus, link, SectionTitle } from "@/components/landing/ui";
+import { BRAND, btnDark, btnLine, chip, chipInverse, chipOnDark, Fill, focus, link, SectionTitle } from "@/components/landing/ui";
 import { cn } from "@/lib/utils";
 import { featuredDemos } from "@/lib/demo";
 

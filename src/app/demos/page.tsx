@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DemoCard } from "@/components/landing/DemoCard";
 import { Reveal, StickyHeader } from "@/components/landing/motion";
-import { BRAND, btnLine, chip, chipInverse, DemoCard, Fill, focus } from "@/components/landing/ui";
+import { BRAND, btnLine, chip, chipInverse, Fill, focus } from "@/components/landing/ui";
 import { RESTAURANTS } from "../../../prisma/restaurants";
 
 export const metadata: Metadata = {

@@ -1,10 +1,14 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AppShell } from "@/components/app/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { removeDomainAction } from "./actions";
 import { AddDomainForm } from "./AddDomainForm";
+
+export const metadata: Metadata = { title: "Domaines" };
 
 // Per-request, per-user data: render on demand instead of prerendering.
 export const instant = false;
@@ -14,49 +18,63 @@ const A_RECORD_IP = process.env.DNS_A_RECORD_IP ?? "203.0.113.10";
 
 export default async function DomainsPage({ params }: PageProps<"/dashboard/sites/[siteId]/domains">) {
   const { siteId } = await params;
-  await requireSiteAccess(siteId);
+  const { session } = await requireSiteAccess(siteId);
   const site = await prisma.site.findUnique({ where: { id: siteId }, include: { domains: true } });
   if (!site) notFound();
   const cnameTarget = process.env.NEXT_PUBLIC_APP_DOMAIN ?? "your-app-domain.com";
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-8 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Domains — {site.name}</h1>
-        <p className="text-sm text-muted-foreground">Connect your own domain to this website.</p>
-      </header>
+    <AppShell
+      role={session.role}
+      current={`/dashboard/sites/${siteId}/domains`}
+      heading="Domaines"
+      tail={site.name}
+      intro="Reliez un nom de domaine à ce site : ajoutez-le ci-dessous, puis créez les deux enregistrements DNS chez votre registrar."
+      site={{ id: siteId, name: site.name }}
+    >
+      <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+        <div className="min-w-0 space-y-10">
+          <AddDomainForm siteId={site.id} />
+          {site.domains.length === 0 ? (
+            <p className="border-t border-foreground pt-4 text-muted-foreground">Aucun domaine relié pour le moment.</p>
+          ) : (
+            <ul className="border-t border-foreground">
+              {site.domains.map((d) => (
+                <li key={d.id} className="flex items-center justify-between gap-4 border-b border-foreground py-4">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                    <span className="font-mono text-sm break-all">{d.domain}</span>
+                    <Badge variant={d.verified ? "default" : "outline"}>{d.verified ? "vérifié" : "DNS à vérifier"}</Badge>
+                  </div>
+                  <form action={removeDomainAction.bind(null, site.id, d.id)}>
+                    <Button type="submit" variant="outline" size="sm">Retirer<span className="sr-only"> {d.domain}</span></Button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
-      <AddDomainForm siteId={site.id} />
-
-      <ul className="divide-y divide-border rounded-xl border border-border">
-        {site.domains.length === 0 && <li className="p-4 text-sm text-muted-foreground">No domains yet.</li>}
-        {site.domains.map((d) => (
-          <li key={d.id} className="flex items-center justify-between gap-4 p-4">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-sm">{d.domain}</span>
-              <Badge variant={d.verified ? "default" : "secondary"}>{d.verified ? "Verified" : "Pending DNS"}</Badge>
-            </div>
-            <form action={removeDomainAction.bind(null, site.id, d.id)}>
-              <Button type="submit" variant="destructive" size="sm">Remove</Button>
-            </form>
-          </li>
-        ))}
-      </ul>
-
-      <section className="space-y-3 rounded-xl border border-border p-4 text-sm">
-        <h2 className="font-medium">DNS instructions</h2>
-        <p className="text-muted-foreground">At your domain registrar, add these records:</p>
-        <table className="w-full text-left font-mono">
-          <thead className="text-muted-foreground">
-            <tr><th className="py-1">Type</th><th>Name</th><th>Value</th><th>Use for</th></tr>
-          </thead>
-          <tbody>
-            <tr><td className="py-1">A</td><td>@</td><td>{A_RECORD_IP}</td><td className="font-sans">example.com</td></tr>
-            <tr><td className="py-1">CNAME</td><td>www</td><td>{cnameTarget}</td><td className="font-sans">www.example.com</td></tr>
-          </tbody>
-        </table>
-        <p className="text-muted-foreground">DNS changes can take up to 48 hours to propagate.</p>
-      </section>
-    </main>
+        <section aria-labelledby="dns-title" className="min-w-0">
+          <h2 id="dns-title" className="text-xl font-bold tracking-tight">Enregistrements DNS</h2>
+          <table className="mt-4 w-full border border-foreground text-left font-mono text-xs sm:text-sm">
+            <caption className="sr-only">Enregistrements à créer chez le registrar</caption>
+            <thead className="border-b border-foreground text-xs">
+              <tr>
+                <th scope="col" className="px-3 py-1.5 font-normal">Type</th>
+                <th scope="col" className="px-3 py-1.5 font-normal">Nom</th>
+                <th scope="col" className="px-3 py-1.5 font-normal">Valeur</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-foreground/15">
+              <tr><td className="px-3 py-2">A</td><td className="px-3">@</td><td className="px-3 break-all">{A_RECORD_IP}</td></tr>
+              <tr><td className="px-3 py-2">CNAME</td><td className="px-3">www</td><td className="px-3 break-all">{cnameTarget}</td></tr>
+            </tbody>
+          </table>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            A pour exemple.be, CNAME pour www.exemple.be. La propagation peut prendre jusqu’à 48 heures.
+          </p>
+        </section>
+      </div>
+    </AppShell>
   );
 }

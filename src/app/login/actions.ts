@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { allow, clientIp, hit, loginChecks, rateKey, signupChecks } from "@/lib/rate-limit";
-import { clearSession, credentialsError, DUMMY_HASH, hashPassword, safeNext, setSession, verifyPassword } from "@/lib/auth";
+import { clearSession, credentialsError, DUMMY_HASH, hashPassword, homePath, safeNext, setSession, verifyPassword } from "@/lib/auth";
 
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -23,8 +23,9 @@ export async function loginAction(formData: FormData) {
     redirect(`/login?error=1${nextQs}`);
   }
 
-  await setSession({ uid: user.id, role: user.role === "ADMIN" ? "ADMIN" : "CLIENT", mcp: user.mustChangePassword, sv: user.sessionVersion });
-  redirect(user.mustChangePassword ? "/change-password" : (next ?? "/dashboard"));
+  const role = user.role === "ADMIN" ? "ADMIN" : "CLIENT";
+  await setSession({ uid: user.id, role, mcp: user.mustChangePassword, sv: user.sessionVersion });
+  redirect(user.mustChangePassword ? "/change-password" : (next ?? homePath(role)));
 }
 
 /** Public self-service signup: always a CLIENT, never ADMIN, password chosen by the user so no forced change. */
@@ -89,5 +90,5 @@ export async function changePasswordAction(formData: FormData) {
     select: { sessionVersion: true },
   });
   await setSession({ uid: user.id, role: session.role, mcp: false, sv: sessionVersion });
-  redirect(session.role === "ADMIN" ? "/admin/scraper" : "/dashboard");
+  redirect(homePath(session.role));
 }

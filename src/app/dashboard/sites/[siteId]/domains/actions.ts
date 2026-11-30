@@ -15,14 +15,14 @@ export async function addDomainAction(siteId: string, formData: FormData) {
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "");
-  if (!DOMAIN_RE.test(domain)) return { error: "Enter a valid domain, e.g. www.example.com" };
-  if (isReservedDomain(domain, process.env.NEXT_PUBLIC_APP_DOMAIN)) return { error: "That domain is reserved." };
+  if (!DOMAIN_RE.test(domain)) return { error: "Domaine invalide. Exemple : www.exemple.be" };
+  if (isReservedDomain(domain, process.env.NEXT_PUBLIC_APP_DOMAIN)) return { error: "Ce domaine est réservé à la plateforme." };
 
   try {
     await prisma.customDomain.create({ data: { domain, siteId } });
   } catch (e) {
     // Unique violation, including two concurrent claims of the same domain.
-    if ((e as { code?: string }).code === "P2002") return { error: "This domain is already connected to a site." };
+    if ((e as { code?: string }).code === "P2002") return { error: "Ce domaine est déjà relié à un site." };
     throw e;
   }
   revalidatePath(`/dashboard/sites/${siteId}/domains`);

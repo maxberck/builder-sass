@@ -10,14 +10,19 @@
 ## Routing Flow
 1. Incoming request hits `src/proxy.ts` (Next 16 renamed `middleware.ts` → `proxy.ts`).
 2. Clean `host` header (strip port).
-3. If `host === "localhost"` (any port) or `host === process.env.NEXT_PUBLIC_APP_DOMAIN`: allow normal App Router access (`/editor/[siteId]`, `/admin/scraper`, `/dashboard`).
+3. If `host === "localhost"` (any port) or `host === process.env.NEXT_PUBLIC_APP_DOMAIN`: allow normal App Router access (`/editor/[siteId]`, `/admin/sites`, `/dashboard`).
 4. Otherwise: `NextResponse.rewrite` to `/_sites/${host}${pathname}`.
 5. The route folder is `src/app/%5Fsites/` — a plain `_sites` folder is a private (non-routable) folder in the App Router.
 6. The proxy matcher skips `/api`, `_next/static`, `_next/image` and paths containing a dot, so `/%5Fsites/<domain>/...` (always dotted) never passes through the proxy. The site page therefore renders only when the cleaned `host` header equals the `[domain]` param; direct access on the app domain (where the admin cookie lives) returns 404.
 - Host helpers live in `src/lib/hosts.ts`: `cleanHost()` (lowercase, strip port) and `isReservedDomain()`.
 
 ## Editor Pages
-- `/editor/[siteId]?slug=/carte` edits any page; `editorSlug()` (`src/app/editor/[siteId]/slug.ts`) accepts only `/` or lowercase `/seg/seg` (else `/`), and `savePageAction` rejects any slug it would not produce. `/dashboard` links every page of multi-page sites.
+- `/editor/[siteId]?slug=/carte` edits any page; `editorSlug()` (`src/app/editor/[siteId]/slug.ts`) accepts only `/` or lowercase `/seg/seg` (else `/`), and `savePageAction` rejects any slug it would not produce. The client's `/dashboard` and the admin catalog link every page of a site (`PageLinks`).
+
+## Dashboards (`src/components/app/`, 2026-11-30)
+- Landing views come from `homePath(role)` (`src/lib/auth.ts`): admins land on the catalog (`/admin/sites`), clients on `/dashboard`. Used after login, after a password change and by the logo. `/admin` has no page: the proxy answers it (a real 307, after its cookie gates; tested in `auth.test.ts`). `/dashboard` sends an admin to the catalog from the page, never from the proxy: the cookie's role can be stale and `requireAdmin()` sends a demoted admin back to `/dashboard` (loop).
+- `AppShell` is the frame of every dashboard page (landing header, container, cobalt h1 + mono tail, per-role nav, site links). It is not a guard: each page calls `requireUser` / `requireAdmin` / `requireSiteAccess` and passes `session.role`.
+- Visual system = the landing's (`landing/ui.tsx`): square corners, 1 px foreground rules, mono lowercase chips, cobalt for the h1 and status marks only. `components/ui/*` (button, badge, input, table, textarea) carry that look; tables stack below `md`, nothing scrolls sideways.
 
 ## Custom Domain Claims
 - `addDomainAction` refuses the app domain and every subdomain of it (`isReservedDomain(domain, NEXT_PUBLIC_APP_DOMAIN)`), and maps the unique-constraint violation (`P2002`, including concurrent claims) to "already connected".

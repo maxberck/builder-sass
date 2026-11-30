@@ -1,6 +1,8 @@
 // Run: npx tsx --conditions=react-server src/lib/auth.test.ts
 import assert from "node:assert/strict";
-import { authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, encodeSession, hashPassword, safeNext, verifyPassword } from "./auth";
+import { NextRequest } from "next/server";
+import { proxy } from "../proxy";
+import { authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, encodeSession, hashPassword, homePath, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
 
 const h = hashPassword("password");
 assert.ok(verifyPassword("password", h));
@@ -50,7 +52,6 @@ assert.ok(!isSessionCurrent(s0, { sessionVersion: 4 }), "bumped version revokes 
 assert.ok(!isSessionCurrent(s0, null), "deleted user");
 const legacy = { uid: "u1", role: "ADMIN", mcp: false, exp: 9e9 } as unknown as typeof s0; // cookie issued before `sv` existed
 assert.ok(!isSessionCurrent(legacy, { sessionVersion: 0 }), "pre-sv cookies are rejected");
-console.log("auth tests passed");
 
 // Production refuses missing, short or placeholder secrets.
 assert.ok(authSecretProblem(undefined));
@@ -58,3 +59,22 @@ assert.ok(authSecretProblem("short"));
 assert.ok(authSecretProblem("change-me-32-random-bytes-xxxxxxxxxx"), ".env.example placeholder rejected");
 assert.ok(authSecretProblem("dev-only-insecure-auth-secret-padding"));
 assert.equal(authSecretProblem("q3Zr9f0kL2xV8bN1mC4tY7uP6sA5dE0hJ+wR/iO="), null);
+
+// Landing views: admins on the catalog, clients on their sites. The proxy answers /admin itself (there is no /admin page).
+assert.equal(homePath("ADMIN"), "/admin/sites");
+assert.equal(homePath("CLIENT"), "/dashboard");
+const adminEntry = async (role?: "ADMIN" | "CLIENT", mcp = false) => {
+  const headers: Record<string, string> = { host: "localhost" };
+  if (role) headers.cookie = `${SESSION_COOKIE}=${encodeSession({ uid: "u1", role, mcp, sv: 0 })}`;
+  const loc = (await proxy(new NextRequest("http://localhost/admin", { headers }))).headers.get("location")!;
+  const { pathname, search } = new URL(loc);
+  return pathname + search;
+};
+async function main() {
+  assert.equal(await adminEntry("ADMIN"), "/admin/sites");
+  assert.equal(await adminEntry("CLIENT"), "/dashboard", "a client never reaches /admin");
+  assert.equal(await adminEntry("ADMIN", true), "/change-password");
+  assert.equal(await adminEntry(), "/login?next=%2Fadmin");
+  console.log("auth tests passed");
+}
+main();

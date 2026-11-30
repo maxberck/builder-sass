@@ -1,6 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AppShell } from "@/components/app/AppShell";
+import { textLink } from "@/components/landing/ui";
 import { requireSiteAccess } from "@/lib/authorization";
 import { listContactMessages } from "@/lib/contact-messages";
 import { prisma } from "@/lib/prisma";
@@ -10,13 +11,12 @@ export const metadata: Metadata = { title: "Messages reçus" };
 // Per-request, per-user data: render on demand instead of prerendering.
 export const instant = false;
 
-const link = "underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2";
 const dateFmt = new Intl.DateTimeFormat("fr-BE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Brussels" });
 
 // Everything below renders as JSX text (auto-escaped): submitted HTML shows as plain text.
 export default async function MessagesPage({ params }: PageProps<"/dashboard/sites/[siteId]/messages">) {
   const { siteId } = await params;
-  await requireSiteAccess(siteId);
+  const { session } = await requireSiteAccess(siteId);
   const [site, messages] = await Promise.all([
     prisma.site.findUnique({ where: { id: siteId }, select: { name: true } }),
     listContactMessages(siteId),
@@ -24,30 +24,35 @@ export default async function MessagesPage({ params }: PageProps<"/dashboard/sit
   if (!site) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-8 p-6">
-      <header className="space-y-1">
-        <Link href="/dashboard" className={`text-sm ${link}`}>← Tableau de bord</Link>
-        <h1 className="text-2xl font-semibold">Messages — {site.name}</h1>
-        <p className="text-sm text-muted-foreground">Messages envoyés depuis le formulaire de contact de votre site.</p>
-      </header>
-
-      <ul className="divide-y divide-border border border-border">
-        {messages.length === 0 && <li className="p-4 text-sm text-muted-foreground">Aucun message reçu pour le moment.</li>}
-        {messages.map((m) => (
-          <li key={m.id} className="space-y-2 p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-medium">{m.senderName}</p>
-              <time dateTime={m.createdAt.toISOString()} className="text-xs text-muted-foreground">{dateFmt.format(m.createdAt)}</time>
-            </div>
-            <p className="flex flex-wrap gap-x-4 text-sm">
-              <a href={`mailto:${encodeURIComponent(m.senderEmail)}`} className={link}>{m.senderEmail}</a>
-              {m.phone && <span>{m.phone}</span>}
-              <span className="font-mono text-xs text-muted-foreground">Page : {m.sourcePath}</span>
-            </p>
-            <p className="whitespace-pre-wrap break-words text-sm">{m.message}</p>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <AppShell
+      role={session.role}
+      current={`/dashboard/sites/${siteId}/messages`}
+      heading="Messages"
+      tail={site.name}
+      intro="Messages envoyés depuis le formulaire de contact du site, du plus récent au plus ancien."
+      site={{ id: siteId, name: site.name }}
+    >
+      {messages.length === 0 ? (
+        <p className="border border-foreground p-6 leading-relaxed">
+          Aucun message pour le moment. <span className="text-muted-foreground">Les envois du formulaire de contact s’afficheront ici.</span>
+        </p>
+      ) : (
+        <ul className="border-t border-foreground">
+          {messages.map((m) => (
+            <li key={m.id} className="grid gap-4 border-b border-foreground py-6 md:grid-cols-[1fr_2fr] md:gap-16">
+              <div className="min-w-0 space-y-1 text-sm">
+                <h2 className="text-lg font-bold break-words">{m.senderName}</h2>
+                <p><a href={`mailto:${encodeURIComponent(m.senderEmail)}`} className={`${textLink} break-all`}>{m.senderEmail}</a></p>
+                {m.phone && <p>{m.phone}</p>}
+                <p className="font-mono text-xs leading-relaxed break-all text-muted-foreground">
+                  <time dateTime={m.createdAt.toISOString()}>{dateFmt.format(m.createdAt)}</time> · page {m.sourcePath}
+                </p>
+              </div>
+              <p className="max-w-prose min-w-0 leading-relaxed break-words whitespace-pre-wrap">{m.message}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </AppShell>
   );
 }

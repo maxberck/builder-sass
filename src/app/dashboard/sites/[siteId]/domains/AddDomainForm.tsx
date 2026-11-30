@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/app/login/AuthShell";
 import { addDomainAction } from "./actions";
 
 export function AddDomainForm({ siteId }: { siteId: string }) {
@@ -11,13 +12,13 @@ export function AddDomainForm({ siteId }: { siteId: string }) {
     { error: null },
   );
   return (
-    <form action={action} className="space-y-2">
-      <label htmlFor="domain" className="text-sm font-medium">Add a domain</label>
-      <div className="flex gap-2">
-        <Input id="domain" name="domain" placeholder="www.example.com" required aria-invalid={!!state.error} />
-        <Button type="submit" disabled={pending}>{pending ? "Adding…" : "Add"}</Button>
+    <form action={action} className="space-y-3">
+      <label htmlFor="domain" className="block text-sm font-medium">Nom de domaine</label>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Input id="domain" name="domain" placeholder="www.exemple.be" required aria-invalid={!!state.error} className="h-12" />
+        <Button type="submit" disabled={pending}>{pending ? "Ajout…" : "Ajouter le domaine"}</Button>
       </div>
-      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+      <FormError message={state.error ?? undefined} />
     </form>
   );
 }

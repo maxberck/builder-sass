@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import { AppShell } from "@/components/app/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireAdmin } from "@/lib/authorization";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Clients" };
 export const instant = false;
 
 export default async function ClientsPage() {
-  await requireAdmin();
+  const session = await requireAdmin();
   const [users, sites] = await Promise.all([
     prisma.user.findMany({
       orderBy: [{ role: "asc" }, { email: "asc" }],
@@ -23,73 +23,73 @@ export default async function ClientsPage() {
   const clients = users.filter((u) => u.role === "CLIENT");
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Clients</h1>
-          <p className="text-sm text-muted-foreground">Créez les comptes clients et attribuez-leur leurs sites.</p>
-        </div>
-        <Link href="/dashboard" className="text-sm underline underline-offset-4 hover:no-underline">Tableau de bord</Link>
-      </header>
-
+    <AppShell
+      role={session.role}
+      current="/admin/clients"
+      heading="Clients"
+      tail={`${clients.length} compte${clients.length > 1 ? "s" : ""}.`}
+      intro="Créez un compte, puis attribuez-lui ses sites. Le client remplace son mot de passe temporaire à la première connexion."
+    >
       <CreateClientForm />
 
-      <section className="space-y-3">
-        <h2 className="font-medium">Comptes clients</h2>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>E-mail</TableHead>
-              <TableHead>Statut</TableHead>
-              <TableHead>Sites</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {clients.length === 0 && (
-              <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Aucun client pour le moment.</TableCell></TableRow>
-            )}
-            {clients.map((c) => (
-              <TableRow key={c.id}>
-                <TableCell>{c.email}</TableCell>
-                <TableCell>
-                  <Badge variant={c.mustChangePassword ? "secondary" : "default"}>
-                    {c.mustChangePassword ? "Mot de passe temporaire" : "Actif"}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground">{c.sites.map((s) => s.name).join(", ") || "—"}</TableCell>
+      <section aria-labelledby="comptes-title">
+        <h2 id="comptes-title" className="text-xl font-bold tracking-tight">Comptes clients</h2>
+        {clients.length === 0 ? (
+          <p className="mt-4 border-t border-foreground pt-4 text-muted-foreground">Aucun client pour le moment. Créez le premier compte ci-dessus.</p>
+        ) : (
+          <Table className="mt-4 md:table-fixed">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">E-mail</TableHead>
+                <TableHead scope="col">Statut</TableHead>
+                <TableHead scope="col">Sites</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {clients.map((c) => (
+                <TableRow key={c.id}>
+                  <TableCell className="font-medium">{c.email}</TableCell>
+                  <TableCell>
+                    <Badge variant={c.mustChangePassword ? "outline" : "default"}>
+                      {c.mustChangePassword ? "mot de passe temporaire" : "actif"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{c.sites.map((s) => s.name).join(", ") || "Aucun site"}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="font-medium">Attribution des sites</h2>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Site</TableHead>
-              <TableHead>Propriétaire</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sites.length === 0 && (
-              <TableRow><TableCell colSpan={2} className="text-center text-muted-foreground">Aucun site.</TableCell></TableRow>
-            )}
-            {sites.map((s) => (
-              <TableRow key={s.id}>
-                <TableCell>
-                  <div className="font-medium">{s.name}</div>
-                  <div className="font-mono text-xs text-muted-foreground">{s.id}</div>
-                </TableCell>
-                <TableCell>
-                  <OwnerSelect siteId={s.id} ownerId={s.ownerId} users={users} label={`Propriétaire de ${s.name}`} />
-                </TableCell>
+      <section aria-labelledby="attribution-title">
+        <h2 id="attribution-title" className="text-xl font-bold tracking-tight">Attribution des sites</h2>
+        {sites.length === 0 ? (
+          <p className="mt-4 border-t border-foreground pt-4 text-muted-foreground">Aucun site à attribuer. Dupliquez d’abord un modèle du catalogue.</p>
+        ) : (
+          <Table className="mt-4 md:table-fixed">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">Site</TableHead>
+                <TableHead scope="col">Propriétaire</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {sites.map((s) => (
+                <TableRow key={s.id}>
+                  <TableCell>
+                    <div className="font-medium">{s.name}</div>
+                    <div className="font-mono text-xs break-all text-muted-foreground">{s.id}</div>
+                  </TableCell>
+                  <TableCell>
+                    <OwnerSelect siteId={s.id} ownerId={s.ownerId} users={users} label={`Propriétaire de ${s.name}`} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </section>
-    </main>
+    </AppShell>
   );
 }

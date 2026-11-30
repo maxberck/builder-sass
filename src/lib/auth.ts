@@ -102,6 +102,11 @@ export function canAccessSite(s: Pick<Session, "uid" | "role">, ownerId: string 
   return s.role === "ADMIN" || (ownerId !== null && ownerId === s.uid);
 }
 
+/** Landing view after sign-in and behind the logo: the catalog for admins, their own sites for clients. */
+export function homePath(role: Session["role"]) {
+  return role === "ADMIN" ? "/admin/sites" : "/dashboard";
+}
+
 export const MIN_PASSWORD = 8;
 
 /** Validation for new accounts (signup + admin provisioning). Expects an already lowercased/trimmed email. */
