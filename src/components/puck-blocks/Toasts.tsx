@@ -59,6 +59,7 @@ export function Toasts({ eyebrow, heading, intro, toasts, footnote, tone, puck, 
 }
 
 export const ToastsConfig: ComponentConfig<ToastsProps> = {
+  label: "Suite de toasts",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

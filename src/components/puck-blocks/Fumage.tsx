@@ -61,6 +61,7 @@ export function Fumage({ eyebrow, heading, intro, batch, steps, footnote, tone, 
 }
 
 export const FumageConfig: ComponentConfig<FumageProps> = {
+  label: "Reportage de fumage",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

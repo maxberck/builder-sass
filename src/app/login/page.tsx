@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { segments, segmentState } from "@/components/ui/pills";
 import { safeNext } from "@/lib/auth";
 import { loginAction, signupAction } from "./actions";
 import { AuthShell, Field, FormError, submitClass } from "./AuthShell";
@@ -34,7 +35,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <Link
       href={to}
       aria-current={active ? "page" : undefined}
-      className={`-mb-px border-b-2 pb-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 ${active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+      className={segmentState}
     >
       {label}
     </Link>
@@ -42,7 +43,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <AuthShell eyebrow="Espace client" title={signup ? "Créer un compte" : "Connexion"}>
-      <nav aria-label="Mode d’accès" className="mt-6 flex gap-6 border-b border-border">
+      <nav aria-label="Mode d’accès" className={`${segments} mt-6`}>
         {tab("Connexion", !signup, href())}
         {tab("Créer un compte", signup, href("signup"))}
       </nav>

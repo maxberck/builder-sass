@@ -66,6 +66,7 @@ export function Arrivals({ eyebrow, heading, intro, rows, footnote, tone, puck, 
 }
 
 export const ArrivalsConfig: ComponentConfig<ArrivalsProps> = {
+  label: "Arrivages du jour",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

@@ -30,6 +30,12 @@ export function updateProps(puck: Puck, id: string, change: (props: Record<strin
   });
 }
 
+/** Same for the page's own (root) props. */
+export function updateRoot({ dispatch, appState }: Pick<PuckApi, "dispatch" | "appState">, props: Record<string, unknown>) {
+  const { root } = appState.data;
+  dispatch({ type: "replaceRoot", root: { ...root, props: { ...root.props, ...props } } });
+}
+
 /** `updateProps` on one array prop. */
 export const updateList = (puck: Puck, id: string, prop: string, change: (list: unknown[]) => unknown[]) =>
   updateProps(puck, id, (props) => ({ [prop]: change(Array.isArray(props[prop]) ? props[prop] : []) }));

@@ -70,6 +70,7 @@ export function Etals({ eyebrow, heading, intro, stalls, footnote, tone, puck, i
 }
 
 export const EtalsConfig: ComponentConfig<EtalsProps> = {
+  label: "Étals du marché",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

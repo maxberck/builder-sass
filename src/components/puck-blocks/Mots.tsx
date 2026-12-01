@@ -34,7 +34,7 @@ export function Mots({ eyebrow, heading, intro, courses, price, footnote, tone, 
               <li key={i} className={`motion-card grid items-end gap-x-10 gap-y-3 border-b border-current/25 py-6 ${i % 2 ? "lg:grid-cols-[16rem_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_16rem]"}`}>
                 <p className={`min-w-0 ${i % 2 ? "lg:order-2 lg:text-right" : ""}`}>
                   <span className={`block font-mono text-xs tabular-nums ${t.muted}`}><span className="sr-only">Plat </span>{courseCount(i, list.length)}</span>
-                  <span className="site-heading block text-[clamp(4rem,19vw,12rem)] leading-[0.82] uppercase">{c.word}</span>
+                  <span className="site-heading block text-[min(var(--site-cap,99rem),clamp(4rem,19vw,12rem))] leading-[0.82] uppercase">{c.word}</span>
                 </p>
                 <div className={`min-w-0 text-sm ${i % 2 ? "lg:order-1" : ""}`}>
                   {c.dish && <h3 className="text-base leading-snug font-bold">{c.dish}</h3>}
@@ -54,6 +54,7 @@ export function Mots({ eyebrow, heading, intro, courses, price, footnote, tone, 
 }
 
 export const MotsConfig: ComponentConfig<MotsProps> = {
+  label: "Mots géants",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

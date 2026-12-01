@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app/AppShell";
 import { Badge } from "@/components/ui/badge";
+import { card, cardTitle } from "@/components/ui/pills";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireAdmin } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
+import { cn } from "@/lib/utils";
 import { CreateClientForm, OwnerSelect } from "./ClientsForms";
 
 export const metadata: Metadata = { title: "Clients" };
@@ -33,11 +35,11 @@ export default async function ClientsPage() {
       <CreateClientForm />
 
       <section aria-labelledby="comptes-title">
-        <h2 id="comptes-title" className="text-xl font-bold tracking-tight">Comptes clients</h2>
+        <h2 id="comptes-title" className={cn(cardTitle, "mb-4")}>Comptes clients</h2>
         {clients.length === 0 ? (
-          <p className="mt-4 border-t border-foreground pt-4 text-muted-foreground">Aucun client pour le moment. Créez le premier compte ci-dessus.</p>
+          <p className={cn(card, "p-6 text-muted-foreground sm:p-7")}>Aucun client pour le moment. Créez le premier compte ci-dessus.</p>
         ) : (
-          <Table className="mt-4 md:table-fixed">
+          <Table className="md:table-fixed">
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">E-mail</TableHead>
@@ -50,8 +52,9 @@ export default async function ClientsPage() {
                 <TableRow key={c.id}>
                   <TableCell className="font-medium">{c.email}</TableCell>
                   <TableCell>
-                    <Badge variant={c.mustChangePassword ? "outline" : "default"}>
-                      {c.mustChangePassword ? "mot de passe temporaire" : "actif"}
+                    <Badge variant="outline">
+                      {!c.mustChangePassword && <span aria-hidden className="size-1.5 rounded-full bg-cobalt" />}
+                      {c.mustChangePassword ? "Mot de passe temporaire" : "Actif"}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{c.sites.map((s) => s.name).join(", ") || "Aucun site"}</TableCell>
@@ -63,11 +66,11 @@ export default async function ClientsPage() {
       </section>
 
       <section aria-labelledby="attribution-title">
-        <h2 id="attribution-title" className="text-xl font-bold tracking-tight">Attribution des sites</h2>
+        <h2 id="attribution-title" className={cn(cardTitle, "mb-4")}>Attribution des sites</h2>
         {sites.length === 0 ? (
-          <p className="mt-4 border-t border-foreground pt-4 text-muted-foreground">Aucun site à attribuer. Dupliquez d’abord un modèle du catalogue.</p>
+          <p className={cn(card, "p-6 text-muted-foreground sm:p-7")}>Aucun site à attribuer. Dupliquez d’abord un modèle du catalogue.</p>
         ) : (
-          <Table className="mt-4 md:table-fixed">
+          <Table className="md:table-fixed">
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">Site</TableHead>
@@ -79,7 +82,7 @@ export default async function ClientsPage() {
                 <TableRow key={s.id}>
                   <TableCell>
                     <div className="font-medium">{s.name}</div>
-                    <div className="font-mono text-xs break-all text-muted-foreground">{s.id}</div>
+                    <div className="text-xs break-all text-muted-foreground">{s.id}</div>
                   </TableCell>
                   <TableCell>
                     <OwnerSelect siteId={s.id} ownerId={s.ownerId} users={users} label={`Propriétaire de ${s.name}`} />

@@ -93,6 +93,7 @@ export function Timetable({ eyebrow, heading, intro, labels, days, footnote, ton
 }
 
 export const TimetableConfig: ComponentConfig<TimetableProps> = {
+  label: "Menu de la semaine",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

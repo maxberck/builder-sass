@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import type { ShowcaseHeroProps } from "./ShowcaseHero";
 
-// Shared by ShowcaseHero and HeroLayouts (kept apart so neither file imports the other at runtime).
+// Shared by ShowcaseHero and its layout files (kept apart so neither file imports the other at runtime).
 export function Ctas({ p, center = false }: { p: ShowcaseHeroProps; center?: boolean }) {
   return (
     <div className={`mt-8 flex flex-wrap gap-3 ${center ? "justify-center" : ""}`}>

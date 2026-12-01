@@ -78,7 +78,7 @@ export function Herbier({ eyebrow, heading, intro, grains, footnote, tone, puck,
                   <dl className="mt-6 max-w-md border border-current/40 text-sm">
                     {([["Champ", g.field], ["Récolte", g.harvest], ["Mouture", g.grind], ["Pain", g.bread]] as const).map(([label, value]) =>
                       value ? (
-                        <div key={label} className="grid grid-cols-[6rem_1fr] border-b border-current/20 last:border-0">
+                        <div key={label} className="grid grid-cols-[7rem_minmax(0,1fr)] border-b border-current/20 last:border-0">
                           <dt className="border-r border-current/20 px-3 py-1.5 text-xs tracking-[0.15em] uppercase">{label}</dt>
                           <dd className="px-3 py-1.5">{value}</dd>
                         </div>
@@ -99,6 +99,7 @@ export function Herbier({ eyebrow, heading, intro, grains, footnote, tone, puck,
 }
 
 export const HerbierConfig: ComponentConfig<HerbierProps> = {
+  label: "Planches d’herbier",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

@@ -1,7 +1,8 @@
 // Run: npx tsx src/lib/catalog.test.ts
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { filterSites, firstImage, MAX_TAGS, normalizeTags, PREVIEW_TOKEN_RE, previewMessage } from "./catalog";
+import { readdirSync, readFileSync } from "node:fs";
+import { matchesDomain } from "../components/admin/catalog-domain-deferred";
+import { filterSites, MAX_TAGS, normalizeTags, PREVIEW_TOKEN_RE, previewMessage } from "./catalog";
 
 assert.deepEqual(normalizeTags("Bistrot,  italien ,, bistrot, Street   food"), ["Bistrot", "italien", "Street food"]);
 assert.deepEqual(normalizeTags([" Végétarien", "VÉGÉTARIEN"]), ["Végétarien"]);
@@ -10,9 +11,9 @@ assert.equal(normalizeTags("x".repeat(100))[0].length, 32);
 assert.deepEqual(normalizeTags(""), []);
 
 const sites = [
-  { id: "demo-resto-kuro", name: "Kuro Izakaya", tags: ["Asiatique", "Sombre"], isTemplate: true, ownerEmail: "admin@x.test", domains: ["kuro-izakaya.localhost"] },
-  { id: "c1", name: "Chez Léa", tags: ["Bistrot", "Végétarien"], isTemplate: false, ownerEmail: "lea@client.test", domains: [] },
-  { id: "c2", name: "Brasserie Nord", tags: ["Brasserie"], isTemplate: false, ownerEmail: null, domains: ["nord.be"] },
+  { id: "demo-resto-kuro", name: "Kuro Izakaya", tags: ["Asiatique", "Sombre"], isTemplate: true, ownerEmail: "admin@x.test" },
+  { id: "c1", name: "Chez Léa", tags: ["Bistrot", "Végétarien"], isTemplate: false, ownerEmail: "lea@client.test" },
+  { id: "c2", name: "Brasserie Nord", tags: ["Brasserie"], isTemplate: false, ownerEmail: null },
 ];
 const ids = (r: typeof sites) => r.map((s) => s.id);
 assert.deepEqual(ids(filterSites(sites, {})), ["demo-resto-kuro", "c1", "c2"]);
@@ -22,15 +23,18 @@ assert.deepEqual(ids(filterSites(sites, { tags: ["vegetarien"] })), ["c1"], "tag
 assert.deepEqual(ids(filterSites(sites, { tags: ["Bistrot", "Asiatique"] })), [], "every selected tag must match");
 assert.deepEqual(ids(filterSites(sites, { q: "LEA" })), ["c1"], "name, accent-insensitive");
 assert.deepEqual(ids(filterSites(sites, { q: "client.test" })), ["c1"], "owner email");
-assert.deepEqual(ids(filterSites(sites, { q: "nord.be" })), ["c2"], "domain");
 assert.deepEqual(ids(filterSites(sites, { q: "sombre" })), ["demo-resto-kuro"], "tag text");
 assert.deepEqual(ids(filterSites(sites, { q: "kuro", kind: "client" })), []);
 
-const page = { root: { props: {} }, content: [{ type: "Navbar", props: { links: [{ href: "https://x.test" }] } }, { type: "ShowcaseHero", props: { images: [{ url: "", alt: "" }, { url: "https://img.test/a.jpg", alt: "" }] } }] };
-assert.equal(firstImage(page), "https://img.test/a.jpg", "skips hrefs and empty urls");
-assert.equal(firstImage({ content: [{ props: { image: "http://insecure.test/a.jpg" } }] }), null, "https only");
-assert.equal(firstImage({ content: [{ props: { imageUrl: "https://img.test/b.jpg" } }] }), "https://img.test/b.jpg", "Story / ProductGrid imageUrl");
-assert.equal(firstImage(null), null);
+// Site images: the home page itself, behind the site's guard, in a frame that can run nothing.
+{
+  const image = readFileSync("src/app/dashboard/sites/[siteId]/apercu/page.tsx", "utf8");
+  assert.ok(image.indexOf("await requireSiteAccess(siteId);") > 0 && image.indexOf("await requireSiteAccess(siteId);") < image.indexOf("prisma.page"), "site image: access is checked before the page is read");
+  const preview = readFileSync("src/components/app/SitePreview.tsx", "utf8");
+  assert.match(preview, /sandbox="allow-same-origin"/, "site image: no allow-scripts");
+  assert.match(preview, /querySelectorAll\("script,/, "…and no script in it");
+  for (const f of ["src/app/admin/sites/SitesCatalog.tsx", "src/app/dashboard/page.tsx"]) assert.match(readFileSync(f, "utf8"), /<SitePreview siteId=\{s\.id\}/, `${f} shows it`);
+}
 
 assert.ok(PREVIEW_TOKEN_RE.test("a".repeat(43)));
 assert.ok(!PREVIEW_TOKEN_RE.test("a".repeat(42)) && !PREVIEW_TOKEN_RE.test(`${"a".repeat(42)}/`));
@@ -60,5 +64,10 @@ for (const [file, guard] of guards) {
   for (const [, name, first] of bodies) assert.equal(first.trim(), guard, `${file}: ${name} starts with ${guard}`);
   assert.ok(!/^export (?!async function)/m.test(src.replace(/^export type .*$/gm, "")), `${file}: only async actions exported`);
 }
+
+// Deferred domain parts: still working, imported by nothing in the app (see the file's header before wiring them back).
+assert.ok(matchesDomain(["nord.be"], " NORD.be ") && !matchesDomain(["nord.be"], "lea") && !matchesDomain(["nord.be"], ""));
+for (const f of readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && f !== "lib/catalog.test.ts"))
+  assert.doesNotMatch(readFileSync(`src/${f}`, "utf8"), /from "[^"]*catalog-domain-deferred"/, `${f}: catalog-domain-deferred is unused on purpose`);
 
 console.log("catalog ok");

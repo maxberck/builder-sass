@@ -86,6 +86,7 @@ export function Cast({ eyebrow, heading, intro, characters, footnote, tone, puck
 }
 
 export const CastConfig: ComponentConfig<CastProps> = {
+  label: "Personnages",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

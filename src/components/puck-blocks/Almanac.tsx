@@ -39,10 +39,10 @@ export function Almanac({ eyebrow, heading, intro, highlight, months, footnote, 
                 const { x, y } = ringPos(i, list.length);
                 const style = { "--x": `${x}%`, "--y": `${y}%` } as CSSProperties;
                 return (
-                  <li key={i} style={style} className={`grid grid-cols-[6.5rem_1fr] gap-3 border-b border-current/25 py-3 lg:absolute lg:top-[var(--y)] lg:left-[var(--x)] lg:block lg:w-36 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:border-0 lg:py-0 lg:text-center ${now(m) ? "text-primary" : ""}`}>
+                  <li key={i} style={style} className={`grid grid-cols-[6.5rem_1fr] gap-3 border-b border-current/25 py-3 lg:absolute lg:top-[var(--y)] lg:left-[var(--x)] lg:block lg:w-28 xl:w-36 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:border-0 lg:py-0 lg:text-center ${now(m) ? "text-primary" : ""}`}>
                     <span className={`text-sm ${now(m) ? "" : t.muted}`}>{m.month}{now(m) && <span className="sr-only"> (ce mois-ci)</span>}</span>
                     <span>
-                      <span className="site-heading block text-lg leading-tight lg:text-xl">{m.vegetable}</span>
+                      <span className="site-heading block text-lg leading-tight lg:text-base xl:text-xl">{m.vegetable}</span>
                       {m.producer && <span className={`block text-xs ${t.muted}`}>{m.producer}</span>}
                       {m.note && <span className={`mt-1 block text-sm lg:hidden ${t.muted}`}>{m.note}</span>}
                       {editing && <ItemActions id={id} prop="months" index={months.indexOf(m)} />}
@@ -61,6 +61,7 @@ export function Almanac({ eyebrow, heading, intro, highlight, months, footnote, 
 }
 
 export const AlmanacConfig: ComponentConfig<AlmanacProps> = {
+  label: "Almanach",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

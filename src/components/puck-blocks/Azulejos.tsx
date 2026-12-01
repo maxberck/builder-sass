@@ -65,6 +65,7 @@ export function Azulejos({ eyebrow, heading, intro, tiles, footnote, tone, puck,
 }
 
 export const AzulejosConfig: ComponentConfig<AzulejosProps> = {
+  label: "Panneau d’azulejos",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

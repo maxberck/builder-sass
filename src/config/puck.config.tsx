@@ -74,6 +74,8 @@ import { DegresConfig, type DegresProps } from "@/components/puck-blocks/Degres"
 import { PelliculeConfig, type PelliculeProps } from "@/components/puck-blocks/Pellicule";
 import { MotsConfig, type MotsProps } from "@/components/puck-blocks/Mots";
 import { CalibresConfig, type CalibresProps } from "@/components/puck-blocks/Calibres";
+import { ConvivesConfig, type ConvivesProps } from "@/components/puck-blocks/Convives";
+import { AdditionsConfig, type AdditionsProps } from "@/components/puck-blocks/Additions";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/themes";
 import { motionField, ornamentsField, siteMotion, siteOrnaments } from "@/components/puck-blocks/motion";
@@ -155,6 +157,8 @@ export type Components = {
   Pellicule: PelliculeProps;
   Mots: MotsProps;
   Calibres: CalibresProps;
+  Convives: ConvivesProps;
+  Additions: AdditionsProps;
 };
 
 // Page-level props. `theme` drives the site wrapper's CSS variables (see themes.ts), `motion` its CSS motion preset (motion.ts).
@@ -163,16 +167,34 @@ export type RootProps = { title?: string; description?: string; theme?: string; 
 // No "use client": this config is also used by <Render> in server components.
 export const puckConfig: Config<Components, RootProps> = {
   categories: {
-    Navigation: { components: ["Navbar"] },
-    Hero: { components: ["Hero", "ShowcaseHero", "Manifesto"] },
-    Features: { components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
-    Gallery: { components: ["Gallery"] },
-    Pricing: { components: ["ProductGrid"] },
-    Restaurant: { components: ["Menu", "Courses", "Arrivals", "WineList", "Sauces", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet", "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "Dossier", "HoursAndAddress"] },
-    Contact: { components: ["ContactForm"] },
-    Footer: { components: ["Footer"] },
+    Navigation: { title: "Navigation", components: ["Navbar"] },
+    Hero: { title: "Ouvertures", components: ["Hero", "ShowcaseHero", "Manifesto"] },
+    Features: { title: "Récit et atouts", components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda"] },
+    Gallery: { title: "Galerie", components: ["Gallery"] },
+    Pricing: { title: "Produits", components: ["ProductGrid"] },
+    Restaurant: {
+      title: "Restaurant",
+      components: [
+        // Menus and practical info
+        "Menu", "Courses", "Timetable", "Dossier", "Edition", "Additions", "Convives", "HoursAndAddress",
+        // Order sheets and spec sheets
+        "Specs", "TickSheet", "Sprites", "Jukebox", "Tally", "Bocaux", "Teglia", "Stickers",
+        // Drinks and cellars
+        "WineList", "Glassware", "Pose", "Foudres", "Dosage", "Offices", "Quarts", "Cronometro", "Armorial", "Toasts",
+        // Scales, charts and maps
+        "Affinage", "Degres", "Calibres", "Pit", "Strata", "RoastCurve", "FlavourMap", "Advieh", "Sauces", "Route", "Orchard", "Plating",
+        // Seasons, catch and market
+        "Arrivals", "Criee", "Etals", "Almanac", "Kigo", "Herbier", "Pastorale", "Cast",
+        // Sequences and events
+        "Lineup", "Spectrum", "Facets", "Mots", "Trompe", "Tiffin", "Tree", "Fumage",
+        // Display walls and albums
+        "Vitrine", "Salon", "Planche", "Album", "Zine", "Affiches", "Azulejos", "Lots", "Typologie", "Pellicule",
+      ],
+    },
+    Contact: { title: "Contact", components: ["ContactForm"] },
+    Footer: { title: "Pied de page", components: ["Footer"] },
     // Internal/admin-only blocks go here; hidden from client editors.
-    admin: { title: "Admin only", components: [] },
+    admin: { title: "Réservé aux admins", components: [] },
   },
   root: {
     fields: {
@@ -275,6 +297,8 @@ export const puckConfig: Config<Components, RootProps> = {
     Pellicule: PelliculeConfig,
     Mots: MotsConfig,
     Calibres: CalibresConfig,
+    Convives: ConvivesConfig,
+    Additions: AdditionsConfig,
   },
 };
 

@@ -43,6 +43,7 @@ export function Jukebox({ eyebrow, heading, intro, strips, footnote, tone, puck,
 }
 
 export const JukeboxConfig: ComponentConfig<JukeboxProps> = {
+  label: "Jukebox",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

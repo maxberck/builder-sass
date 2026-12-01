@@ -66,6 +66,7 @@ export function FlavourMap({ eyebrow, heading, intro, xLow, xHigh, yLow, yHigh, 
 }
 
 export const FlavourMapConfig: ComponentConfig<FlavourMapProps> = {
+  label: "Plan des parfums",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

@@ -88,6 +88,7 @@ export function Pastorale({ eyebrow, heading, intro, products, footnote, tone, p
 }
 
 export const PastoraleConfig: ComponentConfig<PastoraleProps> = {
+  label: "Scènes pastorales",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

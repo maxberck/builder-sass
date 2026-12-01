@@ -32,7 +32,7 @@ export function Manifesto({ lines, sub, ctaLabel, ctaHref, ticker, tone, puck, i
     <section className={`overflow-hidden ${t.section}`}>
       <div className="px-4 pt-10 pb-8 sm:px-6 sm:pt-14">
         {shown.length > 0 && (
-          <h1 className="site-heading text-[clamp(3.25rem,13vw,9.5rem)] leading-[0.95] break-words uppercase">
+          <h1 className="site-heading text-[min(var(--site-cap,99rem),clamp(3.25rem,13vw,9.5rem))] leading-[0.95] break-words uppercase">
             {shown.map((l, i) => (
               <span key={i} className="block">
                 {l.text}
@@ -69,6 +69,7 @@ export function Manifesto({ lines, sub, ctaLabel, ctaHref, ticker, tone, puck, i
 }
 
 export const ManifestoConfig: ComponentConfig<ManifestoProps> = {
+  label: "Manifeste",
   fields: {
     lines: {
       type: "array",

@@ -82,6 +82,7 @@ export function Salon({ eyebrow, heading, intro, courses, price, footnote, tone,
 }
 
 export const SalonConfig: ComponentConfig<SalonProps> = {
+  label: "Salon de tableaux",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

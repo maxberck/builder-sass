@@ -8,7 +8,7 @@ export type Wine = { region: string; name: string; producer: string; village: st
 export type WineListProps = { eyebrow: string; heading: string; intro: string; wines: Wine[]; footnote: string; tone: Tone } & Editable;
 
 const blankWine: Wine = { region: "", name: "Nouveau vin", producer: "", village: "", vintage: "", glass: "", bottle: "", takeaway: "" };
-const COLS = "sm:grid-cols-[1fr_4.5rem_5rem_6rem]";
+const COLS = "sm:grid-cols-[1fr_4.5rem_6.5rem_6rem]";
 const PRICES = [["glass", "Verre"], ["bottle", "Bouteille"], ["takeaway", "À emporter"]] as const;
 
 export function WineList({ eyebrow, heading, intro, wines, footnote, tone, puck, id }: WineListProps) {
@@ -71,6 +71,7 @@ export function WineList({ eyebrow, heading, intro, wines, footnote, tone, puck,
 }
 
 export const WineListConfig: ComponentConfig<WineListProps> = {
+  label: "Liste des vins",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

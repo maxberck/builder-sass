@@ -53,6 +53,7 @@ export function Courses({ eyebrow, heading, intro, courses, footnote, tone, puck
 }
 
 export const CoursesConfig: ComponentConfig<CoursesProps> = {
+  label: "Menu dégustation",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

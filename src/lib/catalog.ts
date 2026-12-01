@@ -1,4 +1,4 @@
-// Pure helpers for the admin site catalog (/admin/sites): tags, search, thumbnails, share message.
+// Pure helpers for the admin site catalog (/admin/sites): tags, search, share message.
 // No Prisma here: the client-side filter imports it.
 
 export const MAX_TAGS = 12;
@@ -20,12 +20,12 @@ export function normalizeTags(input: string | string[]): string[] {
 }
 
 export type CatalogKind = "all" | "template" | "client";
-export type CatalogSite = { id: string; name: string; tags: string[]; isTemplate: boolean; ownerEmail: string | null; domains: string[] };
+export type CatalogSite = { id: string; name: string; tags: string[]; isTemplate: boolean; ownerEmail: string | null };
 
 /** Case- and accent-insensitive. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/** Every selected tag must be on the site; `q` matches name, id, owner email, domain or tag. */
+/** Every selected tag must be on the site; `q` matches name, id, owner email or tag. */
 export function filterSites<T extends CatalogSite>(sites: T[], { q = "", tags = [], kind = "all" }: { q?: string; tags?: string[]; kind?: CatalogKind }): T[] {
   const needle = fold(q.trim());
   const wanted = tags.map(fold);
@@ -35,19 +35,8 @@ export function filterSites<T extends CatalogSite>(sites: T[], { q = "", tags = 
     const own = s.tags.map(fold);
     if (!wanted.every((t) => own.includes(t))) return false;
     if (!needle) return true;
-    return [s.name, s.id, s.ownerEmail ?? "", ...s.domains, ...s.tags].some((v) => fold(v).includes(needle));
+    return [s.name, s.id, s.ownerEmail ?? "", ...s.tags].some((v) => fold(v).includes(needle));
   });
-}
-
-/** First https image in a Puck page (hero `images[0].url`, `image`, …), for the catalog thumbnail. */
-export function firstImage(value: unknown): string | null {
-  if (!value || typeof value !== "object") return null;
-  for (const [k, v] of Object.entries(value)) {
-    if (/^(image|imageUrl|url|src)$/i.test(k) && typeof v === "string" && v.startsWith("https://")) return v;
-    const hit = firstImage(v);
-    if (hit) return hit;
-  }
-  return null;
 }
 
 export const PREVIEW_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/; // 32 random bytes, base64url

@@ -98,7 +98,7 @@ export function Coda(props: CodaProps) {
         <section className={`px-6 py-24 sm:py-32 ${t.section}`}>
           <div className="mx-auto max-w-6xl">
             {eyebrow && <p className="text-sm font-bold"><span aria-hidden className="text-primary">● </span>{eyebrow}</p>}
-            {heading && <h2 className="mt-4 text-[clamp(2.75rem,9vw,8rem)] leading-[0.88] font-bold tracking-[-0.03em] text-balance">{glue(heading)}</h2>}
+            {heading && <h2 className="mt-4 text-[min(var(--site-cap,99rem),clamp(2.75rem,9vw,8rem))] leading-[0.88] font-bold tracking-[-0.03em] text-balance">{glue(heading)}</h2>}
             <div className="mt-10 grid gap-8 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 {body && <p className="text-lg text-pretty whitespace-pre-line">{body}</p>}
@@ -214,7 +214,7 @@ export function Coda(props: CodaProps) {
             {items.length > 0 && (
               <ol className="border-t-2 border-current">
                 {items.map((it, i) => (
-                  <li key={i} className="grid grid-cols-[2.75rem_1fr_auto] items-baseline gap-3 border-b border-dashed border-current/40 py-3">
+                  <li key={i} className="grid grid-cols-[2.75rem_minmax(0,1fr)_fit-content(40%)] items-baseline gap-3 border-b border-dashed border-current/40 py-3">
                     <span className="site-heading text-2xl text-primary tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                     <span className="min-w-0">
                       <span className="site-heading block text-lg whitespace-pre-line">{it.value}</span>
@@ -238,7 +238,7 @@ export function Coda(props: CodaProps) {
             {items.length > 0 && (
               <ol className="mt-12 border-y border-current/30 lg:flex lg:divide-x lg:divide-current/30">
                 {items.map((it, i) => (
-                  <li key={i} className={`grid grid-cols-[6rem_1fr] gap-3 border-b border-current/30 py-4 last:border-b-0 lg:flex-1 lg:grid-cols-1 lg:border-b-0 lg:px-4 lg:py-6 lg:text-center ${closed(it.value) ? "opacity-95" : ""}`}>
+                  <li key={i} className={`grid grid-cols-[minmax(6rem,min-content)_minmax(0,1fr)] gap-3 border-b border-current/30 py-4 last:border-b-0 lg:flex-1 lg:grid-cols-1 lg:border-b-0 lg:px-4 lg:py-6 lg:text-center ${closed(it.value) ? "opacity-95" : ""}`}>
                     <span className="site-heading text-xl">{it.label}</span>
                     <span>
                       <span className="block text-sm whitespace-pre-line">{it.value}</span>
@@ -257,8 +257,9 @@ export function Coda(props: CodaProps) {
 }
 
 export const CodaConfig: ComponentConfig<CodaProps> = {
+  label: "Fin de page",
   fields: {
-    layout: { type: "select", label: "Layout", options: variantOptions(LAYOUTS) },
+    layout: { type: "select", label: "Style", options: variantOptions(LAYOUTS) },
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "textarea", label: "Heading", contentEditable: true },
     body: { type: "textarea", label: "Text", contentEditable: true },

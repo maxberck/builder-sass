@@ -59,6 +59,7 @@ export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ct
 }
 
 export const SplitSceneConfig: ComponentConfig<SplitSceneProps> = {
+  label: "Photo fixe et étapes",
   fields: {
     heading: { type: "text", label: "Heading", contentEditable: true },
     image: { type: "text", label: "Photo URL (stays in view while scrolling)" },

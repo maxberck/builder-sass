@@ -81,6 +81,7 @@ export function Tree({ eyebrow, heading, intro, leaves, footnote, tone, puck, id
 }
 
 export const TreeConfig: ComponentConfig<TreeProps> = {
+  label: "Arbre de vie",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

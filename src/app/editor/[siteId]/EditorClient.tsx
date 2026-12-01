@@ -1,15 +1,19 @@
 "use client";
 
-import { Puck, useGetPuck, type Data, type Overrides } from "@measured/puck";
+import { Puck, useGetPuck, type Data, type Overrides, type Viewports } from "@measured/puck";
 // no-external: puck.css @imports rsms.me/inter, which the CSP blocks (chunk load rejects with an Event).
 import "@measured/puck/no-external.css";
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
-import { chipState, Fill, link } from "@/components/landing/ui";
-import { Button } from "@/components/ui/button";
+import { motion, MotionConfig } from "framer-motion";
+import { Check, Globe, House, ListTree, LoaderCircle, Lock, Mail, MousePointerClick, Redo2, SlidersHorizontal, TextCursorInput, Undo2 } from "lucide-react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { Dock } from "@/components/app/Dock";
+import { microPill, pillAccent, segment, segments } from "@/components/ui/pills";
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
+import { cn } from "@/lib/utils";
 import { savePageAction } from "./actions";
-import { StyleOverlay, StylePreview, previewable, useStylePreview } from "./StyleCarousel";
+import { BlockOverlay, CanvasFrame, Outline, showSidebars, useEditText, useToolGate } from "./SelectionFrame";
 import { editorHref, pageLabel, puckPermissions, type EditorPermissions } from "./slug";
+import { StylePreview, previewable, previewableRoot, usePuck, useStylePreview } from "./StyleCarousel";
 
 const noop = () => () => {};
 
@@ -25,32 +29,125 @@ type Props = {
   allowedCategories: PuckCategory[];
 };
 
+/** Last publish of this visit (`idle`: none yet). */
+type Phase = "idle" | "publishing" | "done" | "failed";
 // Overrides must keep their identity across renders (Puck remounts a new component type), so they read what changes from here.
-const Editor = createContext<{ bar: ReactNode; publish: (data: Data) => void }>({ bar: null, publish: () => {} });
+// `published`: content() of what is stored; `restored`: the page opened on kept edits.
+type Frame = { bar: ReactNode; siteId: string; back: Props["back"]; phase: Phase; published: string; restored: boolean; publish: (data: Data) => void };
+const Editor = createContext<Frame>({ bar: null, siteId: "", back: { href: "", label: "" }, phase: "idle", published: "", restored: false, publish: () => {} });
 
-const header: Overrides["header"] = function EditorHeader({ children }) {
+// Replaces Puck's own header (title, sidebar toggles, undo): the page bar above, the dock below (its grid row: globals.css).
+const header: Overrides["header"] = function EditorHeader() {
   return (
-    <div className="min-w-0" style={{ gridArea: "header" }}>
-      {useContext(Editor).bar}
-      {children}
-    </div>
+    <>
+      <div className="min-w-0" style={{ gridArea: "header" }}>{useContext(Editor).bar}</div>
+      <EditorDock />
+    </>
   );
 };
 
-const headerActions: Overrides["headerActions"] = function EditorActions() {
-  const { publish } = useContext(Editor);
+/** Publish state and button. Reads Puck's data itself: a keystroke re-renders this, never Puck. */
+function Publish() {
+  const { phase, published, restored, publish } = useContext(Editor);
   const { setPending } = useStylePreview();
   const getPuck = useGetPuck();
-  // An unconfirmed style is not published: the canvas goes back to what is.
-  return <Button size="sm" onClick={() => { setPending(null); void publish(getPuck().appState.data); }}>Publier</Button>;
-};
+  const data = usePuck((s) => s.appState.data);
+  const dirty = useMemo(() => content(data) !== published, [data, published]);
+  const busy = phase === "publishing";
+  const status = busy ? "Publication…"
+    : phase === "failed" ? "La page n’a pas été publiée. Réessayez."
+    : dirty ? (restored && phase === "idle" ? "Modifications retrouvées, non publiées" : "Modifications non publiées")
+    : phase === "done" ? "Page publiée" : "Aucune modification";
+  return (
+    <>
+      <p role="status" className="flex items-center gap-2 text-xs text-foreground/75">
+        <span aria-hidden className={cn("size-2 shrink-0 rounded-full transition-colors", phase === "failed" ? "bg-destructive" : busy || dirty ? "bg-cobalt" : "bg-foreground/25", busy && "motion-safe:animate-pulse")} />
+        {status}
+      </p>
+      <button
+        type="button"
+        aria-disabled={busy}
+        // An unconfirmed style is not published: the canvas goes back to what is.
+        onClick={() => { if (!busy) { setPending(null); void publish(getPuck().appState.data); } }}
+        className={pillAccent}
+      >
+        {busy ? <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" /> : phase === "done" && !dirty && <Check aria-hidden className="size-4" />}
+        Publier
+      </button>
+    </>
+  );
+}
 
-// Nothing can be inserted, so the block drawer would only show dead drag handles.
-const lockedDrawer: Overrides["drawer"] = () => (
-  <p className="p-4 text-sm text-muted-foreground">
-    L&apos;ordre des sections est verrouillé. Cliquez sur un texte de la page ou sur une section pour la modifier.
-  </p>
-);
+/** Segmented page switcher. The highlight slides to the clicked page while its document loads. Plain <a>: see PageLinks. */
+function PageSwitch({ siteId, slug, slugs, onLeave }: { siteId: string; slug: string; slugs: string[]; onLeave: () => void }) {
+  const [target, setTarget] = useState(slug);
+  const go = (e: MouseEvent, to: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // opens elsewhere: this page stays
+    onLeave();
+    setTarget(to);
+  };
+  return (
+    <MotionConfig reducedMotion="user" transition={{ type: "spring", duration: 0.35, bounce: 0.15 }}>
+      <ul className={segments}>
+        {slugs.map((s) => (
+          <li key={s} className="relative min-w-0">
+            {s === target && (
+              // Inline radius and shadow: framer-motion corrects them while the highlight is stretched.
+              <motion.span layoutId="page" aria-hidden className="absolute inset-0 bg-background" style={{ borderRadius: 18, boxShadow: "0 1px 3px rgba(0,0,0,0.14)" }} />
+            )}
+            {s === slug ? (
+              <span aria-current="page" className={cn(segment, "cursor-default active:scale-100")}>{pageLabel(s)}</span>
+            ) : (
+              <a href={editorHref(siteId, s)} onClick={(e) => go(e, s)} className={segment}>{pageLabel(s)}</a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </MotionConfig>
+  );
+}
+
+function EditorDock() {
+  const { siteId, back } = useContext(Editor);
+  const getPuck = useGetPuck();
+  const editText = useEditText();
+  const { tool, setTool } = useStylePreview();
+  useToolGate();
+  const selected = usePuck((s) => s.selectedItem?.props.id as string | undefined);
+  const left = usePuck((s) => s.appState.ui.leftSideBarVisible);
+  const right = usePuck((s) => s.appState.ui.rightSideBarVisible);
+  const past = usePuck((s) => s.history.hasPast);
+  const future = usePuck((s) => s.history.hasFuture);
+  // One sidebar at a time where both would cover the canvas (Puck's own breakpoint).
+  const toggle = (side: "left" | "right", show: boolean) =>
+    showSidebars(getPuck(), window.matchMedia("(min-width: 638px)").matches || !show ? { [side]: show } : { left: false, right: false, [side]: show });
+  // Links are plain <a> (hard): see PageLinks.
+  return (
+    <div className="pointer-events-none relative z-10 col-span-full row-start-3 flex justify-center border-t border-foreground/10 bg-muted py-1.5">
+      <Dock
+        label="Outils de l’éditeur"
+        side="bottom"
+        items={[
+          { label: back.label, icon: <House />, href: back.href, hard: true },
+          { label: "domaines", icon: <Globe />, href: `/dashboard/sites/${siteId}/domains`, hard: true },
+          { label: "messages", icon: <Mail />, href: `/dashboard/sites/${siteId}/messages`, hard: true },
+          null,
+          { label: "annuler", icon: <Undo2 />, disabled: !past, onClick: () => getPuck().history.back() },
+          { label: "rétablir", icon: <Redo2 />, disabled: !future, onClick: () => getPuck().history.forward() },
+          null,
+          { label: "sélection", icon: <MousePointerClick />, wide: true, pressed: tool === "select", onClick: () => setTool(tool === "select" ? "none" : "select") },
+          { label: "texte", icon: <TextCursorInput />, wide: true, pressed: tool === "text", onClick: () => (tool === "text" ? setTool("none") : editText(selected)) },
+          null,
+          { label: "sections", icon: <ListTree />, pressed: left, onClick: () => toggle("left", !left) },
+          { label: "réglages", icon: <SlidersHorizontal />, pressed: right, onClick: () => toggle("right", !right) },
+        ]}
+      />
+    </div>
+  );
+}
+
+// Nothing can be inserted: an empty drawer, whose sidebar section globals.css hides. The page bar says the order is locked.
+const lockedDrawer: Overrides["drawer"] = () => <span data-locked="" />;
 
 // What publishing would store. Puck also fires onChange when nothing differs (block selected, data resolved on load).
 // Keys sorted: jsonb stores them in its own order.
@@ -59,26 +156,35 @@ const content = (d: Data) =>
     v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v,
   );
 
-/** Edits kept by switchPage, unless the stored page changed since. */
+/** Edits kept by keepEdits, unless the stored page changed since. */
 function keptDraft(key: string, saved: string): Data | null {
   if (typeof window === "undefined") return null;
   const draft = JSON.parse(sessionStorage.getItem(key) ?? "null") as { saved: string; data: Data } | null;
   return draft?.saved === saved ? draft.data : null;
 }
 
-const overrides = { header, headerActions, componentOverlay: StyleOverlay };
-// Locked blocks have no actions: Puck's bar would only repeat the block name, where the style carousel goes.
-const lockedOverrides = { ...overrides, drawer: lockedDrawer, actionBar: () => <></> };
+// Phone, tablet, desktop. Puck words the buttons « Switch to <label> viewport » (the e2e suites read it).
+const viewports: Viewports = [
+  { width: 390, height: "auto", icon: "Smartphone", label: "Small" },
+  { width: 768, height: "auto", icon: "Tablet", label: "Medium" },
+  { width: 1440, height: "auto", icon: "Monitor", label: "Large" },
+];
+const overrides = { header, componentOverlay: BlockOverlay, iframe: CanvasFrame, outline: Outline };
+// Locked blocks have no actions: Puck's bar (and the grab zone it leaves over the block's corner) is hidden the same way.
+const lockedOverrides = { ...overrides, drawer: lockedDrawer, actionBar: () => <span data-locked="" /> };
 // Module level: a new `render` identity would remount every block.
 const components = previewable(puckConfig.components);
+const root = previewableRoot(puckConfig.root!);
 
 export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories }: Props) {
   const draftKey = `draft:${siteId}:${slug}`;
   const [draft] = useState(() => keptDraft(draftKey, content(initialData)));
-  const [status, setStatus] = useState(draft && "Vos modifications non publiées ont été retrouvées.");
-  // Refs: re-rendering on the first keystroke would disturb inline editing.
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [published, setPublished] = useState(() => content(initialData));
+  // Refs: re-rendering on the first keystroke would disturb inline editing. `saved` is what leaving compares with:
+  // `published`, or the edits a page switch has just kept.
   const edited = useRef(draft ?? initialData);
-  const saved = useRef(content(initialData));
+  const saved = useRef(published);
   // Puck seeds its sidebar state from window.matchMedia, so its SSR markup never matches on mobile: render it client-only.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
 
@@ -103,6 +209,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
   const config = {
     ...puckConfig,
     components,
+    root,
     categories: {
       ...Object.fromEntries(
         Object.entries(puckConfig.categories ?? {}).map(([k, c]) => [
@@ -115,64 +222,59 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
   } as typeof puckConfig;
 
   async function publish(data: Data) {
-    setStatus("Publication…");
+    setPhase("publishing");
     try {
       await savePageAction(siteId, slug, data);
     } catch {
-      setStatus("La page n’a pas été publiée. Vos modifications sont toujours à l’écran : réessayez.");
+      setPhase("failed");
       return;
     }
     saved.current = content(data);
-    setStatus("Page publiée");
+    setPublished(saved.current);
+    setPhase("done");
   }
 
   // No prompt: the edits wait in this tab until the page is opened again. If storage throws, the browser warning still applies.
-  const switchPage = (e: MouseEvent<HTMLAnchorElement>) => {
+  const keepEdits = () => {
     const now = content(edited.current);
-    if (now === saved.current || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (now === saved.current) return;
     sessionStorage.setItem(draftKey, JSON.stringify({ saved: saved.current, data: edited.current }));
     saved.current = now;
   };
 
   if (!mounted) return null;
 
-  // Plain <a>: see PageLinks.
   const bar = (
-    <nav aria-label={`Pages de ${siteName}`} className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-foreground bg-background px-4 py-2 text-foreground">
-      <a href={back.href} className={`${link} font-mono text-xs`}><span aria-hidden>← </span>{back.label}</a>
-      <p className="max-w-full truncate text-sm font-bold tracking-tight">{siteName}</p>
-      <ul className="flex flex-wrap gap-2">
-        {slugs.map((s) => (
-          <li key={s} className="min-w-0">
-            {s === slug ? (
-              <span aria-current="page" className={chipState}>{pageLabel(s)}</span>
-            ) : (
-              <a href={editorHref(siteId, s)} onClick={switchPage} className={chipState}><Fill>{pageLabel(s)}</Fill></a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-foreground/10 bg-muted px-3 py-2 text-foreground sm:px-4">
+      <nav aria-label={`Pages de ${siteName}`} className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="max-w-full truncate text-sm font-semibold tracking-tight">{siteName}</p>
+        <PageSwitch siteId={siteId} slug={slug} slugs={slugs} onLeave={keepEdits} />
+      </nav>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+        {!permissions.canReorder && (
+          <p title="L’ordre des sections est verrouillé : modifiez leurs textes, photos et styles." className={cn(microPill, "gap-1.5")}>
+            <Lock aria-hidden className="size-3.5" /><span className="max-sm:sr-only">Ordre verrouillé</span>
+          </p>
+        )}
+        <Publish />
+      </div>
+    </div>
   );
 
   return (
-    <Editor value={{ bar, publish }}>
+    <Editor value={{ bar, siteId, back, phase, published, restored: !!draft, publish }}>
       <StylePreview>
         <Puck
           config={config}
           data={draft ?? initialData}
           permissions={puckPermissions(permissions)}
+          viewports={viewports}
           overrides={permissions.canInsert ? overrides : lockedOverrides}
           onChange={(data) => {
             edited.current = data;
           }}
         />
       </StylePreview>
-      {status && (
-        <div role="status" className="fixed bottom-4 right-4 left-4 z-50 ml-auto w-fit border border-background bg-foreground px-4 py-2 text-sm text-background">
-          {status}
-        </div>
-      )}
     </Editor>
   );
 }

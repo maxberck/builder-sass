@@ -83,6 +83,7 @@ export function Armorial({ eyebrow, heading, intro, cuvees, footnote, tone, puck
 }
 
 export const ArmorialConfig: ComponentConfig<ArmorialProps> = {
+  label: "Armorial",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

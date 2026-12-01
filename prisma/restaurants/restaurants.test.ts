@@ -119,7 +119,7 @@ for (const r of RESTAURANTS) {
   assert.ok(keys(r).has(r.signature), `${r.name}: signature ${r.signature} is on the site`);
   for (const o of RESTAURANTS) if (o !== r) assert.ok(!keys(o).has(r.signature), `${o.name} also uses ${r.name}'s signature ${r.signature}`);
 }
-// Caps live here (the docs point to this file). 10 navbar variants, 5 motions for 65 sites, never shared by neighbours.
+// Caps live here (the docs point to this file). 10 of the 13 navbar variants and 5 of the 7 motions, for 65 sites, never shared by neighbours.
 const capped = (k: "navbar" | "motion" | "footer" | "contact" | "prefooter", max: number) => {
   const count = new Map<string, number>();
   for (const s of sig) count.set(String(s[k]), (count.get(String(s[k])) ?? 0) + 1);

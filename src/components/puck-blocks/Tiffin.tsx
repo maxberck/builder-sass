@@ -69,6 +69,7 @@ export function Tiffin({ eyebrow, heading, intro, tiers, price, orderBy, ready, 
 }
 
 export const TiffinConfig: ComponentConfig<TiffinProps> = {
+  label: "Boîte tiffin",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

@@ -54,6 +54,7 @@ export function Trompe({ eyebrow, heading, intro, plates, footnote, tone, puck, 
 }
 
 export const TrompeConfig: ComponentConfig<TrompeProps> = {
+  label: "Trompe-l’œil",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

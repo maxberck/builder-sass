@@ -85,6 +85,7 @@ export function Plating({ eyebrow, heading, intro, plates, footnote, tone, puck,
 }
 
 export const PlatingConfig: ComponentConfig<PlatingProps> = {
+  label: "Plan de dressage",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

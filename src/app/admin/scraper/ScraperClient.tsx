@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { field, Input } from "@/components/ui/input";
+import { card, cardTitle } from "@/components/ui/pills";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { updateLeadStatusAction } from "./actions";
@@ -31,16 +32,16 @@ export function ScrapeForms() {
 
   return (
     <div className="space-y-3">
-      <div className="grid border border-foreground md:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-2 lg:gap-6">
         <form
-          className="flex flex-col gap-5 p-5 max-md:border-b border-foreground sm:p-6 md:border-r"
+          className={cn(card, "flex flex-col gap-5 p-5 sm:p-7")}
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
             run({ mode: "niche", niche: fd.get("niche"), city: fd.get("city") });
           }}
         >
-          <h2 className="text-xl font-bold tracking-tight">Par secteur et ville</h2>
+          <h2 className={cardTitle}>Par secteur et ville</h2>
           <label className="grid gap-1.5 text-sm font-medium">
             <span>Secteur (tag OpenStreetMap, en anglais : bakery, plumber, dentist)</span>
             <Input name="niche" required placeholder="bakery" />
@@ -53,14 +54,14 @@ export function ScrapeForms() {
         </form>
 
         <form
-          className="flex flex-col gap-5 p-5 sm:p-6"
+          className={cn(card, "flex flex-col gap-5 p-5 sm:p-7")}
           onSubmit={(e) => {
             e.preventDefault();
             const urls = String(new FormData(e.currentTarget).get("urls")).split(/\s+/).filter(Boolean);
             run({ mode: "urls", urls });
           }}
         >
-          <h2 className="text-xl font-bold tracking-tight">Par liste de sites</h2>
+          <h2 className={cardTitle}>Par liste de sites</h2>
           <label className="grid gap-1.5 text-sm font-medium">
             <span>Une adresse ou un domaine par ligne, 100 maximum</span>
             <Textarea name="urls" required rows={5} className="min-h-32" placeholder={"exemple.be\nhttps://autre-exemple.be"} />
@@ -81,7 +82,7 @@ export function StatusSelect({ id, status, label }: { id: string; status: string
       defaultValue={status}
       disabled={pending}
       onChange={(e) => start(() => updateLeadStatusAction(id, e.target.value))}
-      className={cn(field, "h-9 max-w-40 px-2")}
+      className={cn(field, "h-9 max-w-40 rounded-full px-3")}
     >
       {LEAD_STATUSES.map((s) => (
         <option key={s} value={s}>{STATUS_LABELS[s]}</option>

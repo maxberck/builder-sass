@@ -81,6 +81,7 @@ export function Pit({ eyebrow, heading, intro, start, end, cuts, footnote, tone,
 }
 
 export const PitConfig: ComponentConfig<PitProps> = {
+  label: "Plan de fumage",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

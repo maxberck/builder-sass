@@ -203,10 +203,11 @@ export function Gallery(props: GalleryProps) {
 }
 
 export const GalleryConfig: ComponentConfig<GalleryProps> = {
+  label: "Galerie photos",
   fields: {
     heading: { type: "text", label: "Heading", contentEditable: true },
     intro: { type: "textarea", label: "Intro", contentEditable: true },
-    layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
+    layout: { type: "select", label: "Style", options: variantOptions(LAYOUTS) },
     frame: { type: "radio", label: "Cadre des photos", options: variantOptions(FRAMES) },
     images: {
       type: "array",

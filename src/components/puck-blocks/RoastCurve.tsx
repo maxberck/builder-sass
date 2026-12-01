@@ -116,6 +116,7 @@ export function RoastCurve({ eyebrow, heading, intro, minutes, maxTemp, roasts, 
 }
 
 export const RoastCurveConfig: ComponentConfig<RoastCurveProps> = {
+  label: "Courbes de torréfaction",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

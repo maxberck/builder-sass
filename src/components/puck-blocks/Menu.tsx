@@ -225,13 +225,14 @@ export function Menu({ eyebrow, heading, intro, layout, items, footnote, tone, p
 }
 
 export const MenuConfig: ComponentConfig<MenuProps> = {
+  label: "Carte",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },
     intro: { type: "textarea", label: "Intro", contentEditable: true },
     layout: {
-      type: "radio",
-      label: "Layout",
+      type: "select",
+      label: "Style",
       options: [
         { label: "Single column (dotted leaders)", value: "list" },
         { label: "Two columns", value: "columns" },

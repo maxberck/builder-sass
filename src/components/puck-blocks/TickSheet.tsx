@@ -71,6 +71,7 @@ export function TickSheet({ eyebrow, heading, intro, rows, stamped, footnote, to
 }
 
 export const TickSheetConfig: ComponentConfig<TickSheetProps> = {
+  label: "Feuille à cocher",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

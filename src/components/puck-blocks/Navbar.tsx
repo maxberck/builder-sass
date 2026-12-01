@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import type { ReactNode } from "react";
 import { pickVariant, variantOptions } from "./tones";
 import type { Editable } from "./editing";
 import { NavbarSheet } from "./NavbarSheet";
@@ -15,18 +16,21 @@ const VARIANTS = [
   ["rail", "Rail (fixed left column from lg)"],
   ["index", "Index (numbered links in columns)"],
   ["action", "Action (bar with a booking button)"],
+  ["dock", "Dock (brand on top, menu and button fixed at the bottom)"],
+  ["contents", "Contents (a table of contents, each link with its fact)"],
+  ["drawer", "Drawer (letterhead in three columns, side sheet on mobile)"],
 ] as const;
 export type NavbarVariant = (typeof VARIANTS)[number][0];
 
-export type NavbarProps = { variant?: NavbarVariant; brand: string; tagline?: string; links: { label: string; href: string }[]; /** `action` and `rail`: the booking button. */ actionLabel?: string; actionHref?: string } & Editable;
+export type NavbarProps = { variant?: NavbarVariant; brand: string; tagline?: string; links: { label: string; href: string; /** `contents`: the fact beside the link. */ note?: string }[]; /** `action`, `rail`, `dock`, `drawer`: the booking button. */ actionLabel?: string; actionHref?: string } & Editable;
 
 export const navbarVariant = (p: Pick<NavbarProps, "variant">) => pickVariant(p.variant, VARIANTS.map((v) => v[0]));
 
 // One Navbar per page (structural block), so a fixed id is safe.
 export const MENU_ID = "site-menu";
 
-/** Mobile sheet per variant (below lg): `trigger` = burger/close look, `text` = visible « Pages » / « Fermer » (else icon +
- *  aria-label), `sheet` = the panel surface on the scrim, `list` / `link` = stacked list overrides (prefixed max-lg: so desktop is unchanged). */
+/** Mobile sheet per variant (below lg): `trigger` = burger/close look, `text` = « Pages » / « Fermer » beside the
+ *  icon (else its aria-label), `sheet` = the panel surface on the scrim, `list` / `link` = stacked list overrides (prefixed max-lg: so desktop is unchanged). */
 export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; sheet: string; head: string; list: string; link: string }> = {
   bar: {
     trigger: "size-11 justify-center rounded-[var(--radius)] border border-border hover:border-foreground",
@@ -53,7 +57,7 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
     link: "max-lg:justify-center max-lg:px-4",
   },
   ribbon: {
-    trigger: "min-h-11 gap-2 rounded-[var(--radius)] bg-muted px-3 text-sm hover:text-primary",
+    trigger: "min-h-11 rounded-[var(--radius)] bg-muted px-3 text-sm hover:text-primary",
     text: true,
     sheet: "border-b border-border bg-card text-foreground",
     head: "justify-end",
@@ -101,11 +105,37 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
     link: "max-lg:gap-4 max-lg:py-3",
   },
   action: {
-    trigger: "min-h-11 gap-2 border border-border px-3 text-sm hover:border-foreground rounded-[var(--radius)]",
+    trigger: "min-h-11 border border-border px-3 text-sm hover:border-foreground rounded-[var(--radius)]",
     text: true,
     sheet: "border-b-4 border-primary bg-background text-foreground",
     head: "justify-start",
     list: "max-lg:flex-col max-lg:gap-1 max-lg:text-lg",
+    link: "max-lg:py-2",
+  },
+  // The panel rises from the bottom bar; the scrim keeps 3rem above it.
+  dock: {
+    trigger: "min-h-11 border border-current px-4 text-sm outline-current hover:underline",
+    text: true,
+    sheet: "bg-foreground text-background max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[calc(100%-3rem)] max-lg:overflow-y-auto",
+    head: "justify-between",
+    list: "max-lg:flex-col max-lg:gap-0 max-lg:divide-y max-lg:divide-current/25 max-lg:text-xl",
+    link: "max-lg:py-3",
+  },
+  // Equal rows over the screen's height, but for a strip of scrim (what a tap closes on).
+  contents: {
+    trigger: "min-h-11 border-y-2 border-foreground px-1 text-sm hover:text-primary",
+    text: true,
+    sheet: "border-b-2 border-foreground bg-background text-foreground max-lg:flex max-lg:min-h-[calc(100dvh-3.5rem)] max-lg:flex-col",
+    head: "justify-end",
+    list: "max-lg:mt-3 max-lg:flex-1 max-lg:auto-rows-fr max-lg:border-t max-lg:border-foreground/30",
+    link: "max-lg:h-full max-lg:text-lg",
+  },
+  drawer: {
+    trigger: "size-11 justify-center border-l-2 border-foreground hover:text-primary",
+    text: false,
+    sheet: "bg-card text-card-foreground max-lg:ml-auto max-lg:flex max-lg:min-h-dvh max-lg:w-[min(20rem,85vw)] max-lg:flex-col max-lg:border-l-2 max-lg:border-foreground",
+    head: "justify-end",
+    list: "max-lg:mt-3 max-lg:gap-1 max-lg:text-xl",
     link: "max-lg:py-2",
   },
 };
@@ -126,45 +156,46 @@ function Icon({ close }: { close?: boolean }) {
   );
 }
 
-function Trigger({ variant, close }: { variant: NavbarVariant; close?: boolean }) {
+/** `id` of the sheet. None in a style thumbnail: several sit on one page, and nothing in them can be pressed. */
+function Trigger({ variant, id, close }: { variant: NavbarVariant; id?: string; close?: boolean }) {
   const s = SHEETS[variant];
   const word = close ? "Fermer" : "Pages";
   return (
     <button
       type="button"
-      popoverTarget={MENU_ID}
+      popoverTarget={id}
       popoverTargetAction={close ? "hide" : "show"}
       aria-label={s.text ? undefined : close ? "Fermer le menu" : "Pages du site"}
-      className={`site-burger inline-flex shrink-0 cursor-pointer items-center lg:hidden ${s.trigger}`}
+      className={`site-burger inline-flex shrink-0 cursor-pointer items-center gap-2.5 lg:hidden ${s.trigger}`}
     >
-      {s.text ? <span>{word}</span> : <Icon close={close} />}
+      <Icon close={close} />
+      {s.text && <span>{word}</span>}
     </button>
   );
 }
 
-/** The links: inline from lg; below lg a native popover sheet opened by the burger. In the editor, the old wrapped list
- *  (no popover), so every label stays inline-editable at any canvas width. */
-function Menu({ variant, links, editing, className, linkClass = "hover:text-primary" }: { variant: NavbarVariant; links: NavbarProps["links"]; editing: boolean; className: string; linkClass?: string }) {
+/** The links: inline from lg; below lg a native popover sheet opened by the burger, in the editor too (each label exists
+ *  once, so it stays inline-editable: in the bar, or in the opened sheet). */
+function Menu({ variant, links, id, editing, className, linkClass = "hover:text-primary", notes, foot }: { variant: NavbarVariant; links: NavbarProps["links"]; id?: string; editing: boolean; className: string; linkClass?: string; notes?: boolean; foot?: ReactNode }) {
   const s = SHEETS[variant];
-  const list = (
-    <ul className={editing ? className : `${className} ${s.list}`}>
-      {links.map((l, i) => (
-        <li key={i}>
-          <a href={l.href} className={editing ? linkClass : `${linkClass} max-lg:flex max-lg:min-h-11 max-lg:items-center ${s.link}`}>{l.label}</a>
-        </li>
-      ))}
-    </ul>
-  );
-  if (editing) return list;
   return (
     <>
-      <Trigger variant={variant} />
-      <NavbarSheet id={MENU_ID} popover="auto" className="site-menu lg:contents">
+      <Trigger variant={variant} id={id} />
+      <NavbarSheet id={id} popover="auto" editing={editing} className="site-menu lg:contents">
         <div className={`lg:contents max-lg:px-6 max-lg:pt-3 max-lg:pb-6 ${s.sheet}`}>
           <div className={`flex lg:hidden ${s.head}`}>
-            <Trigger variant={variant} close />
+            <Trigger variant={variant} id={id} close />
           </div>
-          {list}
+          <ul className={`${className} ${s.list}`}>
+            {links.map((l, i) => (
+              <li key={i}>
+                <a href={l.href} className={`${linkClass} max-lg:flex max-lg:min-h-11 max-lg:items-center ${s.link}`}>
+                  {notes ? <><span className="min-w-0">{l.label}</span>{l.note && <span className="max-w-[60%] text-right text-sm tabular-nums">{l.note}</span>}</> : l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {foot}
         </div>
       </NavbarSheet>
     </>
@@ -175,7 +206,7 @@ export function Navbar(props: NavbarProps) {
   const { brand, tagline, links } = props;
   const editing = !!props.puck?.isEditing;
   const variant = navbarVariant(props);
-  const menu = (className: string, linkClass?: string) => <Menu variant={variant} links={links} editing={editing} className={className} linkClass={linkClass} />;
+  const menu = (className: string, linkClass?: string, more?: { notes?: boolean; foot?: ReactNode }) => <Menu variant={variant} links={links} id={editing && !props.id ? undefined : MENU_ID} editing={editing} className={className} linkClass={linkClass} {...more} />;
   switch (variant) {
     case "minimal":
       return (
@@ -263,6 +294,48 @@ export function Navbar(props: NavbarProps) {
           {props.actionLabel && <a href={props.actionHref} className="motion-cta shrink-0 rounded-[var(--radius)] bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/85 max-sm:hidden">{props.actionLabel}</a>}
         </nav>
       );
+    case "dock":
+      // `site-dock-bar`: globals.css keeps the page's end clear of it, and the editor's carousel stops above it (seenCanvas).
+      return (
+        <nav className="border-b-2 border-foreground bg-background px-6 py-4 text-foreground">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+            <span className="site-heading min-w-0 text-2xl leading-none">{brand}</span>
+            {tagline && <p className="max-w-sm text-sm text-muted-foreground">{tagline}</p>}
+          </div>
+          <div className="site-dock-bar fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-x-6 bg-foreground px-6 py-2 text-background">
+            {menu("flex flex-wrap gap-x-8 gap-y-1 text-sm", "underline-offset-4 outline-current hover:underline")}
+            {props.actionLabel && <a href={props.actionHref} className="motion-cta flex min-h-11 min-w-0 items-center bg-primary px-5 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/85">{props.actionLabel}</a>}
+          </div>
+        </nav>
+      );
+    case "contents":
+      return (
+        <nav className="bg-background px-6 py-4 text-foreground lg:py-8">
+          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
+            <div className="min-w-0">
+              <span className="site-heading block text-2xl leading-none lg:text-4xl">{brand}</span>
+              {tagline && <p className="mt-2 text-sm text-muted-foreground">{tagline}</p>}
+            </div>
+            {menu("grid gap-x-10 text-base lg:grid-cols-2 [&>li]:border-b [&>li]:border-foreground/30 lg:[&>li:nth-child(-n+2)]:border-t-2 lg:[&>li:nth-child(-n+2)]:border-t-foreground", "flex items-baseline justify-between gap-x-4 py-2 hover:text-primary", { notes: true })}
+          </div>
+        </nav>
+      );
+    case "drawer":
+      return (
+        <nav className="border-b border-border bg-background px-6 py-4 text-foreground lg:py-8">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-start">
+            <span className="site-heading min-w-0 text-2xl leading-none lg:order-2 lg:max-w-md lg:text-center lg:text-4xl">{brand}</span>
+            {menu("grid text-sm lg:order-3 lg:justify-items-end lg:gap-1 lg:border-r-2 lg:border-foreground lg:pr-4", undefined, {
+              foot: (tagline || props.actionLabel) && (
+                <div className="max-lg:mt-auto max-lg:pt-6 lg:order-1">
+                  {tagline && <p className="text-sm whitespace-pre-line">{tagline}</p>}
+                  {props.actionLabel && <a href={props.actionHref} className="motion-cta mt-4 inline-flex min-h-11 items-center bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/85">{props.actionLabel}</a>}
+                </div>
+              ),
+            })}
+          </div>
+        </nav>
+      );
     default:
       return (
         <nav className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border bg-background px-6 py-4 text-foreground max-lg:flex-nowrap max-lg:py-3">
@@ -274,6 +347,7 @@ export function Navbar(props: NavbarProps) {
 }
 
 export const NavbarConfig: ComponentConfig<NavbarProps> = {
+  label: "Barre de navigation",
   // Structural block: clients edit text/links but can't move or remove it.
   permissions: { delete: false, drag: false, duplicate: false },
   fields: {
@@ -283,7 +357,7 @@ export const NavbarConfig: ComponentConfig<NavbarProps> = {
     links: {
       type: "array",
       label: "Links",
-      arrayFields: { label: { type: "text", contentEditable: true }, href: { type: "text" } },
+      arrayFields: { label: { type: "text", contentEditable: true }, href: { type: "text" }, note: { type: "text", label: "Précision", contentEditable: true } },
       getItemSummary: (item) => item.label || "Link",
     },
     actionLabel: { type: "text", label: "Texte du bouton", contentEditable: true },

@@ -146,6 +146,7 @@ async function main() {
     // Inline (contentEditable) edit in the canvas, with a <script> payload: saved as plain text, never executed.
     const canvas = a.frameLocator("#preview-frame");
     const inline = canvas.locator("[data-puck-overlay-portal][contenteditable]").first();
+    await a.getByRole("button", { name: "texte", exact: true }).click();
     await inline.hover({ force: true }); // Puck turns contentEditable on while hovered/focused
     await inline.and(canvas.locator('[contenteditable="plaintext-only"]')).waitFor();
     const script = `<script>window.__xss=2</script>e2e-inline-${run}`;

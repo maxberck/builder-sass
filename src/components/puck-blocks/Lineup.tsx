@@ -51,6 +51,7 @@ export function Lineup({ eyebrow, heading, intro, nights, footnote, tone, puck, 
 }
 
 export const LineupConfig: ComponentConfig<LineupProps> = {
+  label: "Affiche de concert",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

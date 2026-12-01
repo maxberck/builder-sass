@@ -98,6 +98,7 @@ export function Cronometro({ eyebrow, heading, intro, lap, drinks, footnote, ton
 }
 
 export const CronometroConfig: ComponentConfig<CronometroProps> = {
+  label: "Chronomètre",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

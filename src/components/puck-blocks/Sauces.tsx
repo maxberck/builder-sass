@@ -74,6 +74,7 @@ export function Sauces({ eyebrow, heading, intro, sauces, footnote, tone, puck, 
 }
 
 export const SaucesConfig: ComponentConfig<SaucesProps> = {
+  label: "Nuancier de sauces",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

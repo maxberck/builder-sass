@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { card, cardTitle } from "@/components/ui/pills";
 import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
+import { cn } from "@/lib/utils";
 import { removeDomainAction } from "./actions";
 import { AddDomainForm } from "./AddDomainForm";
 
@@ -32,18 +34,18 @@ export default async function DomainsPage({ params }: PageProps<"/dashboard/site
       intro="Reliez un nom de domaine à ce site : ajoutez-le ci-dessous, puis créez les deux enregistrements DNS chez votre registrar."
       site={{ id: siteId, name: site.name }}
     >
-      <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-        <div className="min-w-0 space-y-10">
+      <div className="grid items-start gap-5 lg:grid-cols-[1.25fr_1fr] lg:gap-6">
+        <div className="min-w-0 space-y-5 lg:space-y-6">
           <AddDomainForm siteId={site.id} />
           {site.domains.length === 0 ? (
-            <p className="border-t border-foreground pt-4 text-muted-foreground">Aucun domaine relié pour le moment.</p>
+            <p className={cn(card, "p-5 text-muted-foreground sm:p-7")}>Aucun domaine relié pour le moment.</p>
           ) : (
-            <ul className="border-t border-foreground">
+            <ul className={cn(card, "divide-y divide-foreground/10 px-5 py-2 sm:px-7")}>
               {site.domains.map((d) => (
-                <li key={d.id} className="flex items-center justify-between gap-4 border-b border-foreground py-4">
+                <li key={d.id} className="flex items-center justify-between gap-4 py-4">
                   <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-                    <span className="font-mono text-sm break-all">{d.domain}</span>
-                    <Badge variant={d.verified ? "default" : "outline"}>{d.verified ? "vérifié" : "DNS à vérifier"}</Badge>
+                    <span className="font-medium break-all">{d.domain}</span>
+                    <Badge variant="outline">{d.verified && <span aria-hidden className="size-1.5 rounded-full bg-cobalt" />}{d.verified ? "Vérifié" : "DNS à vérifier"}</Badge>
                   </div>
                   <form action={removeDomainAction.bind(null, site.id, d.id)}>
                     <Button type="submit" variant="outline" size="sm">Retirer<span className="sr-only"> {d.domain}</span></Button>
@@ -54,20 +56,20 @@ export default async function DomainsPage({ params }: PageProps<"/dashboard/site
           )}
         </div>
 
-        <section aria-labelledby="dns-title" className="min-w-0">
-          <h2 id="dns-title" className="text-xl font-bold tracking-tight">Enregistrements DNS</h2>
-          <table className="mt-4 w-full border border-foreground text-left font-mono text-xs sm:text-sm">
+        <section aria-labelledby="dns-title" className={cn(card, "min-w-0 p-5 sm:p-7")}>
+          <h2 id="dns-title" className={cardTitle}>Enregistrements DNS</h2>
+          <table className="mt-4 w-full text-left text-sm">
             <caption className="sr-only">Enregistrements à créer chez le registrar</caption>
-            <thead className="border-b border-foreground text-xs">
+            <thead className="text-xs text-muted-foreground">
               <tr>
-                <th scope="col" className="px-3 py-1.5 font-normal">Type</th>
-                <th scope="col" className="px-3 py-1.5 font-normal">Nom</th>
-                <th scope="col" className="px-3 py-1.5 font-normal">Valeur</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Type</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Nom</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Valeur</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-foreground/15">
-              <tr><td className="px-3 py-2">A</td><td className="px-3">@</td><td className="px-3 break-all">{A_RECORD_IP}</td></tr>
-              <tr><td className="px-3 py-2">CNAME</td><td className="px-3">www</td><td className="px-3 break-all">{cnameTarget}</td></tr>
+            <tbody className="divide-y divide-foreground/10 border-t border-foreground/10 font-mono text-xs">
+              <tr><td className="py-3 pr-4">A</td><td className="pr-4">@</td><td className="break-all">{A_RECORD_IP}</td></tr>
+              <tr><td className="py-3 pr-4">CNAME</td><td className="pr-4">www</td><td className="break-all">{cnameTarget}</td></tr>
             </tbody>
           </table>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">

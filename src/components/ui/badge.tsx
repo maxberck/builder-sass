@@ -4,12 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center gap-1.5 border border-foreground px-1.5 py-0.5 font-mono text-xs whitespace-nowrap lowercase",
+  "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-none font-medium whitespace-nowrap",
   {
     variants: {
       variant: {
         default: "bg-foreground text-background",
-        outline: "text-foreground",
+        outline: "bg-foreground/[0.06] text-foreground/75",
       },
     },
     defaultVariants: {

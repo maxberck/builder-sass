@@ -15,81 +15,17 @@ Step 2 of 4 (`.claude/rules/design-pipeline.md`). Input: a complete `BriefSpec`;
 5. **Typographie**: one body color. Every pair ≥ **4.5:1**: foreground/background, card-foreground/card, primary-foreground/primary, muted-foreground/background; `--ring` ≥ 3:1. A monochrome preset still steps `--primary` lighter or darker than `--foreground`.
 
 ## Type — studio vocabulary (Typewolf classes)
-Name the pairing by class, not by mood. The faces loaded in `src/app/layout.tsx`:
-
-| Variable | Class | Use as |
-|---|---|---|
-| `fraunces` | soft variable old-style display serif | warm editorial heads |
-| `playfair` | high-contrast transitional display serif | romantic/rural heads |
-| `dm-serif`, `gloock` | high-contrast (didone-like) display serif | poster, deco, bohemian heads |
-| `cormorant` | high-contrast Garamond display serif, light + italic | luxury typography at paragraph size |
-| `eb-garamond`, `lora` | old-style / contemporary text serif | book-like body, academia |
-| `mincho` | Japanese Mincho serif | ink-brush severity |
-| `bricolage` | quirky grotesque | brutal, raw heads |
-| `big-shoulders` | condensed display sans (stencil feel) | nautical, signage |
-| `shrikhand` | chunky retro display (sign-painter) | mid-century wordmarks only |
-| `federant` | ornamental Art Nouveau display | pâtisserie, Belle Époque heads (Lierre) |
-| `stardos` | stencil serif display | utilitarian plates, crates (Bouillon Midi) |
-| `inter-tight` | tight neo-grotesque, 400–800 | Swiss heads and body in one family (Alpage) |
-| `dela-gothic` | chunky geometric display | Memphis wordmarks and heads (Cantine du Canal) |
-| `young-serif` | soft heavy old-style serif | tactile, handmade heads (Cendre) |
-| `bevan` | heavy slab serif | smokehouse, frontier signage (La Fosse) |
-| `im-fell` | 17th-c. Fell type, irregular old-style | Victorian bills, engraved shop signs (Maison Ghislain) |
-| `spectral-sc` | engraved small-caps serif | brass plates, instruments (Brûlerie de la Batte) |
-| `fredoka` | rounded geometric display | soft, playful counters (Pistil) |
-| `cinzel` | Roman inscriptional capitals | neoclassical façades, carved names (Le Péristyle) |
-| `rozha` + `hind` | high-contrast Devanagari-Latin display + Indian text sans | Indian counters, filigree medallions (Chandni) |
-| `pixelify` + `gothic-a1` | pixel display + Korean-foundry grotesque | arcade, HUD labels (Pojang) |
-| `bodoni` + `albert` | didone display with italics + quiet geometric sans | deadpan surrealist captions (Pomme Nuage) |
-| `unbounded` + `figtree` | very wide geometric display + friendly sans | pictogram headings, order sheets (Panier Vapeur); its long single words overflow at 390, keep headings short or let the block wrap |
-| `grenze` + `alegreya` | legible blackletter + calligraphic text serif | manuscripts, vaults (Ogive); blackletter only on h1-h2 |
-| `caslon-display` + `caslon-text` | Baroque-era Caslon, display and text cuts of one family | gilt frames, cartels, Roman numerals (Volute) |
-| `bangers` + `archivo` | comic-lettering caps + sturdy grotesque | comic panels, caption boxes (Bulle); Bangers in caps only, never body |
-| `sedgwick` + `barlow` | graffiti tag display + plain grotesque | sprayed names (Bombe); the tag face only on h1-h2 and the brand, ≤ 3 words |
-| `mochiy` + `mplus-rounded` | rounded Japanese pop display + rounded text sans | stickers, soft chips (Usagi) |
-| `special-elite` + `karla` | worn typewriter display + quiet grotesque | album labels, typed captions (Album) |
-| `italiana` + `manrope` | thin high-contrast display + soft geometric sans | ethereal, misty tasting rooms (Brume); Italiana only ≥ 24 px |
-| `luckiest` + `lexend` | cartoon title caps + readable sans | 1930s cartoon title cards (Bavard); caps only, never body |
-| `oswald` + `plex-sans` | condensed grotesque caps + IBM Plex Sans | constructivist posters (Supra) |
-| `abril` + `mulish` | fat didone display + plain sans | azulejo tile signs (Andorinha) |
-| `exo` + `public-sans` | oblique extra-bold techno display (italic) + neutral sans | futurist speed (Velocità) |
-| `rubik-mono` + `rubik` | wide mono-width display + its text family | riso zines (Gua); long single words wrap at 390 |
-| `yeseva` + `cabin` | folk-poster didone + humanist sans | paper-cut folk signage (Kogut) |
-| `goudy` + `source-sans` | Goudy old-style (Arts & Crafts era) + Source Sans | hand-printed panels (La Pommeraie) |
-| `righteous` + `outfit` | rounded 60s display + geometric sans | psychedelic bills (Sôm) |
-| `syne` + `literata` | geometric display with odd widths + text serif | cubist tasting room (Facette) |
-| `paytone` + `sora` | fat rounded display + geometric sans | fauvist market buvette (Buvette des Halles) |
-| `baskerville` + `raleway` | transitional book serif with a true italic (Latin names) + light sans | botanical plates (Carnet de Mouture) |
-| `marcellus` + `vazirmatn` | flared inscriptional caps + Persian-foundry sans | miniature panels (Chambre d'Épices) |
-| `syncopate` + `space-grotesk` | very wide caps + grotesque | op-art bands (Taverne du Phare); wide caps overflow at 390 above `text-5xl` |
-| `old-standard` + `red-hat` | 19th-c. modern serif with italics + quiet sans | cyanotype prints (Atelier du Verre) |
-| `yuji` + `zen-kaku` | brush mincho (Latin set) + Japanese-foundry gothic | woodblock cartouches (Maison des Saisons) |
-| `ultra` + `overpass` | fat wood-type slab + signage sans | carved lino blocks (Friture de la Senne) |
-| `della-respira` + `questrial` | engraved roman display + plain sans | toile captions (Laiterie des Ardennes) |
-| `bungee` + `hanken` | vertical signage caps + grotesque | station posters (Comptoir du Rail); caps only |
-| `almendra` + `gelasio` | calligraphic book face + Georgia-metric serif | armorial rolls (Clos des Vignes) |
-| `archivo-narrow` + `plex-serif` | condensed caption grotesque + IBM Plex Serif | documentary report heads over a text serif (Fumoir de l'Estacade) |
-| `geist-mono` + `geist` | mono display + its grotesque | micrographic labels, codes, data tables (La Saumure) |
-| `familjen` + `source-serif` | soft grotesque + Source Serif 4 | type sitting on colour fields (Au Foudre) |
-| `instrument-serif` + `onest` | condensed italic serif + plain sans | names on a black scanner bed (Les Caves de Folx) |
-| `jost` + `spline` | Futura-like geometric (lowercase) + plain grotesque | concrete-poetry recipes (Dosage) |
-| `noto-serif-display` + `libre-franklin` | high-contrast editorial serif + Franklin | newspaper front pages, drop caps (L'Édition) |
-| `jakarta` + `dm-sans` | rounded grotesque (bold lowercase) + DM Sans | soft-utility cards and labels (Glacier Mosan) |
-| `archivo-black` + `schibsted` | black grotesque caps + news grotesque | flash-lit night heads (Café du Matin); caps, ≤ 3 lines at 390 |
-| `league-gothic` + `cardo` | very condensed display + old-style text | exaggerated one-word courses (Table de Durbuy); caps only, ≥ 48 px |
-| `besley` + `commissioner` | Clarendon display + humanist sans | type-specimen ladders (Lamian de Forest) |
-| `instrument` (body default) | neo-grotesque sans | quiet body |
-| `jetbrains` (mono) | typewriter mono | labels, times, prices, tickets |
+Name the pairing by class, not by mood. The faces loaded in `src/app/layout.tsx` are listed in `references/faces.md` (variable, class, use): grep the class you want, do not read it whole.
 
 **Distinct from every preset (measured, `themes.test.ts`).** Before choosing a hex, print the neighbours: `npx tsx src/components/puck-blocks/themes.test.ts` reports the nearest pair and the size of the red-on-paper family (a red / vermilion primary on light paper), which is full: a new site sourced from tomato, brick, chili, wine or fire takes its colour from something else in the place (the steam, the tin, the tiles, the herb) or moves the field instead of the ink: a saturated or dark background with a light primary. Write the nearest preset and the distance in the spec (`nearest`). The record of every preset is `themes.ts`.
 
-Rules: one display face + one quiet text face, never two display faces, never a pairing an existing preset uses. Mono is a utility face (≤ 2 lines of copy). Adding a face (self-hosted, never `next/font/google`): download the `woff2` of every subset in its Google Fonts CSS2 response into `src/app/fonts/` (`<slug>-<weight>[-italic]-<subset>.woff2`); Latin = a `localFont` call copied from a neighbour in `src/app/layout.tsx` (`font-family` declaration = the const name, Latin `unicode-range`, `preload: false`, `adjustFontFallback: false`, `fallback: ["<const> Fallback"]`); every other subset + the `"<const> Fallback"` face = one line each in `src/app/fonts/extended.css` (demos use Vietnamese, Polish, Turkish and kanji); copyright line in `src/app/fonts/LICENSES.txt`.
+Rules: one display face + one quiet text face, never two display faces, never a pairing an existing preset uses. Mono is a utility face (≤ 2 lines of copy). Adding a face: `references/adding-a-face.md`.
 
 **Detail treatment is part of the identity** — pick one per line in the spec:
 - `numerals`: tabular figures (`tabular-nums`, prices/times in columns) | old-style figures in running text | oversized display numerals (dates, course numbers).
 - `labels`: all-caps tracked sans (~0.2em) | small caps serif | mono caps | italic serif eyebrow.
 - `heads`: mixed weight/italic word by word ("*Les* GRANDES HEURES") | light display at paragraph size (~30 px) | outlined caps with mono counts. Choose at most one.
-- `--radius`: 0 = severe/editorial, 0.125–0.25rem = classic, 0.75–1.25rem = craft/retro. Radius and border weight travel together (see the matrix in **uxplanet-style-architect**).
+- `--radius`: 0 = severe/editorial, 0.125–0.25rem = classic, 0.75–1.25rem = craft/retro. Radius and border weight travel together: 0 = 2 px rules or none; 0.125–0.25rem = 1 px hairlines; 0.75rem and up = no border, or 1 px.
 
 **Wrapping (2026-11-29, omoro.io `/fonts` + `/ui` read at 1440):** headings are balanced and prose is `pretty` globally (`.site-theme` in `globals.css`), so never reword a heading, add a `<br>` or a non-breaking space to fix a wrap. A face is not done until its longest seeded word fits the narrowest column at 390 and 844: display sizes come from `text-*` steps (one step down below `sm` for wide faces: Syne, Rubik Mono, Unbounded, Syncopate, Luckiest Guy, Bungee), leading 0.85-1.05 on display, 1.5-1.7 on body, prose ≤ 65ch (`max-w-prose`), never `break-all`, `[overflow-wrap:anywhere]` or `hyphens: auto` on words (e-mail addresses only; `anywhere` also shrinks min-content, so a grid column squeezes and splits « Brabançons » mid-word: use `break-words`, which only breaks a word that cannot fit a line on its own). Oblique / skewed display (`-skew-x-*`, Exo italics) overhangs its box by ≈ 0.21 × height / 2: `px-[0.12em]`. Leading-none faces with accents (Paytone, Ultra, Almendra, Bungee: « É », « À ») never sit in an `overflow-hidden` box of their own line height.
 

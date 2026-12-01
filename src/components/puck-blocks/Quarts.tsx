@@ -55,6 +55,7 @@ export function Quarts({ eyebrow, heading, intro, watches, footnote, tone, puck,
 }
 
 export const QuartsConfig: ComponentConfig<QuartsProps> = {
+  label: "Quarts de nuit",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

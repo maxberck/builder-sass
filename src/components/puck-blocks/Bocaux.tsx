@@ -96,6 +96,7 @@ export function Bocaux({ eyebrow, heading, intro, jars, footnote, tone, puck, id
 }
 
 export const BocauxConfig: ComponentConfig<BocauxProps> = {
+  label: "Journal des bocaux",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

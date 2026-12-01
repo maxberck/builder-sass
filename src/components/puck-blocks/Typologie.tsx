@@ -61,6 +61,7 @@ export function Typologie({ eyebrow, heading, intro, specimens, footnote, tone, 
 }
 
 export const TypologieConfig: ComponentConfig<TypologieProps> = {
+  label: "Typologie photo",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

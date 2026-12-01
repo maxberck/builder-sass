@@ -59,6 +59,7 @@ export function Zine({ eyebrow, heading, intro, pages, footnote, tone, puck, id 
 }
 
 export const ZineConfig: ComponentConfig<ZineProps> = {
+  label: "Fanzine",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

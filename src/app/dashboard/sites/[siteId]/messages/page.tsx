@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app/AppShell";
 import { textLink } from "@/components/landing/ui";
+import { card, cardTitle, microPill } from "@/components/ui/pills";
 import { requireSiteAccess } from "@/lib/authorization";
 import { listContactMessages } from "@/lib/contact-messages";
 import { prisma } from "@/lib/prisma";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Messages reçus" };
 
@@ -33,19 +35,20 @@ export default async function MessagesPage({ params }: PageProps<"/dashboard/sit
       site={{ id: siteId, name: site.name }}
     >
       {messages.length === 0 ? (
-        <p className="border border-foreground p-6 leading-relaxed">
+        <p className={cn(card, "p-6 leading-relaxed sm:p-8")}>
           Aucun message pour le moment. <span className="text-muted-foreground">Les envois du formulaire de contact s’afficheront ici.</span>
         </p>
       ) : (
-        <ul className="border-t border-foreground">
+        <ul className="space-y-4">
           {messages.map((m) => (
-            <li key={m.id} className="grid gap-4 border-b border-foreground py-6 md:grid-cols-[1fr_2fr] md:gap-16">
+            <li key={m.id} className={cn(card, "grid gap-4 p-5 sm:p-7 md:grid-cols-[1fr_2fr] md:gap-12")}>
               <div className="min-w-0 space-y-1 text-sm">
-                <h2 className="text-lg font-bold break-words">{m.senderName}</h2>
+                <h2 className={cardTitle}>{m.senderName}</h2>
                 <p><a href={`mailto:${encodeURIComponent(m.senderEmail)}`} className={`${textLink} break-all`}>{m.senderEmail}</a></p>
                 {m.phone && <p>{m.phone}</p>}
-                <p className="font-mono text-xs leading-relaxed break-all text-muted-foreground">
-                  <time dateTime={m.createdAt.toISOString()}>{dateFmt.format(m.createdAt)}</time> · page {m.sourcePath}
+                <p className="flex flex-wrap gap-1.5 pt-2">
+                  <time dateTime={m.createdAt.toISOString()} className={microPill}>{dateFmt.format(m.createdAt)}</time>
+                  <span className={cn(microPill, "break-all")}>Page {m.sourcePath}</span>
                 </p>
               </div>
               <p className="max-w-prose min-w-0 leading-relaxed break-words whitespace-pre-wrap">{m.message}</p>

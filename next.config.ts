@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
         ],
       },
+      // Dev chunks keep their name when their content changes: Back or a restored tab ran the old one against a fresh
+      // document (hydration mismatch). Production names are content-hashed.
+      ...(dev ? [{ source: "/_next/static/chunks/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] }] : []),
     ];
   },
   cacheComponents: true,

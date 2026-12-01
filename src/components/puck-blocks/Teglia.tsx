@@ -60,6 +60,7 @@ export function Teglia({ eyebrow, heading, intro, trays, footnote, tone, puck, i
 }
 
 export const TegliaConfig: ComponentConfig<TegliaProps> = {
+  label: "Plaques à la part",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

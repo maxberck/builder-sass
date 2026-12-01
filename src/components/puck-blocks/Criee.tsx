@@ -75,6 +75,7 @@ export function Criee({ eyebrow, heading, intro, lots, footnote, tone, puck, id 
 }
 
 export const CrieeConfig: ComponentConfig<CrieeProps> = {
+  label: "Criée",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

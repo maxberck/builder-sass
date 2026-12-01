@@ -69,6 +69,7 @@ export function Offices({ eyebrow, heading, intro, offices, current, footnote, t
 }
 
 export const OfficesConfig: ComponentConfig<OfficesProps> = {
+  label: "Offices de la nuit",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

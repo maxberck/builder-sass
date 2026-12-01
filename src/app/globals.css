@@ -332,6 +332,32 @@
 .site-theme :is(p, li, dd, blockquote) {
   text-wrap: pretty;
 }
+/* Any text (a client's, or another style's) stays in its column: a single-column grid never grows to its longest word
+   (implicit tracks are `auto` = min-content), and a word wider than its line breaks, as a last resort. */
+.site-theme {
+  overflow-wrap: break-word;
+}
+@layer base {
+  .site-theme .grid {
+    grid-auto-columns: minmax(0, auto);
+  }
+}
+/* Phone and tablet: a wide heading face (`--site-word`, themes.ts) never outgrows a ten-letter word. A section title often
+   sits in a padded card: 3rem less than a page title. `text-[min(var(--site-cap,99rem),…)]` does it for the other sizes. */
+@media (width < 64rem) {
+  .site-theme :is(h1, h2, h3, .site-heading) {
+    --site-cap: calc((100vw - var(--site-inset, 6.5rem)) / var(--site-word, 1));
+    --text-4xl: min(2.25rem, var(--site-cap));
+    --text-5xl: min(3rem, var(--site-cap));
+    --text-6xl: min(3.75rem, var(--site-cap));
+    --text-7xl: min(4.5rem, var(--site-cap));
+    --text-8xl: min(6rem, var(--site-cap));
+    --text-9xl: min(8rem, var(--site-cap));
+  }
+  .site-theme h1 {
+    --site-inset: 3.5rem;
+  }
+}
 
 /* Site motion presets (Puck root `motion`, src/components/puck-blocks/motion.ts). transform/opacity only (no layout shift),
    off under prefers-reduced-motion, no reveal in the editor ([data-editing]). Longhands on purpose: the `animation`
@@ -350,6 +376,8 @@
     .site-theme[data-motion="dramatic"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-dramatic; }
     .site-theme[data-motion="brutal"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-brutal; animation-timing-function: steps(3, start); }
     .site-theme[data-motion="deco"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-deco; }
+    .site-theme[data-motion="ink"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-ink; }
+    .site-theme[data-motion="lift"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-lift; }
   }
 }
 /* Entrances stay small: no section ever scales or squashes (text would distort). */
@@ -359,6 +387,11 @@
 /* brutal: a stamp coming down in 3 hard steps (vertical clip, never a sideways slide). */
 @keyframes site-reveal-brutal { from { clip-path: inset(0 0 100% 0); } }
 @keyframes site-reveal-deco { from { opacity: 0; clip-path: inset(0 8% 0 8%); } }
+/* ink: a pale grey proof takes its full ink, never hidden. */
+@keyframes site-reveal-ink { from { opacity: 0.5; filter: grayscale(1) contrast(0.6); } }
+/* lift: a hard edge goes up, in px (a share of a tall section would blank the screen). Both ends are insets: `none` does not
+   interpolate. The negative end leaves outlines and offset shadows unclipped. */
+@keyframes site-reveal-lift { from { clip-path: inset(120px -32px -32px); } to { clip-path: inset(-32px); } }
 
 /* Hover follows the style layer: ink, border, underline or light. Never scale, never a float-up lift, never a blurred
    shadow or glow; the only offset shadow is brutal's inset press, at 0 blur (variants.test.ts bans the rest). */
@@ -409,6 +442,17 @@
   .site-theme[data-motion="deco"] .motion-cta:hover::after { transform: scaleX(1); }
   .site-theme[data-motion="deco"] .motion-card { transition: border-color 300ms ease; }
   .site-theme[data-motion="deco"] .motion-card:hover { border-color: var(--primary); }
+  /* ink: the CTA inverts to paper on ink, the card is underlined in primary. */
+  .site-theme[data-motion="ink"] .motion-cta { transition: background-color 250ms ease, color 250ms ease; }
+  .site-theme[data-motion="ink"] .motion-cta:hover { background-color: var(--foreground); color: var(--background); }
+  .site-theme[data-motion="ink"] .motion-card { transition: box-shadow 250ms ease; }
+  .site-theme[data-motion="ink"] .motion-card:hover { box-shadow: inset 0 -3px 0 var(--primary); }
+  /* lift: a hard edge of ink at the foot of the CTA and the head of the card, an inner frame on images. */
+  .site-theme[data-motion="lift"] :is(.motion-card, .motion-cta) { transition: box-shadow 160ms ease-out; }
+  .site-theme[data-motion="lift"] .motion-cta:hover { box-shadow: inset 0 -4px 0 currentColor; }
+  .site-theme[data-motion="lift"] .motion-card:hover { box-shadow: inset 0 4px 0 var(--foreground); }
+  .site-theme[data-motion="lift"] .motion-media { outline: 2px solid transparent; outline-offset: -10px; transition: outline-color 160ms ease-out; }
+  .site-theme[data-motion="lift"] .motion-media:hover { outline-color: var(--background); }
 }
 
 /* Navbar mobile sheet (Navbar.tsx): below lg the links sit in a native popover (top layer: no z-index or overflow
@@ -440,12 +484,15 @@
   }
   .site-theme[data-motion="brutal"] .site-menu:popover-open { transition-duration: 180ms; transition-timing-function: steps(3, end); }
   .site-theme[data-motion="dramatic"] .site-menu:popover-open { transition-duration: 420ms; }
+  .site-theme[data-motion="lift"] .site-menu:popover-open { clip-path: inset(0); }
   @starting-style {
     .site-theme[data-motion="calm"] .site-menu:popover-open { opacity: 0; }
     .site-theme[data-motion="warm"] .site-menu:popover-open { opacity: 0; transform: translateY(12px); }
     .site-theme[data-motion="dramatic"] .site-menu:popover-open { opacity: 0; filter: brightness(0.4); }
     .site-theme[data-motion="brutal"] .site-menu:popover-open { clip-path: inset(0 0 100% 0); }
     .site-theme[data-motion="deco"] .site-menu:popover-open { opacity: 0; clip-path: inset(0 8% 0 8%); }
+    .site-theme[data-motion="ink"] .site-menu:popover-open { opacity: 0.5; filter: grayscale(1) contrast(0.6); }
+    .site-theme[data-motion="lift"] .site-menu:popover-open { clip-path: inset(100% 0 0 0); }
   }
 }
 
@@ -454,6 +501,8 @@
   .site-theme:has(> .site-rail) { padding-left: 15rem; }
   .site-rail { position: fixed; inset: 0 auto 0 0; width: 15rem; overflow-y: auto; z-index: 10; }
 }
+/* Navbar `dock`: the bottom bar is fixed, the page ends above it (4.5rem: its 44px controls and padding, and air). */
+.site-theme:has(.site-dock-bar) { padding-bottom: 4.5rem; }
 /* Navbar `overlay` above a page header without a photo: it becomes a solid bar (the header carries data-header="plain"). */
 .site-overlay:has(+ [data-header="plain"]) { position: static; background: #000; }
 
@@ -512,3 +561,41 @@
 /* ContactForm "workorder": every field caption gets a work-order code (F-01, F-02…). */
 .cf-codes { counter-reset: cf-field; }
 .cf-codes label > span:first-child::before { counter-increment: cf-field; content: "F-0" counter(cf-field) " · "; opacity: 0.7; }
+
+/* Editor (Puck has no override for these): a third grid row for the dock; no drawer section and no action zone on locked blocks. */
+.Puck [class*="_PuckLayout-inner_"] {
+  grid-template-rows: min-content minmax(0, 1fr) min-content;
+}
+[class*="_SidebarSection_"]:has([data-locked]),
+[class*="_DraggableComponent-actionsOverlay_"]:has([data-locked]) {
+  display: none;
+}
+
+/* Editor canvas tools (`html[data-tool]` of the canvas, SelectionFrame.tsx). Outside « Sélection », no block outline on hover, focus or
+   click; outside « Texte », no text under the pointer (a click reaches the block) and no outline around it. */
+html[data-tool]:not([data-tool="select"]) {
+  [data-puck-overlay] { display: none; }
+  [data-puck-component] { cursor: default; outline: none; }
+}
+html[data-tool]:not([data-tool="text"]) {
+  [data-puck-overlay-portal] { outline: none; }
+  [data-puck-overlay-portal][contenteditable] { pointer-events: none !important; }
+}
+/* The canvas' burger and its sheet answer in every tool: Puck takes every block's content away from the pointer. Links stay out of
+   reach (a click would leave the page being edited); their labels are texts. */
+[data-puck-component] :is(.site-burger, .site-menu, .site-menu > div, .site-dock-bar) { pointer-events: auto; }
+/* « Motion » preview (canvas and centred thumbnail): each section plays its entrance once. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion-preview] [data-puck-component],
+  .site-theme[data-motion-preview] [data-motion-target] {
+    animation: var(--preview-reveal, none) 700ms var(--preview-ease, ease-out);
+  }
+  [data-motion-preview="none"] { --preview-reveal: none; }
+  [data-motion-preview="calm"] { --preview-reveal: site-reveal-calm; }
+  [data-motion-preview="warm"] { --preview-reveal: site-reveal-warm; }
+  [data-motion-preview="dramatic"] { --preview-reveal: site-reveal-dramatic; }
+  [data-motion-preview="brutal"] { --preview-reveal: site-reveal-brutal; --preview-ease: steps(3, start); }
+  [data-motion-preview="deco"] { --preview-reveal: site-reveal-deco; }
+  [data-motion-preview="ink"] { --preview-reveal: site-reveal-ink; }
+  [data-motion-preview="lift"] { --preview-reveal: site-reveal-lift; }
+}

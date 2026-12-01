@@ -1,7 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { Ctas } from "./HeroParts";
-import { moreHero } from "./HeroLayouts";
+import { heroSites11to20 } from "./HeroSites11to20";
 import { pickVariant, TONES, toneField, variantOptions, type Tone, glue } from "./tones";
 import { ItemActions, type Editable } from "./editing";
 
@@ -141,7 +141,7 @@ export function ShowcaseHero(props: ShowcaseHeroProps) {
   // Board lines render in 17 layouts, so their editor-only add/remove strip sits after the hero (a fragment: no public markup).
   return (
     <>
-      {heroBody({ ...props, heading: glue(props.heading, MEASURED.has(heroLayout(props)) ? Infinity : 13) })}
+      {heroBody({ ...props, heading: glue(props.heading, MEASURED.has(heroLayout(props)) ? Infinity : undefined) })}
       {puck?.isEditing && id && (
         <div className="flex flex-wrap gap-x-2 bg-background px-6 pb-4">
           {(props.board ?? []).map((b, i) => (
@@ -163,7 +163,7 @@ function heroBody(props: ShowcaseHeroProps) {
   const wide = shown.length === 1;
   const invert = tone === "primary";
   const layout = heroLayout(props);
-  const more = moreHero(layout, props, shown, t);
+  const more = heroSites11to20(layout, props, shown, t);
   if (more) return more;
   if (layout === "split" && shown[0]) {
     return (
@@ -192,7 +192,7 @@ function heroBody(props: ShowcaseHeroProps) {
           <div className="flex flex-col justify-end px-6 py-8 lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:py-20 lg:pr-12 lg:pl-[max(1.5rem,calc((100vw-72rem)/2))]">
             <div className="border-y border-current/30 py-6 sm:py-8">
               {badge && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{badge}</p>}
-              <h1 className="mt-6 text-[clamp(2.75rem,4.4vw,4.75rem)] leading-[0.95] font-light text-balance break-words">{heading}</h1>
+              <h1 className="mt-6 text-[min(var(--site-cap,99rem),clamp(2.75rem,4.4vw,4.75rem))] leading-[0.95] font-light text-balance break-words">{heading}</h1>
             </div>
             {subheading && <p className={`mt-6 max-w-md text-lg text-pretty sm:mt-8 ${t.muted}`}>{subheading}</p>}
             <Ctas p={props} />
@@ -227,7 +227,7 @@ function heroBody(props: ShowcaseHeroProps) {
                     <li key={i} className="flex items-baseline gap-3 py-1.5">
                       <span className="site-heading min-w-0 break-words text-lg">{l.name}</span>
                       <span aria-hidden className="min-w-4 flex-1 translate-y-[-0.25em] border-b border-dotted border-background/40" />
-                      {l.price && <span className="shrink-0 font-mono tabular-nums">{l.price}</span>}
+                      {l.price && <span className="max-w-1/2 shrink-0 text-right font-mono tabular-nums">{l.price}</span>}
                     </li>
                   ))}
                 </ul>
@@ -288,7 +288,7 @@ function heroBody(props: ShowcaseHeroProps) {
                 <span aria-hidden className="h-px w-8 bg-primary" />
               </p>
             )}
-            <h1 className="mt-6 text-[clamp(2.4rem,8vw,5.25rem)] leading-[0.95] tracking-wide text-balance break-words uppercase">{heading}</h1>
+            <h1 className="mt-6 text-[min(var(--site-cap,99rem),clamp(2.4rem,8vw,5.25rem))] leading-[0.95] tracking-wide text-balance break-words uppercase">{heading}</h1>
             {shown[0] && (
               <div className="mx-auto mt-8 w-full max-w-[11rem] rounded-t-full sm:mt-10 sm:max-w-xs border border-primary/60 p-2">
                 <div className="motion-media overflow-hidden rounded-t-full">
@@ -310,7 +310,7 @@ function heroBody(props: ShowcaseHeroProps) {
       <section className={`py-10 sm:py-16 ${t.section}`}>
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           {badge && <p className="text-xs font-semibold tracking-[0.3em] uppercase">{badge}</p>}
-          <h1 className="mt-4 text-[clamp(3.5rem,13vw,10rem)] leading-[0.95] break-words uppercase">{heading}</h1>
+          <h1 className="mt-4 text-[min(var(--site-cap,99rem),clamp(3.5rem,13vw,10rem))] leading-[0.95] break-words uppercase">{heading}</h1>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs */}
         {shown[0] && <img src={shown[0].url} alt={shown[0].alt} className="mt-6 aspect-[2/1] w-full object-cover sm:mt-8 sm:aspect-[3/1] lg:aspect-[5/1]" />}
@@ -341,7 +341,7 @@ function heroBody(props: ShowcaseHeroProps) {
     const doors = [[primaryLabel, primaryHref], [secondaryLabel, secondaryHref]];
     const title = (
       <>
-        <h1 className="text-[clamp(2.75rem,7vw,5.5rem)] leading-none tracking-wide text-balance break-words uppercase">{heading}</h1>
+        <h1 className="text-[min(var(--site-cap,99rem),clamp(2.75rem,7vw,5.5rem))] leading-none tracking-wide text-balance break-words uppercase">{heading}</h1>
         {badge && <p className="site-heading mt-2 text-lg italic sm:text-xl">{badge}</p>}
         {subheading && <p className="mt-5 max-w-md text-pretty">{subheading}</p>}
       </>
@@ -382,7 +382,7 @@ function heroBody(props: ShowcaseHeroProps) {
       <section className={`px-6 py-16 sm:py-24 ${t.section}`}>
         <div className={`mx-auto max-w-5xl ${shown[0] ? "lg:flex lg:items-start lg:gap-16" : ""}`}>
           <div className="min-w-0 flex-1">
-            <h1 className="text-[clamp(3rem,11vw,7.5rem)] leading-[0.9] break-words">{heading}</h1>
+            <h1 className="text-[min(var(--site-cap,99rem),clamp(3rem,11vw,7.5rem))] leading-[0.9] break-words">{heading}</h1>
             {badge && <p className="mt-4 font-mono text-sm sm:text-base">{badge}</p>}
             {defs.length > 0 && (
               <ol className="mt-8 max-w-2xl space-y-4 border-t border-current/25 pt-8">
@@ -417,7 +417,7 @@ function heroBody(props: ShowcaseHeroProps) {
           <div className="min-w-0 lg:flex-[1.4]">
             {badge && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{badge}</p>}
             <h1 className="mt-3 text-5xl leading-none break-words sm:text-6xl">{heading}</h1>
-            {subheading && <p className="site-heading mt-6 max-w-2xl text-2xl leading-snug font-light text-pretty sm:text-[2rem]">{subheading}</p>}
+            {subheading && <p className="site-heading mt-6 max-w-2xl text-2xl leading-snug font-light text-pretty sm:text-[min(var(--site-cap,99rem),2rem)]">{subheading}</p>}
             <Ctas p={props} />
           </div>
           {lines.length > 0 && (
@@ -547,8 +547,9 @@ function heroBody(props: ShowcaseHeroProps) {
 }
 
 export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
+  label: "Ouverture",
   fields: {
-    layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
+    layout: { type: "select", label: "Style", options: variantOptions(LAYOUTS) },
     badge: { type: "text", label: "Badge", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },
     subheading: { type: "textarea", label: "Subheading", contentEditable: true },

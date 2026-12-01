@@ -1,5 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
-import { lateFooter } from "./FooterLate";
+import { footerSites21to25 } from "./FooterSites21to25";
 import { ItemActions, type Editable } from "./editing";
 import { pickVariant, variantOptions } from "./tones";
 
@@ -127,7 +127,7 @@ function footerBody(props: FooterProps) {
   const { brand, address, text, email, note } = props;
   const facts = props.facts ?? [];
   const mail = email && <a href={`mailto:${email}`} className="underline-offset-4 hover:text-primary hover:underline">{email}</a>;
-  const late = lateFooter(footerVariant(props), props, mail);
+  const late = footerSites21to25(footerVariant(props), props, mail);
   if (late) return late;
   switch (footerVariant(props)) {
     case "columns":
@@ -164,7 +164,7 @@ function footerBody(props: FooterProps) {
             {mail}
           </div>
           {/* Decorative: the brand is already announced by the navbar. */}
-          <p aria-hidden className="site-heading mx-auto mt-8 max-w-6xl text-[clamp(3rem,13vw,11rem)] leading-[0.85] break-words">{brand}</p>
+          <p aria-hidden className="site-heading mx-auto mt-8 max-w-6xl text-[min(var(--site-cap,99rem),clamp(3rem,13vw,11rem))] leading-[0.85] break-words">{brand}</p>
         </footer>
       );
     case "colophon":
@@ -336,7 +336,7 @@ function footerBody(props: FooterProps) {
         <footer className="bg-background px-6 pt-10 pb-8 text-foreground">
           <div className="mx-auto max-w-6xl border-t-4 border-foreground pt-6">
             <div className="grid gap-8 lg:grid-cols-12">
-              {brand && <p className="site-heading text-[clamp(2.5rem,8vw,6rem)] leading-[0.9] font-bold tracking-tight lg:col-span-8">{brand}</p>}
+              {brand && <p className="site-heading text-[min(var(--site-cap,99rem),clamp(2.5rem,8vw,6rem))] leading-[0.9] font-bold tracking-tight lg:col-span-8">{brand}</p>}
               {address && <p className="whitespace-pre-line text-sm lg:col-span-4 lg:text-right">{address}</p>}
             </div>
             {facts.length > 0 && (
@@ -474,6 +474,7 @@ function footerBody(props: FooterProps) {
 }
 
 export const FooterConfig: ComponentConfig<FooterProps> = {
+  label: "Pied de page",
   // Structural block: clients edit text but can't move or remove it.
   permissions: { delete: false, drag: false, duplicate: false },
   fields: {

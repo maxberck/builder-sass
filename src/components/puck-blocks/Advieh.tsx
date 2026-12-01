@@ -78,6 +78,7 @@ export function Advieh({ eyebrow, heading, intro, dishes, footnote, tone, puck, 
 }
 
 export const AdviehConfig: ComponentConfig<AdviehProps> = {
+  label: "Mélanges d’épices",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

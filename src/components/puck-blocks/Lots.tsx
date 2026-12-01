@@ -58,6 +58,7 @@ export function Lots({ eyebrow, heading, intro, lots, footnote, tone, puck, id }
 }
 
 export const LotsConfig: ComponentConfig<LotsProps> = {
+  label: "Vente aux enchères",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

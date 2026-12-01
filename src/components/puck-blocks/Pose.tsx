@@ -75,6 +75,7 @@ export function Pose({ eyebrow, heading, intro, max, wines, footnote, tone, puck
 }
 
 export const PoseConfig: ComponentConfig<PoseProps> = {
+  label: "Bande d’exposition",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

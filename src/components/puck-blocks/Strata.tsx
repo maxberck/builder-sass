@@ -73,6 +73,7 @@ export function Strata({ eyebrow, heading, intro, pralines, footnote, tone, puck
 }
 
 export const StrataConfig: ComponentConfig<StrataProps> = {
+  label: "Coupes de pralinés",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

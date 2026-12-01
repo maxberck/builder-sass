@@ -87,6 +87,7 @@ export function Facets({ eyebrow, heading, intro, courses, price, footnote, tone
 }
 
 export const FacetsConfig: ComponentConfig<FacetsProps> = {
+  label: "Assiettes en facettes",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

@@ -114,7 +114,7 @@ export function Features(props: FeaturesProps) {
             <ol className="mt-10">
               {items.map((f, i) => (
                 <li key={i} className="grid gap-x-10 border-t border-foreground/25 py-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-baseline">
-                  <h3 className="site-heading text-5xl leading-none tabular-nums sm:text-7xl">{f.title}</h3>
+                  <h3 className="site-heading text-5xl leading-none tabular-nums lg:text-7xl">{f.title}</h3>
                   <div>
                     <p className="mt-2 max-w-prose text-lg text-pretty text-muted-foreground sm:mt-0">{f.description}</p>
                     {edit(i)}
@@ -159,7 +159,7 @@ export function Features(props: FeaturesProps) {
             <h2 className="text-3xl text-balance sm:text-5xl">{glue(heading)}</h2>
             <dl className="mt-10 space-y-8">
               {items.map((f, i) => (
-                <div key={i} className="grid gap-x-8 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                <div key={i} className="grid gap-x-8 sm:grid-cols-[minmax(8rem,min-content)_minmax(0,1fr)]">
                   <dt className="site-heading text-lg text-primary sm:text-right">{f.title}</dt>
                   <dd className="max-w-prose text-lg text-pretty">{f.description}{edit(i)}</dd>
                 </div>
@@ -218,8 +218,9 @@ export function Features(props: FeaturesProps) {
 }
 
 export const FeaturesConfig: ComponentConfig<FeaturesProps> = {
+  label: "Points clés",
   fields: {
-    layout: { type: "select", label: "Layout", options: variantOptions(LAYOUTS) },
+    layout: { type: "select", label: "Style", options: variantOptions(LAYOUTS) },
     heading: { type: "text", label: "Heading", contentEditable: true },
     items: {
       type: "array",

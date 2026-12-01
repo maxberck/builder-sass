@@ -39,7 +39,7 @@ assert.equal(galleryLayout({ layout: "featured" }), "featured");
 
 // Every variant the renderer knows is selectable in the editor (and nothing else).
 const options = (f: unknown) => ((f as { options: { value: string }[] }).options ?? []).map((o) => o.value).sort();
-assert.deepEqual(options(NavbarConfig.fields!.variant), ["action", "bar", "centered", "index", "minimal", "overlay", "rail", "ribbon", "split", "stacked"]);
+assert.deepEqual(options(NavbarConfig.fields!.variant), ["action", "bar", "centered", "contents", "dock", "drawer", "index", "minimal", "overlay", "rail", "ribbon", "split", "stacked"]);
 assert.deepEqual(options(FooterConfig.fields!.variant), ["addressled", "agitprop", "azulejo", "bill", "brand", "chart", "colophon", "colossal", "columns", "comic", "construct", "corners", "credits", "cutout", "cyanotype", "ember", "endpaper", "etiquette", "exlibris", "explicit", "facet", "fields", "frieze", "gauge", "grid", "groove", "halfsplit", "heraldic", "herbarium", "hoursled", "hud", "imprint", "index2", "iris", "jali", "kilim", "lace", "ladder", "ledger", "letterfoot", "lowright", "manifest", "margin", "mascot", "mist", "moire", "morris", "nightlog", "nodes", "oneline", "overprint", "paradox", "pediment", "photoband", "plaque", "platform", "poem", "postcard", "poster", "rebus", "receipt", "relief", "scanbed", "seal", "shelf", "simple", "slashes", "speed", "spinefoot", "spray", "stackrows", "stamp", "statement", "stipple", "tablefoot", "tazhib", "toile", "velvet", "wordmark", "wycinanki"].sort());
 assert.deepEqual(options(ContactFormConfig.fields!.layout), ["after", "agit", "ash", "balloon", "band", "billet", "blocks", "cells", "charter", "checker", "column", "cyan", "darkbed", "dash", "dialog", "docket", "draft", "easel", "facet", "fauve", "fieldrow", "filigree", "folk", "footnotes", "gilt", "glyph", "gouge", "groove", "halves", "index", "inverse", "ledger", "letter", "logbook", "lot", "message", "metadata", "mounted", "narrow", "nightdesk", "oneword", "photo", "plaque", "pop", "postcard", "poster", "printed", "proof", "puffy", "report", "riso", "rubric", "sentence", "shamseh", "sidebar", "slip", "soft", "specimen", "spine", "split", "stacked", "stencil", "tag", "tanzaku", "three", "tile", "titlecard", "toile", "veil", "verse", "vignette", "workorder"].sort());
 assert.deepEqual(options(FeaturesConfig.fields!.layout), ["cards", "chronology", "lead", "margin", "numbered", "photos", "ruled", "sentence", "years"]);
@@ -77,7 +77,7 @@ assert.match(overlayNav, /bg-black\/55/, "overlay navbar has its own readable ba
 console.log("overlay nav ok");
 
 // Mobile menu: every variant gets a burger + a native popover sheet (one list, each label once, so the inline-edit node
-// is never duplicated); the editor keeps the plain list (no popover, no burger) so labels stay editable at any width.
+// is never duplicated), in the editor too. A style thumbnail (editing, no id) has the burger but wires nothing: several share a page.
 {
   const links = [{ label: "La carte", href: "/carte" }, { label: "Réserver", href: "/contact" }];
   for (const variant of options(NavbarConfig.fields!.variant) as NavbarProps["variant"][]) {
@@ -90,10 +90,20 @@ console.log("overlay nav ok");
     assert.equal(live.match(/La carte/g)?.length, 1, `${variant}: each label rendered once`);
     assert.ok(/aria-label="Pages du site"/.test(live) || />Pages</.test(live), `${variant}: trigger has an accessible name`);
     assert.ok(!/\bbg-white\b|#fff/i.test(live), `${variant}: no pure white surface`);
-    const edit = renderToStaticMarkup(createElement(Navbar, { variant, brand: "B", tagline: "T", links, puck: { isEditing: true } }));
-    assert.ok(!edit.includes("popover") && !edit.includes("site-burger"), `${variant}: editor keeps the plain list`);
+    assert.match(live, /class="site-burger[^"]*"[^>]*><span aria-hidden/, `${variant}: a drawn burger, with or without its word`);
+    const edit = renderToStaticMarkup(createElement(Navbar, { variant, brand: "B", tagline: "T", links, puck: { isEditing: true }, id: "nav" }));
+    assert.equal(edit, live, `${variant}: the editor shows the published bar`);
+    const thumb = renderToStaticMarkup(createElement(Navbar, { variant, brand: "B", tagline: "T", links, puck: { isEditing: true } }));
+    assert.ok(thumb.includes("site-burger") && !/popovertarget="|id="site-menu"/i.test(thumb), `${variant}: thumbnail wires nothing`);
     assert.equal(edit.match(/La carte/g)?.length, 1, `${variant}: editor label once`);
   }
+  // `note` is the fact of `contents`; the other looks leave it out. `drawer` and `dock` hold tagline and button once.
+  const full = { brand: "B", tagline: "Slogan", links: [{ ...links[0], note: "18 plats" }, links[1]], actionLabel: "Appeler", actionHref: "/contact" };
+  for (const variant of options(NavbarConfig.fields!.variant) as NavbarProps["variant"][])
+    assert.equal(renderToStaticMarkup(createElement(Navbar, { ...full, variant })).includes("18 plats"), variant === "contents", `${variant}: note`);
+  for (const variant of ["dock", "drawer"] as const) for (const s of ["Slogan", "Appeler"])
+    assert.equal(renderToStaticMarkup(createElement(Navbar, { ...full, variant })).split(s).length, 2, `${variant}: ${s} once`);
+  for (const variant of ["dock", "contents", "drawer"] as const) renderToStaticMarkup(createElement(Navbar, { variant, brand: "B", links: [] }));
 }
 console.log("mobile nav ok");
 
@@ -141,6 +151,8 @@ console.log("motion ok");
   assert.match(css, /animation-range: entry 0px entry 120px;/, "reveal ends 120px after a section enters");
   assert.match(css, /site-reveal-brutal; animation-timing-function: steps\(3, start\)/, "brutal: first stamp step is immediate");
   assert.match(presets, /@keyframes site-reveal-brutal \{ from \{ clip-path: inset\(0 0 100% 0\); \} \}/, "brutal reveal is the vertical stamp");
+  assert.match(presets, /@keyframes site-reveal-lift \{ from \{ clip-path: inset\(120px -32px -32px\); \} to \{ clip-path: inset\(-32px\); \} \}/, "lift: a px edge with two inset ends (a share or `none` would blank the screen or jump)");
+  for (const m of MOTIONS.filter((m) => m !== "none")) assert.ok(css.includes(`[data-motion="${m}"]:not([data-editing]) > section`) && css.includes(`@keyframes site-reveal-${m} `) && css.includes(`[data-motion="${m}"] .site-menu:popover-open {`), `${m}: reveal and sheet entrance`);
   for (const [, value] of presets.matchAll(/box-shadow:\s*([^;]+);/g)) {
     for (const shadow of value.split(/,(?![^(]*\))/)) {
       const lengths = shadow.trim().replace(/^inset\s+/, "").split(/\s+/);

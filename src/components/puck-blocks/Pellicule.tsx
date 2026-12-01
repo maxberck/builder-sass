@@ -68,6 +68,7 @@ export function Pellicule({ eyebrow, heading, intro, roll, pick, frames, footnot
 }
 
 export const PelliculeConfig: ComponentConfig<PelliculeProps> = {
+  label: "Planche-contact",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

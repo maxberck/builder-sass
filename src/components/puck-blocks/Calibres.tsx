@@ -65,6 +65,7 @@ export function Calibres({ eyebrow, heading, intro, gauges, price, footnote, ton
 }
 
 export const CalibresConfig: ComponentConfig<CalibresProps> = {
+  label: "Calibres de nouilles",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

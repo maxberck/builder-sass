@@ -73,6 +73,7 @@ export function Album({ eyebrow, heading, intro, entries, footnote, tone, puck, 
 }
 
 export const AlbumConfig: ComponentConfig<AlbumProps> = {
+  label: "Album de voyage",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

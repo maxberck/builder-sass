@@ -35,14 +35,14 @@ Two sites of the same type differ on all four layers.
 Choose by **where things sit**, and look at the neighbours' rendered pages, not at their variant names.
 | Zone | Choices | Rule |
 |---|---|---|
-| Navbar | `bar` `minimal` `centered` `ribbon` `overlay` `split` `stacked` `rail` `index` `action` | `action` / `rail` carry the booking button; `overlay` needs a photo hero on home |
+| Navbar | `bar` `minimal` `centered` `ribbon` `overlay` `split` `stacked` `rail` `index` `action` `dock` `contents` `drawer` | `action` / `rail` / `dock` / `drawer` carry the booking button; `contents` needs a checkable fact per link (`links[].note`); `overlay` needs a photo hero on home |
 | Opening | any `ShowcaseHero` layout free in Lock 1 | text-left / photo-right is the most used silhouette: pick another first |
 | Page headers | `title` (type), `facts` (data table), `band` (photo strip), `overlay` (dark photo), `split`, `centered`, `editorial`, or open on the page's own `Menu` / `Gallery` / `Story` (h1) | a site never repeats a header; at most one `overlay` per site |
 | Menu | `lead` / `gazette` (dish photos + ruled prices) first; `list`, `columns`, `cards`, `accordion` | `cards` only when most dishes have a photo; dishes without one become ruled rows |
 | Dates | `years`, `sentence`, `photos`, `chronology` | `chronology` is nearly at its cap: pick it last |
 | Info | `numbered` (steps), `ruled` / `margin` (rules), `lead`, hours `address` / `table` / `halves` first, then `ruled` / `card` / `board` | stage `practical.form`; `Features:cards` and `ContactForm:stacked` are for old client pages |
 | Photos | `grid`, `featured`, `masonry`, `strip` (static row of unequal photos), `notebook` | everything is visible without scrolling sideways; "a carousel" is answered with `strip` or a wrapped spread |
-| Form | 70+ `ContactForm` layouts; tell them apart by where heading, fields and notes sit | 0-5 notes, only those with a lead time or a group size; the count differs from the neighbour's |
+| Form | 72 `ContactForm` layouts (`style-inventory.md` lists every look by aesthetic); tell them apart by where heading, fields and notes sit | 0-5 notes, only those with a lead time or a group size; the count differs from the neighbour's |
 | Footer | what leads (hours, address, brand, house line, photo) and where | used by two sites at most, never neighbours |
 
 ## 3. Locks (enforced by `prisma/restaurants/restaurants.test.ts`, which owns every number)
@@ -57,13 +57,14 @@ Choose by **where things sit**, and look at the neighbours' rendered pages, not 
 - At most one `tone: "primary"` band per page. Only `Story`, `Menu`, `Gallery`, `HoursAndAddress`, `ContactForm` take the page `h1`.
 - The home first screen at 390 shows a photo or the food, the name and the main action. Measure it (auditor §2).
 - Wine is its own object (`WineList`), never `pairing` text. Walk-in venues state hours in the first screen.
+- `dock` fixes a bar at the bottom: no opening that puts its main action in the last 4.5rem of the screen.
 - Fixed `rail` navbars narrow the page: avoid openings that use `100vw` maths with it.
 
 ## 4e. Pre-footer zone
 `preFooter` names the block before the footer and its **role**: `when`, `plan`, `rule`, `loyalty`, `statement`, `info`, `story`. It never repeats the footer's content or surface.
 
 ## 5. Motion
-Root `motion`: `calm` fade · `warm` 12px rise · `dramatic` up from dark · `brutal` stamp in 3 steps, first step at once · `deco` symmetric curtain. A section is complete once 120 px of it are in (`globals.css`); no preset may widen that window.
+Root `motion`: `calm` fade · `warm` 12px rise · `dramatic` up from dark · `brutal` stamp in 3 steps, first step at once · `deco` symmetric curtain · `ink` a pale proof takes its ink · `lift` a hard edge going up. A section is complete once 120 px of it are in (`globals.css`); no preset may widen that window.
 Hover is an ink, border, underline or light cue on `motion-card` / `motion-media` / `motion-cta`; nothing moves, in any preset. Shadows are 0-blur at rest and on hover; no blur filter, no glass. Entrances use transform / opacity / filter / clip-path, vertical only. The first block after the navbar never reveals; reduced motion and the editor disable reveals. Gates: `variants.test.ts`.
 
 ## Output — fenced YAML, all keys required

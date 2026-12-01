@@ -78,6 +78,7 @@ export function Stickers({ eyebrow, heading, intro, stickers, footnote, tone, pu
 }
 
 export const StickersConfig: ComponentConfig<StickersProps> = {
+  label: "Planche d’autocollants",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

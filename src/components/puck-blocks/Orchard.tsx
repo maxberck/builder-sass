@@ -97,6 +97,7 @@ export function Orchard({ eyebrow, heading, intro, trees, footnote, tone, puck, 
 }
 
 export const OrchardConfig: ComponentConfig<OrchardProps> = {
+  label: "Plan du verger",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

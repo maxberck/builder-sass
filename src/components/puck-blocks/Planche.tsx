@@ -72,6 +72,7 @@ export function Planche({ eyebrow, heading, intro, panels, footnote, tone, puck,
 }
 
 export const PlancheConfig: ComponentConfig<PlancheProps> = {
+  label: "Planche de BD",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

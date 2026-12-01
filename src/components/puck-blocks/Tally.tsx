@@ -81,6 +81,7 @@ export function Tally({ eyebrow, heading, intro, rows, footnote, tone, puck, id 
 }
 
 export const TallyConfig: ComponentConfig<TallyProps> = {
+  label: "Comptage du soir",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

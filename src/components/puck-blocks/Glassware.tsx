@@ -94,6 +94,7 @@ export function Glassware({ eyebrow, heading, intro, glasses, footnote, tone, pu
 }
 
 export const GlasswareConfig: ComponentConfig<GlasswareProps> = {
+  label: "Planche de verres",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

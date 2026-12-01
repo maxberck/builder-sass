@@ -45,8 +45,8 @@ export function Dosage({ eyebrow, heading, intro, drinks, footnote, tone, puck, 
                   {parts.length > 0 && (
                     <ul className="mt-6 space-y-1">
                       {parts.map((p, k) => (
-                        <li key={k} className="flex items-baseline gap-3 leading-[0.95]">
-                          <span className={`site-heading lowercase ${k % 2 ? "text-primary" : ""}`} style={{ fontSize: `${doseRem(p.ml, max)}rem` }}>{p.word}</span>
+                        <li key={k} className="flex flex-wrap items-baseline gap-x-3 leading-[0.95]">
+                          <span className={`site-heading max-w-full lowercase ${k % 2 ? "text-primary" : ""}`} style={{ fontSize: `${doseRem(p.ml, max)}rem` }}>{p.word}</span>
                           <span className={`shrink-0 font-mono text-xs tabular-nums ${t.muted}`}>{ml(p.ml)}</span>
                         </li>
                       ))}
@@ -73,6 +73,7 @@ export function Dosage({ eyebrow, heading, intro, drinks, footnote, tone, puck, 
 }
 
 export const DosageConfig: ComponentConfig<DosageProps> = {
+  label: "Poèmes de dosage",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

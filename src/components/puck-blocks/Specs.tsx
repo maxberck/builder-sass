@@ -53,6 +53,7 @@ export function Specs({ eyebrow, heading, intro, specs, footnote, tone, puck, id
 }
 
 export const SpecsConfig: ComponentConfig<SpecsProps> = {
+  label: "Fiches techniques",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

@@ -8,7 +8,9 @@ export const REQUIRED_THEME_VARS = [
   "--muted", "--muted-foreground", "--border", "--input", "--ring", "--radius", "--site-heading", "--site-body",
 ] as const;
 
-type ThemeVars = Partial<Record<(typeof REQUIRED_THEME_VARS)[number], string>>;
+// `--site-word` (wide heading faces only): how many ems ten letters take (« Commanders »). globals.css caps phone and tablet headings with it, so a
+// long word, or two words tied by glue() (tones.ts), fits the line whatever the style. Add it to a face wider than 6.5.
+type ThemeVars = Partial<Record<(typeof REQUIRED_THEME_VARS)[number] | "--site-word", string>>;
 
 const sans = "var(--font-instrument), ui-sans-serif, system-ui, sans-serif";
 
@@ -82,7 +84,7 @@ export const THEMES = {
     "--background": "#f7eedc", "--foreground": "#1f1a14", "--card": "#fff8ea", "--card-foreground": "#1f1a14",
     "--primary": "#126b66", "--primary-foreground": "#fff8ea", "--muted": "#efd27c", "--muted-foreground": "#5a4a33",
     "--border": "#e0cfa8", "--input": "#d3bf92", "--ring": "#126b66", "--radius": "1rem",
-    "--site-heading": "var(--font-shrikhand), Georgia, serif", "--site-body": sans,
+    "--site-word": "7.2", "--site-heading": "var(--font-shrikhand), Georgia, serif", "--site-body": sans,
   },
   // Pâtisserie, Saint-Gilles (Art Nouveau): ivory, ivy green from the Horta ironwork, biscuit. Soft corners, ornamental display.
   lierre: {
@@ -110,21 +112,21 @@ export const THEMES = {
     "--background": "#fbf2e2", "--foreground": "#141414", "--card": "#fffaf1", "--card-foreground": "#141414",
     "--primary": "#a3134f", "--primary-foreground": "#fff6f8", "--muted": "#f6d35b", "--muted-foreground": "#4a3b0a",
     "--border": "#141414", "--input": "#141414", "--ring": "#a3134f", "--radius": "1.5rem",
-    "--site-heading": "var(--font-dela-gothic), Impact, sans-serif", "--site-body": "var(--font-work-sans), ui-sans-serif, sans-serif",
+    "--site-word": "8.2", "--site-heading": "var(--font-dela-gothic), Impact, sans-serif", "--site-body": "var(--font-work-sans), ui-sans-serif, sans-serif",
   },
   // Ten seats around a wood fire (Wabi Sabi): ash, bone, ember (ink text on it). Near-square, soft heavy serif.
   cendre: {
     "--background": "#1b1917", "--foreground": "#ebe4d8", "--card": "#24211e", "--card-foreground": "#ebe4d8",
     "--primary": "#d9773a", "--primary-foreground": "#1b1917", "--muted": "#2b2723", "--muted-foreground": "#aaa092",
     "--border": "#3a352f", "--input": "#4a443c", "--ring": "#d9773a", "--radius": "0.25rem",
-    "--site-heading": "var(--font-young-serif), Georgia, serif", "--site-body": sans,
+    "--site-word": "7.0", "--site-heading": "var(--font-young-serif), Georgia, serif", "--site-body": sans,
   },
   // Smokehouse, Anderlecht (South West): kraft paper, soot ink, brick-ember from the pit lining. 0px, heavy slab.
   fosse: {
     "--background": "#efe3cf", "--foreground": "#22170f", "--card": "#f7eedd", "--card-foreground": "#22170f",
     "--primary": "#8f2f14", "--primary-foreground": "#fbf3e6", "--muted": "#e2d1b3", "--muted-foreground": "#5c4630",
     "--border": "#cdb894", "--input": "#bfa77f", "--ring": "#8f2f14", "--radius": "0rem",
-    "--site-heading": "var(--font-bevan), Rockwell, serif", "--site-body": sans,
+    "--site-word": "7.8", "--site-heading": "var(--font-bevan), Rockwell, serif", "--site-body": sans,
   },
   // 70 % chocolate field, praline (dark text on it).
   ghislain: {
@@ -138,7 +140,7 @@ export const THEMES = {
     "--background": "#16130f", "--foreground": "#ede3cf", "--card": "#201c16", "--card-foreground": "#ede3cf",
     "--primary": "#c08a3e", "--primary-foreground": "#16130f", "--muted": "#262119", "--muted-foreground": "#ab9e86",
     "--border": "#3a3226", "--input": "#4a4031", "--ring": "#c08a3e", "--radius": "0.375rem",
-    "--site-heading": "var(--font-spectral-sc), Georgia, serif", "--site-body": "var(--font-crimson), Georgia, serif",
+    "--site-word": "7.1", "--site-heading": "var(--font-spectral-sc), Georgia, serif", "--site-body": "var(--font-crimson), Georgia, serif",
   },
   // Pistachio, mint leaf.
   pistil: {
@@ -152,7 +154,7 @@ export const THEMES = {
     "--background": "#d3d7d4", "--foreground": "#161c1d", "--card": "#e9ebea", "--card-foreground": "#161c1d",
     "--primary": "#23424a", "--primary-foreground": "#d3d7d4", "--muted": "#c6cac7", "--muted-foreground": "#494e4e",
     "--border": "#adb2af", "--input": "#9a9f9d", "--ring": "#23424a", "--radius": "0rem",
-    "--site-heading": "var(--font-cinzel), 'Trajan Pro', serif", "--site-body": "var(--font-lora), Georgia, serif",
+    "--site-word": "7.3", "--site-heading": "var(--font-cinzel), 'Trajan Pro', serif", "--site-body": "var(--font-lora), Georgia, serif",
   },
   // Graphite on drawing paper.
   plomb: {
@@ -215,7 +217,7 @@ export const THEMES = {
     "--background": "#e3d7a0", "--foreground": "#1c1d0c", "--card": "#f1ebd0", "--card-foreground": "#1c1d0c",
     "--primary": "#3a3f12", "--primary-foreground": "#e3d7a0", "--muted": "#d5ca96", "--muted-foreground": "#524f34",
     "--border": "#bbb282", "--input": "#a79f74", "--ring": "#3a3f12", "--radius": "0.5rem",
-    "--site-heading": "var(--font-unbounded), ui-sans-serif, sans-serif", "--site-body": "var(--font-figtree), ui-sans-serif, sans-serif",
+    "--site-word": "8.3", "--site-heading": "var(--font-unbounded), ui-sans-serif, sans-serif", "--site-body": "var(--font-figtree), ui-sans-serif, sans-serif",
   },
   // Cocktail cellar under a 14th-c. vault (Gothic): stone night, parchment text, candle amber (ink text on it). Square, blackletter display.
   ogive: {
@@ -250,7 +252,7 @@ export const THEMES = {
     "--background": "#fff4f1", "--foreground": "#3a2731", "--card": "#fffaf8", "--card-foreground": "#3a2731",
     "--primary": "#b8325a", "--primary-foreground": "#fffaf8", "--muted": "#d8f1e4", "--muted-foreground": "#67525c",
     "--border": "#f0d3d6", "--input": "#e4bcc2", "--ring": "#3d7f57", "--radius": "1.25rem",
-    "--site-heading": "var(--font-mochiy), ui-rounded, sans-serif", "--site-body": "var(--font-mplus-rounded), ui-rounded, sans-serif",
+    "--site-word": "7.4", "--site-heading": "var(--font-mochiy), ui-rounded, sans-serif", "--site-body": "var(--font-mplus-rounded), ui-rounded, sans-serif",
   },
   // Natural-wine bar kept like a travel album (Scrapbook): kraft album paper, ballpoint blue, wine-red ring. Typewriter heads.
   album: {
@@ -272,7 +274,7 @@ export const THEMES = {
     "--background": "#f2c14e", "--foreground": "#1d1a12", "--card": "#f8e0a6", "--card-foreground": "#1d1a12",
     "--primary": "#6e2a00", "--primary-foreground": "#f2c14e", "--muted": "#e3b54a", "--muted-foreground": "#504220",
     "--border": "#c7a042", "--input": "#b28f3c", "--ring": "#6e2a00", "--radius": "1rem",
-    "--site-heading": "var(--font-luckiest), 'Arial Black', sans-serif", "--site-body": "var(--font-lexend), ui-sans-serif, sans-serif",
+    "--site-word": "6.6", "--site-heading": "var(--font-luckiest), 'Arial Black', sans-serif", "--site-body": "var(--font-lexend), ui-sans-serif, sans-serif",
   },
   // Georgian supra and qvevri cellar (Constructivism): newsprint, agitprop red, black, amber ring. Condensed caps, 0px.
   supra: {
@@ -300,14 +302,14 @@ export const THEMES = {
     "--background": "#f1ece1", "--foreground": "#1f1d3a", "--card": "#faf7f0", "--card-foreground": "#1f1d3a",
     "--primary": "#c21d62", "--primary-foreground": "#fff5f8", "--muted": "#d9e5ef", "--muted-foreground": "#383d5a",
     "--border": "#d1c9ba", "--input": "#b3a996", "--ring": "#1d6db5", "--radius": "0.375rem",
-    "--site-heading": "var(--font-rubik-mono), 'Arial Black', sans-serif", "--site-body": "var(--font-rubik), ui-sans-serif, sans-serif",
+    "--site-word": "9", "--site-heading": "var(--font-rubik-mono), 'Arial Black', sans-serif", "--site-body": "var(--font-rubik), ui-sans-serif, sans-serif",
   },
   // Dark spruce field, rose-jam pink (dark text on it).
   kogut: {
     "--background": "#12301f", "--foreground": "#f3ead8", "--card": "#203c2c", "--card-foreground": "#f3ead8",
     "--primary": "#f2a7b5", "--primary-foreground": "#14100c", "--muted": "#2a4535", "--muted-foreground": "#b0b2a0",
     "--border": "#3f5544", "--input": "#556856", "--ring": "#f2a7b5", "--radius": "0.5rem",
-    "--site-heading": "var(--font-yeseva), 'Georgia', serif", "--site-body": "var(--font-cabin), ui-sans-serif, sans-serif",
+    "--site-word": "6.8", "--site-heading": "var(--font-yeseva), 'Georgia', serif", "--site-body": "var(--font-cabin), ui-sans-serif, sans-serif",
   },
   // Orchard night, cider gold (dark text on it).
   pommeraie: {
@@ -328,21 +330,21 @@ export const THEMES = {
     "--background": "#ece8e1", "--foreground": "#1e1f22", "--card": "#f5f2ec", "--card-foreground": "#1e1f22",
     "--primary": "#6b4a2b", "--primary-foreground": "#f3ede3", "--muted": "#d9d2c5", "--muted-foreground": "#4e473d",
     "--border": "#bdb5a6", "--input": "#9b9281", "--ring": "#4f6b6a", "--radius": "0rem",
-    "--site-heading": "var(--font-syne), ui-sans-serif, sans-serif", "--site-body": "var(--font-literata), Georgia, serif",
+    "--site-word": "8.8", "--site-heading": "var(--font-syne), ui-sans-serif, sans-serif", "--site-body": "var(--font-literata), Georgia, serif",
   },
   // Market-hall buvette (Fauvism): vermilion awning, ultramarine-black ink, cadmium-yellow muted, viridian ring. Paytone One + Sora, 1rem cut-outs.
   buvette: {
     "--background": "#fbf1dd", "--foreground": "#1f1a3a", "--card": "#fff8ea", "--card-foreground": "#1f1a3a",
     "--primary": "#c4321a", "--primary-foreground": "#fff8ea", "--muted": "#f6d36b", "--muted-foreground": "#3d2f12",
     "--border": "#1f1a3a", "--input": "#1f1a3a", "--ring": "#17725a", "--radius": "1rem",
-    "--site-heading": "var(--font-paytone), ui-rounded, sans-serif", "--site-body": "var(--font-sora), ui-sans-serif, sans-serif",
+    "--site-word": "7.0", "--site-heading": "var(--font-paytone), ui-rounded, sans-serif", "--site-body": "var(--font-sora), ui-sans-serif, sans-serif",
   },
   // Wheat straw, crust brown.
   mouture: {
     "--background": "#ead9a4", "--foreground": "#21190b", "--card": "#f4ecd2", "--card-foreground": "#21190b",
     "--primary": "#5a3d0c", "--primary-foreground": "#ead9a4", "--muted": "#dccc99", "--muted-foreground": "#574d34",
     "--border": "#c2b385", "--input": "#ae9f76", "--ring": "#5a3d0c", "--radius": "0.125rem",
-    "--site-heading": "var(--font-baskerville), Georgia, serif", "--site-body": "var(--font-raleway), ui-sans-serif, sans-serif",
+    "--site-word": "7.3", "--site-heading": "var(--font-baskerville), Georgia, serif", "--site-body": "var(--font-raleway), ui-sans-serif, sans-serif",
   },
   // Iranian table (Persian Miniature): miniature paper, lapis lazuli, gold ring, saffron muted. Marcellus + Vazirmatn, 0px.
   epices: {
@@ -356,7 +358,7 @@ export const THEMES = {
     "--background": "#f2f0ea", "--foreground": "#121212", "--card": "#fbfaf6", "--card-foreground": "#121212",
     "--primary": "#b8102a", "--primary-foreground": "#fbfaf6", "--muted": "#e1ded5", "--muted-foreground": "#46443f",
     "--border": "#121212", "--input": "#121212", "--ring": "#121212", "--radius": "0rem",
-    "--site-heading": "var(--font-syncopate), ui-sans-serif, sans-serif", "--site-body": "var(--font-space-grotesk), ui-sans-serif, sans-serif",
+    "--site-word": "9.5", "--site-heading": "var(--font-syncopate), ui-sans-serif, sans-serif", "--site-body": "var(--font-space-grotesk), ui-sans-serif, sans-serif",
   },
   // Glass-workshop wine bar (Cyanotype): Prussian-blue field, paper-white prints, orange-wine amber ring. Old Standard TT + Red Hat Text.
   verre: {
@@ -370,14 +372,14 @@ export const THEMES = {
     "--background": "#e9e2ea", "--foreground": "#1e1521", "--card": "#f4f0f4", "--card-foreground": "#1e1521",
     "--primary": "#5b2a5e", "--primary-foreground": "#e9e2ea", "--muted": "#dbd4dc", "--muted-foreground": "#5b525d",
     "--border": "#c0b9c2", "--input": "#aca4ae", "--ring": "#5b2a5e", "--radius": "0rem",
-    "--site-heading": "var(--font-yuji), 'Hiragino Mincho ProN', serif", "--site-body": "var(--font-zen-kaku), ui-sans-serif, sans-serif",
+    "--site-word": "6.8", "--site-heading": "var(--font-yuji), 'Hiragino Mincho ProN', serif", "--site-body": "var(--font-zen-kaku), ui-sans-serif, sans-serif",
   },
   // North Sea at 6 a.m., batter yellow (dark text on it).
   friture: {
     "--background": "#0f2a33", "--foreground": "#e8eef0", "--card": "#1d373f", "--card-foreground": "#e8eef0",
     "--primary": "#f0b429", "--primary-foreground": "#14100c", "--muted": "#273f47", "--muted-foreground": "#a7b3b7",
     "--border": "#3a5159", "--input": "#50656c", "--ring": "#f0b429", "--radius": "0rem",
-    "--site-heading": "var(--font-ultra), Georgia, serif", "--site-body": "var(--font-overpass), ui-sans-serif, sans-serif",
+    "--site-word": "8.5", "--site-heading": "var(--font-ultra), Georgia, serif", "--site-body": "var(--font-overpass), ui-sans-serif, sans-serif",
   },
   // Blueberry milk, myrtille purple.
   laiterie: {
@@ -391,7 +393,7 @@ export const THEMES = {
     "--background": "#efe9dc", "--foreground": "#151515", "--card": "#f8f4ea", "--card-foreground": "#151515",
     "--primary": "#0d6343", "--primary-foreground": "#f8f4ea", "--muted": "#f1c932", "--muted-foreground": "#2e2608",
     "--border": "#151515", "--input": "#151515", "--ring": "#b8241b", "--radius": "0rem",
-    "--site-heading": "var(--font-bungee), ui-sans-serif, sans-serif", "--site-body": "var(--font-hanken), ui-sans-serif, sans-serif",
+    "--site-word": "7.4", "--site-heading": "var(--font-bungee), ui-sans-serif, sans-serif", "--site-body": "var(--font-hanken), ui-sans-serif, sans-serif",
   },
   // Sambre slate paper, azure.
   clos: {
@@ -454,7 +456,7 @@ export const THEMES = {
     "--background": "#121315", "--foreground": "#f1f0ec", "--card": "#232428", "--card-foreground": "#f1f0ec",
     "--primary": "#f2d34b", "--primary-foreground": "#141414", "--muted": "#1d1e21", "--muted-foreground": "#b9b7b0",
     "--border": "#3a3b40", "--input": "#4a4b51", "--ring": "#3fa7d6", "--radius": "0rem",
-    "--site-heading": "var(--font-archivo-black), Impact, sans-serif", "--site-body": "var(--font-schibsted), ui-sans-serif, sans-serif",
+    "--site-word": "7.3", "--site-heading": "var(--font-archivo-black), Impact, sans-serif", "--site-body": "var(--font-schibsted), ui-sans-serif, sans-serif",
   },
   // Durbuy tasting room (Exaggerated Type): limestone, Ardennes moss, oak-bark ring. Square, very condensed display over an old-style text face.
   durbuy: {
@@ -468,7 +470,7 @@ export const THEMES = {
     "--background": "#e2e8d6", "--foreground": "#15201a", "--card": "#f0f4ea", "--card-foreground": "#15201a",
     "--primary": "#1f5a35", "--primary-foreground": "#e2e8d6", "--muted": "#d4dac9", "--muted-foreground": "#525c52",
     "--border": "#b9c0b0", "--input": "#a4ac9e", "--ring": "#1f5a35", "--radius": "0.125rem",
-    "--site-heading": "var(--font-besley), 'Clarendon', serif", "--site-body": "var(--font-commissioner), ui-sans-serif, sans-serif",
+    "--site-word": "7.4", "--site-heading": "var(--font-besley), 'Clarendon', serif", "--site-body": "var(--font-commissioner), ui-sans-serif, sans-serif",
   },
 } satisfies Record<string, ThemeVars>;
 
@@ -480,73 +482,73 @@ export const themeStyle = (theme: string | undefined): CSSProperties =>
 
 export const themeField = {
   type: "select" as const,
-  label: "Site theme",
+  label: "Thème",
   options: [
-    { label: "Default", value: "default" },
-    { label: "Nordique (fine dining)", value: "nordique" },
-    { label: "Trattoria", value: "trattoria" },
-    { label: "Izakaya (dark)", value: "izakaya" },
-    { label: "Fournil (bakery-bistro)", value: "fournil" },
-    { label: "Brasserie", value: "brasserie" },
-    { label: "Marée (oyster bar)", value: "maree" },
-    { label: "Vermeil (wine bar)", value: "vermeil" },
-    { label: "Cabinet (bookshop tea room)", value: "cabinet" },
-    { label: "Sumac (Levantine)", value: "sumac" },
-    { label: "Friterie (mid-century)", value: "friterie" },
-    { label: "Lierre (art nouveau pâtisserie)", value: "lierre" },
-    { label: "Bouillon (utilitarian night counter)", value: "bouillon" },
-    { label: "Alpage (swiss cheese cellar)", value: "alpage" },
-    { label: "Canal (memphis canteen)", value: "canal" },
-    { label: "Cendre (wabi sabi fire room)", value: "cendre" },
-    { label: "Fosse (south west smokehouse)", value: "fosse" },
-    { label: "Ghislain (victorian chocolatier)", value: "ghislain" },
-    { label: "Batte (steampunk roaster, dark)", value: "batte" },
-    { label: "Pistil (pointillist ice cream)", value: "pistil" },
-    { label: "Péristyle (neoclassical beer café)", value: "peristyle" },
-    { label: "Plomb (pencil-sketch chef's table)", value: "plomb" },
-    { label: "Bibelot (kitsch karaoke tavern)", value: "bibelot" },
-    { label: "Teglia (Bauhaus pizza by weight)", value: "teglia" },
-    { label: "Liboké (mixed-media Congolese maquis)", value: "liboke" },
-    { label: "Guéridon (shabby-chic tea room)", value: "gueridon" },
-    { label: "Chandni (filigree Indian tiffin counter)", value: "chandni" },
-    { label: "Pojang (pixel-art Korean pocha, dark)", value: "pojang" },
-    { label: "Nuage (surrealist tasting table)", value: "nuage" },
-    { label: "Vapeur (rebus dim sum house)", value: "vapeur" },
-    { label: "Ogive (gothic cocktail cellar, dark)", value: "ogive" },
-    { label: "Volute (baroque tasting room)", value: "volute" },
-    { label: "Bulle (pop art croque counter)", value: "bulle" },
-    { label: "Bombe (graffiti night grill, dark)", value: "bombe" },
-    { label: "Usagi (kawaii Japanese bakery)", value: "usagi" },
-    { label: "Album (scrapbook wine bar)", value: "album" },
-    { label: "Brume (ethereal tasting room)", value: "brume" },
-    { label: "Bavard (cartoon soup counter)", value: "bavard" },
-    { label: "Supra (constructivist Georgian cellar)", value: "supra" },
-    { label: "Andorinha (azulejo pastelaria)", value: "andorinha" },
-    { label: "Velocità (futurist espresso bar)", value: "velocita" },
-    { label: "Gua (risograph bao counter)", value: "gua" },
-    { label: "Kogut (folk paper-cut bakery)", value: "kogut" },
-    { label: "Pommeraie (arts & crafts cider cellar)", value: "pommeraie" },
-    { label: "Sôm (psychedelic Thai kitchen, dark)", value: "som" },
-    { label: "Facette (cubist tasting room)", value: "facette" },
-    { label: "Buvette (fauvist market hall)", value: "buvette" },
-    { label: "Mouture (botanical mill bakery)", value: "mouture" },
-    { label: "Épices (Persian miniature)", value: "epices" },
-    { label: "Phare (op-art tavern)", value: "phare" },
-    { label: "Verre (cyanotype wine bar, dark)", value: "verre" },
-    { label: "Saisons (ukiyo-e tasting room)", value: "saisons" },
-    { label: "Friture (linocut friterie)", value: "friture" },
-    { label: "Laiterie (toile de Jouy dairy)", value: "laiterie" },
-    { label: "Rail (Plakatstil station counter)", value: "rail" },
-    { label: "Clos (heraldic vineyard, dark)", value: "clos" },
-    { label: "Fumoir (documentary smokehouse)", value: "fumoir" },
-    { label: "Fermenterie (micrographic ferments)", value: "fermenterie" },
-    { label: "Lambic (colour-field café, dark)", value: "lambic" },
-    { label: "Grotte (scanography mushroom cave, dark)", value: "grotte" },
-    { label: "Dosage (concrete-poetry cocktail bar)", value: "dosage" },
-    { label: "Édition (editorial bistro)", value: "edition" },
-    { label: "Glacier (soft-utility gelato)", value: "glacier" },
-    { label: "Matinal (flash market café, dark)", value: "matinal" },
-    { label: "Durbuy (exaggerated-type tasting room)", value: "durbuy" },
-    { label: "Lamian (type-specimen noodles)", value: "lamian" },
+    { label: "Défaut", value: "default" },
+    { label: "Nordique (Japandi)", value: "nordique" },
+    { label: "Trattoria (Cottagecore)", value: "trattoria" },
+    { label: "Izakaya (Tenebrism)", value: "izakaya" },
+    { label: "Fournil (Néo-brutalisme)", value: "fournil" },
+    { label: "Brasserie (Art déco)", value: "brasserie" },
+    { label: "Marée (Nautique)", value: "maree" },
+    { label: "Vermeil (Luxury Typography)", value: "vermeil" },
+    { label: "Cabinet (Light Academia)", value: "cabinet" },
+    { label: "Sumac (Bohème)", value: "sumac" },
+    { label: "Friterie (Mid-Century)", value: "friterie" },
+    { label: "Lierre (Photos in Custom Shapes)", value: "lierre" },
+    { label: "Bouillon (Utilitarian)", value: "bouillon" },
+    { label: "Alpage (Swiss International)", value: "alpage" },
+    { label: "Canal (Popping Colors)", value: "canal" },
+    { label: "Cendre (Wabi Sabi)", value: "cendre" },
+    { label: "Fosse (Western)", value: "fosse" },
+    { label: "Ghislain (Quiet Luxury)", value: "ghislain" },
+    { label: "Batte (Industrial Loft)", value: "batte" },
+    { label: "Pistil (Still Visuals)", value: "pistil" },
+    { label: "Péristyle (Stripped Classicism)", value: "peristyle" },
+    { label: "Plomb (Precisionism)", value: "plomb" },
+    { label: "Bibelot (Receipt Prints)", value: "bibelot" },
+    { label: "Teglia (Bauhaus)", value: "teglia" },
+    { label: "Liboké (Oversized)", value: "liboke" },
+    { label: "Guéridon (Grandmillennial)", value: "gueridon" },
+    { label: "Chandni (Craft Modernism)", value: "chandni" },
+    { label: "Pojang (Tech Spec)", value: "pojang" },
+    { label: "Nuage (Split Imagery)", value: "nuage" },
+    { label: "Vapeur (Neo Swiss)", value: "vapeur" },
+    { label: "Ogive (Architectural Expressionism)", value: "ogive" },
+    { label: "Volute (Luxury Minimal)", value: "volute" },
+    { label: "Bulle (Supergraphics)", value: "bulle" },
+    { label: "Bombe (Swiss Punk)", value: "bombe" },
+    { label: "Usagi (Japanese Graphic)", value: "usagi" },
+    { label: "Album (Mail Art)", value: "album" },
+    { label: "Brume (Architectural Minimalism)", value: "brume" },
+    { label: "Bavard (Dopamine Decor)", value: "bavard" },
+    { label: "Supra (Constructivisme)", value: "supra" },
+    { label: "Andorinha (Critical Regionalism)", value: "andorinha" },
+    { label: "Velocità (Futurisme)", value: "velocita" },
+    { label: "Gua (Risographie)", value: "gua" },
+    { label: "Kogut (Organic Modern)", value: "kogut" },
+    { label: "Pommeraie (Modern Farmhouse)", value: "pommeraie" },
+    { label: "Sôm (New Wave)", value: "som" },
+    { label: "Facette (Photographic Joiners)", value: "facette" },
+    { label: "Buvette (Fauvisme)", value: "buvette" },
+    { label: "Mouture (Tactile Design)", value: "mouture" },
+    { label: "Épices (Neo-Modernism)", value: "epices" },
+    { label: "Phare (Flat Design)", value: "phare" },
+    { label: "Verre (Cyanotype)", value: "verre" },
+    { label: "Saisons (Structuralism)", value: "saisons" },
+    { label: "Friture (Coastal)", value: "friture" },
+    { label: "Laiterie (Shaker)", value: "laiterie" },
+    { label: "Rail (Popping Products)", value: "rail" },
+    { label: "Clos (Monolithic)", value: "clos" },
+    { label: "Fumoir (Photographie documentaire)", value: "fumoir" },
+    { label: "Fermenterie (Micrographie)", value: "fermenterie" },
+    { label: "Lambic (Color Field)", value: "lambic" },
+    { label: "Grotte (Scanographie)", value: "grotte" },
+    { label: "Dosage (Poésie concrète)", value: "dosage" },
+    { label: "Édition (Éditorial)", value: "edition" },
+    { label: "Glacier (Soft Utility)", value: "glacier" },
+    { label: "Matinal (Flash direct)", value: "matinal" },
+    { label: "Durbuy (Typographie expressive)", value: "durbuy" },
+    { label: "Lamian (Spécimen typographique)", value: "lamian" },
   ],
 };

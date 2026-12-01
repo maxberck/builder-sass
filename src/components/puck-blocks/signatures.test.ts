@@ -53,6 +53,8 @@ import { Trompe, TrompeConfig } from "./Trompe";
 import { TickSheet, TickSheetConfig, stampedRow } from "./TickSheet";
 import { Offices, OfficesConfig, currentOffice } from "./Offices";
 import { Salon, SalonConfig, hangSize } from "./Salon";
+import { Convives, ConvivesConfig } from "./Convives";
+import { Additions, AdditionsConfig, billTotal, euros, type Line } from "./Additions";
 import { Planche, PlancheConfig, panelSpan } from "./Planche";
 import { Tally, TallyConfig, tallyGroups } from "./Tally";
 import { Stickers, StickersConfig, stickerFace, stickerShape } from "./Stickers";
@@ -78,7 +80,7 @@ import { Pastorale, PastoraleConfig } from "./Pastorale";
 import { Affiches, AffichesConfig } from "./Affiches";
 import { Armorial, ArmorialConfig, divisionOf } from "./Armorial";
 import { glyphOf } from "./glyphs";
-import { pixelSrc } from "./HeroLayouts26";
+import { pixelSrc } from "./HeroSites26to30";
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
 
@@ -888,7 +890,7 @@ console.log("spread + sauces ok");
   }
   for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
   assert.equal(glue("Table de Durbuy"), "Table de\u00a0Durbuy");
-  assert.equal(glue("Friture de la Senne"), "Friture de\u00a0la\u00a0Senne", "a unit stays within 13 characters");
+  assert.equal(glue("Friture de la Senne"), "Friture de\u00a0la Senne", "a unit stays within 10 characters");
   assert.equal(glue("Pourquoi des pictogrammes"), "Pourquoi des pictogrammes", "over the cap: not tied");
   assert.equal(glue("Écrire à la rédaction", Infinity), "Écrire à\u00a0la\u00a0rédaction", "chained short words stay together");
   assert.equal(glue("Les bols"), "Les\u00a0bols");
@@ -948,4 +950,28 @@ console.log("spread + sauces ok");
     assert.ok(!/<svg/.test(out), `${variant}: no drawing`);
   }
   console.log("rework 2026-11-30 ok");
+}
+
+// --- 2026-12-01: Convives, Additions ---
+{
+  const defaults = ConvivesConfig.defaultProps!;
+  const live = html(Convives, { ...defaults, id: "c1" });
+  assert.equal((live.match(/name="c1-size"/g) ?? []).length, defaults.parties.length, "convives: one radio group");
+  assert.equal((live.match(/checked=""/g) ?? []).length, 1, "convives: one size picked on load");
+  assert.ok(live.includes("Grande table") && !/<svg/.test(live));
+  const edit = html(Convives, { ...defaults, puck: { isEditing: true } });
+  assert.ok(!/<input|<label/.test(edit) && !/hidden basis-full/.test(edit), "convives: every answer open in the editor, nothing takes the caret");
+  assert.ok(!html(Convives, { ...defaults, parties: [] }).includes("<fieldset"));
+
+  const l = (p: Partial<Record<keyof Line, unknown>>) => ({ name: "N", price: 0, q1: 0, q2: 0, q3: 0, ...p }) as Line;
+  assert.equal(billTotal([l({ price: 18, q1: 1 }), l({ price: 7.5, q1: 3 })], 0), 4050);
+  assert.equal(billTotal([l({ price: 0.1, q2: 3 }), l({ price: 0.2, q2: 1 })], 1), 50, "cents: no float drift");
+  assert.equal(billTotal([l({ price: -5, q1: 2 }), l({ price: "x", q1: 2 }), l({ price: 4, q1: -1 }), l({ price: 4, q1: undefined })], 0), 0, "junk counts for nothing");
+  assert.deepEqual([euros(4000), euros(4050), euros(5)], ["40\u00a0€", "40,50\u00a0€", "0,05\u00a0€"]);
+  const bill = AdditionsConfig.defaultProps!;
+  const out = html(Additions, { ...bill, bills: [bill.bills[0], { label: "", people: 2 }, bill.bills[2]] });
+  assert.ok(out.includes("26,50\u00a0€") && !out.includes("À deux"), "additions: an unnamed bill is hidden");
+  assert.ok(out.includes(euros(billTotal(bill.lines, 2))) && out.includes("par personne"), "…and the third keeps its own quantities");
+  assert.ok(!/<table|<dl/.test(html(Additions, { ...bill, lines: [] })));
+  console.log("convives, additions ok");
 }

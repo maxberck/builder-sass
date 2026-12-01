@@ -22,9 +22,11 @@ const current = (p: Page) => bar(p).locator('[aria-current="page"]').textContent
 const open = async (p: Page, label: string) => {
   await bar(p).getByRole("link", { name: label }).click();
 };
-/** Types into the first inline text of the canvas. */
+/** Types into the first inline text of the canvas (« Texte » on). */
 async function edit(p: Page, text: string) {
   const canvas = p.frameLocator("#preview-frame");
+  const tool = p.getByRole("button", { name: "texte", exact: true });
+  if ((await tool.getAttribute("aria-pressed")) !== "true") await tool.click();
   const inline = canvas.locator("[data-puck-overlay-portal][contenteditable]").first();
   await inline.hover({ force: true });
   await inline.and(canvas.locator('[contenteditable="plaintext-only"]')).waitFor();
@@ -47,11 +49,16 @@ async function main() {
     await ctx.addCookies([{ name: SESSION_COOKIE, value: encodeSession({ uid: user.id, role: "CLIENT", mcp: false, sv: user.sessionVersion }), url: BASE }]);
     const p = await ctx.newPage();
     const unload: string[] = [];
+    const errors: string[] = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+    /** Publish state shown beside Publier. */
+    const state = (text: string) => p.getByRole("status").filter({ hasText: text }).waitFor({ timeout: 10_000 });
     p.on("dialog", (d) => { unload.push(d.type()); void d.accept(); });
 
     // ---- 1. Every page is listed and opens its own tree, without any prompt when nothing was edited ----
     await p.goto(`${BASE}/dashboard`);
-    await p.getByRole("link", { name: /^modifier/ }).first().click();
+    await p.getByRole("link", { name: `Modifier e2e-${run}` }).first().click();
     await ready(p);
     assert.deepEqual(await bar(p).getByRole("listitem").allTextContents().then((t) => t.map((x) => x.replace(/^(.+)\1$/, "$1"))), ["accueil", "/carte", "/contact", "/histoire"]);
     for (const label of ["/carte", "/contact", "/histoire", "accueil"]) {
@@ -65,6 +72,7 @@ async function main() {
       assert.deepEqual(shown.filter((x) => want.includes(x!)), want, `${slug}: shows its own blocks`);
     }
     // Selecting a block is not an edit (reload: the browser would warn).
+    await p.getByRole("button", { name: "sélection", exact: true }).click();
     await p.frameLocator("#preview-frame").locator("[data-puck-component]").nth(1).click({ force: true, position: { x: 5, y: 5 } });
     await p.waitForTimeout(500);
     await p.reload();
@@ -87,7 +95,9 @@ async function main() {
       await ready(p);
       assert.deepEqual(unload, [], "no browser prompt");
     };
+    await state("Aucune modification");
     await edit(p, `draft-${run}`);
+    await state("Modifications non publiées");
     await go("/contact");
     assert.equal(await kept.count(), 0);
     assert.deepEqual(await pages(), before, "nothing written");
@@ -111,7 +121,12 @@ async function main() {
     await canvas.getByText(`draft-${run}`).first().waitFor();
     assert.equal(await kept.count(), 0, "published: no draft left");
     // jsonb reorders keys: an item added, published, then a new edit in the same visit must still come back.
-    await canvas.getByRole("button", { name: /^\+ Ajouter/ }).first().click({ force: true });
+    await state("Aucune modification");
+    const add = canvas.getByRole("button", { name: /^\+ Ajouter/ }).first();
+    await add.scrollIntoViewIfNeeded();
+    await p.waitForTimeout(1000); // smooth scroll: a forced click would miss
+    await add.click({ force: true });
+    await state("Modifications non publiées");
     await p.getByRole("button", { name: "Publier" }).first().click();
     await p.getByRole("status").filter({ hasText: "Publication…" }).waitFor();
     await p.getByRole("status").filter({ hasText: "Page publiée" }).waitFor();
@@ -139,6 +154,7 @@ async function main() {
     // ---- 4. A failed save keeps the edit and the page ----
     await edit(p, `retry-${run}`);
     await p.route("**/editor/**", (r) => (r.request().method() === "POST" ? r.abort() : r.continue()));
+    assert.deepEqual(errors, [], "no console error");
     await p.getByRole("button", { name: "Publier" }).first().click();
     await p.getByRole("status").filter({ hasText: "pas été publiée" }).waitFor();
     await p.unroute("**/editor/**");
@@ -149,10 +165,13 @@ async function main() {
 
     // ---- 5. Sidebar labels: clean French, no layout list ----
     await go("accueil");
+    await p.getByRole("button", { name: "sélection", exact: true }).click();
     await canvas.locator('[data-puck-component]').last().click({ force: true, position: { x: 5, y: 5 } });
     await p.getByText("Informations pratiques", { exact: true }).first().waitFor();
     assert.equal(await p.getByText(/\((all but|photo band|chalkboard|pane address)/).count(), 0);
     if (process.env.E2E_SHOTS) await p.screenshot({ path: `${process.env.E2E_SHOTS}/desktop.png` });
+    for (const el of [p.getByRole("button", { name: "Publier" }), bar(p).locator('[aria-current="page"]'), bar(p).getByRole("link").first()])
+      assert.ok(await el.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2), "full-radius bar controls");
     step("footer fields show clean labels");
 
     // ---- 6. Narrow screen: no sideways scroll ----

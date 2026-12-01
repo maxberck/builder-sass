@@ -66,6 +66,7 @@ export function Foudres({ eyebrow, heading, intro, casks, footnote, tone, puck, 
 }
 
 export const FoudresConfig: ComponentConfig<FoudresProps> = {
+  label: "Foudres en aplats",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

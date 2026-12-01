@@ -131,8 +131,9 @@ export function Story(props: StoryProps) {
 }
 
 export const StoryConfig: ComponentConfig<StoryProps> = {
+  label: "Histoire",
   fields: {
-    layout: { type: "radio", label: "Layout", options: variantOptions(LAYOUTS) },
+    layout: { type: "select", label: "Style", options: variantOptions(LAYOUTS) },
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },
     body: { type: "textarea", label: "Text (blank line = new paragraph)" },

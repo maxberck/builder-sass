@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { pillSecondary } from "@/components/ui/pills";
 import { getCurrentSession } from "@/lib/authorization";
+import { cn } from "@/lib/utils";
 import { changePasswordAction, logoutAction } from "../login/actions";
 import { AuthShell, Field, FormError, submitClass } from "../login/AuthShell";
 
@@ -37,7 +39,7 @@ export default async function ChangePasswordPage({ searchParams }: PageProps<"/c
         <button type="submit" className={submitClass}>Enregistrer</button>
       </form>
       <form action={logoutAction} className="mt-4">
-        <button type="submit" className="text-sm underline underline-offset-4 hover:no-underline">Se déconnecter</button>
+        <button type="submit" className={cn(pillSecondary, "w-full")}>Se déconnecter</button>
       </form>
     </AuthShell>
   );

@@ -54,6 +54,7 @@ export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone, pu
 }
 
 export const ProductGridConfig: ComponentConfig<ProductGridProps> = {
+  label: "Grille de produits",
   fields: {
     heading: { type: "text", label: "Heading", contentEditable: true },
     intro: { type: "textarea", label: "Intro", contentEditable: true },

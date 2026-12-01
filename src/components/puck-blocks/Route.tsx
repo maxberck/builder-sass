@@ -51,6 +51,7 @@ export function Route({ eyebrow, heading, intro, line, stops, footnote, tone, pu
 }
 
 export const RouteConfig: ComponentConfig<RouteProps> = {
+  label: "Ligne de métro",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

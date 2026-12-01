@@ -301,7 +301,7 @@ export function Dossier(props: DossierProps) {
             {head()}
             <ol className="border-t-2 border-current">
               {byGroup(list).map(([g, its], k) => (
-                <li key={k} className="grid gap-x-10 gap-y-2 border-b border-current/30 py-5 sm:grid-cols-[9rem_minmax(0,1fr)_12rem]">
+                <li key={k} className="grid gap-x-10 gap-y-2 border-b border-current/30 py-5 sm:grid-cols-[minmax(9rem,min-content)_minmax(0,1fr)_12rem]">
                   <h3 className="site-heading text-4xl leading-none text-primary tabular-nums">{g}</h3>
                   <ul className="space-y-2">
                     {its.map((it, i) => (
@@ -326,7 +326,7 @@ export function Dossier(props: DossierProps) {
               {head("mb-0")}
               {pic(withPhoto[0], "h-52")}
             </div>
-            <div className="mt-8 grid gap-8 sm:grid-flow-col sm:auto-cols-fr">
+            <div className="mt-8 grid gap-8 sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
               {byGroup(list).map(([g, its], k) => (
                 <div key={k}>
                   <h3 className="border-b-2 border-current pb-2 text-2xl">{g}</h3>
@@ -356,7 +356,7 @@ export function Dossier(props: DossierProps) {
               {head("mb-6")}
               <ol>
                 {list.map((it, i) => (
-                  <li key={i} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-current/30 py-3">
+                  <li key={i} className="grid grid-cols-[minmax(4.5rem,min-content)_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-current/30 py-3">
                     {measure(it, "site-heading text-2xl text-primary tabular-nums") || <span />}
                     <span><span className="font-medium">{it.name}</span>{it.note && <span className={`block text-sm ${t.muted}`}>{it.note}</span>}{edit(it)}</span>
                     {price(it)}
@@ -373,7 +373,7 @@ export function Dossier(props: DossierProps) {
             <ol>
               {list.map((it, i) => (
                 <li key={i} className={i % 2 ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"}>
-                  <div className="mx-auto grid max-w-7xl items-center gap-4 px-6 py-5 sm:grid-cols-[6rem_minmax(0,1fr)_16rem]">
+                  <div className="mx-auto grid max-w-7xl items-center gap-4 px-6 py-5 sm:grid-cols-[minmax(6rem,min-content)_minmax(0,1fr)_16rem]">
                     <p className="site-heading text-2xl">{it.group}</p>
                     <div>
                       <h3 className="text-2xl">{it.name}</h3>
@@ -395,7 +395,7 @@ export function Dossier(props: DossierProps) {
               {head()}
               <ol className="border-2 border-current bg-card text-card-foreground">
                 {list.map((it, i) => (
-                  <li key={i} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-current/30 px-4 py-3 last:border-0 sm:grid-cols-[3rem_minmax(0,1fr)_5rem_5rem]">
+                  <li key={i} className="grid grid-cols-[minmax(3rem,min-content)_minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-current/30 px-4 py-3 last:border-0 sm:grid-cols-[minmax(3rem,min-content)_minmax(0,1fr)_5rem_5rem]">
                     <span className="font-mono text-sm text-primary">{it.group}</span>
                     <span><span className="font-medium">{it.name}</span>{it.note && <span className="block text-sm text-muted-foreground">{it.note}</span>}{edit(it)}</span>
                     {price(it, "text-right")}
@@ -423,8 +423,9 @@ export function Dossier(props: DossierProps) {
 }
 
 export const DossierConfig: ComponentConfig<DossierProps> = {
+  label: "Liste maison",
   fields: {
-    layout: { type: "select", label: "Layout", options: variantOptions(LAYOUTS) },
+    layout: { type: "select", label: "Style", options: variantOptions(LAYOUTS) },
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },
     intro: { type: "textarea", label: "Intro", contentEditable: true },

@@ -1,0 +1,3 @@
+# Adding a face
+
+Adding a face (self-hosted, never `next/font/google`): download the `woff2` of every subset in its Google Fonts CSS2 response into `src/app/fonts/` (`<slug>-<weight>[-italic]-<subset>.woff2`); Latin = a `localFont` call copied from a neighbour in `src/app/layout.tsx` (`font-family` declaration = the const name, Latin `unicode-range`, `preload: false`, `adjustFontFallback: false`, `fallback: ["<const> Fallback"]`); every other subset + the `"<const> Fallback"` face = one line each in `src/app/fonts/extended.css` (demos use Vietnamese, Polish, Turkish and kanji); copyright line in `src/app/fonts/LICENSES.txt`.

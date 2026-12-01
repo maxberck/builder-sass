@@ -65,6 +65,7 @@ export function Spectrum({ eyebrow, heading, intro, courses, price, footnote, to
 }
 
 export const SpectrumConfig: ComponentConfig<SpectrumProps> = {
+  label: "Spectre de lavis",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

@@ -77,6 +77,7 @@ export function Bento({ eyebrow, heading, tiles, tone, puck, id }: BentoProps) {
 }
 
 export const BentoConfig: ComponentConfig<BentoProps> = {
+  label: "Bento",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

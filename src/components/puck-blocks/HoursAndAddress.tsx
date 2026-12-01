@@ -78,7 +78,7 @@ export function HoursAndAddress(props: HoursAndAddressProps) {
       <section className={`px-6 py-16 sm:py-20 ${t.section}`}>
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
-            {heading && <Heading level={props.headingLevel} className="text-4xl leading-none text-balance sm:text-6xl">{heading}</Heading>}
+            {heading && <Heading level={props.headingLevel} className="min-w-0 text-4xl leading-none text-balance sm:text-6xl">{heading}</Heading>}
             {note && <p className={`max-w-sm text-pretty ${t.muted}`}>{note}</p>}
           </div>
           <dl className="mt-8 border-t-2 border-current">
@@ -165,8 +165,9 @@ export function HoursAndAddress(props: HoursAndAddressProps) {
 }
 
 export const HoursAndAddressConfig: ComponentConfig<HoursAndAddressProps> = {
+  label: "Horaires et adresse",
   fields: {
-    layout: { type: "select", label: "Hours style", options: variantOptions(LAYOUTS) },
+    layout: { type: "select", label: "Style", options: variantOptions(LAYOUTS) },
     heading: { type: "text", label: "Heading", contentEditable: true },
     note: { type: "textarea", label: "Note (e.g. booking policy)", contentEditable: true },
     hours: {

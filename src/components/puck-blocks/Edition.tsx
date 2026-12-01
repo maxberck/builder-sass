@@ -65,6 +65,7 @@ export function Edition({ eyebrow, dateline, heading, stories, footnote, tone, p
 }
 
 export const EditionConfig: ComponentConfig<EditionProps> = {
+  label: "Une du jour",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow (paper name)", contentEditable: true },
     dateline: { type: "text", label: "Dateline (number, day)", contentEditable: true },

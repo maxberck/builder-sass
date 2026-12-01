@@ -74,6 +74,7 @@ export function Vitrine({ eyebrow, heading, intro, items, footnote, tone, puck, 
 }
 
 export const VitrineConfig: ComponentConfig<VitrineProps> = {
+  label: "Vitrine de pâtisseries",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

@@ -73,6 +73,7 @@ export function Affinage({ eyebrow, heading, intro, max, unit, cheeses, footnote
 }
 
 export const AffinageConfig: ComponentConfig<AffinageProps> = {
+  label: "Axe d’affinage",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

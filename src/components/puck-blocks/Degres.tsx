@@ -98,6 +98,7 @@ export function Degres({ eyebrow, heading, intro, min, max, flavours, footnote, 
 }
 
 export const DegresConfig: ComponentConfig<DegresProps> = {
+  label: "Échelle de températures",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

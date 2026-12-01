@@ -34,7 +34,7 @@ export function Affiches({ eyebrow, heading, intro, posters, footnote, tone, puc
         {list.length > 0 && (
           <ol className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {list.map((p, i) => (
-              <li key={i} className={`motion-card flex aspect-[3/4] flex-col overflow-hidden border-2 border-foreground ${FIELDS[i % FIELDS.length]}`}>
+              <li key={i} className={`motion-card flex flex-col border-2 sm:aspect-[3/4] border-foreground ${FIELDS[i % FIELDS.length]}`}>
                 <div className="flex flex-1 items-center justify-center p-3 sm:p-5">
                   {p.image ? (
                     <div className="motion-media aspect-square w-4/5 overflow-hidden rounded-full border-2 border-current">
@@ -45,7 +45,7 @@ export function Affiches({ eyebrow, heading, intro, posters, footnote, tone, puc
                     <span aria-hidden className="aspect-square w-3/5 rounded-full bg-current opacity-25" />
                   )}
                 </div>
-                <p className="site-heading px-3 text-[clamp(1.25rem,5vw,2.5rem)] leading-none break-words uppercase sm:px-4">{p.word}</p>
+                <p className="site-heading px-3 text-[min(var(--site-cap,99rem),clamp(1.25rem,5vw,2.5rem))] leading-none break-words uppercase sm:px-4">{p.word}</p>
                 <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 border-t-2 border-current px-3 py-2 text-xs sm:px-4 sm:text-sm">
                   <span className="font-semibold">{p.object}</span>
                   {p.price && <span className="tabular-nums">{p.price}</span>}
@@ -64,6 +64,7 @@ export function Affiches({ eyebrow, heading, intro, posters, footnote, tone, puc
 }
 
 export const AffichesConfig: ComponentConfig<AffichesProps> = {
+  label: "Affiches de quai",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

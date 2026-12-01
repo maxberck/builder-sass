@@ -69,6 +69,7 @@ export function Kigo({ eyebrow, heading, intro, seasons, current, footnote, tone
 }
 
 export const KigoConfig: ComponentConfig<KigoProps> = {
+  label: "Micro-saisons",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

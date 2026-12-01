@@ -77,6 +77,7 @@ export function Spread({ eyebrow, heading, intro, image, imageAlt, pins, tone, p
 const pct = (label: string) => ({ type: "number" as const, label, min: 0, max: 100, step: 1 });
 
 export const SpreadConfig: ComponentConfig<SpreadProps> = {
+  label: "Table vue de haut",
   fields: {
     eyebrow: { type: "text", label: "Eyebrow", contentEditable: true },
     heading: { type: "text", label: "Heading", contentEditable: true },

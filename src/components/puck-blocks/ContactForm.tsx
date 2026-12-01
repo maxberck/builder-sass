@@ -1,7 +1,7 @@
 import type { ComponentConfig } from "@measured/puck";
 import type { ReactNode } from "react";
 import { ContactFormFields, type FieldsLook } from "./ContactFormFields";
-import { lateContact } from "./ContactLate";
+import { contactSites21to25 } from "./ContactSites21to25";
 import { TONES, toneField, headingField, Heading, pickVariant, variantOptions, type Tone } from "./tones";
 import { ItemActions, type Editable } from "./editing";
 
@@ -139,7 +139,7 @@ function contactBody(props: ContactFormProps) {
     <section id={anchorId || undefined} className={`px-6 ${pad} ${t.section}`}>{inner}</section>
   );
 
-  const late = lateContact(contactLayout(props), { p: props, t, btn, fields, section });
+  const late = contactSites21to25(contactLayout(props), { p: props, t, btn, fields, section });
   if (late) return late;
   switch (contactLayout(props)) {
     case "split":
@@ -239,7 +239,7 @@ function contactBody(props: ContactFormProps) {
               </dl>
             )}
             <div className="mt-10">
-              {fields(`${boxed} rounded-none border-current/50`, `justify-self-center rounded-none px-10 uppercase tracking-[0.2em] ${btn}`, {
+              {fields(`${boxed} rounded-none border-current/50`, `justify-self-center rounded-none px-6 sm:px-10 uppercase tracking-[0.2em] ${btn}`, {
                 fieldClass: "grid gap-1.5",
                 captionClass: "text-xs uppercase tracking-[0.25em]",
               })}
@@ -493,8 +493,9 @@ function contactBody(props: ContactFormProps) {
 }
 
 export const ContactFormConfig: ComponentConfig<ContactFormProps> = {
+  label: "Formulaire de contact",
   fields: {
-    layout: { type: "select", label: "Layout", options: variantOptions(LAYOUTS) },
+    layout: { type: "select", label: "Style", options: variantOptions(LAYOUTS) },
     anchorId: { type: "text", label: "Anchor id (for #links)" },
     heading: { type: "text", label: "Heading", contentEditable: true },
     intro: { type: "textarea", label: "Intro", contentEditable: true },

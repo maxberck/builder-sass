@@ -23,6 +23,7 @@ async function main() {
   assert.match(h["strict-transport-security"] ?? "", /max-age=(\d{8,})/, "HSTS >= 1 year");
   assert.ok(!/includeSubDomains/i.test(h["strict-transport-security"]), "HSTS must not cover client domains' subdomains");
   for (const f of ["camera=()", "microphone=()", "geolocation=()"]) assert.ok(h["permissions-policy"]?.includes(f), `Permissions-Policy ${f}`);
+  assert.ok(!rules.some((r) => r.source.startsWith("/_next/")), "dev-only no-store: production chunks stay immutable");
   console.log("security headers ok");
 }
 
