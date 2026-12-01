@@ -6,10 +6,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Render } from "@measured/puck/rsc";
 import type { Data } from "@measured/puck";
 import { addItem, removeItem, updateList } from "./editing";
-import { Menu, MenuConfig, type MenuProps } from "./Menu";
-import { puckConfig } from "../../config/puck.config";
-import { LOCKED_LAYOUT, puckPermissions } from "../../app/editor/[siteId]/slug";
-import { RESTAURANTS } from "../../../prisma/restaurants";
+import { Menu, MenuConfig, type MenuProps } from "./menu/Menu";
+import { puckConfig } from "@/config/puck.config";
+import { LOCKED_LAYOUT, puckPermissions } from "@/app/editor/[siteId]/slug";
+import { RESTAURANTS } from "@/../prisma/restaurants/index";
 
 const CONTROL = /data-editor-control|Supprimer|\+ Ajouter/;
 

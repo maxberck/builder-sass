@@ -1,6 +1,6 @@
-import { aestheticOf } from "@/components/puck-blocks/aesthetics";
-import { motionField } from "@/components/puck-blocks/motion";
-import { themeField } from "@/components/puck-blocks/themes";
+import { aestheticOf } from "@/components/puck-blocks/tokens/aesthetics";
+import { motionField } from "@/components/puck-blocks/tokens/motion";
+import { themeField } from "@/components/puck-blocks/tokens/themes";
 import { puckConfig } from "@/config/puck.config";
 import { STYLE_NAMES } from "./styleNames";
 

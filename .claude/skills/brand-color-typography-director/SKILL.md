@@ -1,6 +1,6 @@
 ---
 name: brand-color-typography-director
-description: Use when choosing or changing a site's colors, surface tokens or font pairing in this repo (a preset in src/components/puck-blocks/themes.ts), after a BriefSpec exists. Produces the PaletteSpec that uxplanet-style-architect consumes.
+description: Use when choosing or changing a site's colors, surface tokens or font pairing in this repo (a preset in src/components/puck-blocks/tokens/themes.ts), after a BriefSpec exists. Produces the PaletteSpec that uxplanet-style-architect consumes.
 ---
 
 # Brand Color & Typography Director → `PaletteSpec`
@@ -15,7 +15,7 @@ Step 2 of 4 (`.claude/rules/design-pipeline.md`). Input: a complete `BriefSpec`;
 5. **Typographie**: one body color. Every pair ≥ **4.5:1**: foreground/background, card-foreground/card, primary-foreground/primary, muted-foreground/background; `--ring` ≥ 3:1. A monochrome preset still steps `--primary` lighter or darker than `--foreground`.
 
 ## Type — studio vocabulary (Typewolf classes)
-Name the pairing by class, not by mood. The faces loaded in `src/app/layout.tsx` are listed in `references/faces.md` (variable, class, use): grep the class you want, do not read it whole.
+Name the pairing by class, not by mood. The faces loaded in `src/app/fonts.ts` are listed in `references/faces.md` (variable, class, use): grep the class you want, do not read it whole.
 
 **Distinct from every preset (measured, `themes.test.ts`).** Before choosing a hex, print the neighbours: `npx tsx src/components/puck-blocks/themes.test.ts` reports the nearest pair and the size of the red-on-paper family (a red / vermilion primary on light paper), which is full: a new site sourced from tomato, brick, chili, wine or fire takes its colour from something else in the place (the steam, the tin, the tiles, the herb) or moves the field instead of the ink: a saturated or dark background with a light primary. Write the nearest preset and the distance in the spec (`nearest`). The record of every preset is `themes.ts`.
 

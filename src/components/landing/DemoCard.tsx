@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RevealItem } from "@/components/landing/motion";
 import { chip, Fill } from "@/components/landing/ui";
-import { THEMES } from "@/components/puck-blocks/themes";
+import { THEMES } from "@/components/puck-blocks/tokens/themes";
 import { demoHref, wideCard } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import type { RestaurantSeed } from "../../../prisma/restaurants/kit";

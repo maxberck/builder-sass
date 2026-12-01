@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { proxy } from "../proxy";
-import { canAccessSite } from "./auth";
+import { canAccessSite, encodeSession, SESSION_COOKIE, type Session } from "./auth";
 import { prisma } from "./prisma";
 import { assignableOwner, cloneSite, findPreviewPage, issuePreviewToken, revokePreviewToken, setSiteTags } from "./site-admin";
 
@@ -120,6 +120,33 @@ async function main() {
     assert.equal(await passes(`/preview/${fresh}`), false, "revoked token");
     assert.ok(await passes("/demos"), "other routes untouched");
     assert.equal(await findPreviewPage(fresh, "/"), null, "revoked");
+
+    // Site pages: same shell problem, so the proxy answers the 404 requireSiteAccess() would give too late.
+    const mine = await prisma.site.create({ data: { name: "tmp owned", sourceSiteId: source.id, ownerId: client.id } });
+    const other = await prisma.user.create({ data: { email: tmpEmail(), passwordHash: "x", role: "CLIENT", mustChangePassword: false } });
+    userIds.push(other.id);
+    const hit = async (path: string, u: { id: string; role: string }, cookie: Partial<Session> = {}) => {
+      const session = encodeSession({ uid: u.id, role: u.role as Session["role"], mcp: false, sv: 0, ...cookie });
+      const res = await proxy(new NextRequest(`http://localhost${path}`, { headers: { host: "localhost", cookie: `${SESSION_COOKIE}=${session}` } }));
+      return res.headers.get("x-middleware-rewrite") ? 404 : res.headers.get("x-middleware-next") ? "page" : res.headers.get("location");
+    };
+    const encoded = `%${mine.id.charCodeAt(0).toString(16)}${mine.id.slice(1)}`;
+    const pagesOf = (id: string) => [`/editor/${id}`, `/editor/${id}?slug=/carte`, ...["domains", "messages", "apercu"].map((p) => `/dashboard/sites/${id}/${p}`)];
+    for (const path of [...pagesOf(mine.id), `/editor/${encoded}`]) {
+      assert.equal(await hit(path, client), "page", `owner: ${path}`);
+      assert.equal(await hit(path, admin), "page", `admin: ${path}`);
+      assert.equal(await hit(path, other), 404, `other client: ${path}`);
+    }
+    for (const path of [...pagesOf(source.id), ...pagesOf("missing"), "/editor/%E0%A4%A"]) assert.equal(await hit(path, client), 404, `client: ${path}`);
+    for (const path of [...pagesOf("missing"), "/editor/%E0%A4%A"]) assert.equal(await hit(path, admin), 404, `admin: ${path}`);
+    assert.equal(await hit(`/editor/${source.id}`, admin), "page", "admin opens a template");
+    assert.equal(await hit(`/editor/${mine.id}`, other, { role: "ADMIN" }), 404, "demoted admin: the role comes from the DB, not the cookie");
+    assert.equal(await hit(`/editor/${mine.id}`, other, { sv: 99 }), "page", "revoked session: left to the page, which redirects to /login");
+    await prisma.user.update({ where: { id: other.id }, data: { mustChangePassword: true } });
+    assert.equal(await hit(`/editor/${mine.id}`, other), "page", "stale cookie, forced password change: left to the page's redirect");
+    assert.equal(await hit(`/editor/${mine.id}`, other, { mcp: true }), "http://localhost/change-password");
+    for (const path of ["/dashboard", "/change-password"]) assert.equal(await hit(path, client), "page", `${path} untouched`);
+    assert.equal(await hit("/admin/sites", admin), "page");
   } finally {
     await prisma.site.deleteMany({ where: { OR: [{ id: source.id }, { sourceSiteId: source.id }] } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });

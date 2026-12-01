@@ -6,7 +6,7 @@ paths:
   - "src/app/demo/**"
   - "src/lib/contact*"
   - "src/app/api/contact/**"
-  - "src/components/puck-blocks/ContactForm*"
+  - "src/components/puck-blocks/contact/**"
   - "src/app/dashboard/sites/*/messages/**"
 ---
 

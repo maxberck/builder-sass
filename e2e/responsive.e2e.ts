@@ -5,12 +5,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { chromium, type Page } from "playwright";
-import { NavbarConfig } from "../src/components/puck-blocks/Navbar";
+import { NavbarConfig } from "../src/components/puck-blocks/navigation/Navbar";
 import { encodeSession, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { cloneSite, issuePreviewToken } from "../src/lib/site-admin";
-import { AdditionsConfig } from "../src/components/puck-blocks/Additions";
-import { ConvivesConfig } from "../src/components/puck-blocks/Convives";
+import { AdditionsConfig } from "../src/components/puck-blocks/menu/Additions";
+import { ConvivesConfig } from "../src/components/puck-blocks/menu/Convives";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
 const run = randomUUID().slice(0, 8);

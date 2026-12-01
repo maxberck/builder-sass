@@ -1,4 +1,4 @@
-import type { ShowcaseHeroProps } from "../../src/components/puck-blocks/ShowcaseHero";
+import type { ShowcaseHeroProps } from "../../src/components/puck-blocks/hero/ShowcaseHero";
 import { img, NAV_LINKS, osm, PHOTOS as P, sitePages, type RestaurantSeed } from "./kit";
 
 const ADDRESS = "8 rue Mercière\n69002 Lyon";

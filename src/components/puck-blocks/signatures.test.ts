@@ -2,85 +2,97 @@
 // Signature layouts and blocks (uxplanet-style-architect):
 // empty arrays, default props and old saved pages must all render cleanly.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./ShowcaseHero";
-import { Gallery, stripSpan, GalleryConfig, galleryFrame, type GalleryProps } from "./Gallery";
-import { Menu, type MenuProps } from "./Menu";
-import { Manifesto, ManifestoConfig, type ManifestoProps } from "./Manifesto";
-import { Courses, CoursesConfig, type CoursesProps } from "./Courses";
-import { SplitScene, SplitSceneConfig, type SplitSceneProps } from "./SplitScene";
-import { Bento, BentoConfig, type BentoProps } from "./Bento";
-import { Arrivals, ArrivalsConfig, type ArrivalsProps } from "./Arrivals";
-import { WineList, WineListConfig, type WineListProps } from "./WineList";
-import { Spread, SpreadConfig, clampPct, pinsOverlap, type SpreadProps } from "./Spread";
-import { Sauces, SaucesConfig, sauceSwatch, type SaucesProps } from "./Sauces";
-import { puckConfig } from "../../config/puck.config";
-import { Fumage, FumageConfig } from "./Fumage";
-import { Bocaux, BocauxConfig, phPoints, dayShare } from "./Bocaux";
-import { Foudres, FoudresConfig, fieldOf, bandRem } from "./Foudres";
-import { Typologie, TypologieConfig, typNumber } from "./Typologie";
-import { Dosage, DosageConfig, doseRem } from "./Dosage";
-import { Dossier, DossierConfig, byGroup, share } from "./Dossier";
-import { Edition, EditionConfig } from "./Edition";
-import { Degres, DegresConfig, scaleOf, tempPct } from "./Degres";
-import { Pellicule, PelliculeConfig, frameLabel, pickedFrame } from "./Pellicule";
-import { Mots, MotsConfig, courseCount } from "./Mots";
-import { Calibres, CalibresConfig, corps, ruleOf } from "./Calibres";
-import { Footer } from "./Footer";
-import { glue } from "./tones";
-import { ContactForm } from "./ContactForm";
-import { Coda, CodaConfig, codaLevel } from "./Coda";
-import { Vitrine, VitrineConfig, shelves } from "./Vitrine";
-import { Specs, SpecsConfig } from "./Specs";
-import { Affinage, AffinageConfig, agePct } from "./Affinage";
-import { Timetable, TimetableConfig } from "./Timetable";
-import { Almanac, AlmanacConfig, ringPos } from "./Almanac";
-import { Pit, PitConfig, hourPct, hhmm } from "./Pit";
-import { Strata, StrataConfig, strataShares } from "./Strata";
-import { RoastCurve, RoastCurveConfig, parsePoints } from "./RoastCurve";
-import { FlavourMap, FlavourMapConfig } from "./FlavourMap";
-import { Glassware, GlasswareConfig, ebcColor, glassShape } from "./Glassware";
-import { Plating, PlatingConfig, platePoint } from "./Plating";
-import { Jukebox, JukeboxConfig } from "./Jukebox";
-import { Teglia, TegliaConfig, trayCells } from "./Teglia";
-import { Route, RouteConfig } from "./Route";
-import { Lots, LotsConfig } from "./Lots";
-import { Tiffin, TiffinConfig } from "./Tiffin";
-import { Sprites, SpritesConfig, spriteCells, stat } from "./Sprites";
-import { Trompe, TrompeConfig } from "./Trompe";
-import { TickSheet, TickSheetConfig, stampedRow } from "./TickSheet";
-import { Offices, OfficesConfig, currentOffice } from "./Offices";
-import { Salon, SalonConfig, hangSize } from "./Salon";
-import { Convives, ConvivesConfig } from "./Convives";
-import { Additions, AdditionsConfig, billTotal, euros, type Line } from "./Additions";
-import { Planche, PlancheConfig, panelSpan } from "./Planche";
-import { Tally, TallyConfig, tallyGroups } from "./Tally";
-import { Stickers, StickersConfig, stickerFace, stickerShape } from "./Stickers";
-import { Album, AlbumConfig } from "./Album";
-import { Spectrum, SpectrumConfig, swatchOf } from "./Spectrum";
-import { Cast, CastConfig, bodyOf } from "./Cast";
-import { Toasts, ToastsConfig } from "./Toasts";
-import { Azulejos, AzulejosConfig } from "./Azulejos";
-import { Cronometro, CronometroConfig, arcPath, lapShare } from "./Cronometro";
-import { Zine, ZineConfig } from "./Zine";
-import { Tree, TreeConfig } from "./Tree";
-import { Orchard, OrchardConfig, plantRows, fruitUse } from "./Orchard";
-import { Lineup, LineupConfig } from "./Lineup";
-import { Facets, FacetsConfig, facetTags } from "./Facets";
-import { Etals, EtalsConfig } from "./Etals";
-import { Herbier, HerbierConfig, earOf } from "./Herbier";
-import { Advieh, AdviehConfig, blendShares } from "./Advieh";
-import { Quarts, QuartsConfig, watchPeriod } from "./Quarts";
-import { Pose, PoseConfig, exposurePct } from "./Pose";
-import { Kigo, KigoConfig, currentKo } from "./Kigo";
-import { Criee, CrieeConfig, fishOf } from "./Criee";
-import { Pastorale, PastoraleConfig } from "./Pastorale";
-import { Affiches, AffichesConfig } from "./Affiches";
-import { Armorial, ArmorialConfig, divisionOf } from "./Armorial";
-import { glyphOf } from "./glyphs";
-import { pixelSrc } from "./HeroSites26to30";
+import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./hero/ShowcaseHero";
+import { Gallery, stripSpan, GalleryConfig, galleryFrame, type GalleryProps } from "./editorial/Gallery";
+import { Menu, type MenuProps } from "./menu/Menu";
+import { Manifesto, ManifestoConfig, type ManifestoProps } from "./hero/Manifesto";
+import { Courses, CoursesConfig, type CoursesProps } from "./menu/Courses";
+import { SplitScene, SplitSceneConfig, type SplitSceneProps } from "./editorial/SplitScene";
+import { Bento, BentoConfig, type BentoProps } from "./editorial/Bento";
+import { Arrivals, ArrivalsConfig, type ArrivalsProps } from "./market/Arrivals";
+import { WineList, WineListConfig, type WineListProps } from "./drinks/WineList";
+import { Spread, SpreadConfig, clampPct, pinsOverlap, type SpreadProps } from "./editorial/Spread";
+import { Sauces, SaucesConfig, sauceSwatch, type SaucesProps } from "./charts/Sauces";
+import { puckConfig } from "@/config/puck.config";
+import { Fumage, FumageConfig } from "./sequence/Fumage";
+import { Bocaux, BocauxConfig, phPoints, dayShare } from "./menu/Bocaux";
+import { Foudres, FoudresConfig, fieldOf, bandRem } from "./drinks/Foudres";
+import { Typologie, TypologieConfig, typNumber } from "./wall/Typologie";
+import { Dosage, DosageConfig, doseRem } from "./drinks/Dosage";
+import { Dossier, DossierConfig, byGroup, share } from "./menu/Dossier";
+import { Edition, EditionConfig } from "./menu/Edition";
+import { Degres, DegresConfig, scaleOf, tempPct } from "./charts/Degres";
+import { Pellicule, PelliculeConfig, frameLabel, pickedFrame } from "./wall/Pellicule";
+import { Mots, MotsConfig, courseCount } from "./sequence/Mots";
+import { Calibres, CalibresConfig, corps, ruleOf } from "./charts/Calibres";
+import { Footer } from "./footer/Footer";
+import { glue } from "./tokens/tones";
+import { ContactForm } from "./contact/ContactForm";
+import { Coda, CodaConfig, codaLevel } from "./editorial/Coda";
+import { Vitrine, VitrineConfig, shelves } from "./wall/Vitrine";
+import { Specs, SpecsConfig } from "./menu/Specs";
+import { Affinage, AffinageConfig, agePct } from "./charts/Affinage";
+import { Timetable, TimetableConfig } from "./info/Timetable";
+import { Almanac, AlmanacConfig, ringPos } from "./market/Almanac";
+import { Pit, PitConfig, hourPct, hhmm } from "./charts/Pit";
+import { Strata, StrataConfig, strataShares } from "./charts/Strata";
+import { RoastCurve, RoastCurveConfig, parsePoints } from "./charts/RoastCurve";
+import { FlavourMap, FlavourMapConfig } from "./charts/FlavourMap";
+import { Glassware, GlasswareConfig, ebcColor, glassShape } from "./drinks/Glassware";
+import { Plating, PlatingConfig, platePoint } from "./charts/Plating";
+import { Jukebox, JukeboxConfig } from "./menu/Jukebox";
+import { Teglia, TegliaConfig, trayCells } from "./menu/Teglia";
+import { Route, RouteConfig } from "./charts/Route";
+import { Lots, LotsConfig } from "./wall/Lots";
+import { Tiffin, TiffinConfig } from "./sequence/Tiffin";
+import { Sprites, SpritesConfig, spriteCells, stat } from "./menu/Sprites";
+import { Trompe, TrompeConfig } from "./sequence/Trompe";
+import { TickSheet, TickSheetConfig, stampedRow } from "./menu/TickSheet";
+import { Offices, OfficesConfig, currentOffice } from "./drinks/Offices";
+import { Salon, SalonConfig, hangSize } from "./wall/Salon";
+import { Convives, ConvivesConfig } from "./menu/Convives";
+import { Additions, AdditionsConfig, billTotal, euros, type Line } from "./menu/Additions";
+import { Planche, PlancheConfig, panelSpan } from "./wall/Planche";
+import { Tally, TallyConfig, tallyGroups } from "./menu/Tally";
+import { Stickers, StickersConfig, stickerFace, stickerShape } from "./menu/Stickers";
+import { Album, AlbumConfig } from "./wall/Album";
+import { Spectrum, SpectrumConfig, swatchOf } from "./sequence/Spectrum";
+import { Cast, CastConfig } from "./market/Cast";
+import { Toasts, ToastsConfig } from "./drinks/Toasts";
+import { Azulejos, AzulejosConfig } from "./wall/Azulejos";
+import { Cronometro, CronometroConfig, arcPath, lapShare } from "./drinks/Cronometro";
+import { Zine, ZineConfig } from "./wall/Zine";
+import { Tree, TreeConfig } from "./sequence/Tree";
+import { Orchard, OrchardConfig, plantRows, fruitUse } from "./charts/Orchard";
+import { Lineup, LineupConfig } from "./sequence/Lineup";
+import { Facets, FacetsConfig, facetTags } from "./sequence/Facets";
+import { Etals, EtalsConfig } from "./market/Etals";
+import { Herbier, HerbierConfig, earOf } from "./market/Herbier";
+import { Advieh, AdviehConfig, blendShares } from "./charts/Advieh";
+import { Quarts, QuartsConfig, watchPeriod } from "./drinks/Quarts";
+import { Pose, PoseConfig, exposurePct } from "./drinks/Pose";
+import { Kigo, KigoConfig, currentKo } from "./market/Kigo";
+import { Criee, CrieeConfig, fishOf } from "./market/Criee";
+import { Pastorale, PastoraleConfig } from "./market/Pastorale";
+import { Affiches, AffichesConfig } from "./wall/Affiches";
+import { Armorial, ArmorialConfig, divisionOf } from "./drinks/Armorial";
+import { glyphOf } from "./surfaces/glyphs";
+import { pixelSrc } from "./hero/layouts/illustrated";
+import { bodyOf } from "./surfaces/cast";
+
+// The families a restaurant's own sections are filed under.
+const restaurant = (["Menu", "Drinks", "Charts", "Market", "Sequence", "Wall", "Info"] as const).flatMap((c) => puckConfig.categories![c].components! as string[]);
+// A category lists exactly the registered blocks of its folder.
+for (const [category, folder] of Object.entries({
+  Navigation: "navigation", Hero: "hero", Features: "editorial", Menu: "menu", Drinks: "drinks", Charts: "charts", Market: "market",
+  Sequence: "sequence", Wall: "wall", Info: "info", Contact: "contact", Footer: "footer",
+})) {
+  const blocks = readdirSync(new URL(`./${folder}/`, import.meta.url)).map((f) => f.replace(/\.tsx$/, "")).filter((b) => b in puckConfig.components);
+  assert.deepEqual([...((puckConfig.categories as Record<string, { components?: string[] }>)[category].components ?? [])].sort(), blocks.sort(), `category ${category} = folder ${folder}`);
+}
 
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, p));
 
@@ -180,7 +192,7 @@ assert.equal((c.match(/lg:ml-auto/g) ?? []).length, 1, "courses: every second co
 assert.ok(c.includes("Ferme Vanderstraeten · Tielt-Winge"), "producer · origin");
 assert.ok(!html(Courses, { ...crs, courses: [] }).includes("<ol"), "courses: empty -> no list");
 html(Courses, CoursesConfig.defaultProps as CoursesProps);
-assert.ok(puckConfig.categories!.Restaurant.components!.includes("Courses"), "Courses registered in Restaurant");
+assert.ok(restaurant.includes("Courses"), "Courses registered in Restaurant");
 console.log("courses ok");
 
 // --- SplitScene ---
@@ -284,7 +296,7 @@ assert.ok(wh.indexOf("Beaujolais") < wh.indexOf("Rhône nord") && wh.indexOf("Fl
 assert.ok(wh.includes("tabular-nums") && wh.includes("48 €"), "winelist: tabular prices");
 assert.ok(!html(WineList, { ...wl, wines: [] }).includes("<h3"), "winelist: empty -> nothing");
 html(WineList, WineListConfig.defaultProps as WineListProps);
-for (const b of ["Arrivals", "WineList"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+for (const b of ["Arrivals", "WineList"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
 console.log("arrivals + winelist ok");
 
 // --- Spread (Sumac): pins bounded 0-100, legible at 390 px ---
@@ -319,7 +331,7 @@ assert.ok(sah.includes("bg-foreground text-background") && (sah.match(/bg-primar
 assert.ok(!/style="[^"]*(background|color)/.test(sah), "sauces: no inline colors");
 assert.ok(!html(Sauces, { ...sa, sauces: [] }).includes("<ul"), "sauces: empty -> nothing");
 html(Sauces, SaucesConfig.defaultProps as SaucesProps);
-assert.ok(puckConfig.categories!.Features.components!.includes("Spread") && puckConfig.categories!.Restaurant.components!.includes("Sauces"), "Spread + Sauces registered");
+assert.ok(puckConfig.categories!.Features.components!.includes("Spread") && restaurant.includes("Sauces"), "Spread + Sauces registered");
 console.log("spread + sauces ok");
 
 // --- Sites 11-15: openings vitrail / label / raster / collage / fragment ---
@@ -403,7 +415,7 @@ console.log("spread + sauces ok");
     months: [{ month: "Janvier", vegetable: "Poireau", producer: "", note: "" }, { month: "Mars", vegetable: "Ail des ours", producer: "", note: "" }] });
   assert.ok(al.includes("(ce mois-ci)") && (al.match(/<li/g) ?? []).length === 2, "almanac: highlight read out, one li per month");
   assert.ok(!html(Almanac, { ...(AlmanacConfig.defaultProps as Parameters<typeof Almanac>[0]), months: [] }).includes("<ol"), "almanac: empty -> nothing");
-  for (const b of ["Vitrine", "Specs", "Affinage", "Timetable", "Almanac"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Vitrine", "Specs", "Affinage", "Timetable", "Almanac"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   assert.ok(puckConfig.categories!.Features.components!.includes("Coda"), "Coda registered in Features");
   console.log("signatures 11-15 ok");
 }
@@ -480,7 +492,7 @@ console.log("spread + sauces ok");
     assert.ok(!/<ol|<svg|<table|<ul/.test(empty), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Pit", "Strata", "RoastCurve", "FlavourMap", "Glassware"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   console.log("signatures 16-20 ok");
 }
 
@@ -549,7 +561,7 @@ console.log("spread + sauces ok");
     assert.ok(!/<ol|<svg|<table|<ul/.test(empty), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Plating", "Jukebox", "Teglia", "Route", "Lots"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Plating", "Jukebox", "Teglia", "Route", "Lots"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   console.log("signatures 21-25 ok");
 }
 
@@ -615,7 +627,7 @@ console.log("spread + sauces ok");
     assert.ok(!/<ol|<ul|<figure/.test(empty), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Tiffin", "Sprites", "Trompe", "TickSheet", "Offices"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Tiffin", "Sprites", "Trompe", "TickSheet", "Offices"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   console.log("sites 26-30 ok");
 }
 
@@ -664,7 +676,7 @@ console.log("spread + sauces ok");
     assert.ok(!/<ol|<ul/.test(empty), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Salon", "Planche", "Tally", "Stickers", "Album"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Salon", "Planche", "Tally", "Stickers", "Album"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   console.log("sites 31-35 ok");
 }
 
@@ -734,7 +746,7 @@ console.log("spread + sauces ok");
     assert.ok(!/<ol|<ul|<figure|<svg/.test(empty.replace(/<svg aria-hidden="true" viewBox="0 0 100 100" class="mx-auto size-16">[\s\S]*?<\/svg>/, "")), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Spectrum", "Cast", "Toasts", "Azulejos", "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   console.log("sites 36-45 ok");
 }
 
@@ -803,7 +815,7 @@ console.log("spread + sauces ok");
     assert.ok(!/<ol|<ul/.test(empty), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Etals", "Herbier", "Advieh", "Quarts", "Pose", "Kigo", "Criee", "Pastorale", "Affiches", "Armorial"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   console.log("sites 46-55 ok");
 }
 
@@ -888,7 +900,7 @@ console.log("spread + sauces ok");
     assert.ok(!/<ol|<ul|<article/.test(empty), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres"] as const) assert.ok(puckConfig.categories!.Restaurant.components!.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   assert.equal(glue("Table de Durbuy"), "Table de\u00a0Durbuy");
   assert.equal(glue("Friture de la Senne"), "Friture de\u00a0la Senne", "a unit stays within 10 characters");
   assert.equal(glue("Pourquoi des pictogrammes"), "Pourquoi des pictogrammes", "over the cap: not tied");

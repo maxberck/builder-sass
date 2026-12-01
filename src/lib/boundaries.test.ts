@@ -83,7 +83,7 @@ console.log("gitignore ok");
 // Fonts are self-hosted: one next/font/google call or remote font URL makes every cold build depend on the network again.
 for (const f of [...files(SRC), join(SRC, "app/globals.css"), join(SRC, "app/fonts/extended.css")])
   assert.doesNotMatch(readFileSync(f, "utf8"), /["']next\/font\/google["']|fonts\.(googleapis|gstatic)\.com/, `${relative(ROOT, f)}: self-hosted fonts only`);
-const fontCode = readFileSync(join(SRC, "app/layout.tsx"), "utf8") + readFileSync(join(SRC, "app/fonts/extended.css"), "utf8");
+const fontCode = readFileSync(join(SRC, "app/fonts.ts"), "utf8") + readFileSync(join(SRC, "app/fonts/extended.css"), "utf8");
 const fontRefs = new Set([...fontCode.matchAll(/([\w-]+\.woff2)/g)].map((m) => m[1]));
 assert.deepEqual(readdirSync(join(SRC, "app/fonts")).filter((f) => f.endsWith(".woff2")).sort(), [...fontRefs].sort(), "every font file is declared, every declared file exists");
 // extended.css joins a localFont family by name: a typo would silently drop its accents and kanji.

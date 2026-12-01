@@ -319,7 +319,7 @@
   }
 }
 
-/* Client-site themes (src/components/puck-blocks/themes.ts): the Puck root wrapper sets --site-heading / --site-body.
+/* Client-site themes (src/components/puck-blocks/tokens/themes.ts): the Puck root wrapper sets --site-heading / --site-body.
    No var() fallback: unset = invalid at computed time = inherit (font-family inherits). A "var(--x, inherit)" fallback gets dropped by the CSS minifier. */
 .site-theme {
   font-family: var(--site-body);
@@ -359,7 +359,7 @@
   }
 }
 
-/* Site motion presets (Puck root `motion`, src/components/puck-blocks/motion.ts). transform/opacity only (no layout shift),
+/* Site motion presets (Puck root `motion`, src/components/puck-blocks/tokens/motion.ts). transform/opacity only (no layout shift),
    off under prefers-reduced-motion, no reveal in the editor ([data-editing]). Longhands on purpose: the `animation`
    shorthand resets animation-timeline. The first block after the navbar (children 1-2) never reveals: it is above the fold and would load half-faded on short viewports. The range is a length, not a share of the viewport: a section is fully shown once its first 120px are in, so scrolling never shows a blank screen (2026-11-29: `entry 80%` left up to 55 % empty). */
 @media (prefers-reduced-motion: no-preference) {

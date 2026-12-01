@@ -1,4 +1,4 @@
-# Faces loaded in `src/app/layout.tsx`
+# Faces loaded in `src/app/fonts.ts`
 
 | Variable | Class | Use as |
 |---|---|---|

@@ -1,6 +1,6 @@
 // Run: npx tsx src/components/puck-blocks/themes.test.ts
 import assert from "node:assert/strict";
-import { REQUIRED_THEME_VARS, THEMES, themeStyle } from "./themes";
+import { REQUIRED_THEME_VARS, THEMES, themeStyle } from "./tokens/themes";
 
 for (const [name, vars] of Object.entries(THEMES)) {
   if (name === "default") continue;

@@ -1,11 +1,12 @@
 // Run (app on :3100 first, e.g. `npm run dev`): npx tsx --conditions=react-server --env-file=.env e2e/security.e2e.ts
+// Also run it on a production build (dev serves no prerendered shell, so HTTP statuses differ): `npx next build && npx next start -p 3199`, then E2E_BASE=http://localhost:3199.
 // Live security lifecycle in a real browser: signup/login, cookie flags, open redirects, password change + session revocation,
 // tenant isolation (pages + tampered server-action requests), editor lock, hostile URLs, preview tokens, headers.
 // Synthetic users/sites are named e2e-<run> and always deleted at the end (finally).
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { chromium, type Page, type Route } from "playwright";
-import { hashPassword } from "../src/lib/auth";
+import { encodeSession, hashPassword, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { rateKey } from "../src/lib/rate-limit";
 import { cloneSite, issuePreviewToken, revokePreviewToken } from "../src/lib/site-admin";
@@ -14,6 +15,7 @@ const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
 const run = randomUUID().slice(0, 8);
 const emailA = `e2e-${run}-a@example.test`;
 const emailB = `e2e-${run}-b@example.test`;
+const emailAdmin = `e2e-${run}-admin@example.test`;
 const badEmail = `e2e-${run}-not-an-email`;
 const PW_A = `e2e-${run}-pass-A1`;
 const PW_A2 = `e2e-${run}-pass-A2-new`;
@@ -114,16 +116,31 @@ async function main() {
     step("login ignores forged external next values");
 
     // ---- 2. Tenant isolation: pages ----
-    for (const path of [`/editor/${siteA.siteId}`, `/dashboard/sites/${siteA.siteId}/domains`, `/dashboard/sites/${siteA.siteId}/messages`, `/editor/${template.id}`]) {
+    // Real HTTP status: on a production build the prerendered shell used to answer 200 before the page's notFound().
+    const sitePages = (id: string) => [`/editor/${id}`, ...["domains", "messages", "apercu"].map((p) => `/dashboard/sites/${id}/${p}`)];
+    const encodedA = `%${siteA.siteId.charCodeAt(0).toString(16)}${siteA.siteId.slice(1)}`;
+    const marker404 = `e2e-${run}-A`;
+    for (const path of [...sitePages(siteA.siteId), `/editor/${encodedA}`, ...sitePages(template.id), ...sitePages(`missing-${run}`)]) {
       const res = await b.goto(`${BASE}${path}`);
       assert.equal(res?.status(), 404, `B gets 404 on ${path}`);
+      assert.ok(!(await b.content()).includes(marker404), `nothing of A's site on ${path}`);
     }
+    for (const path of sitePages(siteA.siteId)) assert.equal((await a.goto(`${BASE}${path}`))?.status(), 200, `owner gets 200 on ${path}`);
+    // Role and session version are read from the DB, so this admin needs a row; its cookie is signed here.
+    const admin = await prisma.user.create({ data: { email: emailAdmin, passwordHash: hashPassword(PW_B), role: "ADMIN", mustChangePassword: false } });
+    const cookieAdmin = `${SESSION_COOKIE}=${encodeSession({ uid: admin.id, role: "ADMIN", mcp: false, sv: admin.sessionVersion })}`;
+    for (const path of [...sitePages(siteA.siteId), `/editor/${template.id}`]) {
+      const res = await fetch(`${BASE}${path}`, { headers: { cookie: cookieAdmin }, redirect: "manual" });
+      assert.equal(res.status, 200, `admin gets 200 on ${path}`);
+      assert.ok(!(await res.text()).includes("NEXT_HTTP_ERROR_FALLBACK;404"), `admin gets the page itself on ${path}`);
+    }
+    step("owner and admin get 200 on the same pages");
     await b.goto(`${BASE}/admin/sites`);
     assert.equal(new URL(b.url()).pathname, "/dashboard", "client redirected away from /admin");
     const scrape = await b.request.post(`${BASE}/api/admin/scrape`, { data: { mode: "urls", urls: ["example.com"] } });
     assert.equal(scrape.status(), 401, "client refused on admin API");
     assert.ok(!(await b.content()).includes(`e2e-${run}-A`), "B's dashboard does not list A's site");
-    step("B gets 404 on A's editor/domains/messages and on a template; /admin and /api/admin refuse a client");
+    step("B gets 404 on A's editor/domains/messages/apercu, on a template's and on a missing site's; /admin and /api/admin refuse a client");
 
     // ---- 3. Tenant isolation + editor lock: tampered server-action requests ----
     await b.goto(`${BASE}/editor/${siteB.siteId}`);
@@ -196,7 +213,7 @@ async function main() {
     assert.equal(new URL(a.url()).pathname, "/dashboard", "password changed, this tab stays signed in");
     const op = await other.newPage();
     await op.goto(`${BASE}/dashboard`);
-    assert.equal(new URL(op.url()).pathname, "/login", "old cookie rejected immediately (sessionVersion bump)");
+    await op.waitForURL(/\/login/, { timeout: 15_000 }); // sessionVersion bump; a production build redirects from the streamed page, not by HTTP
     const aBeforeStale = await pageJson(siteA.siteId);
     await stale.getByRole("button", { name: "Publier" }).first().click({ force: true });
     await stale.waitForURL(/\/login/, { timeout: 15_000 }); // requireUser() redirects the stale action to /login
@@ -224,7 +241,7 @@ async function main() {
     step("template untouched");
   } finally {
     await browser.close();
-    const users = await prisma.user.findMany({ where: { email: { in: [emailA, emailB] } }, select: { id: true } });
+    const users = await prisma.user.findMany({ where: { email: { in: [emailA, emailB, emailAdmin] } }, select: { id: true } });
     await prisma.site.deleteMany({ where: { name: { startsWith: `e2e-${run}-` } } }); // pages/domains/messages cascade
     await prisma.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } });
     const ips = ["-", "::1", "127.0.0.1", "::ffff:127.0.0.1"];

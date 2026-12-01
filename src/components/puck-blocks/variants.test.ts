@@ -4,16 +4,16 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Navbar, NavbarConfig, navbarVariant, type NavbarProps } from "./Navbar";
-import { Footer, FooterConfig, footerVariant } from "./Footer";
-import { ContactForm, ContactFormConfig, contactLayout, type ContactFormProps } from "./ContactForm";
-import { Features, FeaturesConfig, featuresLayout } from "./Features";
-import { HoursAndAddress, HoursAndAddressConfig, hoursLayout, type HoursAndAddressProps } from "./HoursAndAddress";
-import { ShowcaseHeroConfig, heroLayout } from "./ShowcaseHero";
-import { StoryConfig, storyLayout } from "./Story";
-import { GalleryConfig, galleryLayout } from "./Gallery";
-import { MOTIONS, siteMotion, motionField, siteOrnaments } from "./motion";
-import { puckConfig } from "../../config/puck.config";
+import { Navbar, NavbarConfig, navbarVariant, type NavbarProps } from "./navigation/Navbar";
+import { Footer, FooterConfig, footerVariant } from "./footer/Footer";
+import { ContactForm, ContactFormConfig, contactLayout, type ContactFormProps } from "./contact/ContactForm";
+import { Features, FeaturesConfig, featuresLayout } from "./editorial/Features";
+import { HoursAndAddress, HoursAndAddressConfig, hoursLayout, type HoursAndAddressProps } from "./info/HoursAndAddress";
+import { ShowcaseHeroConfig, heroLayout } from "./hero/ShowcaseHero";
+import { StoryConfig, storyLayout } from "./editorial/Story";
+import { GalleryConfig, galleryLayout } from "./editorial/Gallery";
+import { MOTIONS, siteMotion, motionField, siteOrnaments } from "./tokens/motion";
+import { puckConfig } from "@/config/puck.config";
 
 assert.equal(navbarVariant({}), "bar");
 assert.equal(navbarVariant({ variant: "nope" as never }), "bar");
@@ -127,7 +127,10 @@ console.log("motion ok");
 {
   const dir = new URL("./", import.meta.url);
   const SLOP = /\b(?:group-)?hover:(?:scale-|-translate-y-|shadow-(?:sm|md|lg|xl|2xl)|drop-shadow|blur)|\banimate-(?:bounce|pulse|ping|spin)\b|\btransition-all\b/;
-  for (const f of readdirSync(dir).filter((f) => f.endsWith(".tsx"))) {
+  // Recursive: blocks live in family folders. The count keeps the gate from passing on an empty list.
+  const sources = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
+  assert.ok(sources.length > 100, `gate reads every block (${sources.length} files)`);
+  for (const f of sources) {
     const src = readFileSync(new URL(f, dir), "utf8");
     // Resting surfaces too: no blurred shadow, no blur / glass, no sideways scroller (native scrollbar or slide chrome).
     assert.ok(!/\bshadow-(?:2xs|xs|sm|md|lg|xl|2xl)\b|backdrop-|\bblur-/.test(src), `${f}: blurred shadow, blur or glass`);

@@ -1,6 +1,6 @@
 import "server-only"; // admin-only DB logic; callers (src/app/admin/sites/actions.ts) run requireAdmin() first
 import { randomBytes } from "node:crypto";
-import { credentialsError, hashPassword } from "@/lib/auth";
+import { canAccessSite, credentialsError, hashPassword, isSessionCurrent, type Session } from "@/lib/auth";
 import { normalizeTags, PREVIEW_DAYS, PREVIEW_TOKEN_RE } from "@/lib/catalog";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
@@ -80,6 +80,19 @@ export async function findPreviewPage(token: string, slug: string, now = new Dat
   });
   if (!site || !site.previewExpiresAt || site.previewExpiresAt <= now || !site.pages[0]) return null;
   return { siteName: site.name, page: site.pages[0] };
+}
+
+/**
+ * Proxy-side 404 check: true when requireSiteAccess() would call notFound() for this cookie (which comes too late for the
+ * HTTP status). Not a guard. A stale cookie or a forced password change is false: the page redirects those.
+ */
+export async function hidesSite(s: Session, siteId: string) {
+  const [user, site] = await Promise.all([
+    prisma.user.findUnique({ where: { id: s.uid }, select: { role: true, mustChangePassword: true, sessionVersion: true } }),
+    prisma.site.findUnique({ where: { id: siteId }, select: { ownerId: true } }),
+  ]);
+  if (!isSessionCurrent(s, user) || user.mustChangePassword) return false;
+  return !site || !canAccessSite({ uid: s.uid, role: user.role === "ADMIN" ? "ADMIN" : "CLIENT" }, site.ownerId);
 }
 
 /** A template must stay admin-owned: a client owner could edit (and so mutate) the demo everyone clones. */

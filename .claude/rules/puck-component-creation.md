@@ -18,7 +18,7 @@ Example: 10 navbars opened the same top sheet, so `dock` opens from the bottom, 
 
 ## 2. Compatibility
 - Optional only: no value = the old markup (`pickVariant`, first value = default). Stored ids are never renamed. A new look goes on no demo unless asked (locks and caps: `restaurants.test.ts`).
-- Register: `puck.config.tsx` (block, category), `VARIANTS` / `LAYOUTS`, `SHEETS` (navbar), French `label` / `styleNames.ts` name, one aesthetic in `aesthetics.ts`. A motion also needs `motion.ts`, its reveal, its sheet entrance and its `data-motion-preview` in `globals.css`.
+- Register: the file in its family folder, `puck.config.tsx` (block, the folder's category), `VARIANTS` / `LAYOUTS`, `SHEETS` (navbar), French `label` / `styleNames.ts` name, one aesthetic in `aesthetics.ts`. A motion also needs `motion.ts`, its reveal, its sheet entrance and its `data-motion-preview` in `globals.css`.
 
 ## 3. Inline editing
 - Text fields are `contentEditable`; hrefs, alts, enums, numbers and anything drawn twice or matched are not (list: `editor-permissions.md`).

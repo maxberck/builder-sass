@@ -1,6 +1,6 @@
 # Style inventory
 
-Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test fails when it is stale. Not auto-loaded. Classification: `src/components/puck-blocks/aesthetics.ts`; French names: `styleNames.ts` (variants), `label` (blocks).
+Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test fails when it is stale. Not auto-loaded. Classification: `src/components/puck-blocks/tokens/aesthetics.ts`; French names: `styleNames.ts` (variants), `label` (blocks).
 
 **380 looks** = 313 variants of 11 blocks + 67 single-look blocks (78 blocks). Page-wide: 66 themes, 8 motions. Per section: 3 tones.
 
@@ -11,18 +11,23 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Navigation | `Navbar` | Barre de navigation | 13 |
 | Ouvertures | `ShowcaseHero` | Ouverture | 93 |
 | Récit et atouts | `Features` | Points clés | 9 |
-| Galerie | `Gallery` | Galerie photos | 5 |
+| Récit et atouts | `Gallery` | Galerie photos | 5 |
 | Contact | `ContactForm` | Formulaire de contact | 72 |
 | Pied de page | `Footer` | Pied de page | 80 |
-| Restaurant | `Menu` | Carte | 7 |
+| Cartes et commandes | `Menu` | Carte | 7 |
 | Récit et atouts | `Story` | Histoire | 5 |
-| Restaurant | `HoursAndAddress` | Horaires et adresse | 6 |
+| Infos pratiques | `HoursAndAddress` | Horaires et adresse | 6 |
 | Récit et atouts | `Coda` | Fin de page | 7 |
-| Restaurant | `Dossier` | Liste maison | 16 |
+| Cartes et commandes | `Dossier` | Liste maison | 16 |
 | Ouvertures | `Hero` `Manifesto` | single look each | 2 |
 | Récit et atouts | `SplitScene` `Bento` `Spread` | single look each | 3 |
-| Produits | `ProductGrid` | single look each | 1 |
-| Restaurant | `Courses` `Arrivals` `WineList` `Sauces` `Vitrine` `Specs` `Affinage` `Timetable` `Almanac` `Pit` `Strata` `RoastCurve` `FlavourMap` `Glassware` `Plating` `Jukebox` `Teglia` `Route` `Lots` `Tiffin` `Sprites` `Trompe` `TickSheet` `Offices` `Salon` `Planche` `Tally` `Stickers` `Album` `Spectrum` `Cast` `Toasts` `Azulejos` `Cronometro` `Zine` `Tree` `Orchard` `Lineup` `Facets` `Etals` `Herbier` `Advieh` `Quarts` `Pose` `Kigo` `Criee` `Pastorale` `Affiches` `Armorial` `Fumage` `Bocaux` `Foudres` `Typologie` `Dosage` `Edition` `Degres` `Pellicule` `Mots` `Calibres` `Convives` `Additions` | single look each | 61 |
+| Cartes et commandes | `ProductGrid` `Courses` `Specs` `Jukebox` `Teglia` `Sprites` `TickSheet` `Tally` `Stickers` `Bocaux` `Edition` `Convives` `Additions` | single look each | 13 |
+| Boissons et caves | `WineList` `Glassware` `Offices` `Toasts` `Cronometro` `Quarts` `Pose` `Armorial` `Foudres` `Dosage` | single look each | 10 |
+| Échelles, graphiques et plans | `Sauces` `Affinage` `Pit` `Strata` `RoastCurve` `FlavourMap` `Plating` `Route` `Orchard` `Advieh` `Degres` `Calibres` | single look each | 12 |
+| Saisons et marché | `Arrivals` `Almanac` `Cast` `Etals` `Herbier` `Kigo` `Criee` `Pastorale` | single look each | 8 |
+| Suites et soirées | `Tiffin` `Trompe` `Spectrum` `Tree` `Lineup` `Facets` `Fumage` `Mots` | single look each | 8 |
+| Murs et albums | `Vitrine` `Lots` `Salon` `Planche` `Album` `Azulejos` `Zine` `Affiches` `Typologie` `Pellicule` | single look each | 10 |
+| Infos pratiques | `Timetable` | single look each | 1 |
 | **Total** |  |  | 380 |
 
 ## Per aesthetic

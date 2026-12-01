@@ -11,7 +11,7 @@
 
 ## 3. Architectural Invariants
 - **No Subdomains**: Multi-tenancy works EXCLUSIVELY via independent client custom domains (`CustomDomain` model) routed by `src/proxy.ts` using the `host` header -> `/_sites/[domain]`.
-- **Modular Puck Blocks**: Every visual component lives in its own file inside `src/components/puck-blocks/[ComponentName].tsx` and is registered in `src/config/puck.config.tsx` with full `fields` configuration. Block catalog and conversion rules: `.claude/rules/components-astryx.md` (loads with block, Puck config and demo files).
+- **Modular Puck Blocks**: Every visual component lives in its own file inside `src/components/puck-blocks/<family>/[ComponentName].tsx` and is registered in `src/config/puck.config.tsx` with full `fields` configuration. Block catalog and conversion rules: `.claude/rules/components-astryx.md` (loads with block, Puck config and demo files).
 
 ## Auth & Landing Rules
 - Follow `.claude/rules/auth-and-landing.md` for admin bootstrap (`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` env vars, never hardcoded, with forced first-login password change), and protected routes; landing page design rules are in `.claude/rules/landing.md` (loads with `src/app/page.tsx`).

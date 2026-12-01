@@ -1,6 +1,6 @@
 import type { Components } from "../../src/config/puck.config";
-import type { ThemePreset } from "../../src/components/puck-blocks/themes";
-import type { SiteMotion } from "../../src/components/puck-blocks/motion";
+import type { ThemePreset } from "../../src/components/puck-blocks/tokens/themes";
+import type { SiteMotion } from "../../src/components/puck-blocks/tokens/motion";
 
 // Shared helpers for the restaurant demo seed (prisma/seed-restaurants.ts).
 

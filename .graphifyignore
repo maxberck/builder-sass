@@ -1,0 +1,5 @@
+# Not code anyone queries: tool config, finished plans, the last audit's output.
+components.json
+tsconfig.json
+docs/superpowers/
+.claude/skills/anti-slop-ui-auditor/last-audit.md

@@ -1,6 +1,6 @@
 // Run: npx tsx src/components/puck-blocks/Menu.test.ts
 import assert from "node:assert/strict";
-import { groupMenu } from "./Menu";
+import { groupMenu } from "./menu/Menu";
 
 const dish = (section: string, name: string) => ({ section, name, description: "", price: "", allergens: "", pairing: "" });
 

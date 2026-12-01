@@ -11,8 +11,8 @@ import {
 } from "react";
 import { focus } from "@/components/landing/ui";
 import { updateProps, updateRoot } from "@/components/puck-blocks/editing";
-import { siteOrnaments } from "@/components/puck-blocks/motion";
-import { themeStyle } from "@/components/puck-blocks/themes";
+import { siteOrnaments } from "@/components/puck-blocks/tokens/motion";
+import { themeStyle } from "@/components/puck-blocks/tokens/themes";
 import { puckConfig, type RootProps } from "@/config/puck.config";
 import { cn } from "@/lib/utils";
 import { styleFields, type StyleField } from "./styles";

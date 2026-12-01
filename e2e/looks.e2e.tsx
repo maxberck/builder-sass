@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { chromium } from "playwright";
 import { RESTAURANTS } from "../prisma/restaurants";
 import { styleFields } from "../src/app/editor/[siteId]/styles";
-import { themeStyle } from "../src/components/puck-blocks/themes";
+import { themeStyle } from "../src/components/puck-blocks/tokens/themes";
 import { puckConfig } from "../src/config/puck.config";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:3100";

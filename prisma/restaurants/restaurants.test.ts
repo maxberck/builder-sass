@@ -2,9 +2,9 @@
 //      CHECK_IMAGES=1 npx tsx prisma/restaurants/restaurants.test.ts   (+ HEAD every image URL, needs network)
 import assert from "node:assert/strict";
 import { puckConfig } from "../../src/config/puck.config";
-import { THEMES } from "../../src/components/puck-blocks/themes";
-import { MOTIONS } from "../../src/components/puck-blocks/motion";
-import { pinsOverlap } from "../../src/components/puck-blocks/Spread";
+import { THEMES } from "../../src/components/puck-blocks/tokens/themes";
+import { MOTIONS } from "../../src/components/puck-blocks/tokens/motion";
+import { pinsOverlap } from "../../src/components/puck-blocks/editorial/Spread";
 import { RESTAURANTS } from "./index";
 import { DEMO_TAGS } from "./tags";
 import { normalizeTags } from "../../src/lib/catalog";

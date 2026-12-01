@@ -7,12 +7,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { puckConfig } from "@/config/puck.config";
 import { RESTAURANTS } from "../../../../prisma/restaurants";
 import { DEMO_TAGS } from "../../../../prisma/restaurants/tags";
-import { LOOKS, aestheticOf } from "@/components/puck-blocks/aesthetics";
+import { LOOKS, aestheticOf } from "../../../components/puck-blocks/tokens/aesthetics";
 import { STYLE_NAMES } from "./styleNames";
 import { PAGE_FIELDS, styleFields } from "./styles";
-import { MOTIONS } from "@/components/puck-blocks/motion";
-import { themeField, THEMES } from "@/components/puck-blocks/themes";
-import { updateRoot } from "@/components/puck-blocks/editing";
+import { MOTIONS } from "../../../components/puck-blocks/tokens/motion";
+import { themeField, THEMES } from "../../../components/puck-blocks/tokens/themes";
+import { updateRoot } from "../../../components/puck-blocks/editing";
 
 const types = Object.keys(puckConfig.components);
 const used = new Set<string>();
@@ -64,7 +64,7 @@ console.log(`aesthetics ok (${looks.length} looks + ${Object.keys(THEMES).length
   const inBlocks = (a: (typeof LOOKS)[number]) => a.looks.filter((l) => !l.startsWith("theme:"));
   const doc = [
     "# Style inventory", "",
-    'Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test fails when it is stale. Not auto-loaded. Classification: `src/components/puck-blocks/aesthetics.ts`; French names: `styleNames.ts` (variants), `label` (blocks).', "",
+    'Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test fails when it is stale. Not auto-loaded. Classification: `src/components/puck-blocks/tokens/aesthetics.ts`; French names: `styleNames.ts` (variants), `label` (blocks).', "",
     `**${looks.length} looks** = ${looks.length - single.length} variants of ${withVariants.length} blocks + ${single.length} single-look blocks (${types.length} blocks). Page-wide: ${Object.keys(THEMES).length} themes, ${MOTIONS.length} motions. Per section: 3 tones.`, "",
     "## Per block family", "", row("Family", "Block", "Editor name", "Looks"), row("---", "---", "---", "---"),
     ...withVariants.map((t) => row(family.get(t)!, `\`${t}\``, blocks[t].label!, variantsOf(t)!.options!.length)),
