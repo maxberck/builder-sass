@@ -4,7 +4,7 @@ import { Puck, useGetPuck, type Data, type Overrides, type Viewports } from "@me
 // no-external: puck.css @imports rsms.me/inter, which the CSP blocks (chunk load rejects with an Event).
 import "@measured/puck/no-external.css";
 import { motion, MotionConfig } from "framer-motion";
-import { Check, Globe, House, ListTree, LoaderCircle, Lock, Mail, MousePointerClick, Redo2, SlidersHorizontal, TextCursorInput, Undo2 } from "lucide-react";
+import { Check, Globe, House, ListTree, LoaderCircle, Lock, Mail, MousePointerClick, Redo2, SlidersHorizontal, Smartphone, TextCursorInput, Undo2 } from "lucide-react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { Dock } from "@/components/app/Dock";
 import { microPill, pillAccent, segment, segments } from "@/components/ui/pills";
@@ -107,12 +107,32 @@ function PageSwitch({ siteId, slug, slugs, onLeave }: { siteId: string; slug: st
   );
 }
 
+/** Fixed canvas heights in a wide window only: scaled down in a narrow one, 900 px would leave no room for the carousel. */
+const wideWindow = "(min-width: 1024px)";
+const onWide = (notify: () => void) => {
+  const query = window.matchMedia(wideWindow);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+function useCanvasHeight() {
+  const getPuck = useGetPuck();
+  const wide = useSyncExternalStore(onWide, () => window.matchMedia(wideWindow).matches, () => true);
+  const width = usePuck((s) => s.appState.ui.viewports.current.width);
+  const height = usePuck((s) => s.appState.ui.viewports.current.height);
+  useEffect(() => {
+    const wanted = (wide && viewports.find((v) => v.width === width)?.height) || "auto";
+    const { dispatch, appState } = getPuck();
+    if (height !== wanted) dispatch({ type: "setUi", ui: { viewports: { ...appState.ui.viewports, current: { width, height: wanted } } } });
+  }, [wide, width, height, getPuck]);
+}
+
 function EditorDock() {
   const { siteId, back } = useContext(Editor);
   const getPuck = useGetPuck();
   const editText = useEditText();
   const { tool, setTool } = useStylePreview();
   useToolGate();
+  useCanvasHeight();
   const selected = usePuck((s) => s.selectedItem?.props.id as string | undefined);
   const left = usePuck((s) => s.appState.ui.leftSideBarVisible);
   const right = usePuck((s) => s.appState.ui.rightSideBarVisible);
@@ -163,15 +183,25 @@ function keptDraft(key: string, saved: string): Data | null {
   return draft?.saved === saved ? draft.data : null;
 }
 
-// Phone, tablet, desktop. Puck words the buttons « Switch to <label> viewport » (the e2e suites read it).
+// Phone, phone on its side, tablet, desktop. A fixed height is the fold: the canvas scrolls inside it (useCanvasHeight). Puck words the buttons « Switch to <label> viewport » (the e2e suites read it).
 const viewports: Viewports = [
-  { width: 390, height: "auto", icon: "Smartphone", label: "Small" },
+  { width: 390, height: 844, icon: "Smartphone", label: "Small" },
+  { width: 844, height: 390, icon: <Smartphone aria-hidden className="size-4 rotate-90" />, label: "paysage" },
   { width: 768, height: "auto", icon: "Tablet", label: "Medium" },
-  { width: 1440, height: "auto", icon: "Monitor", label: "Large" },
+  { width: 1440, height: 900, icon: "Monitor", label: "Large" },
 ];
 const overrides = { header, componentOverlay: BlockOverlay, iframe: CanvasFrame, outline: Outline };
+/** What the right sidebar edits. Puck's own field markup (ids, selects) stays: only a line above it. */
+const lockedFields: Overrides["fields"] = ({ children, itemSelector }) => (
+  <>
+    <p className="px-4 pt-4 text-xs text-foreground/75">
+      {itemSelector ? "Textes, photos et style de cette section. L’ordre des sections est verrouillé." : "Réglages de toute la page."}
+    </p>
+    {children}
+  </>
+);
 // Locked blocks have no actions: Puck's bar (and the grab zone it leaves over the block's corner) is hidden the same way.
-const lockedOverrides = { ...overrides, drawer: lockedDrawer, actionBar: () => <span data-locked="" /> };
+const lockedOverrides = { ...overrides, drawer: lockedDrawer, fields: lockedFields, actionBar: () => <span data-locked="" /> };
 // Module level: a new `render` identity would remount every block.
 const components = previewable(puckConfig.components);
 const root = previewableRoot(puckConfig.root!);

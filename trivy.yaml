@@ -1,0 +1,8 @@
+# trivy fs --config trivy.yaml .   (npm run security:deps)
+exit-code: 1
+severity: [HIGH, CRITICAL]
+ignorefile: .trivyignore.yaml
+scan:
+  scanners: [vuln, misconfig, secret]
+  skip-dirs: [node_modules, .next, graphify-out]
+  skip-files: [.env] # local secrets, gitignored; gitleaks covers committed ones

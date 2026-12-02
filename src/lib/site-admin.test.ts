@@ -119,6 +119,11 @@ async function main() {
     await revokePreviewToken(source.id);
     assert.equal(await passes(`/preview/${fresh}`), false, "revoked token");
     assert.ok(await passes("/demos"), "other routes untouched");
+    // A crafted Host must not escape /_sites/<host> (URL normalisation would turn "x/../../editor/id" into /editor/id, past gate()).
+    const rewriteOf = async (host: string) => new URL((await proxy(new NextRequest("http://localhost/", { headers: { host } }))).headers.get("x-middleware-rewrite")!).pathname;
+    assert.equal(await rewriteOf("client.example"), "/_sites/client.example");
+    assert.equal(await rewriteOf(`x/../../editor/${source.id}`), "/preview", "traversal in Host");
+    assert.equal(await rewriteOf("x/../admin/sites"), "/preview");
     assert.equal(await findPreviewPage(fresh, "/"), null, "revoked");
 
     // Site pages: same shell problem, so the proxy answers the 404 requireSiteAccess() would give too late.

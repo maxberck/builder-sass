@@ -34,7 +34,7 @@ async function main() {
   const admin = await prisma.user.upsert({
     where: { email },
     update: {},
-    create: { email, passwordHash: hashPassword(password), role: "ADMIN", mustChangePassword: true },
+    create: { email, passwordHash: await hashPassword(password), role: "ADMIN", mustChangePassword: true },
   });
   if (admin.role !== "ADMIN") throw new Error("BOOTSTRAP_ADMIN_EMAIL belongs to a client account: use an admin address, or ownerless sites would go to that client.");
   // Backfill: sites created before ownership existed go to the admin so they stay reachable.

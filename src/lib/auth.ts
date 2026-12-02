@@ -1,5 +1,5 @@
 import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { EMAIL_RE } from "./contact";
@@ -34,18 +34,47 @@ function secret() {
 
 // ---- Passwords: scrypt with a per-user random salt ----
 
-export function hashPassword(password: string) {
+type Cost = { logN: number; r: number; p: number };
+// OWASP scrypt option with the same 16 MiB per hash as before (N=2^17 would take 128 MiB per concurrent login).
+const COST: Cost = { logN: 14, r: 8, p: 5 };
+// Rows written as "scrypt$<salt>$<hash>" used Node's defaults; loginAction rehashes them on the next successful login.
+const LEGACY: Cost = { logN: 14, r: 8, p: 1 };
+const PREFIX = `scrypt$${COST.logN}$${COST.r}$${COST.p}$`;
+
+// Async: runs on the libuv pool, so a burst of logins no longer blocks every other request.
+const derive = (password: string, salt: Buffer, length: number, c: Cost) =>
+  new Promise<Buffer>((resolve, reject) =>
+    scrypt(password, salt, length, { N: 2 ** c.logN, r: c.r, p: c.p }, (e, key) => (e ? reject(e) : resolve(key))),
+  );
+
+export async function hashPassword(password: string) {
   const salt = randomBytes(16);
-  return `scrypt$${salt.toString("hex")}$${scryptSync(password, salt, 64).toString("hex")}`;
+  return `${PREFIX}${salt.toString("hex")}$${(await derive(password, salt, 64, COST)).toString("hex")}`;
 }
 
-export function verifyPassword(password: string, stored: string) {
-  const [algo, saltHex, hashHex] = stored.split("$");
-  if (algo !== "scrypt" || !saltHex || !hashHex) return false;
-  const expected = Buffer.from(hashHex, "hex");
-  const actual = scryptSync(password, Buffer.from(saltHex, "hex"), expected.length);
-  return timingSafeEqual(actual, expected);
+function parse(stored: string): (Cost & { salt: string; hash: string }) | null {
+  const f = stored.split("$");
+  if (f[0] !== "scrypt") return null;
+  if (f.length === 3) return { ...LEGACY, salt: f[1], hash: f[2] };
+  const [logN, r, p] = f.slice(1, 4).map(Number);
+  if (f.length !== 6 || ![logN, r, p].every(Number.isInteger) || logN < 10 || logN > 20 || r < 1 || r > 32 || p < 1 || p > 16) return null;
+  return { logN, r, p, salt: f[4], hash: f[5] };
 }
+
+export async function verifyPassword(password: string, stored: string) {
+  const s = parse(stored);
+  if (!s?.salt || !s.hash) return false;
+  const expected = Buffer.from(s.hash, "hex");
+  if (expected.length < 32) return false; // non-hex or truncated hash: an empty key would match any password
+  try {
+    return timingSafeEqual(await derive(password, Buffer.from(s.salt, "hex"), expected.length, s), expected);
+  } catch {
+    return false; // malformed stored hash
+  }
+}
+
+/** Stored with older parameters: replace it after a successful login. */
+export const needsRehash = (stored: string) => !stored.startsWith(PREFIX);
 
 // ---- Signed session token: base64url(json).base64url(hmac) ----
 
@@ -128,4 +157,6 @@ export function safeNext(next: unknown) {
 }
 
 // Verified against when the email is unknown, so both failure paths cost one scrypt (no timing-based account probing).
-export const DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+// shortcut: a legacy row (p=1) answers faster than the dummy until its owner logs in again; rehash offline if that matters.
+let dummy: Promise<string> | undefined;
+export const dummyHash = () => (dummy ??= hashPassword(randomBytes(16).toString("hex")));

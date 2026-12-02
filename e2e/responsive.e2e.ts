@@ -56,7 +56,7 @@ async function main() {
       await frame.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--text-4xl") !== "", null, { timeout: 60_000 });
       await p.waitForTimeout(800);
     };
-    const view = async (p: Page, name: "Small" | "Medium" | "Large") => {
+    const view = async (p: Page, name: "Small" | "paysage" | "Medium" | "Large") => {
       const b = p.locator(`button[title*="${name}"]`);
       if (await b.isEnabled()) await b.click();
       await p.waitForTimeout(700);
@@ -118,6 +118,13 @@ async function main() {
       assert.ok(!(await burger(p).isVisible()) && (await sheet(p).locator("li a").first().isVisible()), `${variant}: inline links on a desktop canvas`);
     }
     step(`${VARIANTS.length} variants: burger whole, on top, clear of the brand; sheet above the page (phone, tablet)`);
+
+    // ---- 1a. Canvas sizes, the sidebars open or not (Puck's zoom must not stretch a fixed height) ----
+    for (const [size, w, h] of [["Small", 390, 844], ["paysage", 844, 390], ["Large", 1440, 900]] as const) {
+      await view(p, size);
+      assert.deepEqual(await canvas(p).locator("body").evaluate((b) => [b.ownerDocument.defaultView!.innerWidth, b.ownerDocument.defaultView!.innerHeight]), [w, h], `${size} canvas`);
+    }
+    step("canvas 390×844, 844×390, 1440×900");
 
     // ---- 1b. Enter on a link never replaces the canvas ----
     await view(p, "Small");

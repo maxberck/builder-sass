@@ -1,6 +1,12 @@
 /** Lowercased host without port ("Foo.com:3000" -> "foo.com"). */
 export const cleanHost = (h: string | null | undefined) => (h ?? "").toLowerCase().replace(/:\d+$/, "");
 
+/** Bare hostname: labels of letters/digits/hyphens, at least one dot, no scheme/port/path. */
+export const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+/** A cleaned host the proxy may rewrite into /_sites/<host> ("/" or ".." would escape it through URL normalisation). */
+export const isValidHost = (host: string) => DOMAIN_RE.test(host);
+
 /** The app domain and every subdomain of it can never be claimed as a client custom domain. */
 export function isReservedDomain(domain: string, appDomain: string | undefined) {
   const app = cleanHost(appDomain);

@@ -4,7 +4,8 @@
 // tenant isolation (pages + tampered server-action requests), editor lock, hostile URLs, preview tokens, headers.
 // Synthetic users/sites are named e2e-<run> and always deleted at the end (finally).
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID, scryptSync } from "node:crypto";
+import { get } from "node:http";
 import { chromium, type Page, type Route } from "playwright";
 import { encodeSession, hashPassword, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
@@ -66,6 +67,21 @@ async function publish(page: Page, tamper?: (args: Args) => void) {
 const pageJson = (siteId: string) =>
   prisma.page.findMany({ where: { siteId }, orderBy: { slug: "asc" }, select: { slug: true, puckData: true, published: true } }).then((p) => JSON.stringify(p));
 
+/** Password hash as stored before the scrypt upgrade (Node defaults, no parameters in the string). */
+const legacyHash = (pw: string) => {
+  const salt = randomBytes(16);
+  return `scrypt$${salt.toString("hex")}$${scryptSync(pw, salt, 64).toString("hex")}`;
+};
+
+/** GET / on the app server as a client custom domain (fetch can't set Host). */
+const publicHome = (host: string) =>
+  new Promise<{ status: number; html: string }>((resolve, reject) => {
+    get(`${BASE}/`, { headers: { host } }, (res) => {
+      let html = "";
+      res.setEncoding("utf8").on("data", (c: string) => (html += c)).on("end", () => resolve({ status: res.statusCode!, html: html.toLowerCase() }));
+    }).on("error", reject);
+  });
+
 async function main() {
   const template = await prisma.site.findFirstOrThrow({ where: { isTemplate: true }, select: { id: true } });
   const templateBefore = await pageJson(template.id);
@@ -99,7 +115,7 @@ async function main() {
 
     const userA = await prisma.user.findUniqueOrThrow({ where: { email: emailA } });
     assert.equal(userA.role, "CLIENT", "public signup is never ADMIN");
-    const userB = await prisma.user.create({ data: { email: emailB, passwordHash: hashPassword(PW_B), role: "CLIENT", mustChangePassword: false } });
+    const userB = await prisma.user.create({ data: { email: emailB, passwordHash: legacyHash(PW_B), role: "CLIENT", mustChangePassword: false } });
     const siteA = await cloneSite(template.id, `e2e-${run}-A`, { kind: "existing", userId: userA.id });
     const siteB = await cloneSite(template.id, `e2e-${run}-B`, { kind: "existing", userId: userB.id });
     assert.ok(siteA.ok && siteB.ok);
@@ -114,6 +130,8 @@ async function main() {
       assert.equal(new URL(b.url()).origin, BASE, `login next=${JSON.stringify(evil)} stays on the app`);
     }
     step("login ignores forged external next values");
+    assert.match((await prisma.user.findUniqueOrThrow({ where: { id: userB.id } })).passwordHash, /^scrypt\$14\$8\$5\$/, "legacy hash upgraded at login");
+    step("a pre-upgrade scrypt hash (p=1) still logs in and is rehashed with the current parameters");
 
     // ---- 2. Tenant isolation: pages ----
     // Real HTTP status: on a production build the prerendered shell used to answer 200 before the page's notFound().
@@ -127,7 +145,7 @@ async function main() {
     }
     for (const path of sitePages(siteA.siteId)) assert.equal((await a.goto(`${BASE}${path}`))?.status(), 200, `owner gets 200 on ${path}`);
     // Role and session version are read from the DB, so this admin needs a row; its cookie is signed here.
-    const admin = await prisma.user.create({ data: { email: emailAdmin, passwordHash: hashPassword(PW_B), role: "ADMIN", mustChangePassword: false } });
+    const admin = await prisma.user.create({ data: { email: emailAdmin, passwordHash: await hashPassword(PW_B), role: "ADMIN", mustChangePassword: false } });
     const cookieAdmin = `${SESSION_COOKIE}=${encodeSession({ uid: admin.id, role: "ADMIN", mcp: false, sv: admin.sessionVersion })}`;
     for (const path of [...sitePages(siteA.siteId), `/editor/${template.id}`]) {
       const res = await fetch(`${BASE}${path}`, { headers: { cookie: cookieAdmin }, redirect: "manual" });
@@ -200,6 +218,28 @@ async function main() {
     await revokePreviewToken(siteA.siteId);
     assert.equal((await a.request.get(`${BASE}/preview/${fresh.previewToken}`)).status(), 404, "revoked token 404");
     step("preview renders read-only with a live token; junk/unknown page/expired/regenerated/revoked are HTTP 404");
+
+    // Public pages are cached per domain ("use cache", cacheLife max): claiming, removing or moving a domain must refresh them.
+    const domain = `e2e-${run}.example.test`;
+    const aText = `e2e-inline-${run}`;
+    // Status alone can't tell: production sends the prerendered 200 shell before notFound() (as on /preview), so check content.
+    assert.ok(!(await publicHome(domain)).html.includes(aText), "unclaimed domain (cached as missing)");
+    const addDomain = async (pg: Page, siteId: string) => {
+      await pg.goto(`${BASE}/dashboard/sites/${siteId}/domains`);
+      await pg.locator('[name="domain"]').fill(domain);
+      await pg.getByRole("button", { name: "Ajouter le domaine" }).click();
+      await pg.getByRole("button", { name: `Retirer ${domain}` }).waitFor();
+    };
+    await addDomain(a, siteA.siteId);
+    const claimed = await publicHome(domain);
+    assert.ok(claimed.status === 200 && claimed.html.includes(aText), "claimed domain serves A's page, not the cached 404");
+    await a.getByRole("button", { name: `Retirer ${domain}` }).click();
+    await a.getByRole("button", { name: `Retirer ${domain}` }).waitFor({ state: "detached" });
+    assert.ok(!(await publicHome(domain)).html.includes(aText), "removed domain stops serving A's cached page");
+    await addDomain(b, siteB.siteId);
+    const moved = await publicHome(domain);
+    assert.ok(moved.status === 200 && !moved.html.includes(aText), "domain moved to B serves B's site, never A's cached page");
+    step("domain claim, removal and move to another site refresh the cached public page");
 
     // ---- 5. Password change revokes other sessions ----
     const oldCookie = (await ctxA.cookies()).find((c) => c.name === "session")!;

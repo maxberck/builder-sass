@@ -1,0 +1,7 @@
+.next/
+node_modules/
+graphify-out/
+src/app/fonts/
+src/generated/
+# Annotated fixture for `semgrep --test .semgrep/` (deliberately vulnerable).
+.semgrep/rules.tsx

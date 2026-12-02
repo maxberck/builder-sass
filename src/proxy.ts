@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decodeSession, homePath, SESSION_COOKIE } from "@/lib/auth";
-import { cleanHost } from "@/lib/hosts";
+import { cleanHost, isValidHost } from "@/lib/hosts";
 import { findPreviewPage, hidesSite } from "@/lib/site-admin";
 
 const PROTECTED = /^\/(admin|dashboard|editor)(\/|$)/;
@@ -18,6 +18,9 @@ export async function proxy(req: NextRequest) {
     if (preview && !(await findPreviewPage(preview[1], preview[2] ?? "/"))) return missing(req);
     return gate(req);
   }
+
+  // A Host like "x/../../editor/<id>" would be normalised out of /_sites and skip gate(): only bare domain names pass.
+  if (!isValidHost(host)) return missing(req);
 
   // Client sites stay public: rewrite before any auth check.
   const url = req.nextUrl.clone();

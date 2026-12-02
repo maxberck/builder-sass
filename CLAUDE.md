@@ -22,6 +22,9 @@
 ## Auth & Site Ownership
 - Details in `.claude/rules/auth-and-landing.md` and `.claude/rules/architecture.md`. Every site-scoped page/action calls `requireSiteAccess(siteId)` from `src/lib/authorization.ts` (404 when not allowed).
 
+## Security Scanners & Hardening
+- Follow `.claude/rules/security-hardening.md`: per-change checklist, `npm run security` (gitleaks, semgrep with `.semgrep/rules.yaml`, trivy), false-positive triage and exception rules (no bare `nosemgrep`, trivy exceptions expire), Claude Code `.env` / git guardrails.
+
 ## Tooling, Skills & Workflow Guardrails
 - **Authoritative Docs**: `.claude/rules/*.md` and `CLAUDE.md` are the single source of truth. Do not create duplicate files under `docs/plans/` unless explicitly requested.
 - **Superpowers Discipline**: Invoke `superpowers:brainstorming`, `superpowers:writing-plans`, and `superpowers:test-driven-development` **only** for new features, Prisma/schema changes, auth/security logic, or API endpoints — never for minor CSS/UI or copy adjustments.

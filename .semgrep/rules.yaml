@@ -1,0 +1,71 @@
+# Project rules (Next 16 / Prisma / Puck). Test: semgrep --test --metrics=off .semgrep/
+# Suppress only as `// nosemgrep: <rule-id> -- <reason>` (bare nosemgrep fails `npm run security:scan`).
+rules:
+  - id: prisma-raw-unsafe
+    languages: [typescript]
+    severity: ERROR
+    message: "$queryRawUnsafe / $executeRawUnsafe take a SQL string: use the tagged $queryRaw`...` (parameterised), as src/lib/rate-limit.ts does."
+    pattern-either:
+      - pattern: $DB.$queryRawUnsafe(...)
+      - pattern: $DB.$executeRawUnsafe(...)
+
+  - id: dangerously-set-inner-html
+    languages: [typescript]
+    severity: ERROR
+    message: "Raw HTML bypasses React escaping; client-editable Puck content must never reach it (architecture.md, shareable previews)."
+    pattern-either:
+      - pattern: <$EL dangerouslySetInnerHTML={$X} />
+      - pattern: <$EL dangerouslySetInnerHTML={$X}>...</$EL>
+
+  - id: server-action-guard-first
+    languages: [typescript]
+    severity: ERROR
+    message: "Every exported server action is a public endpoint: its first statement must be await requireAdmin() / requireSiteAccess(siteId) / requireUser() / getCurrentSession()."
+    paths:
+      exclude: ["src/app/login/actions.ts"] # login, signup, logout: public by design
+    patterns:
+      - pattern-inside: |
+          "use server";
+          ...
+      - pattern: |
+          export async function $F(...) { ... }
+      - pattern-not: |
+          export async function $F(...) { await requireAdmin(...); ... }
+      - pattern-not: |
+          export async function $F(...) { const $S = await requireAdmin(...); ... }
+      - pattern-not: |
+          export async function $F(...) { await requireSiteAccess(...); ... }
+      - pattern-not: |
+          export async function $F(...) { const $S = await requireSiteAccess(...); ... }
+      - pattern-not: |
+          export async function $F(...) { await requireUser(...); ... }
+      - pattern-not: |
+          export async function $F(...) { const $S = await requireUser(...); ... }
+      - pattern-not: |
+          export async function $F(...) { await getCurrentSession(...); ... }
+      - pattern-not: |
+          export async function $F(...) { const $S = await getCurrentSession(...); ... }
+
+  - id: direct-get-session
+    languages: [typescript]
+    severity: ERROR
+    message: "getSession() only checks the cookie signature: use getCurrentSession() / requireUser() (src/lib/authorization.ts), which also check sessionVersion and the current role."
+    paths:
+      exclude: ["src/lib/auth.ts", "src/lib/authorization.ts", "*.test.ts"]
+    pattern: getSession()
+
+  - id: server-fetch-dynamic-url
+    languages: [typescript]
+    severity: WARNING
+    message: "Server-side fetch to a computed URL: SSRF review needed. Untrusted URLs go through fetchHtml (src/lib/scraper.ts: public-IP check on every hop)."
+    paths:
+      exclude: ["e2e/", "*.test.ts", "prisma/"] # scripts run by us, not by visitors
+    patterns:
+      - pattern-not-inside: |
+          "use client";
+          ...
+      - pattern: fetch($URL, ...)
+      - pattern-not: fetch("...", ...)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: ^(?![A-Z][A-Z0-9_]*$) # constants like OVERPASS_URL are fixed hosts

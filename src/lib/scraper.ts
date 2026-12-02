@@ -101,10 +101,11 @@ export function scoreAudit(hasHttps: boolean, s: PageSignals, now = new Date().g
   return { techScore: score, notes };
 }
 
-// Unspecified, private, CGNAT, loopback, link-local (cloud metadata), multicast/reserved; IPv4-mapped IPv6 matches these too.
+// Unspecified, private, CGNAT, loopback, link-local (cloud metadata), IETF/benchmark, multicast/reserved; IPv4-mapped IPv6
+// matches these too. NAT64 and 6to4 embed an IPv4 address (64:ff9b::a9fe:a9fe = 169.254.169.254), so both are refused whole.
 const PRIVATE = new BlockList();
-for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.168.0.0", 16], ["224.0.0.0", 3]] as const) PRIVATE.addSubnet(net, bits, "ipv4");
-for (const [net, bits] of [["::", 127], ["fc00::", 7], ["fe80::", 10]] as const) PRIVATE.addSubnet(net, bits, "ipv6");
+for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 3]] as const) PRIVATE.addSubnet(net, bits, "ipv4");
+for (const [net, bits] of [["::", 127], ["64:ff9b::", 96], ["64:ff9b:1::", 48], ["100::", 64], ["2001:db8::", 32], ["2002::", 16], ["fc00::", 7], ["fe80::", 10]] as const) PRIVATE.addSubnet(net, bits, "ipv6");
 export const isPrivateAddress = (ip: string) => PRIVATE.check(ip, isIP(ip) === 6 ? "ipv6" : "ipv4");
 
 type Resolve = (host: string) => Promise<{ address: string }[]>;

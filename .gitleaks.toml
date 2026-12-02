@@ -1,0 +1,19 @@
+# gitleaks: default rules plus allowlists calibrated on the false positives seen on 2026-12-02 (see .claude/rules/security-hardening.md).
+# Never allowlist application code: fix the finding, or rotate the secret and record it in .gitleaksignore.
+title = "mon-builder-saas"
+
+[extend]
+useDefault = true
+
+# Next build output and graphify caches hold keys Next generates per build (preview-props, server action keys).
+# Both are gitignored, so only `gitleaks dir` sees them.
+[[allowlists]]
+description = "generated build and graph caches"
+paths = ['''^\.next/''', '''^graphify-out/''', '''^node_modules/''']
+
+# .env.example documents the variables with placeholder values only.
+[[allowlists]]
+description = ".env.example placeholders"
+condition = "AND"
+paths = ['''^\.env\.example$''']
+regexes = ['''(?i)change-me''']

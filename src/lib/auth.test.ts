@@ -2,13 +2,26 @@
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { proxy } from "../proxy";
-import { authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, encodeSession, hashPassword, homePath, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
+import { scryptSync } from "node:crypto";
+import { authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
 
-const h = hashPassword("password");
-assert.ok(verifyPassword("password", h));
-assert.ok(!verifyPassword("Password", h));
-assert.notEqual(hashPassword("password"), h, "salt must differ per hash");
-assert.ok(!verifyPassword("password", "garbage"));
+async function passwords() {
+  const h = await hashPassword("password");
+  assert.match(h, /^scrypt\$14\$8\$5\$[0-9a-f]{32}\$[0-9a-f]{128}$/, "versioned OWASP scrypt (N=2^14, r=8, p=5)");
+  assert.ok(await verifyPassword("password", h));
+  assert.ok(!(await verifyPassword("Password", h)));
+  assert.notEqual(await hashPassword("password"), h, "salt must differ per hash");
+  assert.ok(!needsRehash(h));
+  for (const bad of ["garbage", "scrypt$", "scrypt$zz$zz", "scrypt$99$8$5$00$00", "scrypt$x$8$5$00$00", ""]) assert.ok(!(await verifyPassword("password", bad)), bad);
+  // Rows written before the upgrade (N=2^14, r=8, p=1, no parameters) still log in, then get rehashed.
+  const salt = Buffer.from("0123456789abcdef0123456789abcdef", "hex");
+  const legacy = `scrypt$${salt.toString("hex")}$${scryptSync("password", salt, 64).toString("hex")}`;
+  assert.ok(await verifyPassword("password", legacy));
+  assert.ok(!(await verifyPassword("nope", legacy)));
+  assert.ok(needsRehash(legacy));
+  assert.equal(await dummyHash(), await dummyHash(), "one dummy hash per process");
+  assert.ok(!needsRehash(await dummyHash()), "unknown emails cost the same as current hashes");
+}
 
 const token = encodeSession({ uid: "u1", role: "ADMIN", mcp: true, sv: 3 });
 assert.equal(decodeSession(token)?.uid, "u1");
@@ -71,6 +84,7 @@ const adminEntry = async (role?: "ADMIN" | "CLIENT", mcp = false) => {
   return pathname + search;
 };
 async function main() {
+  await passwords();
   assert.equal(await adminEntry("ADMIN"), "/admin/sites");
   assert.equal(await adminEntry("CLIENT"), "/dashboard", "a client never reaches /admin");
   assert.equal(await adminEntry("ADMIN", true), "/change-password");

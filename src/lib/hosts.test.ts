@@ -1,6 +1,12 @@
 // Run: npx tsx src/lib/hosts.test.ts
 import assert from "node:assert/strict";
-import { cleanHost, isReservedDomain } from "./hosts";
+import { cleanHost, isReservedDomain, isValidHost } from "./hosts";
+
+// Hosts the proxy may rewrite into /_sites/<host>: a "/" or ".." would escape that folder (URL normalisation).
+for (const h of ["exemple.be", "www.chez-marie.fr", "a.b.c.restaurant"]) assert.ok(isValidHost(h), h);
+for (const h of ["x/../../editor/abc", "x/../admin", "a.com/b", "a.com?b", "a.com#b", "..", "localhost", "1.2.3.4", "-a.com", "a..com", "", `${"a".repeat(64)}.com`]) {
+  assert.ok(!isValidHost(h), JSON.stringify(h));
+}
 
 assert.equal(cleanHost("Foo.COM:3000"), "foo.com");
 assert.equal(cleanHost("localhost:3100"), "localhost");

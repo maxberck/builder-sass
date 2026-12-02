@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start -p 3100",
     "lint": "eslint",
-    "seed:restaurants": "tsx prisma/seed-restaurants.ts"
+    "seed:restaurants": "tsx prisma/seed-restaurants.ts",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "security:secrets": "gitleaks git . --redact --no-banner",
+    "security:scan": "semgrep --test --metrics=off --config .semgrep/rules.yaml .semgrep/rules.tsx && semgrep scan --metrics=off --error --quiet --config .semgrep/rules.yaml --config p/nextjs --config p/react --config p/owasp-top-ten . && node scripts/nosemgrep-check.mjs",
+    "security:deps": "trivy fs --config trivy.yaml --quiet . && npm audit --omit=dev --audit-level=critical",
+    "security": "npm run security:secrets && npm run security:scan && npm run security:deps"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

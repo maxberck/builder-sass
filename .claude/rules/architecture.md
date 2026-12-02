@@ -3,6 +3,7 @@
 ## Prisma 7 Configuration
 - Connection URLs (`DATABASE_URL`, `DIRECT_URL`) are configured in `prisma.config.ts` and `.env`.
 - Do NOT put `url = env(...)` inside `datasource db` in `prisma/schema.prisma` (Prisma 7 standard).
+- PostgREST lockdown (2026-12-02, local dev DB): `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;` then `ENABLE ROW LEVEL SECURITY` with no policy on the 7 `public` tables (Supabase's REST API reads nothing; Prisma unaffected: `postgres` owns them and has `BYPASSRLS`). Not in `schema.prisma`: replay it via `npx prisma db execute --stdin` on every remote/Supabase database and after `db push` adds a table, whose new table gets RLS off and, through `postgres`'s default privileges, `anon`/`authenticated` `Dxtm` grants. Check: `pg_class.relrowsecurity` and `information_schema.role_table_grants`.
 
 ## Core Models
 - Fields live in `prisma/schema.prisma`. Non-obvious: `Site.ownerId` null = admin-only site; `User.sessionVersion` bump revokes all session cookies; `RateLimit` is written only via raw SQL in `src/lib/rate-limit.ts` (buckets: `auth-and-landing.md`, contact ones in `demo-and-contact.md`); `Site.isTemplate` = seeded demo, admin-owned; `Site.sourceSiteId` = clone lineage only; `CustomDomain.domain` and emails are stored lowercase.
@@ -14,7 +15,7 @@
 4. Otherwise: `NextResponse.rewrite` to `/_sites/${host}${pathname}`.
 5. The route folder is `src/app/%5Fsites/` — a plain `_sites` folder is a private (non-routable) folder in the App Router.
 6. The proxy matcher skips `/api`, `_next/static`, `_next/image` and paths containing a dot, so `/%5Fsites/<domain>/...` (always dotted) never passes through the proxy. The site page therefore renders only when the cleaned `host` header equals the `[domain]` param; direct access on the app domain (where the admin cookie lives) returns 404.
-- Host helpers live in `src/lib/hosts.ts`: `cleanHost()` (lowercase, strip port) and `isReservedDomain()`.
+- Host helpers live in `src/lib/hosts.ts`: `cleanHost()` (lowercase, strip port), `isReservedDomain()` and `isValidHost()` (`DOMAIN_RE`). Step 4 only rewrites a valid bare domain, else `/preview` (404): a `Host` like `x/../../editor/<id>` would otherwise be normalised out of `/_sites` past the proxy's gate (tested through `proxy()` in `site-admin.test.ts`).
 
 ## Editor Pages
 - `/editor/[siteId]?slug=/carte` edits any page; `editorSlug()` (`src/app/editor/[siteId]/slug.ts`) accepts only `/` or lowercase `/seg/seg` (else `/`), and `savePage` rejects any slug it would not produce. The client's `/dashboard` and the admin catalog link every page of a site (`PageLinks`; pills in the catalog's expanded card).
@@ -33,6 +34,7 @@
 
 ## Custom Domain Claims
 - `addDomainAction` refuses the app domain and every subdomain of it (`isReservedDomain(domain, NEXT_PUBLIC_APP_DOMAIN)`), and maps the unique-constraint violation (`P2002`, including concurrent claims) to "already connected".
+- Adding or removing a domain calls `updateTag(sitePageTag(domain, slug))` for every page of the site (`refreshDomain` in the domains actions): public pages are cached per domain with `cacheLife("max")`, so a removed domain kept serving the site, a domain moved to another site served the previous one, and a page cached as missing before the claim stayed missing (step in `security.e2e.ts`).
 - `CustomDomain.verified` is not enforced yet: DNS-TXT ownership verification is deferred, so first-come claims of third-party domains are still possible.
 
 ## Site Access Control

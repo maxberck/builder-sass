@@ -1,12 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireSiteAccess } from "@/lib/authorization";
-import { isReservedDomain } from "@/lib/hosts";
+import { sitePageTag } from "@/lib/cache-tags";
+import { DOMAIN_RE, isReservedDomain } from "@/lib/hosts";
 import { prisma } from "@/lib/prisma";
 
-// Bare hostname: labels of letters/digits/hyphens, at least one dot, no scheme/port/path.
-const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+// Public pages are cached per domain (cacheLife "max"): without this a removed domain keeps serving the site,
+// a domain moved to another site serves the previous one, and a page cached as missing before the claim stays a 404.
+async function refreshDomain(siteId: string, domain: string) {
+  const pages = await prisma.page.findMany({ where: { siteId }, select: { slug: true } });
+  for (const { slug } of pages) updateTag(sitePageTag(domain, slug));
+}
 
 export async function addDomainAction(siteId: string, formData: FormData) {
   await requireSiteAccess(siteId);
@@ -25,13 +30,17 @@ export async function addDomainAction(siteId: string, formData: FormData) {
     if ((e as { code?: string }).code === "P2002") return { error: "Ce domaine est déjà relié à un site." };
     throw e;
   }
+  await refreshDomain(siteId, domain);
   revalidatePath(`/dashboard/sites/${siteId}/domains`);
   return { error: null };
 }
 
 export async function removeDomainAction(siteId: string, domainId: string) {
   await requireSiteAccess(siteId);
-  // siteId in the where clause stops removing another site's domain via a forged id.
+  // siteId in the where clause stops removing (or refreshing) another site's domain via a forged id.
+  const found = await prisma.customDomain.findFirst({ where: { id: domainId, siteId }, select: { domain: true } });
+  if (!found) return;
   await prisma.customDomain.deleteMany({ where: { id: domainId, siteId } });
+  await refreshDomain(siteId, found.domain);
   revalidatePath(`/dashboard/sites/${siteId}/domains`);
 }

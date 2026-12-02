@@ -17,7 +17,7 @@ export async function createClientAction(_: CreateClientState, formData: FormDat
   if (invalid === "length") return { error: "Le mot de passe temporaire doit faire au moins 8 caractères." };
   if (await prisma.user.findUnique({ where: { email } })) return { error: "Un compte existe déjà avec cette adresse." };
 
-  await prisma.user.create({ data: { email, passwordHash: hashPassword(password), role: "CLIENT", mustChangePassword: true } });
+  await prisma.user.create({ data: { email, passwordHash: await hashPassword(password), role: "CLIENT", mustChangePassword: true } });
   revalidatePath("/admin/clients");
   return { error: null, ok: `Compte créé pour ${email}. Il devra changer son mot de passe à la première connexion.` };
 }

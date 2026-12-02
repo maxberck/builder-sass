@@ -5,7 +5,7 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 ## Bootstrap Admin Account
 - Initial admin user (created/ensured via seed or first-run bootstrap):
   - Email: `BOOTSTRAP_ADMIN_EMAIL` (trimmed, lowercased). On an existing database keep the current admin's address: another one creates a second admin, and a client's address is refused by both seeds.
-  - Initial password: `BOOTSTRAP_ADMIN_PASSWORD` (hashed with `scrypt` / `crypto.scryptSync` + per-user random salt, never stored in plain text)
+  - Initial password: `BOOTSTRAP_ADMIN_PASSWORD` (hashed with async `crypto.scrypt`, N=2^14 r=8 p=5 (OWASP option at 16 MiB per hash; N=2^17 would cost 128 MiB per concurrent login) + per-user random salt, stored as `scrypt$14$8$5$<salt>$<hash>`, never in plain text. Legacy `scrypt$<salt>$<hash>` rows (p=1) still verify and `loginAction` rehashes them on the next successful login (`needsRehash`). A stored hash shorter than 32 bytes never matches.)
   - Flag: `mustChangePassword: true` on initial creation; re-seeding never resets an existing account's password.
   - No credential in code: `prisma/seed.ts` (both vars) and `prisma/seed-restaurants.ts` (email only) read them through `prisma/seed-guard.ts`, which throws before any write when one is missing, and refuses the `.env.example` placeholder password. Guards tested in `restaurants.test.ts`; `boundaries.test.ts` fails on an email, password literal or literal fallback in those files.
 - Forced password change flow:
@@ -36,7 +36,7 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 
 ## Redirect & Enumeration Hardening
 - `safeNext()` accepts only same-origin relative paths: must start with `/`, no ASCII control characters or backslashes (browsers strip tab/CR/LF, so `/\t/evil.com` would become `//evil.com`), and must resolve to the same origin.
-- `loginAction` runs scrypt against `DUMMY_HASH` for unknown emails so response time doesn't reveal which accounts exist.
+- `loginAction` runs scrypt against `dummyHash()` (one per process, current parameters) for unknown emails so response time doesn't reveal which accounts exist. Legacy rows answer faster until rehashed (`shortcut:` in `auth.ts`).
 
 ## Rate Limiting (`src/lib/rate-limit.ts`, `RateLimit` model)
 - Fixed-window counter, one atomic Postgres `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` (no read-then-write race). Keys are `<scope>:<sha256(value)>`: raw emails and IPs are never stored.

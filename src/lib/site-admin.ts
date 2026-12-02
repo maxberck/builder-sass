@@ -22,6 +22,8 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
     if (invalid === "invalid") return { ok: false, error: "Adresse e-mail invalide." };
     if (invalid === "length") return { ok: false, error: "Le mot de passe temporaire doit faire au moins 8 caractères." };
   }
+  // Hashed before the transaction: scrypt must not hold a pooled connection open.
+  const passwordHash = owner.kind === "new" ? await hashPassword(owner.password) : null;
   try {
     return await prisma.$transaction(async (tx) => {
       const source = await tx.site.findUnique({ where: { id: sourceId }, include: { pages: true } });
@@ -34,7 +36,7 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
         email = user.email;
       } else if (owner.kind === "new") {
         // Same rules as createClientAction: CLIENT, temporary password, forced change at first login.
-        const user = await tx.user.create({ data: { email: email!, passwordHash: hashPassword(owner.password), role: "CLIENT", mustChangePassword: true } });
+        const user = await tx.user.create({ data: { email: email!, passwordHash: passwordHash!, role: "CLIENT", mustChangePassword: true } });
         ownerId = user.id;
       }
       const site = await tx.site.create({ data: { name, tags: source.tags, sourceSiteId: source.id, ownerId } });

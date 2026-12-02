@@ -1,0 +1,58 @@
+# Same gates as `npm run security` plus the checks that need no database (DB tests and e2e stay local: no DB in CI).
+# Actions pinned by commit SHA: a moved tag can't swap the code that runs here.
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks scans the pushed commits
+
+      - name: Secrets (gitleaks, .gitleaks.toml)
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Types and lint
+        run: npx tsc --noEmit && npm run lint
+
+      - name: Tests without database
+        run: |
+          set -e
+          npx tsx --conditions=react-server src/lib/auth.test.ts
+          for t in src/lib/hosts.test.ts src/lib/contact.test.ts src/lib/scraper.test.ts src/lib/demo.test.ts \
+                   src/lib/boundaries.test.ts src/lib/catalog.test.ts src/lib/security-headers.test.ts \
+                   src/components/puck-blocks/themes.test.ts src/components/puck-blocks/Menu.test.ts \
+                   src/components/puck-blocks/variants.test.ts src/components/puck-blocks/signatures.test.ts \
+                   src/components/puck-blocks/editing.test.ts prisma/restaurants/restaurants.test.ts \
+                   "src/app/editor/[siteId]/slug.test.ts" "src/app/editor/[siteId]/styles.test.ts"; do
+            npx tsx "$t"
+          done
+
+      - name: Install semgrep
+        run: pipx install semgrep==1.187.0
+      - name: Code rules (semgrep, .semgrep/rules.yaml + registry packs)
+        run: npm run security:scan
+
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.76.2
+      - name: Dependencies (trivy.yaml + .trivyignore.yaml, npm audit critical)
+        run: npm run security:deps

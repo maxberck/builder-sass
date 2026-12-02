@@ -28,7 +28,7 @@ Example: 10 navbars opened the same top sheet, so `dock` opens from the bottom, 
 - `ItemActions` for each list, only with `puck?.isEditing && id`. A thumbnail edits without an `id`: no ids, no radio group names, nothing wired.
 
 ## 4. Phone and tablet in the editor
-- The canvas (390 / 768 / 1440) shows the published block: never branch the markup on `isEditing` to hide something at a width.
+- The canvas (390×844 / 844×390 / 768 / 1440×900) shows the published block: never branch the markup on `isEditing` to hide something at a width.
 - Navbar: `.site-burger` ≥ 44 px, visible and interactive below `lg`, hidden from `lg`; sheet = the native popover of `NavbarSheet`, with a strip of scrim left to tap, rows ≥ 44 px.
 - Puck takes the pointer from block content: what must answer gets `pointer-events: auto` in `globals.css`, next to `.site-burger`.
 - A `position: fixed` element must not meet the editor's panels: end `seenCanvas` there (`StyleCarousel.tsx`, as `.site-dock-bar`), and keep the page's end clear of it with `:has()`.

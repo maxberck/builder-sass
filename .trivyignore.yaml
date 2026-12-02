@@ -1,0 +1,14 @@
+# Every exception needs a reason and an expiry: on expired_at the finding fails the scan again, so re-check it then.
+vulnerabilities:
+  - id: CVE-2026-121707
+    purls: ["pkg:npm/effect@3.20.0"]
+    statement: >-
+      ReDoS in effect Schema.TemplateLiteral, pulled only by the prisma CLI (@prisma/config), which never compiles a
+      visitor-supplied schema. npm audit's "fix" is a downgrade to prisma 6. Drop once prisma ships effect >= 3.22.1.
+    expired_at: 2027-03-01
+  - id: CVE-2026-41907
+    purls: ["pkg:npm/uuid@9.0.1"]
+    statement: >-
+      Missing bounds check in uuid v3/v5/v6 when `buf` is passed. @measured/puck only calls v4() without `buf`
+      (checked in its dist on 2026-12-02). npm audit's "fix" is a downgrade to puck 0.13.
+    expired_at: 2027-03-01

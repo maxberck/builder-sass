@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { allow, clientIp, hit, loginChecks, rateKey, signupChecks } from "@/lib/rate-limit";
-import { clearSession, credentialsError, DUMMY_HASH, hashPassword, homePath, safeNext, setSession, verifyPassword } from "@/lib/auth";
+import { clearSession, credentialsError, dummyHash, hashPassword, homePath, needsRehash, safeNext, setSession, verifyPassword } from "@/lib/auth";
 
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -18,10 +18,12 @@ export async function loginAction(formData: FormData) {
 
   const user = email ? await prisma.user.findUnique({ where: { email } }) : null;
   // Same message for unknown email and wrong password: don't reveal which accounts exist.
-  const ok = verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyHash()));
   if (!user || !ok) {
     redirect(`/login?error=1${nextQs}`);
   }
+  // Upgrade hashes stored with older scrypt parameters while the plain password is at hand (no session change).
+  if (needsRehash(user.passwordHash)) await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(password) } });
 
   const role = user.role === "ADMIN" ? "ADMIN" : "CLIENT";
   await setSession({ uid: user.id, role, mcp: user.mustChangePassword, sv: user.sessionVersion });
@@ -43,7 +45,7 @@ export async function signupAction(formData: FormData) {
   let created: { id: string; sessionVersion: number };
   try {
     created = await prisma.user.create({
-      data: { email, passwordHash: hashPassword(password), role: "CLIENT", mustChangePassword: false },
+      data: { email, passwordHash: await hashPassword(password), role: "CLIENT", mustChangePassword: false },
       select: { id: true, sessionVersion: true },
     });
   } catch (e) {
@@ -78,7 +80,7 @@ export async function changePasswordAction(formData: FormData) {
     await clearSession();
     redirect("/login");
   }
-  if (!verifyPassword(current, user.passwordHash)) redirect("/change-password?error=current");
+  if (!(await verifyPassword(current, user.passwordHash))) redirect("/change-password?error=current");
   if (next.length < MIN_LENGTH) redirect("/change-password?error=length");
   if (next !== confirm) redirect("/change-password?error=match");
   if (next === current) redirect("/change-password?error=same");
@@ -86,7 +88,7 @@ export async function changePasswordAction(formData: FormData) {
   // Bumping sessionVersion kills every other cookie for this user; this tab gets a fresh one.
   const { sessionVersion } = await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash: hashPassword(next), mustChangePassword: false, sessionVersion: { increment: 1 } },
+    data: { passwordHash: await hashPassword(next), mustChangePassword: false, sessionVersion: { increment: 1 } },
     select: { sessionVersion: true },
   });
   await setSession({ uid: user.id, role: session.role, mcp: false, sv: sessionVersion });

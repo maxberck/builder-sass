@@ -570,6 +570,12 @@
 [class*="_DraggableComponent-actionsOverlay_"]:has([data-locked]) {
   display: none;
 }
+/* Puck 0.20.2 divides a fixed canvas height by its zoom when the width is what limits it: 1440×900 would be 1440×1486, past the screen. Heights: `viewports` in EditorClient.tsx; « auto » in a narrow window. */
+@media (min-width: 1024px) {
+  #puck-canvas-root[style*="width: 390px"] { max-height: 844px; }
+  #puck-canvas-root[style*="width: 844px"] { max-height: 390px; }
+  #puck-canvas-root[style*="width: 1440px"] { max-height: 900px; }
+}
 
 /* Editor canvas tools (`html[data-tool]` of the canvas, SelectionFrame.tsx). Outside « Sélection », no block outline on hover, focus or
    click; outside « Texte », no text under the pointer (a click reaches the block) and no outline around it. */
