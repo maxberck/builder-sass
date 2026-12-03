@@ -2,6 +2,9 @@ import type { Data } from "@measured/puck";
 import { notFound } from "next/navigation";
 import { requireSiteAccess } from "@/lib/authorization";
 import { homePath } from "@/lib/auth";
+import { displayName } from "@/lib/people";
+import { prisma } from "@/lib/prisma";
+import { loadProposal, proposalMode } from "@/lib/proposals";
 import { CLIENT_CATEGORIES, puckConfig, type PuckCategory } from "@/config/puck.config";
 import { EditorClient } from "./EditorClient";
 import { loadEditorPage } from "./pages";
@@ -17,7 +20,16 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
 
   const page = await loadEditorPage(siteId, slug);
   if (!page) notFound();
-  const { stored, homeRoot, siteName, slugs } = page;
+  const { homeRoot, siteName, slugs } = page;
+
+  // Admin on a client-owned site: edits go to the proposal, so the page opens on its proposed version when there is one.
+  const [asProposal, proposal] = await Promise.all([proposalMode(siteId, role), loadProposal(siteId)]);
+  const pending = proposal?.status === "PENDING" ? proposal : null;
+  const proposed = asProposal ? (pending?.pages[slug]?.data as Partial<Data> | undefined) : undefined;
+  const stored = proposed ?? page.stored;
+  const owner = asProposal
+    ? (await prisma.site.findUnique({ where: { id: siteId }, select: { owner: { select: { firstName: true, lastName: true, email: true } } } }))?.owner
+    : null;
 
   const initialData: Data = {
     root: stored?.root ?? { props: newPageRoot(slug, homeRoot) },
@@ -44,6 +56,8 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
       initialData={initialData}
       permissions={permissions}
       allowedCategories={allowedCategories}
+      proposal={owner ? { clientName: displayName(owner), stale: !!pending?.stale.includes(slug), pending: !!pending } : null}
+      clientNotice={role === "CLIENT" && !!pending}
     />
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KeyRound, LayoutGrid, LogOut, Radar, Users } from "lucide-react";
+import { KeyRound, LayoutGrid, LogOut, Radar, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { logoutAction } from "@/app/login/actions";
 import { Dock } from "@/components/app/Dock";
@@ -15,7 +15,10 @@ const NAV: Record<Session["role"], (Item & { icon: ReactNode })[]> = {
     { href: "/admin/clients", label: "clients", icon: <Users /> },
     { href: "/admin/scraper", label: "prospection", icon: <Radar /> },
   ],
-  CLIENT: [{ href: "/dashboard", label: "mes sites", icon: <LayoutGrid /> }],
+  CLIENT: [
+    { href: "/dashboard", label: "mes sites", icon: <LayoutGrid /> },
+    { href: "/dashboard/profil", label: "profil", icon: <UserRound /> },
+  ],
 };
 
 function Segments({ items, current }: { items: Item[]; current: string }) {
@@ -37,7 +40,7 @@ export function AppShell({ role, current, heading, tail, intro, site, children }
   tail: string;
   intro?: string;
   /** Site-scoped pages: adds the site's own row of links. */
-  site?: { id: string; name: string };
+  site?: { id: string; name: string; proposal?: boolean };
   children: ReactNode;
 }) {
   return (
@@ -78,6 +81,7 @@ export function AppShell({ role, current, heading, tail, intro, site, children }
                   { href: `/editor/${site.id}`, label: "Modifier" },
                   { href: `/dashboard/sites/${site.id}/domains`, label: "Domaines" },
                   { href: `/dashboard/sites/${site.id}/messages`, label: "Messages" },
+                  ...(site.proposal ? [{ href: `/dashboard/sites/${site.id}/proposition`, label: "Proposition" }] : []),
                 ]}
               />
             </ul>

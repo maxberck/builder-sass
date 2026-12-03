@@ -19,7 +19,8 @@ function still(html: string): string | null {
 
 /** Picture of a site: its real home page, scaled down. Fetched once near the screen; the frame runs no script (`sandbox`)
  *  and takes no pointer or focus. Fills its box. */
-export function SitePreview({ siteId, className }: { siteId: string; className?: string }) {
+/** `src`: another page of the site (`apercu?slug=…`, `&version=proposition`), same route and guard. */
+export function SitePreview({ siteId, src, className }: { siteId: string; src?: string; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ scale: 0, height: 0 });
   const [html, setHtml] = useState<string | null>(null);
@@ -37,7 +38,7 @@ export function SitePreview({ siteId, className }: { siteId: string; className?:
         if (!e.isIntersecting) return;
         seen.disconnect();
         try {
-          const res = await fetch(`/dashboard/sites/${siteId}/apercu`, { signal: stop.signal });
+          const res = await fetch(src ?? `/dashboard/sites/${siteId}/apercu`, { signal: stop.signal });
           const page = res.ok ? still(await res.text()) : null;
           setHtml(page);
           setFailed(!page);
@@ -50,7 +51,7 @@ export function SitePreview({ siteId, className }: { siteId: string; className?:
     resized.observe(el);
     seen.observe(el);
     return () => { stop.abort(); resized.disconnect(); seen.disconnect(); };
-  }, [siteId]);
+  }, [siteId, src]);
 
   return (
     <div ref={box} aria-hidden data-site-preview={html ? "ready" : failed ? "empty" : "loading"} className={cn("relative overflow-hidden bg-muted", className)}>

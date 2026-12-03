@@ -20,8 +20,8 @@ export async function loadEditorPage(siteId: string, slug: string) {
   };
 }
 
-/** Writes exactly one (siteId, slug) row; returns the site's domains, whose cached page must be refreshed. */
-export async function savePage(siteId: string, slug: string, data: Data) {
+/** Every check a page save must pass (slug, URLs, locked structure). Returns the site's domains and the stored page. */
+export async function checkPage(siteId: string, slug: string, data: Data) {
   if (editorSlug(slug) !== slug || !Array.isArray(data?.content)) throw new Error("Invalid page payload");
   if (unsafeUrl(data) !== null) throw new Error("Lien non autorisé (javascript:, data:…)");
 
@@ -31,16 +31,27 @@ export async function savePage(siteId: string, slug: string, data: Data) {
   });
   if (!site) throw new Error("Site not found");
   // Section order is locked for every role: only content changes are accepted (same as the editor page's fallback).
-  const stored = (site.pages[0]?.puckData as Partial<Data> | undefined)?.content;
-  if (!sameStructure(stored?.length ? (stored as typeof BLANK_PAGE) : BLANK_PAGE, data.content, data.zones)) {
+  const stored = site.pages[0]?.puckData;
+  const blocks = (stored as Partial<Data> | undefined)?.content;
+  if (!sameStructure(blocks?.length ? (blocks as typeof BLANK_PAGE) : BLANK_PAGE, data.content, data.zones)) {
     throw new Error("La structure de la page est verrouillée");
   }
+  return { domains: site.domains.map((d) => d.domain), stored };
+}
 
+/** Writes exactly one (siteId, slug) row; returns the site's domains, whose cached page must be refreshed. */
+export async function savePage(siteId: string, slug: string, data: Data) {
+  const { domains } = await checkPage(siteId, slug, data);
+  await prisma.page.upsert(pageUpsert(siteId, slug, data));
+  return domains;
+}
+
+/** The publish write, shared with acceptProposal. */
+export function pageUpsert(siteId: string, slug: string, data: Data) {
   const puckData = data as unknown as Prisma.InputJsonValue;
-  await prisma.page.upsert({
+  return {
     where: { siteId_slug: { siteId, slug } },
     update: { puckData, published: true },
     create: { siteId, slug, title: data.root?.props?.title || "Home", puckData, published: true },
-  });
-  return site.domains.map((d) => d.domain);
+  };
 }

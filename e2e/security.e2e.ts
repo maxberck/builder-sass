@@ -15,6 +15,7 @@ import { enrolledAdmin } from "./mfa-fixture";
 import { mfaChecks, rateKey } from "../src/lib/rate-limit";
 import { base32Decode, hashBackupCode, hotp, newBackupCodes, totpStep } from "../src/lib/totp";
 import { cloneSite, issuePreviewToken, revokePreviewToken } from "../src/lib/site-admin";
+import { saveProposalPage } from "../src/lib/proposals";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
 const run = randomUUID().slice(0, 8);
@@ -200,6 +201,81 @@ async function main() {
     const stored = await pageJson(siteA.siteId);
     assert.ok(!/javascript:|data:text/i.test(stored), "no hostile URL stored");
     step("owner publishes and edits inline; reorder/delete/insert and javascript:/data: URLs refused server-side");
+
+    // ---- 3b. Proposals: an admin's save on a client site never reaches Page; only the owner decides ----
+    {
+      const ctxAdmin = await browser.newContext();
+      await ctxAdmin.addCookies([{ name: SESSION_COOKIE, value: cookieAdmin.slice(SESSION_COOKIE.length + 1), url: BASE }]);
+      const ad = await ctxAdmin.newPage();
+      await ad.goto(`${BASE}/editor/${siteA.siteId}`);
+      await ad.getByRole("button", { name: "Proposer" }).waitFor({ timeout: 120_000 });
+      const aLive = await pageJson(siteA.siteId);
+      // Whatever the browser sends, the server picks the mode: a client-owned site only gets a proposal.
+      const propose = async (tamper?: (args: Args) => void) => {
+        const isAction = (r: { method(): string; headers(): Record<string, string> }) => r.method() === "POST" && !!r.headers()["next-action"];
+        const handler = async (route: Route) => {
+          const req = route.request();
+          if (!isAction(req) || !tamper) return route.continue();
+          const args = JSON.parse(req.postData()!) as Args;
+          tamper(args);
+          await route.continue({ postData: JSON.stringify(args) });
+        };
+        await ad.route("**/editor/**", handler);
+        const done = ad.waitForResponse((r) => isAction(r.request()));
+        await ad.getByRole("button", { name: "Proposer" }).click({ force: true });
+        await done;
+        const status = ad.getByRole("status").filter({ hasText: /Proposition enregistrée|pas été enregistrée/ });
+        await status.waitFor({ timeout: 15_000 });
+        await ad.unroute("**/editor/**", handler);
+        return (await status.textContent()) ?? "";
+      };
+      assert.match(await propose((args) => (args[2].root.props.title = `admin ${run}`)), /Proposition enregistrée/);
+      assert.equal(await pageJson(siteA.siteId), aLive, "admin save on a client site: Page rows untouched");
+      assert.equal((await prisma.siteProposal.findUniqueOrThrow({ where: { siteId: siteA.siteId } })).status, "PENDING");
+      assert.match(await propose((args) => (args[2].content[0].props.e2eLink = "javascript:alert(1)")), /pas été enregistrée/, "javascript: refused in a proposal");
+      assert.match(await propose((args) => args[2].content.reverse()), /pas été enregistrée/, "reorder refused in a proposal");
+      assert.ok(!JSON.stringify((await prisma.siteProposal.findUniqueOrThrow({ where: { siteId: siteA.siteId } })).pages).includes("javascript:"), "nothing hostile stored");
+      await ctxAdmin.close();
+
+      // B: 404 on A's proposal pages, and its own decision requests retargeted at A change nothing.
+      for (const path of [`/dashboard/sites/${siteA.siteId}/proposition`, `/dashboard/sites/${siteA.siteId}/apercu?version=proposition`]) {
+        assert.equal((await b.goto(`${BASE}${path}`))?.status(), 404, `B gets 404 on ${path}`);
+      }
+      const bHome = JSON.parse(await pageJson(siteB.siteId)).find((r: { slug: string }) => r.slug === "/").puckData;
+      await saveProposalPage(siteB.siteId, "/", bHome, admin.id);
+      for (const button of ["Refuser", "Accepter et publier"]) {
+        await b.goto(`${BASE}/dashboard/sites/${siteB.siteId}/proposition`);
+        await b.getByRole("button", { name: button }).click();
+        const retarget = (route: Route) => {
+          const req = route.request();
+          if (req.method() !== "POST" || !req.headers()["next-action"]) return route.continue();
+          const args = JSON.parse(req.postData()!) as string[];
+          args[0] = siteA.siteId;
+          return route.continue({ postData: JSON.stringify(args) });
+        };
+        await b.route("**/dashboard/**", retarget);
+        const done = b.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
+        await b.getByRole("dialog").getByRole("button", { name: button }).click();
+        await done;
+        await b.unroute("**/dashboard/**", retarget);
+        assert.equal((await prisma.siteProposal.findUniqueOrThrow({ where: { siteId: siteA.siteId } })).status, "PENDING", `B's ${button} retargeted at A: A's proposal still pending`);
+        assert.equal(await pageJson(siteA.siteId), aLive, `B's ${button} retargeted at A: A's pages untouched`);
+      }
+      assert.equal((await prisma.siteProposal.findUniqueOrThrow({ where: { siteId: siteB.siteId } })).status, "PENDING", "B's own proposal untouched by the retargeted calls");
+
+      // The profile action only ever writes the session's own row, whatever the form carries.
+      await b.goto(`${BASE}/dashboard/profil`);
+      await b.evaluate((target) => {
+        const form = document.querySelector("form")!;
+        form.insertAdjacentHTML("afterbegin", `<input type="hidden" name="userId" value="${target}">`);
+      }, userA.id);
+      await b.locator('[name="firstName"]').fill("Bruno");
+      await b.getByRole("button", { name: "Enregistrer" }).click();
+      await b.getByText("Profil mis à jour.").waitFor();
+      assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: userA.id } })).firstName, "", "A's name untouched");
+      assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: userB.id } })).firstName, "Bruno");
+      step("admin saves on a client site become proposals (Page untouched, hostile payloads refused); B gets 404 on A's proposal and its retargeted decisions change nothing; profile writes only its own row");
+    }
 
     // ---- 4. Preview tokens: live render, then real 404s ----
     const { previewToken } = await issuePreviewToken(siteA.siteId);

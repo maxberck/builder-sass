@@ -1,19 +1,51 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { field, Input } from "@/components/ui/input";
-import { card, cardTitle } from "@/components/ui/pills";
+import { card, cardTitle, segments, segmentState } from "@/components/ui/pills";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { FormError } from "@/app/login/AuthShell";
+import { matchesText } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { assignSiteOwnerAction, createClientAction } from "./actions";
+import { createUserAction, type FormState } from "./actions";
 
-export function CreateClientForm() {
-  const [state, action, pending] = useActionState(createClientAction, { error: null });
+export function RoleSelect({ defaultValue = "CLIENT" }: { defaultValue?: string }) {
+  return (
+    <label className="grid gap-1.5 text-sm font-medium">
+      <span>Rôle</span>
+      <select name="role" defaultValue={defaultValue} className={cn(field, "h-10")}>
+        <option value="CLIENT">Client</option>
+        <option value="ADMIN">Administrateur (double authentification obligatoire)</option>
+      </select>
+    </label>
+  );
+}
+
+export function NameFields({ firstName = "", lastName = "" }: { firstName?: string; lastName?: string }) {
+  return (
+    <>
+      <label className="grid gap-1.5 text-sm font-medium">
+        <span>Prénom</span>
+        <Input name="firstName" defaultValue={firstName} maxLength={60} autoComplete="off" />
+      </label>
+      <label className="grid gap-1.5 text-sm font-medium">
+        <span>Nom</span>
+        <Input name="lastName" defaultValue={lastName} maxLength={60} autoComplete="off" />
+      </label>
+    </>
+  );
+}
+
+export function CreateUserForm() {
+  const [state, action, pending] = useActionState(createUserAction, { error: null } as FormState);
   return (
     <form action={action} className={cn(card, "space-y-5 p-5 sm:p-7")}>
-      <h2 className={cardTitle}>Créer un compte client</h2>
+      <h2 className={cardTitle}>Créer un compte</h2>
       <div className="grid gap-5 md:grid-cols-2">
+        <NameFields />
         <label className="grid gap-1.5 text-sm font-medium">
           <span>E-mail</span>
           <Input name="email" type="email" required autoComplete="off" />
@@ -22,6 +54,7 @@ export function CreateClientForm() {
           <span>Mot de passe temporaire (8 caractères min.)</span>
           <Input name="password" type="text" required minLength={8} autoComplete="off" />
         </label>
+        <RoleSelect />
       </div>
       <Button type="submit" disabled={pending}>{pending ? "Création…" : "Créer le compte"}</Button>
       <FormError message={state.error ?? undefined} />
@@ -30,25 +63,51 @@ export function CreateClientForm() {
   );
 }
 
-export function OwnerSelect({ siteId, ownerId, users, label }: {
-  siteId: string;
-  ownerId: string | null;
-  users: { id: string; email: string; role: string }[];
-  label: string;
-}) {
-  const [pending, start] = useTransition();
+export type UserRow = { id: string; name: string; email: string; role: string; status: string; sites: number };
+const ROLES = [["all", "Tous"], ["CLIENT", "Clients"], ["ADMIN", "Admins"]] as const;
+
+/** Search (name or e-mail, accents ignored) and role filter, client-side: the list is every account. */
+export function UsersList({ users }: { users: UserRow[] }) {
+  const [q, setQ] = useState("");
+  const [role, setRole] = useState<(typeof ROLES)[number][0]>("all");
+  const shown = users.filter((u) => (role === "all" || u.role === role) && matchesText([u.name, u.email], q));
   return (
-    <select
-      aria-label={label}
-      defaultValue={ownerId ?? ""}
-      disabled={pending}
-      onChange={(e) => start(() => assignSiteOwnerAction(siteId, e.target.value))}
-      className={cn(field, "h-9 max-w-sm rounded-full px-3")}
-    >
-      <option value="">Non assigné</option>
-      {users.map((u) => (
-        <option key={u.id} value={u.id}>{u.email}{u.role === "ADMIN" ? " (admin)" : ""}</option>
-      ))}
-    </select>
+    <section aria-labelledby="comptes-title" className="space-y-4">
+      <h2 id="comptes-title" className={cardTitle}>Comptes</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <Input type="search" aria-label="Rechercher un compte" placeholder="Nom ou e-mail" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 max-w-xs rounded-full" />
+        <div role="group" aria-label="Filtrer par rôle" className={segments}>
+          {ROLES.map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={role === value} onClick={() => setRole(value)} className={segmentState}>{label}</button>
+          ))}
+        </div>
+      </div>
+      {shown.length === 0 ? (
+        <p className={cn(card, "p-6 text-muted-foreground sm:p-7")}>Aucun compte ne correspond.</p>
+      ) : (
+        <Table className="md:table-fixed">
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">Nom</TableHead>
+              <TableHead scope="col">E-mail</TableHead>
+              <TableHead scope="col">Rôle</TableHead>
+              <TableHead scope="col">Statut</TableHead>
+              <TableHead scope="col">Sites</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shown.map((u) => (
+              <TableRow key={u.id}>
+                <TableCell className="font-medium"><Link href={`/admin/clients/${u.id}`} className="underline-offset-4 hover:underline">{u.name}</Link></TableCell>
+                <TableCell className="break-all text-muted-foreground">{u.email}</TableCell>
+                <TableCell>{u.role === "ADMIN" ? "Administrateur" : "Client"}</TableCell>
+                <TableCell><Badge variant="outline">{u.status}</Badge></TableCell>
+                <TableCell className="text-muted-foreground">{u.sites}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </section>
   );
 }

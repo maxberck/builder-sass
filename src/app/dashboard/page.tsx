@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app/AppShell";
 import { PageLinks } from "@/components/app/PageLinks";
 import { SitePreview } from "@/components/app/SitePreview";
-import { card, cardTitle, microPill, pillPrimary, pillSecondary } from "@/components/ui/pills";
+import { Badge } from "@/components/ui/badge";
+import { card, cardTitle, microPill, pillOutline, pillPrimary, pillSecondary } from "@/components/ui/pills";
 import { homePath } from "@/lib/auth";
 import { requireUser } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
@@ -19,16 +20,17 @@ export default async function DashboardPage() {
   const session = await requireUser();
   // Here and not in the proxy: the cookie's role can be stale, and requireAdmin() sends a demoted admin back here (loop).
   if (session.role === "ADMIN") redirect(homePath("ADMIN"));
-  const sites = await prisma.site.findMany({
+  const [me, sites] = await Promise.all([prisma.user.findUnique({ where: { id: session.uid }, select: { firstName: true } }), prisma.site.findMany({
     where: { ownerId: session.uid },
     orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, domains: { select: { domain: true } }, pages: { select: { slug: true }, orderBy: { slug: "asc" } } },
-  });
+    select: { id: true, name: true, domains: { select: { domain: true } }, pages: { select: { slug: true }, orderBy: { slug: "asc" } }, proposal: { select: { status: true } } },
+  })]);
+  const hello = me?.firstName ? `Bonjour ${me.firstName}. ` : "";
 
   const linked = sites.reduce((n, s) => n + s.domains.length, 0);
 
   return (
-    <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro="Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus.">
+    <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro={`${hello}Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus.`}>
       {sites.length === 0 ? (
         <p className={cn(card, "p-6 leading-relaxed sm:p-8")}>
           Aucun site ne vous est encore attribué. <span className="text-muted-foreground">Votre agence doit l’associer à votre compte ; il apparaîtra ensuite ici.</span>
@@ -39,7 +41,10 @@ export default async function DashboardPage() {
             // An odd last card (the only one, usually) takes the whole row.
             <li key={s.id} className={cn(card, "flex min-w-0 flex-col gap-5 p-5 sm:p-7", i === sites.length - 1 && i % 2 === 0 && "md:col-span-2")}>
               <SitePreview siteId={s.id} className="h-52 rounded-2xl border border-foreground/10 sm:h-72" />
-              <h2 className={cn(cardTitle, "text-xl sm:text-2xl")}>{s.name}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className={cn(cardTitle, "text-xl sm:text-2xl")}>{s.name}</h2>
+                {s.proposal?.status === "PENDING" && <Badge>Proposition en attente</Badge>}
+              </div>
               <ul aria-label="Domaines reliés" className="flex flex-wrap gap-1.5">
                 {s.domains.map((d) => <li key={d.domain} className={cn(microPill, "break-all")}>{d.domain}</li>)}
                 {s.domains.length === 0 && <li className={microPill}>Aucun domaine relié</li>}
@@ -54,6 +59,9 @@ export default async function DashboardPage() {
                 <li><a href={`/editor/${s.id}`} className={pillPrimary}>Modifier<span className="sr-only"> {s.name}</span></a></li>
                 <li><Link href={`/dashboard/sites/${s.id}/domains`} className={pillSecondary}>Domaines<span className="sr-only"> de {s.name}</span></Link></li>
                 <li><Link href={`/dashboard/sites/${s.id}/messages`} className={pillSecondary}>Messages<span className="sr-only"> de {s.name}</span></Link></li>
+                {s.proposal?.status === "PENDING" && (
+                  <li><Link href={`/dashboard/sites/${s.id}/proposition`} className={pillOutline}>Voir la proposition<span className="sr-only"> pour {s.name}</span></Link></li>
+                )}
               </ul>
             </li>
           ))}

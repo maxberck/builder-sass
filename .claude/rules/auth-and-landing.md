@@ -27,7 +27,7 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 - `next.config.ts` sends CSP (no `'unsafe-eval'` / `ws:` in production), HSTS (`max-age=63072000`, no `includeSubDomains`: client domains' other subdomains may lack TLS), `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`. Asserted by `npx tsx src/lib/security-headers.test.ts`.
 - Live security lifecycle (app running on :3100): `npx tsx --conditions=react-server --env-file=.env e2e/security.e2e.ts` (Chromium via the `playwright` dep). Covers signup validation, cookie flags, forged `next`, client 404s on other tenants/templates/missing sites (owner and admin 200), tampered server-action requests (retargeted siteId, reorder/insert/delete, `javascript:`/`data:`), an inline canvas edit with a `<script>` payload (stored and rendered as inert text), preview 404s, password-change revocation (a stale editor tab's save is redirected to `/login`, nothing written), headers. Deletes its `e2e-<run>` users, sites and rate-limit rows (plus the loopback `signup:ip` / `login:ip` buckets, so back-to-back runs aren't throttled). After an auth, proxy or routing change, also run it on a production build, where HTTP statuses differ from dev: `npm run build`, `npx next start -p 3199`, then the same command with `E2E_BASE=http://localhost:3199`.
 - `npm run seed:restaurants` refuses `NODE_ENV=production` (it overwrites every demo page) unless run with `-- --confirm-production` (`prisma/seed-guard.ts`, tested in `restaurants.test.ts`).
-- `catalog.test.ts` statically checks that every admin/scraper action starts with `await requireAdmin();` and every editor/domain action with `await requireSiteAccess(siteId);`.
+- `catalog.test.ts` statically checks the first line of every action: `await requireAdmin();` (admin/scraper; clients may bind it to `const session =`), `await requireSiteAccess(siteId);` (editor/domains/proposition; editor and proposition may bind it to `const access =`), `const session = await requireUser();` (profile). Binding with a plain identifier keeps semgrep's `server-action-guard-first` matching (`const $S = await …`).
 
 ## Admin MFA (TOTP)
 - Every `ADMIN` needs TOTP: `getCurrentSession()` returns `null` for an admin without `totpEnabledAt`, so no session exists before enrollment. `loginAction` clears any `session` cookie and, after the password check, sets `mfa_challenge` (signed over `"mfa." + body` with the session key, TTL 300 s `verify` / 900 s `enroll`; DB `mfaChallengeHash` = SHA-256 of a 32-byte nonce) and redirects to `/mfa/verify` or `/mfa/setup`. Only the challenge passes the proxy's `/mfa` gate; actions start with `requireMfaChallenge(...)`.
@@ -65,12 +65,13 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 - Expired rows are reused on the next hit but never swept (`shortcut:` comment in code).
 
 ## Account Creation Paths
-All create `role: "CLIENT"`; `ADMIN` is only ever created by the seed.
+Self-signup and clones create `role: "CLIENT"`; an `ADMIN` comes from the seed or from an admin on `/admin/clients` (create or promote: no session until TOTP enrollment at the next login, `adminNeedsMfa`).
 | Path | Who | Password | `mustChangePassword` |
 |------|-----|----------|----------------------|
 | `/login?mode=signup` (`signupAction`) | Public visitor | Chosen by user, min 8 chars | `false`; session issued, redirect to `/dashboard` (or safe `next`) |
-| `/admin/clients` (`createClientAction`) | Admin | Temporary, min 8 chars | `true`; forced change on first login |
+| `/admin/clients` (`createUserAction` → `createUser`, role CLIENT or ADMIN, names) | Admin | Temporary, min 8 chars | `true`; forced change on first login (then TOTP enrollment for an admin) |
 | `/admin/sites` (`cloneSiteForClientAction`, owner « new ») | Admin | Temporary, min 8 chars | `true`; same transaction as the clone |
+- Account edits (`/admin/clients/[userId]`, `updateUser` in `src/lib/accounts.ts`): a role or e-mail change bumps `sessionVersion`; a demotion to CLIENT clears the MFA columns and is refused for oneself, for the last enrolled admin and for an owner of templates (`canDemote`). Clients edit only their own names (`/dashboard/profil`, `profileAction` writes `session.uid`).
 - Email is trimmed, lowercased and regex-checked. Duplicates (unique constraint `P2002`) return a generic message on public signup; the admin forms say « Un compte existe déjà avec cette adresse ».
 - `/change-password` requires the current password and a new one of min 10 chars, different from the current one.
 - Signup and login are rate limited (see Rate Limiting). No email verification yet.

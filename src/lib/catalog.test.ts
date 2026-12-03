@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { matchesDomain } from "../components/admin/catalog-domain-deferred";
-import { filterSites, MAX_TAGS, normalizeTags, PREVIEW_TOKEN_RE, previewMessage } from "./catalog";
+import { filterSites, matchesText, MAX_TAGS, normalizeTags, PREVIEW_TOKEN_RE, previewMessage } from "./catalog";
 
 assert.deepEqual(normalizeTags("Bistrot,  italien ,, bistrot, Street   food"), ["Bistrot", "italien", "Street food"]);
 assert.deepEqual(normalizeTags([" Végétarien", "VÉGÉTARIEN"]), ["Végétarien"]);
@@ -48,13 +48,21 @@ assert.equal(decodeURIComponent(m.mailto.split("&body=")[1]), m.body);
 const prospect = previewMessage({ siteName: "Kuro", url: "https://app.test/preview/t" });
 assert.ok(!prospect.body.includes("connectez-vous") && prospect.mailto.startsWith("mailto:?subject="), "no login part without a client");
 
+// matchesText: the accounts list search (same folding as filterSites).
+assert.equal(matchesText(["Léa Roy", "lea@x.be"], "LEA"), true);
+assert.equal(matchesText(["Léa Roy"], "roy lea"), false);
+assert.equal(matchesText(["Léa Roy"], "  "), true);
+assert.equal(matchesText(["Léa Roy"], "max"), false);
+
 // RBAC: every admin server action (a public POST endpoint) checks the admin session before anything else.
 // Site-scoped actions (IDOR) check ownership of the siteId argument first.
 const guards: [string, string | RegExp][] = [
   ["src/app/admin/sites/actions.ts", "await requireAdmin();"],
-  ["src/app/admin/clients/actions.ts", "await requireAdmin();"],
+  ["src/app/admin/clients/actions.ts", /^(const session = )?await requireAdmin\(\);$/],
   ["src/app/admin/scraper/actions.ts", "await requireAdmin();"],
-  ["src/app/editor/[siteId]/actions.ts", "await requireSiteAccess(siteId);"],
+  ["src/app/editor/[siteId]/actions.ts", /^(const access = )?await requireSiteAccess\(siteId\);$/],
+  ["src/app/dashboard/sites/[siteId]/proposition/actions.ts", "const access = await requireSiteAccess(siteId);"],
+  ["src/app/dashboard/profil/actions.ts", "const session = await requireUser();"],
   ["src/app/dashboard/sites/[siteId]/domains/actions.ts", "await requireSiteAccess(siteId);"],
   ["src/app/mfa/actions.ts", /^const \{ user, challenge \} = await requireMfaChallenge\("verify"\);$/],
   ["src/app/mfa/setup/actions.ts", /^const \{ user, challenge \} = await requireMfaChallenge\("enroll"\);$/],
