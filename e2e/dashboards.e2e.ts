@@ -8,6 +8,7 @@ import { encodeSession, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { enrolledAdmin } from "./mfa-fixture";
 import { cloneSite } from "../src/lib/site-admin";
+import { saveProposalPage } from "../src/lib/proposals";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
 const run = randomUUID().slice(0, 8);
@@ -30,10 +31,12 @@ async function main() {
     const data = home.puckData as { content: { type: string; props: Record<string, unknown> }[] };
     data.content.find((b) => b.type === "Navbar")!.props.brand = MARK;
     await prisma.page.update({ where: { id: home.id }, data: { puckData: data as object } });
-    const site = [`/dashboard/sites/${id}/domains`, `/dashboard/sites/${id}/messages`];
+    // A pending proposal, so the comparison page has something to show (stored as the admin's own edit of the home page).
+    await saveProposalPage(id, "/", JSON.parse(JSON.stringify(data)), users.ADMIN.id);
+    const site = [`/dashboard/sites/${id}/domains`, `/dashboard/sites/${id}/messages`, `/dashboard/sites/${id}/proposition`];
     const PAGES: [Role | null, string[]][] = [
-      ["ADMIN", ["/admin/sites", "/admin/clients", "/admin/scraper", ...site]],
-      ["CLIENT", ["/dashboard", ...site, "/change-password"]],
+      ["ADMIN", ["/admin/sites", "/admin/clients", `/admin/clients/${users.CLIENT.id}`, "/admin/scraper", ...site]],
+      ["CLIENT", ["/dashboard", ...site, "/dashboard/profil", "/change-password"]],
       [null, ["/login", "/login?mode=signup"]],
     ];
     const VIEWS: [string, BrowserContextOptions][] = [

@@ -35,7 +35,7 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
         ownerId = user.id;
         email = user.email;
       } else if (owner.kind === "new") {
-        // Same rules as createClientAction: CLIENT, temporary password, forced change at first login.
+        // Same rules as createUser (src/lib/accounts.ts): CLIENT, temporary password, forced change at first login.
         const user = await tx.user.create({ data: { email: email!, passwordHash: passwordHash!, role: "CLIENT", mustChangePassword: true } });
         ownerId = user.id;
       }

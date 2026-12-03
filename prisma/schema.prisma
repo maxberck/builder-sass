@@ -25,6 +25,7 @@ model Site {
   previewToken     String?          @unique // random bearer for /preview/<token>; null = no preview link
   previewExpiresAt DateTime?
   media            Media[]
+  proposal         SiteProposal?
 
   @@index([ownerId])
 }
@@ -68,22 +69,25 @@ model Lead {
 }
 
 model User {
-  id                    String    @id @default(cuid())
-  email                 String    @unique // stored lowercase
+  id                    String         @id @default(cuid())
+  email                 String         @unique // stored lowercase
   passwordHash          String // "scrypt$<log2 N>$<r>$<p>$<salt hex>$<hash hex>"; legacy "scrypt$<salt>$<hash>" rehashed at login
-  role                  String    @default("CLIENT") // ADMIN | CLIENT
-  mustChangePassword    Boolean   @default(true)
-  sessionVersion        Int       @default(0) // bump to revoke every existing session cookie
+  role                  String         @default("CLIENT") // ADMIN | CLIENT
+  mustChangePassword    Boolean        @default(true)
+  sessionVersion        Int            @default(0) // bump to revoke every existing session cookie
   totpSecretEnc         String? // active TOTP secret, AES-256-GCM (v1.<iv>.<tag>.<ct>, AAD = id)
   totpPendingEnc        String? // secret awaiting enrolment confirmation, encrypted
   totpEnabledAt         DateTime? // non-null = enrolled (the only state criterion)
   totpLastStep          Int? // last accepted TOTP step (replay guard)
-  mfaBackupCodes        String[]  @default([]) // SHA-256 hex of the remaining backup codes
+  mfaBackupCodes        String[]       @default([]) // SHA-256 hex of the remaining backup codes
   mfaChallengeHash      String? // SHA-256 hex of the pending login challenge nonce
   mfaChallengeExpiresAt DateTime? // challenge expiry
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  firstName             String         @default("") // cleanName (src/lib/people.ts); "" = not given
+  lastName              String         @default("")
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
   sites                 Site[]
+  proposals             SiteProposal[] @relation("ProposalAuthor")
 }
 
 // Fixed-window counters for login/signup/password-change/contact throttling. `key` = "<scope>:<sha256(value)>", never raw emails/IPs.
@@ -120,4 +124,20 @@ model Media {
   createdAt DateTime @default(now())
 
   @@index([siteId])
+}
+
+// Admin edits of a client-owned site (src/lib/proposals.ts): Page is written only when the client accepts.
+model SiteProposal {
+  id        String    @id @default(cuid())
+  siteId    String    @unique // one proposal per site
+  site      Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?     @relation("ProposalAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  pages     Json      @default("{}") // { "<slug>": { data: Puck Data, base: sha256 of the live puckData when the page entered, "" = no page } }
+  status    String    @default("PENDING") // PENDING | ACCEPTED | REJECTED
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  decidedAt DateTime?
+
+  @@index([authorId])
 }

@@ -25,17 +25,21 @@ export type CatalogSite = { id: string; name: string; tags: string[]; isTemplate
 /** Case- and accent-insensitive. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
+/** Some value contains `q` (trimmed); an empty `q` matches everything. */
+export function matchesText(values: string[], q: string) {
+  const needle = fold(q.trim());
+  return !needle || values.some((v) => fold(v).includes(needle));
+}
+
 /** Every selected tag must be on the site; `q` matches name, id, owner email or tag. */
 export function filterSites<T extends CatalogSite>(sites: T[], { q = "", tags = [], kind = "all" }: { q?: string; tags?: string[]; kind?: CatalogKind }): T[] {
-  const needle = fold(q.trim());
   const wanted = tags.map(fold);
   return sites.filter((s) => {
     if (kind === "template" && !s.isTemplate) return false;
     if (kind === "client" && s.isTemplate) return false;
     const own = s.tags.map(fold);
     if (!wanted.every((t) => own.includes(t))) return false;
-    if (!needle) return true;
-    return [s.name, s.id, s.ownerEmail ?? "", ...s.tags].some((v) => fold(v).includes(needle));
+    return matchesText([s.name, s.id, s.ownerEmail ?? "", ...s.tags], q);
   });
 }
 
