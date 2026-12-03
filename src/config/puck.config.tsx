@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import type { Config, Data } from "@measured/puck";
 import { NavbarConfig, type NavbarProps } from "@/components/puck-blocks/navigation/Navbar";
 import { HeroConfig, type HeroProps } from "@/components/puck-blocks/hero/Hero";
@@ -79,8 +80,9 @@ import { AdditionsConfig, type AdditionsProps } from "@/components/puck-blocks/m
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/info/HoursAndAddress";
 import { themeField, themeStyle } from "@/components/puck-blocks/tokens/themes";
 import { motionField, ornamentsField, siteMotion, siteOrnaments } from "@/components/puck-blocks/tokens/motion";
+import { fontOptions, fontVars } from "@/components/puck-blocks/tokens/fonts";
 
-export type Components = {
+type BlockProps = {
   Navbar: NavbarProps;
   Hero: HeroProps;
   ShowcaseHero: ShowcaseHeroProps;
@@ -161,6 +163,34 @@ export type Components = {
   Additions: AdditionsProps;
 };
 
+// Every block also takes a heading and a body face (keys of FONTS, never CSS), set per block by its owner.
+export type BlockFont = { headingFont?: string; bodyFont?: string };
+export type Components = { [K in keyof BlockProps]: BlockProps[K] & BlockFont };
+
+type Blocks = NonNullable<Config<BlockProps, RootProps>["components"]>;
+type AnyProps = BlockFont & Record<string, unknown>;
+
+/** Adds « Police des titres » / « Police du texte » to every block. A known face wraps the block in `div[data-font]` that
+ *  re-declares the font variables; none or an unknown key renders the block alone, so stored pages stay byte-identical.
+ *  Applied once at module level: a new render identity would remount every block. */
+export function withFonts(components: Blocks): NonNullable<Config<Components, RootProps>["components"]> {
+  return Object.fromEntries(
+    Object.entries(components).map(([type, c]) => {
+      const Block = c.render as unknown as ComponentType<AnyProps>;
+      const render = function Fonted(props: AnyProps) {
+        const v = fontVars(props.headingFont, props.bodyFont);
+        return v ? <div data-font="" style={v}><Block {...props} /></div> : <Block {...props} />;
+      };
+      const fields = {
+        ...c.fields,
+        headingFont: { type: "select", label: "Police des titres", options: fontOptions },
+        bodyFont: { type: "select", label: "Police du texte", options: fontOptions },
+      };
+      return [type, { ...c, fields, render }];
+    }),
+  ) as unknown as NonNullable<Config<Components, RootProps>["components"]>;
+}
+
 // Page-level props. `theme` drives the site wrapper's CSS variables (see tokens/themes.ts), `motion` its CSS motion preset (motion.ts).
 export type RootProps = { title?: string; description?: string; theme?: string; motion?: string; ornaments?: string };
 
@@ -216,7 +246,7 @@ export const puckConfig: Config<Components, RootProps> = {
       );
     },
   },
-  components: {
+  components: withFonts({
     Navbar: NavbarConfig,
     Hero: HeroConfig,
     ShowcaseHero: ShowcaseHeroConfig,
@@ -295,7 +325,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Calibres: CalibresConfig,
     Convives: ConvivesConfig,
     Additions: AdditionsConfig,
-  },
+  }),
 };
 
 export type PuckCategory = keyof NonNullable<typeof puckConfig.categories>;

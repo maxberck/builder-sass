@@ -1,5 +1,7 @@
 // Run: npx tsx src/components/puck-blocks/themes.test.ts
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { FONTS, fontOptions, fontVars } from "./tokens/fonts";
 import { REQUIRED_THEME_VARS, THEMES, themeStyle } from "./tokens/themes";
 
 for (const [name, vars] of Object.entries(THEMES)) {
@@ -70,5 +72,28 @@ const redOnPaper = presets.filter(([, v]) => {
 });
 assert.ok(redOnPaper.length <= 16, `${redOnPaper.length} presets are a red primary on light paper (max 16): ${redOnPaper.map(([n]) => n).join(", ")}`);
 assert.equal(new Set(presets.map(([, v]) => `${v["--site-heading"]}|${v["--site-body"]}`)).size, presets.length, "one font pairing per preset");
+
+// Font catalog (tokens/fonts.ts): the faces the presets already self-host, picked per block.
+const declared = new Set([...readFileSync(new URL("../../app/fonts.ts", import.meta.url), "utf8").matchAll(/variable: "--font-([a-z0-9-]+)"/g)].map((m) => m[1]));
+for (const [k, f] of Object.entries(FONTS)) {
+  assert.ok(f.css.startsWith(`var(--font-${k})`), `${k} css starts with its variable`);
+  assert.ok(declared.has(k), `--font-${k} is declared in src/app/fonts.ts`);
+}
+for (const [name, vars] of Object.entries(THEMES) as [string, Record<string, string>][])
+  for (const v of ["--site-heading", "--site-body"])
+    if (vars[v]) assert.ok(FONTS[/var\(--font-([a-z0-9-]+)\)/.exec(vars[v])![1]], `${name} ${v} has a catalog entry`);
+const labels = Object.values(FONTS).map((f) => f.label);
+assert.equal(new Set(labels).size, labels.length, "font labels are unique");
+assert.ok(labels.every((l) => !/[()]/.test(l)), "font labels have no parentheses");
+assert.deepEqual(fontOptions[0], { value: "", label: "Thème" });
+assert.equal(fontOptions.length, Object.keys(FONTS).length + 1);
+assert.equal(fontVars("", ""), null);
+assert.equal(fontVars("nope"), null);
+assert.equal(fontVars("toString", "constructor"), null, "prototype keys are not fonts");
+const pv = fontVars("playfair") as Record<string, string>;
+assert.ok(pv["--site-heading"] && !("fontFamily" in pv), "heading only: no body family");
+const bv = fontVars(undefined, "lora") as Record<string, string>;
+assert.equal(bv.fontFamily, "var(--site-body)");
+assert.ok(!("--site-heading" in bv));
 
 console.log(`themes ok (nearest palettes ${nearest[1]} ${nearest[0].toFixed(3)}, ${redOnPaper.length} red on paper)`);

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import type { JSX } from "react";
 import { Ctas } from "@/components/puck-blocks/hero/HeroParts";
+import { ctaClass, withAlign } from "@/components/puck-blocks/tokens/buttons";
 import type { HeroLayout } from "@/components/puck-blocks/hero/ShowcaseHero";
 import { SPEED } from "@/components/puck-blocks/surfaces/cronometro";
 import { SCALLOPS } from "@/components/puck-blocks/surfaces/etals";
@@ -47,14 +48,14 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
             </div>
             <div className="bg-primary px-5 py-8 text-primary-foreground sm:px-10 sm:py-10">
               {p.subheading && <p className="max-w-prose text-lg text-pretty">{p.subheading}</p>}
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className={withAlign("mt-6 flex flex-wrap gap-3", p.ctaAlign)}>
                 {p.primaryLabel && (
-                  <a href={p.primaryHref} className="motion-cta inline-flex items-center gap-2 bg-primary-foreground px-6 py-3 font-medium text-primary hover:bg-primary-foreground/85">
+                  <a href={p.primaryHref} className={ctaClass(p.primaryStyle, "motion-cta inline-flex items-center gap-2 bg-primary-foreground px-6 py-3 font-medium text-primary hover:bg-primary-foreground/85", true)}>
                     {p.primaryLabel}
                     <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
                   </a>
                 )}
-                {p.secondaryLabel && <a href={p.secondaryHref} className="border border-current/40 px-6 py-3 font-medium hover:bg-primary-foreground/10">{p.secondaryLabel}</a>}
+                {p.secondaryLabel && <a href={p.secondaryHref} className={ctaClass(p.secondaryStyle, "border border-current/40 px-6 py-3 font-medium hover:bg-primary-foreground/10", true)}>{p.secondaryLabel}</a>}
               </div>
             </div>
             {(img || lines.length > 0) && (
@@ -104,7 +105,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
                   ))}
                 </ul>
               )}
-              <div className="-mt-6 max-lg:order-first max-lg:mt-[-2rem]"><Ctas p={p} /></div>
+              <div className="-mt-6 max-lg:order-first max-lg:mt-[-2rem]"><Ctas p={p} onPrimary={p.tone === "primary"} /></div>
             </div>
           </div>
         </>,
@@ -118,9 +119,9 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
             {p.badge && <p className="text-sm">{p.badge}</p>}
             {h1("mt-4 text-6xl leading-none sm:text-7xl")}
             {p.subheading && <p className="mt-5 max-w-prose text-lg text-pretty">{p.subheading}</p>}
-            <div className="mt-8 flex flex-wrap gap-3">
-              {p.primaryLabel && <a href={p.primaryHref} className="motion-cta bg-primary-foreground px-6 py-3 font-medium text-primary hover:bg-primary-foreground/90">{p.primaryLabel}</a>}
-              {p.secondaryLabel && <a href={p.secondaryHref} className="border border-current px-6 py-3 font-medium">{p.secondaryLabel}</a>}
+            <div className={withAlign("mt-8 flex flex-wrap gap-3", p.ctaAlign)}>
+              {p.primaryLabel && <a href={p.primaryHref} className={ctaClass(p.primaryStyle, "motion-cta bg-primary-foreground px-6 py-3 font-medium text-primary hover:bg-primary-foreground/90", true)}>{p.primaryLabel}</a>}
+              {p.secondaryLabel && <a href={p.secondaryHref} className={ctaClass(p.secondaryStyle, "border border-current px-6 py-3 font-medium", true)}>{p.secondaryLabel}</a>}
             </div>
             {rows("mt-10")}
           </div>
@@ -135,9 +136,9 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
               {h1("text-[min(var(--site-cap,99rem),clamp(4.5rem,15vw,12rem))] leading-[0.8] uppercase")}
               <div>
                 {p.subheading && <p className="max-w-prose text-lg text-pretty">{p.subheading}</p>}
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {p.primaryLabel && <a href={p.primaryHref} className="motion-cta bg-primary-foreground px-6 py-3 font-medium text-primary hover:bg-primary-foreground/90">{p.primaryLabel}</a>}
-                  {p.secondaryLabel && <a href={p.secondaryHref} className="border border-current px-6 py-3 font-medium">{p.secondaryLabel}</a>}
+                <div className={withAlign("mt-6 flex flex-wrap gap-3", p.ctaAlign)}>
+                  {p.primaryLabel && <a href={p.primaryHref} className={ctaClass(p.primaryStyle, "motion-cta bg-primary-foreground px-6 py-3 font-medium text-primary hover:bg-primary-foreground/90", true)}>{p.primaryLabel}</a>}
+                  {p.secondaryLabel && <a href={p.secondaryHref} className={ctaClass(p.secondaryStyle, "border border-current px-6 py-3 font-medium", true)}>{p.secondaryLabel}</a>}
                 </div>
               </div>
             </div>
@@ -175,7 +176,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
                   ))}
                 </ol>
               )}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {img && (
               <figure className="relative lg:col-span-5">
@@ -200,7 +201,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
               <h1 className="mt-4 text-7xl leading-[0.85] font-bold break-words uppercase sm:text-9xl">{p.heading}</h1>
               <span aria-hidden className="mt-3 block h-3 w-2/3 bg-primary" />
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <ol className="mt-8 flex flex-wrap gap-2">
                   {lines.map((l, i) => (
@@ -232,7 +233,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
               {p.badge && <p className="inline-block rounded-full bg-muted px-4 py-1 text-sm font-medium text-foreground">{p.badge}</p>}
               <h1 className="mt-5 text-6xl leading-[0.9] text-balance break-words sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-6 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {img && (
               <figure className="mt-12 lg:col-span-7 lg:mt-0">
@@ -282,7 +283,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
                   ))}
                 </ul>
               )}
-              <Ctas p={p} center />
+              <Ctas p={p} onPrimary={p.tone === "primary"} center />
             </div>
           </div>
         </section>
@@ -299,7 +300,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
             {p.badge && <p className="w-fit bg-primary px-3 py-1 text-sm font-semibold tracking-[0.2em] text-primary-foreground uppercase italic">{p.badge}</p>}
             <h1 className="mt-4 -skew-x-12 px-[0.12em] text-6xl leading-[0.85] font-extrabold break-words uppercase italic [text-shadow:6px_0_0_var(--primary)] sm:text-[min(var(--site-cap,99rem),9rem)]">{p.heading}</h1>
             {p.subheading && <p className="mt-5 max-w-xl text-lg text-pretty">{p.subheading}</p>}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
             {lines.length > 0 && (
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold uppercase italic">
                 {lines.map((l, i) => (
@@ -319,7 +320,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
               <h1 className="mt-3 text-5xl leading-[0.9] font-extrabold break-words sm:text-7xl">{p.heading}</h1>
               <span aria-hidden data-ornament="" className="mt-4 block h-2 w-24 bg-primary [clip-path:polygon(0_0,100%_0,85%_100%,0_100%)]" />
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <ul className="mt-8 flex flex-wrap gap-2">
                   {lines.map((l, i) => (
@@ -349,7 +350,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
               {p.badge && <p className="w-fit rounded-full bg-foreground px-3 py-1 text-sm font-semibold text-background">{p.badge}</p>}
               <h1 className="mt-4 text-6xl leading-[0.95] break-words text-primary sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <ul className="mt-8 flex flex-wrap gap-3">
                   {lines.map((l, i) => (
@@ -388,7 +389,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
                   ))}
                 </ul>
               )}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {img && (
               <div className="relative mx-auto aspect-square w-full max-w-[30rem]">
@@ -431,7 +432,7 @@ export function heroBold(layout: HeroLayout, { p, img, lines, wrap, h1, pic, a, 
                   : p.heading}
               </h1>
               {p.subheading && <p className={`mt-6 max-w-lg text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <div className="mt-8">
                   {p.boardTitle && <p className="font-mono text-xs tracking-[0.2em] uppercase">{p.boardTitle}</p>}

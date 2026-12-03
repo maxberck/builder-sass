@@ -56,6 +56,9 @@ export function unsafeUrl(v: unknown): string | null {
   return null;
 }
 
+/** « Lien de l'image »: an https URL or a site path (not `//host` nor `/\\host`, which browsers read as another host). */
+export const isImageLink = (v: string) => unsafeUrl(v) === null && (v.startsWith("https://") || /^\/(?![/\\])/.test(v));
+
 export type EditorPermissions ={ canInsert: boolean; canDelete: boolean; canReorder: boolean };
 /** Section order locked for every role (content-only editing); savePageAction enforces it too. */
 export const LOCKED_LAYOUT: EditorPermissions = { canInsert: false, canDelete: false, canReorder: false };

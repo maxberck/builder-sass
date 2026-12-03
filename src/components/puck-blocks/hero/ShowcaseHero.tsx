@@ -2,6 +2,7 @@ import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { pickVariant, TONES, toneField, variantOptions, type Tone, glue } from "@/components/puck-blocks/tokens/tones";
 import { ItemActions, type Editable } from "@/components/puck-blocks/editing";
+import { alignField, rowAlign, buttonField, ctaClass, type ButtonStyle, type CtaAlign } from "@/components/puck-blocks/tokens/buttons";
 import { heroContext } from "./layouts/context";
 import { heroSober } from "./layouts/sober";
 import { heroEditorial } from "./layouts/editorial";
@@ -126,6 +127,9 @@ export type ShowcaseHeroProps = {
   primaryHref: string;
   secondaryLabel: string;
   secondaryHref: string;
+  primaryStyle?: ButtonStyle;
+  secondaryStyle?: ButtonStyle;
+  ctaAlign?: CtaAlign;
   images: { url: string; alt: string }[];
   /** "board" layout only: title and lines of the chalkboard. */
   boardTitle?: string;
@@ -184,18 +188,18 @@ function heroBody(props: ShowcaseHeroProps) {
         {badge && <span className="rounded-full border border-current/20 px-3 py-1 text-xs font-medium">{badge}</span>}
         <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-6xl">{heading}</h1>
         {subheading && <p className={`text-lg text-balance ${t.muted}`}>{subheading}</p>}
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className={`flex flex-wrap ${rowAlign(props.ctaAlign, "justify-center")} gap-3`}>
           {primaryLabel && (
             <a
               href={primaryHref}
-              className={`motion-cta inline-flex items-center gap-2 rounded-lg px-5 py-2.5 font-medium ${invert ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90" : "bg-primary text-primary-foreground hover:bg-primary/80"}`}
+              className={ctaClass(props.primaryStyle, `motion-cta inline-flex items-center gap-2 rounded-lg px-5 py-2.5 font-medium ${invert ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90" : "bg-primary text-primary-foreground hover:bg-primary/80"}`, invert)}
             >
               {primaryLabel}
               <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
             </a>
           )}
           {secondaryLabel && (
-            <a href={secondaryHref} className="rounded-lg border border-current/20 px-5 py-2.5 font-medium hover:bg-current/5">
+            <a href={secondaryHref} className={ctaClass(props.secondaryStyle, "rounded-lg border border-current/20 px-5 py-2.5 font-medium hover:bg-current/5", invert)}>
               {secondaryLabel}
             </a>
           )}
@@ -222,8 +226,11 @@ export const ShowcaseHeroConfig: ComponentConfig<ShowcaseHeroProps> = {
     subheading: { type: "textarea", label: "Subheading", contentEditable: true },
     primaryLabel: { type: "text", label: "Primary button label", contentEditable: true },
     primaryHref: { type: "text", label: "Primary button link" },
+    primaryStyle: buttonField("Bouton principal"),
     secondaryLabel: { type: "text", label: "Secondary button label", contentEditable: true },
     secondaryHref: { type: "text", label: "Secondary button link" },
+    secondaryStyle: buttonField("Bouton secondaire"),
+    ctaAlign: alignField,
     images: {
       type: "array",
       label: "Images",

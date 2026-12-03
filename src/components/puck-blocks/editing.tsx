@@ -7,6 +7,7 @@
 // keys kept inside the field); a field opted into it must only be rendered as a node, never used as a string.
 import { registerOverlayPortal, useGetPuck, type PuckApi } from "@measured/puck";
 import { useEffect, useRef } from "react";
+import { setPath, type PropPath } from "./image-props";
 
 /** Props Puck injects into `render` (not fields): add to a block's props type to opt into ItemActions. */
 export type Editable = { puck?: { isEditing?: boolean }; id?: string };
@@ -39,6 +40,10 @@ export function updateRoot({ dispatch, appState }: Pick<PuckApi, "dispatch" | "a
 /** `updateProps` on one array prop. */
 export const updateList = (puck: Puck, id: string, prop: string, change: (list: unknown[]) => unknown[]) =>
   updateProps(puck, id, (props) => ({ [prop]: change(Array.isArray(props[prop]) ? props[prop] : []) }));
+
+/** `updateProps` applying several deep prop changes (e.g. an image and its alt) as one history entry. */
+export const updatePath = (puck: Puck, id: string, changes: [PropPath, unknown][]) =>
+  updateProps(puck, id, (props) => changes.reduce((acc, [path, value]) => setPath(acc, path, value), props));
 
 type Props = {
   /** The block id Puck passes to `render`. */

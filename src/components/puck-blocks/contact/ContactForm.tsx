@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import { buttonField, ctaClass, type ButtonStyle } from "@/components/puck-blocks/tokens/buttons";
 import type { ReactNode } from "react";
 import { ContactFormFields, type FieldsLook } from "./ContactFormFields";
 import { TONES, toneField, headingField, Heading, pickVariant, variantOptions, type Tone } from "@/components/puck-blocks/tokens/tones";
@@ -98,6 +99,7 @@ export type ContactFormProps = {
   highlights: { title: string; description: string }[];
   showPhone: boolean;
   submitLabel: string;
+  submitStyle?: ButtonStyle;
   tone: Tone;
   headingLevel?: "h2" | "h1";
   /** `photo` layout. */
@@ -135,9 +137,14 @@ function contactBody(props: ContactFormProps) {
   const t = TONES[tone] ?? TONES.default;
   // On the brand band a bg-primary button would vanish into the section: invert it.
   const btn = tone === "primary" ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90" : "bg-primary text-primary-foreground hover:bg-primary/80";
-  const fields = (inputClass: string, buttonClass: string, look: FieldsLook = {}) => (
-    <ContactFormFields showPhone={showPhone} submitLabel={submitLabel} preview={preview} inputClass={inputClass} buttonClass={`motion-cta ${buttonClass}`} {...look} />
-  );
+  const fields = (inputClass: string, buttonClass: string, look: FieldsLook = {}) => {
+    const own = `motion-cta ${buttonClass}`;
+    const styled = ctaClass(props.submitStyle, own, tone === "primary");
+    // A set style replaces the layout's look but keeps where the button sits in the form (self-alignment, margins, span).
+    const keep = buttonClass.split(" ").filter((c) => /^(?:[a-z]+:)*-?(?:justify-self|self|place-self|col|row|order|m[trblxy]?|w)-/.test(c));
+    const sized = styled !== own;
+    return <ContactFormFields showPhone={showPhone} submitLabel={submitLabel} preview={preview} inputClass={inputClass} buttonClass={sized ? [...keep, styled].join(" ") : own} sized={sized} {...look} />;
+  };
   const section = (inner: ReactNode, pad = "py-16") => (
     <section id={anchorId || undefined} className={`px-6 ${pad} ${t.section}`}>{inner}</section>
   );
@@ -196,6 +203,7 @@ export const ContactFormConfig: ComponentConfig<ContactFormProps> = {
       ],
     },
     submitLabel: { type: "text", label: "Submit label", contentEditable: true },
+    submitStyle: buttonField("Bouton d'envoi"),
     tone: toneField,
     headingLevel: headingField,
     image: { type: "text", label: "URL de la photo" },

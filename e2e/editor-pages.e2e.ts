@@ -7,6 +7,7 @@ import { chromium, type Page } from "playwright";
 import { savePage } from "../src/app/editor/[siteId]/pages";
 import { encodeSession, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
+import { mediaChecks } from "../src/lib/rate-limit";
 import { cloneSite } from "../src/lib/site-admin";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
@@ -37,13 +38,14 @@ const has = (json: string, text: string) => json.toLowerCase().includes(text);
 const url = (siteId: string, slug: string) => (u: URL) => u.pathname === `/editor/${siteId}` && (u.searchParams.get("slug") ?? "/") === slug;
 
 async function main() {
-  const template = await prisma.site.findFirstOrThrow({ where: { isTemplate: true }, select: { id: true } });
+  const template = await prisma.site.findFirstOrThrow({ where: { id: "demo-resto-friterie", isTemplate: true }, select: { id: true } });
   const user = await prisma.user.create({ data: { email: `e2e-${run}@example.test`, passwordHash: "x", role: "CLIENT", mustChangePassword: false } });
   const browser = await chromium.launch();
   try {
     const clone = await cloneSite(template.id, `e2e-${run}`, { kind: "existing", userId: user.id });
     assert.ok(clone.ok);
     const id = clone.siteId;
+    await prisma.customDomain.create({ data: { domain: `e2e-${run}.localhost`, siteId: id } });
     const pages = async () => Object.fromEntries((await prisma.page.findMany({ where: { siteId: id } })).map((p) => [p.slug, JSON.stringify(p)]));
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
     await ctx.addCookies([{ name: SESSION_COOKIE, value: encodeSession({ uid: user.id, role: "CLIENT", mcp: false, sv: user.sessionVersion }), url: BASE }]);
@@ -180,9 +182,131 @@ async function main() {
     for (const a of await bar(p).getByRole("link").all()) assert.ok(await a.isVisible(), "every page link visible at 375px");
     if (process.env.E2E_SHOTS) await p.screenshot({ path: `${process.env.E2E_SHOTS}/mobile.png` });
     step("the bar fits 375px");
+
+    // ---- 7. A click on a canvas image opens « Changer l'image »: upload (Exif gone) or link, one undo step, published ----
+    await p.setViewportSize({ width: 1400, height: 900 });
+    await p.goto(`${BASE}/editor/${id}`);
+    await ready(p);
+    const dialog = p.getByRole("dialog", { name: "Changer l'image" });
+    const img = canvas.locator("[data-puck-component] img").first();
+    const oldSrc = (await img.getAttribute("src"))!;
+    const toolButton = (name: string) => p.getByRole("button", { name, exact: true });
+    const setTool = async (want: "none" | "sélection" | "texte") => {
+      for (const name of ["sélection", "texte"]) {
+        const b = toolButton(name);
+        if (((await b.getAttribute("aria-pressed")) === "true") !== (name === want)) await b.click();
+      }
+    };
+    /** A point of the photo with nothing but Puck's overlay over it (a hero title would be the click's target otherwise). */
+    const bare = async () => {
+      const at = await img.evaluate((el) => {
+        const r = el.getBoundingClientRect(), d = el.ownerDocument;
+        const top = Math.max(r.top, 0), bottom = Math.min(r.bottom, d.defaultView!.innerHeight), cx = (r.left + r.right) / 2, cy = (top + bottom) / 2, pts: [number, number][] = [];
+        for (let y = top + 6; y < bottom - 6; y += 12) for (let x = r.left + 6; x < r.right - 6; x += 12) pts.push([x, y]);
+        pts.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+        for (const [x, y] of pts) if (d.elementsFromPoint(x, y).find((e) => !e.closest("[data-puck-overlay]")) === el) return { x: x - r.left, y: y - r.top };
+        return null;
+      });
+      assert.ok(at, "a bare point of the photo");
+      return { force: true, position: at! };
+    };
+    for (const t of ["none", "sélection", "texte"] as const) {
+      await setTool(t);
+      await img.click(await bare());
+      await dialog.waitFor({ timeout: 5_000 });
+      await dialog.getByRole("button", { name: "Annuler" }).click();
+      await dialog.waitFor({ state: "hidden" });
+      await state("Aucune modification");
+    }
+    // « Texte »: a text drawn over the photo is edited by click, the panel stays closed.
+    await setTool("texte");
+    const over = await img.evaluate((el) => {
+      const text = [...el.closest("[data-puck-component]")!.querySelectorAll<HTMLElement>("[data-puck-overlay-portal][contenteditable]")].find((t) => {
+        const r = t.getBoundingClientRect();
+        return r.width > 1 && r.height > 1 && el.ownerDocument.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).some((x) => x instanceof (el.ownerDocument.defaultView as typeof window).HTMLImageElement);
+      });
+      if (text) text.dataset.e2eTarget = "1";
+      return !!text;
+    });
+    assert.ok(over, "the hero block has an inline text over a photo");
+    const target = canvas.locator("[data-e2e-target]");
+    await target.hover({ force: true });
+    await target.click({ force: true });
+    await p.waitForTimeout(500);
+    assert.equal(await dialog.count(), 0, "a text click opens no image panel");
+    assert.equal(await target.evaluate((t) => (t.ownerDocument.activeElement as HTMLElement | null)?.dataset.e2eTarget), "1", "the clicked text has the focus");
+    await setTool("none");
+    // A real JPEG from the browser, with an APP1 Exif/GPS segment spliced in after SOI.
+    const jpeg = Buffer.from((await p.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 2;
+      return c.toDataURL("image/jpeg").split(",")[1];
+    })), "base64");
+    const exifBody = Buffer.concat([Buffer.from("Exif\0\0MM\0*\0\0\0\x08GPSLatitude 50.6326N", "latin1")]);
+    const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, (exifBody.length + 2) >> 8, (exifBody.length + 2) & 0xff]), exifBody]);
+    const gps = Buffer.concat([jpeg.subarray(0, 2), app1, jpeg.subarray(2)]);
+    assert.ok(gps.includes("Exif"));
+    await img.click(await bare());
+    await dialog.waitFor();
+    await dialog.locator('input[type="file"]').setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: gps });
+    await dialog.locator('img[src^="/api/media/"]').waitFor({ timeout: 15_000 });
+    await dialog.getByLabel("Texte alternatif").fill(`alt-${run}`);
+    await dialog.getByRole("button", { name: "Appliquer" }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await state("Modifications non publiées");
+    const newSrc = (await img.getAttribute("src"))!;
+    assert.match(newSrc, /^\/api\/media\/[\w-]{43}\.webp$/, "canvas shows the upload");
+    await p.getByRole("button", { name: "annuler", exact: true }).click();
+    await p.waitForFunction(() => true);
+    assert.equal(await img.getAttribute("src"), oldSrc, "one undo step brings the old image back");
+    await p.getByRole("button", { name: "rétablir", exact: true }).click();
+    assert.equal(await img.getAttribute("src"), newSrc);
+    await p.getByRole("button", { name: "Publier" }).first().click();
+    await state("Page publiée");
+    assert.ok(has((await pages())["/"], `alt-${run}`), "alt stored");
+    const pub = await ctx.newPage();
+    await pub.goto(`http://e2e-${run}.localhost:${new URL(BASE).port || 80}/`);
+    await pub.locator(`img[src="${newSrc}"]`).first().waitFor({ state: "attached" });
+    await pub.close();
+    /** Served image: headers of GET /api/media/<id>, and no Exif left. */
+    const served = async (src: string, mime: string) => {
+      const r = await p.request.get(`${BASE}${src}`);
+      assert.equal(r.status(), 200);
+      const h = r.headers();
+      assert.equal(h["content-type"], mime);
+      assert.equal(h["cache-control"], "public, max-age=31536000, immutable");
+      assert.equal(h["x-content-type-options"], "nosniff");
+      assert.equal(h["content-security-policy"], "default-src 'none'; sandbox");
+      assert.equal(h["cross-origin-resource-policy"], "same-site");
+      assert.ok(!(await r.body()).includes("Exif"), `${src}: no Exif`);
+    };
+    await served(newSrc, "image/webp");
+    // The server strips Exif itself, without the browser's resize.
+    const raw = await p.request.post(`${BASE}/api/media`, { headers: { Origin: BASE }, multipart: { siteId: id, file: { name: "raw.jpg", mimeType: "image/jpeg", buffer: gps } } });
+    assert.equal(raw.status(), 201);
+    await served((await raw.json()).url, "image/jpeg");
+    // A link: only https:// or a site path.
+    await img.click(await bare());
+    await dialog.waitFor();
+    await dialog.getByLabel("Lien de l'image").fill("javascript:alert(1)");
+    assert.ok(await dialog.getByRole("button", { name: "Appliquer" }).isDisabled(), "unsafe link refused");
+    await dialog.getByText("Utilisez un lien https:// ou envoyez une photo.").waitFor();
+    for (const width of [320, 375, 1440]) {
+      await p.setViewportSize({ width, height: 800 });
+      const box = (await dialog.boundingBox())!;
+      assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= 800, `dialog fully visible at ${width}px`);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll at ${width}px`);
+    }
+    await dialog.getByLabel("Lien de l'image").fill("https://example.com/photo.jpg");
+    assert.ok(await dialog.getByRole("button", { name: "Appliquer" }).isEnabled());
+    await dialog.getByRole("button", { name: "Annuler" }).click();
+    assert.deepEqual(errors, [], "no console error");
+    step("canvas image: dialog in every tool, upload without Exif, one undo step, published; unsafe link refused; fits 320/375/1440");
   } finally {
     await browser.close();
-    await prisma.site.deleteMany({ where: { name: `e2e-${run}` } }); // pages cascade
+    await prisma.media.deleteMany({ where: { site: { name: `e2e-${run}` } } });
+    await prisma.rateLimit.deleteMany({ where: { key: { in: mediaChecks(user.id, (await prisma.site.findFirst({ where: { name: `e2e-${run}` } }))?.id ?? "-").map(([k]) => k) } } });
+    await prisma.site.deleteMany({ where: { name: `e2e-${run}` } }); // pages and domain cascade
     await prisma.user.delete({ where: { id: user.id } });
   }
 }

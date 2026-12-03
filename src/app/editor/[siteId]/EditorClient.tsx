@@ -11,6 +11,7 @@ import { microPill, pillAccent, segment, segments } from "@/components/ui/pills"
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
 import { cn } from "@/lib/utils";
 import { savePageAction } from "./actions";
+import { ImageEditProvider, ImagePanel } from "./ImagePanel";
 import { BlockOverlay, CanvasFrame, Outline, showSidebars, useEditText, useToolGate } from "./SelectionFrame";
 import { editorHref, pageLabel, puckPermissions, type EditorPermissions } from "./slug";
 import { StylePreview, previewable, previewableRoot, usePuck, useStylePreview } from "./StyleCarousel";
@@ -143,6 +144,8 @@ function EditorDock() {
     showSidebars(getPuck(), window.matchMedia("(min-width: 638px)").matches || !show ? { [side]: show } : { left: false, right: false, [side]: show });
   // Links are plain <a> (hard): see PageLinks.
   return (
+    <>
+    <ImagePanel siteId={siteId} />
     <div className="pointer-events-none relative z-10 col-span-full row-start-3 flex justify-center border-t border-foreground/10 bg-muted py-1.5">
       <Dock
         label="Outils de l’éditeur"
@@ -163,6 +166,7 @@ function EditorDock() {
         ]}
       />
     </div>
+    </>
   );
 }
 
@@ -294,6 +298,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
   return (
     <Editor value={{ bar, siteId, back, phase, published, restored: !!draft, publish }}>
       <StylePreview>
+        <ImageEditProvider>
         <Puck
           config={config}
           data={draft ?? initialData}
@@ -304,6 +309,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
             edited.current = data;
           }}
         />
+        </ImageEditProvider>
       </StylePreview>
     </Editor>
   );

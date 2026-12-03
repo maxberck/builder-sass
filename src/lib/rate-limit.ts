@@ -33,7 +33,7 @@ export function clientIp(h: Headers): string | null {
   return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip")?.trim() || null;
 }
 
-type Check = [key: string, limit: number, windowS: number];
+export type Check = [key: string, limit: number, windowS: number];
 const ipCheck = (scope: string, ip: string | null, limit: number, windowS: number): Check[] =>
   ip ? [[rateKey(scope, ip), limit, windowS]] : [];
 
@@ -67,4 +67,10 @@ export const mfaChecks = (uid: string, ip: string | null): Check[] => [
   [rateKey("mfa:uid-ip", `${uid}|${ip ?? "-"}`), 5, 15 * 60],
   [rateKey("mfa:uid", uid), 20, 15 * 60],
   [rateKey("mfa:uid-day", uid), 50, 24 * 60 * 60],
+];
+
+/** Uploads: per user against one account flooding storage, per site per day against several owners/admins together. */
+export const mediaChecks = (uid: string, siteId: string): Check[] => [
+  [rateKey("media:uid", uid), 30, 60 * 60],
+  [rateKey("media:site-day", siteId), 200, 24 * 60 * 60],
 ];

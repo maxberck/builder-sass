@@ -24,6 +24,7 @@ model Site {
   clones           Site[]           @relation("SiteClones")
   previewToken     String?          @unique // random bearer for /preview/<token>; null = no preview link
   previewExpiresAt DateTime?
+  media            Media[]
 
   @@index([ownerId])
 }
@@ -107,4 +108,16 @@ model ContactMessage {
   createdAt   DateTime @default(now())
 
   @@index([siteId, createdAt])
+}
+
+model Media {
+  id        String   @id // 32 random bytes base64url (no cuid: the URL must not be guessable before publication)
+  siteId    String?
+  site      Site?    @relation(fields: [siteId], references: [id], onDelete: SetNull) // SetNull: a clone keeps the source's photos
+  mime      String // image/jpeg | image/png | image/webp | image/avif
+  bytes     Bytes
+  size      Int
+  createdAt DateTime @default(now())
+
+  @@index([siteId])
 }

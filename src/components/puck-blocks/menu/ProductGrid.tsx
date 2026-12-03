@@ -2,6 +2,7 @@ import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { TONES, toneField, type Tone } from "@/components/puck-blocks/tokens/tones";
 import { ItemActions, type Editable } from "@/components/puck-blocks/editing";
+import { alignRow, ctaClass, buttonField, alignField, type ButtonStyle, type CtaAlign } from "@/components/puck-blocks/tokens/buttons";
 
 // Adapted from Astryx "product-gallery": split intro header + card grid with media, title, line, price.
 export type ProductGridProps = {
@@ -9,13 +10,15 @@ export type ProductGridProps = {
   intro: string;
   ctaLabel: string;
   ctaHref: string;
+  ctaStyle?: ButtonStyle;
+  ctaAlign?: CtaAlign;
   items: { name: string; description: string; price: string; imageUrl: string }[];
   tone: Tone;
 } & Editable;
 
 const blankProduct = { name: "Nouvelle offre", description: "", price: "", imageUrl: "" };
 
-export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone, puck, id }: ProductGridProps) {
+export function ProductGrid({ heading, intro, ctaLabel, ctaHref, ctaStyle, ctaAlign, items, tone, puck, id }: ProductGridProps) {
   const t = TONES[tone] ?? TONES.default;
   const editing = puck?.isEditing && id;
   return (
@@ -24,12 +27,14 @@ export function ProductGrid({ heading, intro, ctaLabel, ctaHref, items, tone, pu
         <h2 className="text-3xl font-semibold text-balance">{heading}</h2>
         <div className="flex flex-col items-start gap-4">
           {intro && <p className={t.muted}>{intro}</p>}
-          {ctaLabel && (
-            <a href={ctaHref} className="motion-cta inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground ring-1 ring-primary-foreground/20 hover:bg-primary/80">
-              {ctaLabel}
-              <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-            </a>
-          )}
+          {ctaLabel &&
+            alignRow(
+              ctaAlign,
+              <a href={ctaHref} className={ctaClass(ctaStyle, "motion-cta inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground ring-1 ring-primary-foreground/20 hover:bg-primary/80")}>
+                {ctaLabel}
+                <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+              </a>,
+            )}
         </div>
       </div>
       <div className="mx-auto mt-12 grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -60,6 +65,8 @@ export const ProductGridConfig: ComponentConfig<ProductGridProps> = {
     intro: { type: "textarea", label: "Intro", contentEditable: true },
     ctaLabel: { type: "text", label: "Button label", contentEditable: true },
     ctaHref: { type: "text", label: "Button link" },
+    ctaStyle: buttonField("Bouton"),
+    ctaAlign: alignField,
     items: {
       type: "array",
       label: "Products / offers",

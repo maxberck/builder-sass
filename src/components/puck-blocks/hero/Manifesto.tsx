@@ -2,6 +2,7 @@ import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { ItemActions, type Editable } from "@/components/puck-blocks/editing";
 import { TONES, toneField, type Tone } from "@/components/puck-blocks/tokens/tones";
+import { rowAlign, ctaWith, buttonField, alignField, type ButtonStyle, type CtaAlign } from "@/components/puck-blocks/tokens/buttons";
 
 // Opening made of type only: huge stacked words across the full width, one line of context, one action,
 // and an optional ticker (CSS marquee, static under reduced motion; see .site-ticker in globals.css).
@@ -11,6 +12,8 @@ export type ManifestoProps = {
   ctaLabel: string;
   ctaHref: string;
   ticker: { text: string }[];
+  ctaStyle?: ButtonStyle;
+  ctaAlign?: CtaAlign;
   tone: Tone;
 } & Editable;
 
@@ -23,7 +26,7 @@ function TickerRun({ items }: { items: string[] }) {
   ));
 }
 
-export function Manifesto({ lines, sub, ctaLabel, ctaHref, ticker, tone, puck, id }: ManifestoProps) {
+export function Manifesto({ lines, sub, ctaLabel, ctaHref, ticker, tone, ctaStyle, ctaAlign, puck, id }: ManifestoProps) {
   const t = TONES[tone] ?? TONES.default;
   const shown = lines.filter((l) => l.text);
   const editing = puck?.isEditing && id;
@@ -42,10 +45,10 @@ export function Manifesto({ lines, sub, ctaLabel, ctaHref, ticker, tone, puck, i
           </h1>
         )}
         {editing && <ItemActions id={id} prop="lines" blank={{ text: "Nouvelle ligne" }} addLabel="+ Ajouter une ligne" />}
-        <div className="mt-8 flex flex-col gap-6 border-t-4 border-current pt-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className={`mt-8 flex flex-col gap-6 border-t-4 border-current pt-6 sm:flex-row sm:items-end ${rowAlign(ctaAlign, "sm:justify-between")}`}>
           {sub && <p className="max-w-xl text-lg font-medium text-pretty sm:text-xl">{sub}</p>}
           {ctaLabel && (
-            <a href={ctaHref} className="motion-cta inline-flex shrink-0 items-center gap-2 self-start border-2 border-current bg-primary px-6 py-3 font-bold text-primary-foreground uppercase sm:self-auto">
+            <a href={ctaHref} className={ctaWith("shrink-0 self-start sm:self-auto", ctaStyle, "motion-cta inline-flex shrink-0 items-center gap-2 self-start border-2 border-current bg-primary px-6 py-3 font-bold text-primary-foreground uppercase sm:self-auto")}>
               {ctaLabel}
               <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
             </a>
@@ -81,6 +84,8 @@ export const ManifestoConfig: ComponentConfig<ManifestoProps> = {
     sub: { type: "textarea", label: "Sub line", contentEditable: true },
     ctaLabel: { type: "text", label: "Button label", contentEditable: true },
     ctaHref: { type: "text", label: "Button link" },
+    ctaStyle: buttonField("Bouton"),
+    ctaAlign: alignField,
     ticker: {
       type: "array",
       label: "Ticker (scrolling strip, leave empty to hide)",

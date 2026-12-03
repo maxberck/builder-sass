@@ -1,10 +1,11 @@
 import type { ComponentConfig } from "@measured/puck";
 import { ItemActions, type Editable } from "@/components/puck-blocks/editing";
+import { buttonField, ctaWith, type ButtonStyle } from "@/components/puck-blocks/tokens/buttons";
 import { TONES, glue, toneField, type Tone } from "@/components/puck-blocks/tokens/tones";
 
 // « Combien êtes-vous ? »: the guest picks a party size, set as giant type, and reads what it changes: the table, the time it is
 // kept, the notice. Native radios (arrow keys) and CSS, no JS; every answer is open in the editor so all of it can be edited.
-export type Party = { size: string; table: string; stay: string; lead: string; note: string; actionLabel: string; actionHref: string };
+export type Party = { size: string; table: string; stay: string; lead: string; note: string; actionLabel: string; actionHref: string; actionStyle?: ButtonStyle };
 export type ConvivesProps = { eyebrow: string; heading: string; intro: string; tableLabel: string; stayLabel: string; leadLabel: string; parties: Party[]; footnote: string; tone: Tone } & Editable;
 
 const blank: Party = { size: "8", table: "Table à convenir", stay: "", lead: "", note: "", actionLabel: "", actionHref: "" };
@@ -45,7 +46,7 @@ export function Convives({ eyebrow, heading, intro, tableLabel, stayLabel, leadL
                       )}
                     </dl>
                     {p.note && <p className={`mt-6 max-w-prose ${t.muted}`}>{p.note}</p>}
-                    {p.actionLabel && <a href={p.actionHref} className="motion-cta mt-6 inline-flex min-h-11 items-center bg-foreground px-5 py-2 text-sm font-medium text-background">{p.actionLabel}</a>}
+                    {p.actionLabel && <a href={p.actionHref} className={ctaWith("mt-6 min-h-11", p.actionStyle, "motion-cta mt-6 inline-flex min-h-11 items-center bg-foreground px-5 py-2 text-sm font-medium text-background")}>{p.actionLabel}</a>}
                     {open && id && <div><ItemActions id={id} prop="parties" index={parties.indexOf(p)} /></div>}
                   </div>
                 </div>
@@ -77,6 +78,7 @@ export const ConvivesConfig: ComponentConfig<ConvivesProps> = {
         note: { type: "textarea", label: "Précision", contentEditable: true },
         actionLabel: { type: "text", label: "Texte du bouton", contentEditable: true },
         actionHref: { type: "text", label: "Lien du bouton" },
+        actionStyle: buttonField("Bouton d'action"),
       },
       defaultItemProps: blank,
       getItemSummary: (item) => item.size || "Taille de table",

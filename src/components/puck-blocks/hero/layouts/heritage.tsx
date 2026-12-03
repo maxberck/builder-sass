@@ -77,7 +77,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
               </div>
             )}
             {p.subheading && <p className={`mx-auto mt-6 max-w-lg text-lg text-pretty sm:mt-8 ${t.muted}`}>{p.subheading}</p>}
-            <Ctas p={p} center />
+            <Ctas p={p} onPrimary={p.tone === "primary"} center />
           </div>
         </div>
       </section>
@@ -108,7 +108,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
                 ))}
               </ul>
             )}
-            <Ctas p={p} center />
+            <Ctas p={p} onPrimary={p.tone === "primary"} center />
           </div>
         </section>
       );
@@ -137,7 +137,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
                   </ul>
                 </div>
               )}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {img && (
               <figure data-ornament="shape" className="site-mosaic mx-auto w-full max-w-md rounded-[46%_54%_1.5rem_1.5rem/30%_38%_1.5rem_1.5rem] p-2">
@@ -157,7 +157,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
               {p.badge && <p className="italic">{p.badge}</p>}
               <h1 className="mt-2 text-6xl leading-none text-balance sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <dl className="mt-8 max-w-sm border-y-4 border-double border-current/40">
                   {lines.map((l, i) => (
@@ -190,7 +190,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
                 <h1 className="min-w-0 text-5xl leading-none text-balance sm:text-7xl">{p.heading}</h1>
               </div>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted} ${img ? "" : "mx-auto"}`}>{p.subheading}</p>}
-              <Ctas p={p} center={!img} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} center={!img} />
               {lines.length > 0 && (
                 <dl className={`mt-8 max-w-sm border border-current/40 text-sm ${img ? "" : "mx-auto text-left"}`}>
                   {p.boardTitle && <p className="border-b border-current/40 px-3 py-1.5 text-xs tracking-[0.2em] uppercase">{p.boardTitle}</p>}
@@ -234,7 +234,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
             {p.badge && <p className={`italic ${img ? "mt-8" : ""}`}>{p.badge}</p>}
             <h1 className="mt-2 text-6xl leading-none text-balance text-primary sm:text-8xl">{p.heading}</h1>
             {p.subheading && <p className={`mx-auto mt-5 max-w-lg text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-            <Ctas p={p} center />
+            <Ctas p={p} onPrimary={p.tone === "primary"} center />
             {lines.length > 0 && (
               <ul className="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-x-6 gap-y-1 italic">
                 {lines.map((l, i) => <li key={i}>{l.name} — <span className="not-italic tabular-nums">{l.price}</span></li>)}
@@ -265,7 +265,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
             </div>
             <div className="lg:pt-6">
               {p.subheading && <p className={`max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <div className="mt-8 border-y border-ring/60 py-4">
                   {p.boardTitle && <p className="text-xs tracking-[0.25em] text-primary uppercase">{p.boardTitle}</p>}
@@ -303,7 +303,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
               <h1 className="mt-3 text-6xl leading-none text-balance sm:text-8xl">{p.heading}</h1>
               <Scroll className="mx-auto mt-3 h-6 w-28 rotate-180 text-ring" />
               {p.subheading && <p className={`mx-auto mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} center />
+              <Ctas p={p} onPrimary={p.tone === "primary"} center />
               {lines.length > 0 && (
                 <ol className="mx-auto mt-8 max-w-sm space-y-1.5 text-left">
                   {lines.map((l, i) => (
@@ -336,7 +336,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
               {p.badge && <p className="text-sm tracking-[0.2em] text-primary uppercase [font-variant:small-caps]">{p.badge}</p>}
               <h1 className="mt-3 text-6xl leading-none break-words sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-6 max-w-2xl text-lg text-pretty lg:columns-2 lg:gap-10 ${t.muted}`}><span aria-hidden className="text-primary">¶ </span>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <ul className="mt-8 space-y-2">
                   {lines.map((l, i) => (
@@ -373,7 +373,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
             </div>
             {p.badge && <p className="mt-5 text-sm tracking-[0.3em] uppercase">{p.badge}</p>}
             {p.subheading && <p className={`mx-auto mt-4 max-w-lg text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-            <Ctas p={p} center />
+            <Ctas p={p} onPrimary={p.tone === "primary"} center />
             {lines.length > 0 && (
               <dl className="mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
                 {lines.map((l, i) => (
@@ -403,7 +403,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
               {p.badge && <p className="text-sm tracking-[0.3em] text-primary uppercase">{p.badge}</p>}
               <h1 className="mt-3 text-6xl leading-none text-balance text-primary sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <div className="relative mt-8 max-w-sm border border-primary/40 bg-card px-6 py-5 text-card-foreground">
                   <TileCorners />
@@ -438,7 +438,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
             {p.badge && <p className={`text-sm tracking-[0.3em] uppercase ${img ? "mt-14" : ""}`}>{p.badge}</p>}
             <h1 className="mt-3 text-6xl leading-none text-balance text-primary sm:text-8xl">{p.heading}</h1>
             {p.subheading && <p className={`mx-auto mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-            <Ctas p={p} center />
+            <Ctas p={p} onPrimary={p.tone === "primary"} center />
             {lines.length > 0 && (
               <ul className="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-2">
                 {lines.map((l, i) => (
@@ -458,7 +458,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
             {p.badge && <p className="text-sm tracking-[0.3em] uppercase">{p.badge}</p>}
             <h1 className="mt-3 text-6xl leading-none text-balance text-primary sm:text-8xl">{p.heading}</h1>
             {p.subheading && <p className={`mx-auto mt-5 max-w-lg text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-            <Ctas p={p} center />
+            <Ctas p={p} onPrimary={p.tone === "primary"} center />
             {img && (
               <div className={`mx-auto mt-10 max-w-3xl bg-primary p-3 sm:p-5 ${TAZHIB}`}>
                 <div className="motion-media overflow-hidden border-2 border-ring">
@@ -485,7 +485,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
               {p.badge && <p className={`text-sm tracking-wide ${t.muted}`}>{p.badge}</p>}
               <h1 className="mt-4 text-5xl leading-[1.02] text-balance sm:text-6xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-6 max-w-xs leading-relaxed text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {img && (
               <figure className="lg:col-span-7 lg:col-start-6">
@@ -520,7 +520,7 @@ export function heroHeritage(layout: HeroLayout, { t, p, shown, img, lines }: He
                 <div className="min-w-0">
                   {p.badge && <p className="text-sm tracking-[0.25em] uppercase">{p.badge}</p>}
                   {p.subheading && <p className={`mt-3 text-pretty ${t.muted}`}>{p.subheading}</p>}
-                  <Ctas p={p} center={!img} />
+                  <Ctas p={p} onPrimary={p.tone === "primary"} center={!img} />
                   {lines.length > 0 && (
                     <ul className="mt-6 space-y-1 border-l-2 border-ring pl-3 text-sm">
                       {lines.map((l, i) => <li key={i}><span className="font-bold">{l.name}</span> · <span className="tabular-nums">{l.price}</span></li>)}

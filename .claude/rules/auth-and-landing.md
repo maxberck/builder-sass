@@ -19,7 +19,7 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 - DB-backed guards in `src/lib/authorization.ts`: `getCurrentSession()` (cookie + `User.sessionVersion` match, `role` / `mustChangePassword` re-read from the DB, deduped per request with React `cache`), `requireUser()` (redirects to `/login`, or `/change-password` while `mustChangePassword`), `requireAdmin()` (CLIENT -> `/dashboard`), `requireSiteAccess()` (see `architecture.md`). Pages, server actions and `/api` routes must use these, never `getSession()` directly.
 
 ## Server/Client Boundary
-- `src/lib/{auth,authorization,prisma,rate-limit,contact-messages,site-admin}.ts` and `src/app/editor/[siteId]/pages.ts` start with `import "server-only"`: `next build` fails if a client component imports them. Scripts that import them run with `tsx --conditions=react-server` (the `server-only` package throws under the default condition): `auth.test.ts`, `rate-limit.test.ts`, `contact-messages.test.ts`, `site-admin.test.ts`, `pages.test.ts`, `prisma/seed.ts` (via `prisma.config.ts`).
+- `src/lib/{auth,authorization,prisma,rate-limit,contact-messages,site-admin,media-store}.ts` and `src/app/editor/[siteId]/pages.ts` start with `import "server-only"`: `next build` fails if a client component imports them. Scripts that import them run with `tsx --conditions=react-server` (the `server-only` package throws under the default condition): `auth.test.ts`, `rate-limit.test.ts`, `contact-messages.test.ts`, `site-admin.test.ts`, `media-store.test.ts`, `pages.test.ts`, `prisma/seed.ts` (via `prisma.config.ts`).
 - `src/lib/boundaries.test.ts` walks the import graph from every `"use client"` file (stops at `"use server"` action modules) and fails on a server-only module, `@prisma/*` / generated client, `next/headers`, `node:*`, or any `process.env` other than `NEXT_PUBLIC_*` / `NODE_ENV`. It also checks the `.gitignore` secret patterns and that no secret file is tracked.
 - Only `NEXT_PUBLIC_APP_DOMAIN` is public; `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `DNS_A_RECORD_IP` are server-only.
 
@@ -58,6 +58,7 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 | `changePasswordAction` (`rateKey` inline) | `pwchange:uid` 5 / 15 min |
 | `/mfa` verify and enroll (`mfaChecks`) | `mfa:uid-ip` 5 / 15 min (key `uid\|ip` or `-`), `mfa:uid` 20 / 15 min, `mfa:uid-day` 50 / 24 h |
 | `POST /api/contact` (`contactChecks`) | see `demo-and-contact.md` |
+| `POST /api/media` (`mediaChecks`, `storeMedia` in `media-store.ts`, after the site check, before reading the file) | `media:uid` 30 / 1 h, `media:site-day` 200 / 24 h |
 - Throttled auth actions redirect with `?error=rate` (contact answers 429) and show the generic French message: "Trop de tentatives. Réessayez dans quelques minutes."
 - `clientIp()` trusts the first `x-forwarded-for` hop (then `x-real-ip`): only sound behind a proxy that overwrites these headers (Vercel, a reverse proxy). Email/uid keys still hold if the IP is spoofed. It returns `null` when neither header exists, and IP-only buckets are then skipped (never one shared global bucket).
 - Deploy order: run `npx prisma db push` (no migrations folder) before deploying code that reads `sessionVersion` / `RateLimit`, otherwise every protected page and login returns 500.

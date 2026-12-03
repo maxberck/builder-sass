@@ -6,9 +6,14 @@ async function main() {
   (process.env as Record<string, string>).NODE_ENV = "production"; // before the import: the CSP is computed at load time
   const config = (await import("../../next.config")).default;
   const rules = await config.headers!();
+  const cspRule = rules.find((r) => r.source.startsWith("/(("));
   const all = rules.find((r) => r.source === "/:path*");
-  assert.ok(all, "headers apply to every path");
-  const h = Object.fromEntries(all.headers.map((x) => [x.key.toLowerCase(), x.value]));
+  assert.ok(cspRule && all, "CSP rule and global rule exist");
+  assert.ok(!all.headers.some((x) => x.key === "Content-Security-Policy"), "global rule has no CSP (it would override the media sandbox)");
+  const re = new RegExp(`^${cspRule.source}$`);
+  assert.ok(re.test("/") && re.test("/carte") && re.test("/api/contact"), "CSP covers pages and other APIs");
+  assert.ok(!re.test("/api/media/x.png"), "/api/media/* keeps the route's own sandbox CSP");
+  const h = Object.fromEntries([...cspRule.headers, ...all.headers].map((x) => [x.key.toLowerCase(), x.value]));
 
   const csp = h["content-security-policy"];
   assert.ok(csp, "CSP set");

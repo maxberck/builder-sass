@@ -155,7 +155,7 @@ console.log("motion ok");
   assert.match(css, /site-reveal-brutal; animation-timing-function: steps\(3, start\)/, "brutal: first stamp step is immediate");
   assert.match(presets, /@keyframes site-reveal-brutal \{ from \{ clip-path: inset\(0 0 100% 0\); \} \}/, "brutal reveal is the vertical stamp");
   assert.match(presets, /@keyframes site-reveal-lift \{ from \{ clip-path: inset\(120px -32px -32px\); \} to \{ clip-path: inset\(-32px\); \} \}/, "lift: a px edge with two inset ends (a share or `none` would blank the screen or jump)");
-  for (const m of MOTIONS.filter((m) => m !== "none")) assert.ok(css.includes(`[data-motion="${m}"]:not([data-editing]) > section`) && css.includes(`@keyframes site-reveal-${m} `) && css.includes(`[data-motion="${m}"] .site-menu:popover-open {`), `${m}: reveal and sheet entrance`);
+  for (const m of MOTIONS.filter((m) => m !== "none")) assert.ok(css.includes(`[data-motion="${m}"]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3)`) && css.includes(`@keyframes site-reveal-${m} `) && css.includes(`[data-motion="${m}"] .site-menu:popover-open {`), `${m}: reveal and sheet entrance`);
   for (const [, value] of presets.matchAll(/box-shadow:\s*([^;]+);/g)) {
     for (const shadow of value.split(/,(?![^(]*\))/)) {
       const lengths = shadow.trim().replace(/^inset\s+/, "").split(/\s+/);
