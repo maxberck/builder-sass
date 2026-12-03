@@ -31,6 +31,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma generate
+        env:
+            DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+            DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
       - run: npx next typegen
 
       - name: Types and lint
