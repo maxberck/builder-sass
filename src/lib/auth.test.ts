@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { proxy } from "../proxy";
 import { scryptSync } from "node:crypto";
-import { authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
+import { adminNeedsMfa, decodeChallenge, encodeChallenge, MFA_COOKIE, authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
 
 async function passwords() {
   const h = await hashPassword("password");
@@ -83,7 +83,38 @@ const adminEntry = async (role?: "ADMIN" | "CLIENT", mcp = false) => {
   const { pathname, search } = new URL(loc);
   return pathname + search;
 };
+const entry = async (path: string, c: { session?: string; mfa?: string } = {}) => {
+  const cookie = [c.session && `${SESSION_COOKIE}=${c.session}`, c.mfa && `${MFA_COOKIE}=${c.mfa}`].filter(Boolean).join("; ");
+  const res = await proxy(new NextRequest(`http://localhost${path}`, { headers: cookie ? { host: "localhost", cookie } : { host: "localhost" } }));
+  const loc = res.headers.get("location");
+  if (!loc) return null;
+  const { pathname, search } = new URL(loc);
+  return pathname + search;
+};
+async function mfa() {
+  const ch = encodeChallenge({ uid: "u1", sv: 2, nonce: "n", purpose: "verify", next: "/admin/clients" }, 0);
+  assert.equal(decodeChallenge(ch, 299_000)?.purpose, "verify");
+  assert.equal(decodeChallenge(ch, 301_000), null, "verify TTL 300 s");
+  const en = encodeChallenge({ uid: "u1", sv: 2, nonce: "n", purpose: "enroll", next: null }, 0);
+  assert.ok(decodeChallenge(en, 899_000));
+  assert.equal(decodeChallenge(en, 901_000), null, "enroll TTL 900 s");
+  const enNow = encodeChallenge({ uid: "u1", sv: 2, nonce: "n", purpose: "enroll", next: null }); // the proxy decodes with Date.now()
+  assert.equal(decodeSession(ch), null, "a challenge is never a session");
+  assert.equal(decodeChallenge(encodeSession({ uid: "u1", role: "ADMIN", mcp: false, sv: 0 })), null, "a session is never a challenge");
+  assert.equal(decodeChallenge(undefined), null);
+  assert.ok(adminNeedsMfa({ role: "ADMIN", totpEnabledAt: null }));
+  assert.ok(!adminNeedsMfa({ role: "ADMIN", totpEnabledAt: new Date() }) && !adminNeedsMfa({ role: "CLIENT", totpEnabledAt: null }));
+  assert.equal(await entry("/mfa/verify"), "/login");
+  assert.equal(await entry("/mfa/setup", { mfa: enNow }), null);
+  assert.equal(await entry("/mfa/verify", { mfa: "forged.sig" }), "/login");
+  assert.equal(await entry("/mfa", { mfa: enNow }), null);
+  assert.equal(await entry("/change-password", { mfa: enNow }), null);
+  assert.equal(await entry("/change-password"), "/login");
+  assert.equal(await entry("/change-password", { session: encodeSession({ uid: "u1", role: "ADMIN", mcp: true, sv: 0 }) }), null);
+  assert.equal(await entry("/admin/sites", { mfa: enNow }), "/login?next=%2Fadmin%2Fsites", "a challenge opens nothing else");
+}
 async function main() {
+  await mfa();
   await passwords();
   assert.equal(await adminEntry("ADMIN"), "/admin/sites");
   assert.equal(await adminEntry("CLIENT"), "/dashboard", "a client never reaches /admin");

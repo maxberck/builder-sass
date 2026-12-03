@@ -20,7 +20,7 @@ rules:
   - id: server-action-guard-first
     languages: [typescript]
     severity: ERROR
-    message: "Every exported server action is a public endpoint: its first statement must be await requireAdmin() / requireSiteAccess(siteId) / requireUser() / getCurrentSession()."
+    message: "Every exported server action is a public endpoint: its first statement must be await requireAdmin() / requireSiteAccess(siteId) / requireUser() / getCurrentSession() / requireMfaChallenge(purpose)."
     paths:
       exclude: ["src/app/login/actions.ts"] # login, signup, logout: public by design
     patterns:
@@ -45,6 +45,10 @@ rules:
           export async function $F(...) { await getCurrentSession(...); ... }
       - pattern-not: |
           export async function $F(...) { const $S = await getCurrentSession(...); ... }
+      - pattern-not: |
+          export async function $F(...) { await requireMfaChallenge(...); ... }
+      - pattern-not: |
+          export async function $F(...) { const $S = await requireMfaChallenge(...); ... }
 
   - id: direct-get-session
     languages: [typescript]

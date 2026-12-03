@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { proxy } from "../proxy";
+import { enrolledAdmin } from "../../e2e/mfa-fixture";
 import { canAccessSite, encodeSession, SESSION_COOKIE, type Session } from "./auth";
 import { prisma } from "./prisma";
-import { assignableOwner, cloneSite, findPreviewPage, issuePreviewToken, revokePreviewToken, setSiteTags } from "./site-admin";
+import { assignableOwner, cloneSite, hidesSite, findPreviewPage, issuePreviewToken, revokePreviewToken, setSiteTags } from "./site-admin";
 
 const userIds: string[] = [];
 const tmpEmail = () => `tmp-${randomUUID()}@example.test`;
@@ -15,7 +16,7 @@ const snapshot = (id: string) =>
   prisma.site.findUniqueOrThrow({ where: { id }, include: { pages: { orderBy: { slug: "asc" } }, domains: true, messages: true } }).then((s) => JSON.stringify(s));
 
 async function main() {
-  const admin = await prisma.user.create({ data: { email: tmpEmail(), passwordHash: "x", role: "ADMIN", mustChangePassword: false } });
+  const admin = await prisma.user.create({ data: enrolledAdmin(tmpEmail()).data });
   const client = await prisma.user.create({ data: { email: tmpEmail(), passwordHash: "x", role: "CLIENT", mustChangePassword: false } });
   userIds.push(admin.id, client.id);
 
@@ -152,6 +153,16 @@ async function main() {
     assert.equal(await hit(`/editor/${mine.id}`, other, { mcp: true }), "http://localhost/change-password");
     for (const path of ["/dashboard", "/change-password"]) assert.equal(await hit(path, client), "page", `${path} untouched`);
     assert.equal(await hit("/admin/sites", admin), "page");
+
+    // An admin without TOTP has no session: the page redirects, so the proxy must not answer a 404 for it (a missing site would).
+    const bare = await prisma.user.create({ data: { email: tmpEmail(), passwordHash: "x", role: "ADMIN", mustChangePassword: false } });
+    const promoted = await prisma.user.create({ data: { email: tmpEmail(), passwordHash: "x", role: "ADMIN", mustChangePassword: false } });
+    userIds.push(bare.id, promoted.id);
+    for (const [u, cookie] of [[bare, {}], [promoted, { role: "CLIENT" as const }]] as const) {
+      for (const path of [...pagesOf("missing"), `/editor/${mine.id}`]) assert.equal(await hit(path, u, cookie), "page", `no TOTP: ${path}`);
+      assert.equal(await hidesSite({ uid: u.id, role: "CLIENT", mcp: false, sv: 0, exp: 0, ...cookie }, "missing"), false, "hidesSite: no TOTP");
+    }
+    assert.equal(await hit("/editor/missing", admin), 404, "enrolled admin still gets the 404");
   } finally {
     await prisma.site.deleteMany({ where: { OR: [{ id: source.id }, { sourceSiteId: source.id }] } });
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });

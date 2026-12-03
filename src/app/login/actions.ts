@@ -3,9 +3,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/authorization";
+import { issueChallenge, readChallenge } from "@/lib/mfa";
 import { prisma } from "@/lib/prisma";
+import { mfaKeyProblem } from "@/lib/totp";
 import { allow, clientIp, hit, loginChecks, rateKey, signupChecks } from "@/lib/rate-limit";
-import { clearSession, credentialsError, dummyHash, hashPassword, homePath, needsRehash, safeNext, setSession, verifyPassword } from "@/lib/auth";
+import { clearChallengeCookie, clearSession, credentialsError, dummyHash, hashPassword, homePath, needsRehash, safeNext, setSession, verifyPassword } from "@/lib/auth";
 
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -25,9 +27,21 @@ export async function loginAction(formData: FormData) {
   // Upgrade hashes stored with older scrypt parameters while the plain password is at hand (no session change).
   if (needsRehash(user.passwordHash)) await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(password) } });
 
-  const role = user.role === "ADMIN" ? "ADMIN" : "CLIENT";
-  await setSession({ uid: user.id, role, mcp: user.mustChangePassword, sv: user.sessionVersion });
-  redirect(user.mustChangePassword ? "/change-password" : (next ?? homePath(role)));
+  if (user.role === "ADMIN") {
+    // The password alone never opens an admin session: a signed challenge leads to the TOTP step (or enrollment).
+    const keyProblem = mfaKeyProblem(process.env);
+    if (keyProblem) {
+      console.error(`Admin login refused: ${keyProblem}`);
+      redirect(`/login?error=config${nextQs}`);
+    }
+    await clearSession();
+    const purpose = user.totpEnabledAt ? "verify" : "enroll";
+    await issueChallenge(user, purpose, next);
+    redirect(purpose === "verify" ? "/mfa/verify" : user.mustChangePassword ? "/change-password" : "/mfa/setup");
+  }
+
+  await setSession({ uid: user.id, role: "CLIENT", mcp: user.mustChangePassword, sv: user.sessionVersion });
+  redirect(user.mustChangePassword ? "/change-password" : (next ?? homePath("CLIENT")));
 }
 
 /** Public self-service signup: always a CLIENT, never ADMIN, password chosen by the user so no forced change. */
@@ -60,6 +74,7 @@ export async function signupAction(formData: FormData) {
 
 export async function logoutAction() {
   await clearSession();
+  await clearChallengeCookie();
   redirect("/login");
 }
 
@@ -67,15 +82,18 @@ const MIN_LENGTH = 10;
 
 export async function changePasswordAction(formData: FormData) {
   const session = await getCurrentSession();
-  if (!session) redirect("/login");
+  // Without a session, only an admin's first login (enroll challenge + temporary password) may get here.
+  const pending = session ? null : await readChallenge("enroll");
+  const uid = session?.uid ?? (pending?.user.mustChangePassword ? pending.user.id : null);
+  if (!uid) redirect("/login");
   // Stops a stolen cookie from brute-forcing the current password.
-  if (!(await hit(rateKey("pwchange:uid", session.uid), 5, 15 * 60))) redirect("/change-password?error=rate");
+  if (!(await hit(rateKey("pwchange:uid", uid), 5, 15 * 60))) redirect("/change-password?error=rate");
 
   const current = String(formData.get("current") ?? "");
   const next = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
 
-  const user = await prisma.user.findUnique({ where: { id: session.uid } });
+  const user = await prisma.user.findUnique({ where: { id: uid } });
   if (!user) {
     await clearSession();
     redirect("/login");
@@ -85,12 +103,18 @@ export async function changePasswordAction(formData: FormData) {
   if (next !== confirm) redirect("/change-password?error=match");
   if (next === current) redirect("/change-password?error=same");
 
-  // Bumping sessionVersion kills every other cookie for this user; this tab gets a fresh one.
+  // Bumping sessionVersion kills every other cookie (and challenge) for this user; this tab gets a fresh one.
   const { sessionVersion } = await prisma.user.update({
     where: { id: user.id },
     data: { passwordHash: await hashPassword(next), mustChangePassword: false, sessionVersion: { increment: 1 } },
     select: { sessionVersion: true },
   });
-  await setSession({ uid: user.id, role: session.role, mcp: false, sv: sessionVersion });
-  redirect(homePath(session.role));
+  if (pending) {
+    // Still no session: the new password leads to enrollment.
+    await issueChallenge({ ...pending.user, mustChangePassword: false, sessionVersion }, "enroll", pending.challenge.next);
+    redirect("/mfa/setup");
+  }
+  const role = user.role === "ADMIN" ? "ADMIN" : "CLIENT";
+  await setSession({ uid: user.id, role, mcp: false, sv: sessionVersion });
+  redirect(homePath(role));
 }

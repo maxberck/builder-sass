@@ -67,15 +67,22 @@ model Lead {
 }
 
 model User {
-  id                 String   @id @default(cuid())
-  email              String   @unique // stored lowercase
-  passwordHash       String // "scrypt$<log2 N>$<r>$<p>$<salt hex>$<hash hex>"; legacy "scrypt$<salt>$<hash>" rehashed at login
-  role               String   @default("CLIENT") // ADMIN | CLIENT
-  mustChangePassword Boolean  @default(true)
-  sessionVersion     Int      @default(0) // bump to revoke every existing session cookie
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-  sites              Site[]
+  id                    String    @id @default(cuid())
+  email                 String    @unique // stored lowercase
+  passwordHash          String // "scrypt$<log2 N>$<r>$<p>$<salt hex>$<hash hex>"; legacy "scrypt$<salt>$<hash>" rehashed at login
+  role                  String    @default("CLIENT") // ADMIN | CLIENT
+  mustChangePassword    Boolean   @default(true)
+  sessionVersion        Int       @default(0) // bump to revoke every existing session cookie
+  totpSecretEnc         String? // active TOTP secret, AES-256-GCM (v1.<iv>.<tag>.<ct>, AAD = id)
+  totpPendingEnc        String? // secret awaiting enrolment confirmation, encrypted
+  totpEnabledAt         DateTime? // non-null = enrolled (the only state criterion)
+  totpLastStep          Int? // last accepted TOTP step (replay guard)
+  mfaBackupCodes        String[]  @default([]) // SHA-256 hex of the remaining backup codes
+  mfaChallengeHash      String? // SHA-256 hex of the pending login challenge nonce
+  mfaChallengeExpiresAt DateTime? // challenge expiry
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  sites                 Site[]
 }
 
 // Fixed-window counters for login/signup/password-change/contact throttling. `key` = "<scope>:<sha256(value)>", never raw emails/IPs.

@@ -1,6 +1,6 @@
 import "server-only"; // admin-only DB logic; callers (src/app/admin/sites/actions.ts) run requireAdmin() first
 import { randomBytes } from "node:crypto";
-import { canAccessSite, credentialsError, hashPassword, isSessionCurrent, type Session } from "@/lib/auth";
+import { adminNeedsMfa, canAccessSite, credentialsError, hashPassword, isSessionCurrent, type Session } from "@/lib/auth";
 import { normalizeTags, PREVIEW_DAYS, PREVIEW_TOKEN_RE } from "@/lib/catalog";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
@@ -86,14 +86,14 @@ export async function findPreviewPage(token: string, slug: string, now = new Dat
 
 /**
  * Proxy-side 404 check: true when requireSiteAccess() would call notFound() for this cookie (which comes too late for the
- * HTTP status). Not a guard. A stale cookie or a forced password change is false: the page redirects those.
+ * HTTP status). Not a guard. A stale cookie, a forced password change or an admin without TOTP is false: the page redirects those.
  */
 export async function hidesSite(s: Session, siteId: string) {
   const [user, site] = await Promise.all([
-    prisma.user.findUnique({ where: { id: s.uid }, select: { role: true, mustChangePassword: true, sessionVersion: true } }),
+    prisma.user.findUnique({ where: { id: s.uid }, select: { role: true, mustChangePassword: true, sessionVersion: true, totpEnabledAt: true } }),
     prisma.site.findUnique({ where: { id: siteId }, select: { ownerId: true } }),
   ]);
-  if (!isSessionCurrent(s, user) || user.mustChangePassword) return false;
+  if (!isSessionCurrent(s, user) || user.mustChangePassword || adminNeedsMfa(user)) return false;
   return !site || !canAccessSite({ uid: s.uid, role: user.role === "ADMIN" ? "ADMIN" : "CLIENT" }, site.ownerId);
 }
 

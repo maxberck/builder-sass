@@ -7,12 +7,13 @@ import { randomUUID } from "node:crypto";
 import { chromium, type Page } from "playwright";
 import { encodeSession, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
+import { enrolledAdmin } from "./mfa-fixture";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
 const step = (s: string) => console.log(`  ✓ ${s}`);
 
 async function main() {
-  const user = await prisma.user.create({ data: { email: `e2e-${randomUUID().slice(0, 8)}@example.test`, passwordHash: "x", role: "ADMIN", mustChangePassword: false } });
+  const user = await prisma.user.create({ data: enrolledAdmin(`e2e-${randomUUID().slice(0, 8)}@example.test`).data });
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });

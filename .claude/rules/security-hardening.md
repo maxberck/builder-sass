@@ -1,7 +1,7 @@
 # Security Hardening & Scanners (2026-12-02 audit)
 
 ## Before calling a change done
-- Server action (`"use server"` file): first statement `await requireAdmin()` / `requireSiteAccess(siteId)` / `requireUser()` / `getCurrentSession()`. Semgrep `server-action-guard-first` and `catalog.test.ts` fail otherwise; only `src/app/login/actions.ts` is public.
+- Server action (`"use server"` file): first statement `await requireAdmin()` / `requireSiteAccess(siteId)` / `requireUser()` / `getCurrentSession()` / `requireMfaChallenge(...)` (`/mfa` actions). Semgrep `server-action-guard-first` and `catalog.test.ts` fail otherwise; only `src/app/login/actions.ts` is public.
 - Route handler (`/api`, skipped by the proxy matcher): checks the session and role itself (`getCurrentSession()`), never the proxy.
 - Proxy rewrite: only `isValidHost()` hosts reach `/_sites/<host>` (`architecture.md`). Anything the proxy decides is a status fix, never the guard.
 - `"use cache"`: no cookie, session or secret inside, nor in a `cacheTag`. Every write that changes what a cached key serves calls `updateTag` (publish: `savePageAction`; domains: `refreshDomain`).
@@ -25,5 +25,5 @@
 - `.claude/hooks/guard-bash.sh` (PreToolUse Bash): blocks shell reads of real env files (`--env-file=.env` stays allowed: the test commands need it) and `git push --force`, `reset --hard`, `clean -f`, `checkout/restore .`, `branch -D`, `--no-verify`. To check it, pipe a payload: `jq -n --arg c 'cat .env' '{tool_input:{command:$c}}' | .claude/hooks/guard-bash.sh`.
 
 ## Accepted risks (not fixed, see the audit)
-- Unverified custom domains (`architecture.md`), CSP `'unsafe-inline'` scripts (`next.config.ts`), no admin MFA yet, DNS rebinding window in `fetchHtml`. Production public pages answer `200` (prerendered shell) before `notFound()` for unknown domains or pages: a status issue, not a leak.
+- Unverified custom domains (`architecture.md`), CSP `'unsafe-inline'` scripts (`next.config.ts`), admin enrollment on the password alone (whoever holds an unenrolled admin's password enrolls their own device; ends at enrollment), a password holder can block the admin's 2nd factor for up to 24 h (`mfa:uid-day`; `npm run mfa:reset -- <email>` restores access, and the password must then be changed: it is compromised), DNS rebinding window in `fetchHtml`. Production public pages answer `200` (prerendered shell) before `notFound()` for unknown domains or pages: a status issue, not a leak.
 - No per-tenant Postgres RLS: the app connects as `postgres` (BYPASSRLS), so isolation is `requireSiteAccess` + tests.

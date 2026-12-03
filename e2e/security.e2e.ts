@@ -5,11 +5,15 @@
 // Synthetic users/sites are named e2e-<run> and always deleted at the end (finally).
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID, scryptSync } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { get } from "node:http";
 import { chromium, type Page, type Route } from "playwright";
-import { encodeSession, hashPassword, SESSION_COOKIE } from "../src/lib/auth";
+import { encodeChallenge, encodeSession, hashPassword, MFA_COOKIE, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
-import { rateKey } from "../src/lib/rate-limit";
+import { enrolledAdmin } from "./mfa-fixture";
+import { mfaChecks, rateKey } from "../src/lib/rate-limit";
+import { base32Decode, hashBackupCode, hotp, newBackupCodes, totpStep } from "../src/lib/totp";
 import { cloneSite, issuePreviewToken, revokePreviewToken } from "../src/lib/site-admin";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
@@ -21,6 +25,8 @@ const badEmail = `e2e-${run}-not-an-email`;
 const PW_A = `e2e-${run}-pass-A1`;
 const PW_A2 = `e2e-${run}-pass-A2-new`;
 const PW_B = `e2e-${run}-pass-B1`;
+const mfaUsers: { id: string; email: string }[] = [];
+const LOOPBACK = [null, "::1", "127.0.0.1", "::ffff:127.0.0.1"];
 const step = (s: string) => console.log(`  ✓ ${s}`);
 
 async function submit(page: Page, fields: Record<string, string>, button: string) {
@@ -145,7 +151,7 @@ async function main() {
     }
     for (const path of sitePages(siteA.siteId)) assert.equal((await a.goto(`${BASE}${path}`))?.status(), 200, `owner gets 200 on ${path}`);
     // Role and session version are read from the DB, so this admin needs a row; its cookie is signed here.
-    const admin = await prisma.user.create({ data: { email: emailAdmin, passwordHash: await hashPassword(PW_B), role: "ADMIN", mustChangePassword: false } });
+    const admin = await prisma.user.create({ data: enrolledAdmin(emailAdmin, await hashPassword(PW_B)).data });
     const cookieAdmin = `${SESSION_COOKIE}=${encodeSession({ uid: admin.id, role: "ADMIN", mcp: false, sv: admin.sessionVersion })}`;
     for (const path of [...sitePages(siteA.siteId), `/editor/${template.id}`]) {
       const res = await fetch(`${BASE}${path}`, { headers: { cookie: cookieAdmin }, redirect: "manual" });
@@ -277,17 +283,212 @@ async function main() {
     assert.equal(h["x-content-type-options"], "nosniff");
     step("security headers present on live responses");
 
+    // ---- 7. Admin MFA lifecycle ----
+    const PW_M = `e2e-${run}-mfa-Pass-1`;
+    const PW_M2 = `e2e-${run}-mfa-Pass-2-new`;
+    const mfaMail = (n: string) => `e2e-${run}-mfa-${n}@example.test`;
+    const track = <T extends { id: string; email: string }>(u: T) => (mfaUsers.push({ id: u.id, email: u.email }), u);
+    const resetMfaBuckets = (id: string) =>
+      prisma.rateLimit.deleteMany({ where: { key: { in: LOOPBACK.flatMap((ip) => mfaChecks(id, ip).map(([k]) => k)) } } });
+    const urls: string[] = [];
+    const tokens: string[] = [];
+    // The suite does ~25 loopback logins; the login:ip bucket is 30 / 15 min.
+    await prisma.rateLimit.deleteMany({ where: { key: { in: LOOPBACK.flatMap((ip) => (ip ? [rateKey("login:ip", ip)] : [])) } } });
+    const mfaCtx = async () => {
+      const c = await browser.newContext();
+      const pg = await c.newPage();
+      pg.on("framenavigated", (f) => f === pg.mainFrame() && urls.push(f.url()));
+      return { c, pg };
+    };
+    const mfaLogin = async (pg: Page, email: string, pw: string) => {
+      await pg.goto(`${BASE}/login`);
+      await pg.getByLabel("Adresse e-mail").fill(email);
+      await pg.getByLabel("Mot de passe").fill(pw);
+      await pg.getByRole("button", { name: "Se connecter" }).click();
+      await pg.waitForURL((u) => u.pathname !== "/login" || u.search.includes("error"), { timeout: 15_000 });
+      await pg.waitForLoadState("networkidle");
+      tokens.push(...(await pg.context().cookies()).filter((k) => k.name === MFA_COOKIE).map((k) => k.value));
+    };
+    /** Production redirects some streamed pages client-side after the 200 shell, so wait for the URL. */
+    const onPath = async (pg: Page, path: string, msg: string) => {
+      await pg.waitForURL((u) => u.pathname === path, { timeout: 15_000 }).catch(() => {});
+      assert.equal(new URL(pg.url()).pathname, path, msg);
+    };
+    const names = async (c: { cookies(): Promise<{ name: string }[]> }) => (await c.cookies()).map((k) => k.name);
+    /** Submit a code on /mfa/verify and wait for the answer (a refusal stays on /mfa/verify?error=code). */
+    const sendCode = async (pg: Page, code: string) => {
+      if (!pg.url().includes("/mfa/verify") || pg.url().includes("error=")) await pg.goto(`${BASE}/mfa/verify`);
+      await pg.getByLabel("Code à 6 chiffres ou code de secours").fill(code);
+      await pg.getByRole("button", { name: "Vérifier" }).click();
+      await pg.waitForURL((u) => u.pathname !== "/mfa/verify" || u.search.includes("error"), { timeout: 15_000 });
+      await pg.waitForLoadState("networkidle");
+    };
+    /** A code from a step with >= 3 s left, so it can't expire between computing and checking it. */
+    const totpNow = async (key: string) => {
+      const left = 30000 - (Date.now() % 30000);
+      if (left < 3000) await new Promise((r) => setTimeout(r, left + 200));
+      return hotp(base32Decode(key), totpStep(Date.now()));
+    };
+    const noLeak = (text: string, secrets: string[], where: string) => {
+      for (const sec of secrets) assert.ok(!text.includes(sec), `${where} leaks a secret`);
+      assert.ok(!/\b[A-Z2-7]{4}-[A-Z2-7]{4}-[A-Z2-7]{4}-[A-Z2-7]{4}\b/.test(text), `${where} shows a backup code`);
+      assert.ok(!/[0-9a-f]{64}/.test(text), `${where} shows a 64-hex hash`);
+    };
+
+    const backups = newBackupCodes();
+    const enrolled = enrolledAdmin(mfaMail("enrolled"), await hashPassword(PW_M));
+    enrolled.data.mfaBackupCodes = backups.map(hashBackupCode);
+    const E = track(await prisma.user.create({ data: enrolled.data }));
+    const E_SECRET = enrolled.secret;
+
+    // 1. Password alone gives a challenge, never a session.
+    const e1 = await mfaCtx();
+    await mfaLogin(e1.pg, E.email, PW_M);
+    assert.equal(new URL(e1.pg.url()).pathname, "/mfa/verify");
+    const ck = await names(e1.c);
+    assert.ok(ck.includes(MFA_COOKIE) && !ck.includes(SESSION_COOKIE), "challenge cookie only");
+    await e1.pg.goto(`${BASE}/admin/sites`);
+    assert.match(e1.pg.url(), /\/login\?next=/, "/admin/sites needs a session");
+    await e1.pg.goto(`${BASE}/mfa/setup`);
+    await onPath(e1.pg, "/login", "/mfa/setup refused for an enrolled admin");
+    step("admin password step sets mfa_challenge and no session; /admin/sites and /mfa/setup send to /login");
+
+    // 2. Wrong codes: 5 refused, the 6th trips the rate limit and drops the challenge.
+    await resetMfaBuckets(E.id);
+    await mfaLogin(e1.pg, E.email, PW_M);
+    for (let i = 0; i < 5; i++) {
+      await sendCode(e1.pg, "000000");
+      assert.match(e1.pg.url(), /\/mfa\/verify\?error=code/, `wrong code ${i + 1} refused`);
+    }
+    await sendCode(e1.pg, "000000");
+    assert.match(e1.pg.url(), /\/login\?error=rate/, "6th attempt throttled");
+    assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: E.id } })).mfaChallengeHash, null, "challenge dropped");
+    assert.ok(!(await names(e1.c)).includes(MFA_COOKIE), "challenge cookie cleared");
+    await resetMfaBuckets(E.id);
+    await prisma.rateLimit.deleteMany({ where: { key: { in: LOOPBACK.map((ip) => rateKey("login:email-ip", `${E.email}|${ip ?? "-"}`)) } } });
+    step("5 wrong codes refused, the 6th goes to /login?error=rate and the DB challenge is null");
+
+    // 3. Valid code, then the same code again in a new login (replay).
+    await mfaLogin(e1.pg, E.email, PW_M);
+    const code = await totpNow(E_SECRET);
+    await sendCode(e1.pg, code);
+    assert.equal(new URL(e1.pg.url()).pathname, "/admin/sites");
+    const ck3 = await names(e1.c);
+    assert.ok(ck3.includes(SESSION_COOKIE) && !ck3.includes(MFA_COOKIE), "session set, challenge cleared");
+    noLeak(await (await e1.pg.request.get(`${BASE}/admin/sites`)).text(), [E_SECRET, ...backups], "/admin/sites");
+    const e2 = await mfaCtx();
+    await mfaLogin(e2.pg, E.email, PW_M);
+    await sendCode(e2.pg, code);
+    assert.match(e2.pg.url(), /\/mfa\/verify\?error=code/, "same code, same step: refused");
+    assert.ok(!(await names(e2.c)).includes(SESSION_COOKIE), "no session after a replay");
+    step("valid code opens /admin/sites (session set, challenge cleared); replaying it in a new login is refused");
+
+    // 4. Backup code: once.
+    await resetMfaBuckets(E.id);
+    await sendCode(e2.pg, backups[0].toLowerCase());
+    assert.equal(new URL(e2.pg.url()).pathname, "/admin/sites", "backup code accepted");
+    const e3 = await mfaCtx();
+    await mfaLogin(e3.pg, E.email, PW_M);
+    await sendCode(e3.pg, backups[0]);
+    assert.match(e3.pg.url(), /\/mfa\/verify\?error=code/, "backup code is single-use");
+    const dbE = await prisma.user.findUniqueOrThrow({ where: { id: E.id } });
+    assert.equal(dbE.mfaBackupCodes.length, 9);
+    const hashes = [...dbE.mfaBackupCodes, ...(dbE.mfaChallengeHash ? [dbE.mfaChallengeHash] : [])];
+    noLeak(await (await e3.pg.request.get(`${BASE}/mfa/verify`)).text(), [E_SECRET, ...backups, ...hashes], "/mfa/verify");
+    await e3.pg.goto(`${BASE}/change-password`);
+    await onPath(e3.pg, "/login", "/change-password refuses a verify challenge");
+    step("a backup code works once, then is refused");
+
+    // 5. Unenrolled admin with a temporary password: challenge -> change password -> enroll.
+    const U = track(await prisma.user.create({ data: { email: mfaMail("fresh"), passwordHash: await hashPassword(PW_M), role: "ADMIN", mustChangePassword: true } }));
+    const u1 = await mfaCtx();
+    await mfaLogin(u1.pg, U.email, PW_M);
+    assert.equal(new URL(u1.pg.url()).pathname, "/change-password");
+    const ck5 = await names(u1.c);
+    assert.ok(ck5.includes(MFA_COOKIE) && !ck5.includes(SESSION_COOKIE), "challenge only");
+    const uHash = (await prisma.user.findUniqueOrThrow({ where: { id: U.id } })).passwordHash;
+    noLeak(await (await u1.pg.request.get(`${BASE}/change-password`)).text(), [E_SECRET, ...backups, ...hashes, PW_M, uHash, ...uHash.split("$").filter((x) => x.length > 8)], "/change-password");
+    await u1.pg.goto(`${BASE}/admin/sites`);
+    await onPath(u1.pg, "/login", "challenge is not a session");
+    await mfaLogin(u1.pg, U.email, PW_M);
+    const oldSv = (await prisma.user.findUniqueOrThrow({ where: { id: U.id } })).sessionVersion;
+    await u1.pg.getByLabel("Mot de passe actuel").fill(PW_M);
+    await u1.pg.getByLabel("Nouveau mot de passe (10 caractères minimum)").fill(PW_M2);
+    await u1.pg.getByLabel("Confirmer le nouveau mot de passe").fill(PW_M2);
+    await u1.pg.getByRole("button", { name: "Enregistrer" }).click();
+    await u1.pg.waitForURL(/\/mfa\/setup$/, { timeout: 15_000 });
+    const key = ((await u1.pg.locator("#mfa-key").textContent()) ?? "").replace(/\s/g, "");
+    assert.match(key, /^[A-Z2-7]{32}$/, "setup key shown");
+    await u1.pg.getByLabel("Code à 6 chiffres").fill(await totpNow(key));
+    await u1.pg.getByRole("button", { name: "Activer" }).click();
+    await u1.pg.getByText("Vos codes de secours").waitFor({ timeout: 15_000 });
+    const shown = (await u1.pg.locator("li.font-mono, ul.font-mono li").allTextContents()).map((c) => c.trim());
+    assert.equal(shown.length, 10, "10 backup codes");
+    assert.ok(shown.every((c) => /^[A-Z2-7]{4}(-[A-Z2-7]{4}){3}$/.test(c)));
+    const ck5b = await names(u1.c);
+    assert.ok(ck5b.includes(SESSION_COOKIE) && !ck5b.includes(MFA_COOKIE), "session after enrollment");
+    const forged = await mfaCtx();
+    await forged.c.addCookies([{ name: SESSION_COOKIE, value: encodeSession({ uid: U.id, role: "ADMIN", mcp: true, sv: oldSv }), url: BASE }]);
+    await forged.pg.goto(`${BASE}/admin/sites`);
+    await onPath(forged.pg, "/login", "cookie with the pre-change sv is dead");
+    await u1.pg.goto(`${BASE}/mfa/setup`);
+    await onPath(u1.pg, "/login", "no pending secret left after enrollment");
+    assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: U.id } })).mfaChallengeHash, null);
+    step("unenrolled admin: change-password with the challenge only -> /mfa/setup -> 10 codes + session; stale-sv cookie and /mfa/setup afterwards -> /login");
+
+    // 6. Forged session cookies.
+    const V = track(await prisma.user.create({ data: { email: mfaMail("legacy"), passwordHash: await hashPassword(PW_M), role: "ADMIN", mustChangePassword: false } }));
+    const f1 = await mfaCtx();
+    await f1.c.addCookies([{ name: SESSION_COOKIE, value: encodeSession({ uid: V.id, role: "ADMIN", mcp: false, sv: V.sessionVersion }), url: BASE }]);
+    await f1.pg.goto(`${BASE}/admin/sites`);
+    await onPath(f1.pg, "/login", "pre-deploy admin cookie without MFA refused");
+    const f2 = await mfaCtx();
+    const token = encodeChallenge({ uid: E.id, sv: E.sessionVersion, nonce: "x", purpose: "verify", next: null });
+    await f2.c.addCookies([{ name: SESSION_COOKIE, value: token, url: BASE }]);
+    await f2.pg.goto(`${BASE}/admin/sites`);
+    await onPath(f2.pg, "/login", "a challenge token is not a session");
+    step("forged session for an unenrolled admin and a challenge token used as session both end on /login");
+
+    // 7. Clients never see MFA.
+    const C = track(await prisma.user.create({ data: { email: mfaMail("client"), passwordHash: await hashPassword(PW_M), role: "CLIENT", mustChangePassword: false } }));
+    const c1 = await mfaCtx();
+    await mfaLogin(c1.pg, C.email, PW_M);
+    assert.equal(new URL(c1.pg.url()).pathname, "/dashboard");
+    const ck7 = await names(c1.c);
+    assert.ok(ck7.includes(SESSION_COOKIE) && !ck7.includes(MFA_COOKIE));
+    step("client login: session, no mfa_challenge, lands on /dashboard");
+
+    // 8. Nothing sensitive in any visited URL (the HTML / RSC checks ran above).
+    const secrets = [E_SECRET, key, ...backups, ...shown, ...hashes, ...tokens];
+    for (const u of urls) {
+      for (const sec of secrets) assert.ok(!u.includes(sec), `URL leaks a secret: ${u}`);
+      assert.ok(!u.includes(MFA_COOKIE) && !/[0-9a-f]{64}/.test(u), `URL carries a token: ${u}`);
+    }
+    step(`no secret, backup code, hash or challenge in ${urls.length} visited URLs, nor in the HTML/RSC of /admin/sites, /mfa/verify and /change-password`);
+
+    // 9. The client form gets no secret prop.
+    assert.ok(readFileSync(join(__dirname, "../src/app/mfa/setup/page.tsx"), "utf8").includes("<EnrollForm />"), "EnrollForm takes no props");
+    step("EnrollForm is rendered without props (key and QR come from the server page)");
+
     assert.equal(await pageJson(template.id), templateBefore, "template pages untouched by the whole run");
     step("template untouched");
   } finally {
     await browser.close();
-    const users = await prisma.user.findMany({ where: { email: { in: [emailA, emailB, emailAdmin] } }, select: { id: true } });
+    const users = await prisma.user.findMany({ where: { OR: [{ email: { in: [emailA, emailB, emailAdmin] } }, { email: { startsWith: `e2e-${run}-mfa-` } }] }, select: { id: true } });
     await prisma.site.deleteMany({ where: { name: { startsWith: `e2e-${run}-` } } }); // pages/domains/messages cascade
     await prisma.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } });
     const ips = ["-", "::1", "127.0.0.1", "::ffff:127.0.0.1"];
     const keys = [emailA, emailB, badEmail].flatMap((e) => [rateKey("signup:email", e), rateKey("login:email", e), ...ips.map((ip) => rateKey("login:email-ip", `${e}|${ip}`))]);
     // The local signup:ip (5/h) and login:ip (30/15 min) buckets would otherwise block the next run; only loopback addresses are reset.
-    keys.push(...ips.slice(1).flatMap((ip) => [rateKey("signup:ip", ip), rateKey("login:ip", ip)]));
+    keys.push(...users.map((u) => rateKey("pwchange:uid", u.id)), ...ips.slice(1).flatMap((ip) => [rateKey("signup:ip", ip), rateKey("login:ip", ip)]));
+    keys.push(
+      ...mfaUsers.flatMap((u) => [
+        ...LOOPBACK.flatMap((ip) => mfaChecks(u.id, ip).map(([k]) => k)),
+        rateKey("pwchange:uid", u.id),
+        rateKey("login:email", u.email),
+        ...LOOPBACK.map((ip) => rateKey("login:email-ip", `${u.email}|${ip ?? "-"}`)),
+      ]),
+    );
     await prisma.rateLimit.deleteMany({ where: { key: { in: keys } } });
     assert.equal(await prisma.user.count({ where: { email: { startsWith: `e2e-${run}-` } } }), 0, "cleanup: users");
     assert.equal(await prisma.site.count({ where: { name: { startsWith: `e2e-${run}-` } } }), 0, "cleanup: sites");

@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { chromium, type BrowserContextOptions } from "playwright";
 import { encodeSession, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
+import { enrolledAdmin } from "./mfa-fixture";
 import { cloneSite } from "../src/lib/site-admin";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
@@ -15,7 +16,7 @@ type Role = "ADMIN" | "CLIENT";
 
 async function main() {
   const template = await prisma.site.findFirstOrThrow({ where: { isTemplate: true }, select: { id: true } });
-  const create = (role: Role) => prisma.user.create({ data: { email: `e2e-${run}-${role.toLowerCase()}@example.test`, passwordHash: "x", role, mustChangePassword: false } });
+  const create = (role: Role) => prisma.user.create({ data: role === "ADMIN" ? enrolledAdmin(`e2e-${run}-admin@example.test`).data : { email: `e2e-${run}-client@example.test`, passwordHash: "x", role, mustChangePassword: false } });
   const users = { ADMIN: await create("ADMIN"), CLIENT: await create("CLIENT") };
   const browser = await chromium.launch();
   try {

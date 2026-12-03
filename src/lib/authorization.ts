@@ -1,7 +1,8 @@
 import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import { canAccessSite, getSession, isSessionCurrent, type Session } from "@/lib/auth";
+import { adminNeedsMfa, canAccessSite, getSession, isSessionCurrent, type Challenge, type Session } from "@/lib/auth";
+import { readChallenge, type MfaUser } from "@/lib/mfa";
 import { prisma } from "@/lib/prisma";
 
 // DB-backed guards. Kept out of auth.ts, which src/proxy.ts uses for its cookie-only gate (its DB calls, findPreviewPage and hidesSite, are in site-admin.ts).
@@ -15,9 +16,9 @@ export const getCurrentSession = cache(async (): Promise<Session | null> => {
   if (!s) return null;
   const user = await prisma.user.findUnique({
     where: { id: s.uid },
-    select: { role: true, mustChangePassword: true, sessionVersion: true },
+    select: { role: true, mustChangePassword: true, sessionVersion: true, totpEnabledAt: true },
   });
-  if (!isSessionCurrent(s, user)) return null;
+  if (!isSessionCurrent(s, user) || adminNeedsMfa(user)) return null; // an admin without TOTP has no session until enrolled
   return { ...s, role: user.role === "ADMIN" ? "ADMIN" : "CLIENT", mcp: user.mustChangePassword };
 });
 
@@ -33,6 +34,14 @@ export async function requireAdmin() {
   const s = await requireUser();
   if (s.role !== "ADMIN") redirect("/dashboard");
   return s;
+}
+
+/** Pending MFA step (verify or enroll) from the signed challenge cookie, else /login. Guard for the MFA server actions. */
+export async function requireMfaChallenge(purpose: "verify" | "enroll"): Promise<{ user: MfaUser; challenge: Challenge }> {
+  const c = await readChallenge(purpose);
+  if (!c) redirect("/login");
+  if (purpose === "enroll" && c.user.mustChangePassword) redirect("/change-password");
+  return c;
 }
 
 /** Logged-in user allowed on this site, else 404 (doesn't reveal whether the site exists). */

@@ -8,6 +8,7 @@
     "start": "next start -p 3100",
     "lint": "eslint",
     "seed:restaurants": "tsx prisma/seed-restaurants.ts",
+    "mfa:reset": "tsx --conditions=react-server prisma/mfa-reset.ts",
     "prepare": "git config core.hooksPath .githooks || true",
     "security:secrets": "gitleaks git . --redact --no-banner",
     "security:scan": "semgrep --test --metrics=off --config .semgrep/rules.yaml .semgrep/rules.tsx && semgrep scan --metrics=off --error --quiet --config .semgrep/rules.yaml --config p/nextjs --config p/react --config p/owasp-top-ten . && node scripts/nosemgrep-check.mjs",
@@ -30,7 +31,8 @@
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
     "shadcn": "^4.23.0",
-    "tw-animate-css": "^1.4.0"
+    "tw-animate-css": "^1.4.0",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

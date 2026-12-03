@@ -29,6 +29,15 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 - `npm run seed:restaurants` refuses `NODE_ENV=production` (it overwrites every demo page) unless run with `-- --confirm-production` (`prisma/seed-guard.ts`, tested in `restaurants.test.ts`).
 - `catalog.test.ts` statically checks that every admin/scraper action starts with `await requireAdmin();` and every editor/domain action with `await requireSiteAccess(siteId);`.
 
+## Admin MFA (TOTP)
+- Every `ADMIN` needs TOTP: `getCurrentSession()` returns `null` for an admin without `totpEnabledAt`, so no session exists before enrollment. `loginAction` clears any `session` cookie and, after the password check, sets `mfa_challenge` (signed over `"mfa." + body` with the session key, TTL 300 s `verify` / 900 s `enroll`; DB `mfaChallengeHash` = SHA-256 of a 32-byte nonce) and redirects to `/mfa/verify` or `/mfa/setup`. Only the challenge passes the proxy's `/mfa` gate; actions start with `requireMfaChallenge(...)`.
+- `/mfa/verify` accepts a TOTP code or a backup code (10 codes, `XXXX-XXXX-XXXX-XXXX`, stored as SHA-256 of the normalised code, each single use). TOTP: 20-byte secret, SHA-1, 6 digits, 30 s, window ±1, `totpLastStep` refuses replays. Success issues the session.
+- `/mfa/setup`: every `issueChallenge("enroll")` writes a fresh `totpPendingEnc` with the nonce, so a password holder can't keep the secret the admin later scans (a concurrent login makes the admin rescan). The QR is drawn server-side (`uqr`), the secret is never in a client bundle. Confirming sets `totpEnabledAt`, issues the session and shows the codes once; the re-render renders no secret.
+- Secrets are AES-256-GCM (`v1.<iv>.<tag>.<ct>`, AAD = user id) under `MFA_ENCRYPTION_KEY` (base64, exactly 32 bytes, read lazily, required in every environment; `.env.example` holds an undecodable placeholder). Tests that touch MFA or create admins need it in the environment: `mfa.test.ts`, `site-admin.test.ts` and the `security` / `catalog` / `dashboards` e2e (`e2e/mfa-fixture.ts` `enrolledAdmin()` enrolls a real admin, no bypass). Missing or invalid key: `loginAction` logs it and sends admins to `/login?error=config` (`mfaKeyProblem`).
+- Attempts go through `mfaChecks` (table below); over the limit on verify clears the challenge, on enroll redirects to `/login?error=rate`.
+- Recovery (lost device and codes, or a 2nd factor locked by `mfa:uid-day`): `npm run mfa:reset -- <email>` with DB access (admins only) clears the MFA columns and the `mfa:uid` / `mfa:uid-day` buckets and bumps `sessionVersion`; the next login re-enrolls. After a lockout, also change the password: it is compromised.
+- Deploy order: `npx prisma db push`, set `MFA_ENCRYPTION_KEY` (`openssl rand -base64 32`), then deploy: without the key no admin signs in. Existing admin cookies die at deploy; each admin enrolls at the next login.
+
 ## Session Revocation
 - The cookie payload carries `sv` = `User.sessionVersion` at issue time. `getCurrentSession()` rejects any cookie whose `sv` differs (also rejects deleted users and legacy cookies without `sv`).
 - `changePasswordAction` increments `sessionVersion` and re-issues the current tab's cookie: every other session for that user dies immediately. To revoke a user's access, increment their `sessionVersion`.
@@ -47,6 +56,7 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 | `loginAction` (`loginChecks`) | `login:email-ip` 10 / 15 min, `login:email` 100 / 15 min, `login:ip` 30 / 15 min |
 | `signupAction` (`signupChecks`) | `signup:email` 3 / 1 h, `signup:ip` 5 / 1 h |
 | `changePasswordAction` (`rateKey` inline) | `pwchange:uid` 5 / 15 min |
+| `/mfa` verify and enroll (`mfaChecks`) | `mfa:uid-ip` 5 / 15 min (key `uid\|ip` or `-`), `mfa:uid` 20 / 15 min, `mfa:uid-day` 50 / 24 h |
 | `POST /api/contact` (`contactChecks`) | see `demo-and-contact.md` |
 - Throttled auth actions redirect with `?error=rate` (contact answers 429) and show the generic French message: "Trop de tentatives. Réessayez dans quelques minutes."
 - `clientIp()` trusts the first `x-forwarded-for` hop (then `x-real-ip`): only sound behind a proxy that overwrites these headers (Vercel, a reverse proxy). Email/uid keys still hold if the IP is spoofed. It returns `null` when neither header exists, and IP-only buckets are then skipped (never one shared global bucket).

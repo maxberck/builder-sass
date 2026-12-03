@@ -50,18 +50,22 @@ assert.ok(!prospect.body.includes("connectez-vous") && prospect.mailto.startsWit
 
 // RBAC: every admin server action (a public POST endpoint) checks the admin session before anything else.
 // Site-scoped actions (IDOR) check ownership of the siteId argument first.
-const guards: [string, string][] = [
+const guards: [string, string | RegExp][] = [
   ["src/app/admin/sites/actions.ts", "await requireAdmin();"],
   ["src/app/admin/clients/actions.ts", "await requireAdmin();"],
   ["src/app/admin/scraper/actions.ts", "await requireAdmin();"],
   ["src/app/editor/[siteId]/actions.ts", "await requireSiteAccess(siteId);"],
   ["src/app/dashboard/sites/[siteId]/domains/actions.ts", "await requireSiteAccess(siteId);"],
+  ["src/app/mfa/actions.ts", /^const \{ user, challenge \} = await requireMfaChallenge\("verify"\);$/],
+  ["src/app/mfa/setup/actions.ts", /^const \{ user, challenge \} = await requireMfaChallenge\("enroll"\);$/],
 ];
 for (const [file, guard] of guards) {
   const src = readFileSync(file, "utf8");
   const bodies = [...src.matchAll(/export async function (\w+)\([^)]*\)[^{]*\{\s*([^\n]*)/g)];
   assert.ok(bodies.length >= 1, `${file}: actions found`);
-  for (const [, name, first] of bodies) assert.equal(first.trim(), guard, `${file}: ${name} starts with ${guard}`);
+  for (const [, name, first] of bodies)
+    if (typeof guard === "string") assert.equal(first.trim(), guard, `${file}: ${name} starts with ${guard}`);
+    else assert.match(first.trim(), guard, `${file}: ${name} starts with ${guard}`);
   assert.ok(!/^export (?!async function)/m.test(src.replace(/^export type .*$/gm, "")), `${file}: only async actions exported`);
 }
 

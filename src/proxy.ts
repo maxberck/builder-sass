@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { decodeSession, homePath, SESSION_COOKIE } from "@/lib/auth";
+import { decodeChallenge, decodeSession, homePath, MFA_COOKIE, SESSION_COOKIE } from "@/lib/auth";
 import { cleanHost, isValidHost } from "@/lib/hosts";
 import { findPreviewPage, hidesSite } from "@/lib/site-admin";
 
 const PROTECTED = /^\/(admin|dashboard|editor)(\/|$)/;
 const PREVIEW = /^\/preview\/([^/]+)(\/.*)?$/;
+const MFA = /^\/mfa(\/|$)/;
 const SITE = /^\/(?:editor|dashboard\/sites)\/([^/]+)/;
 
 // Multi-tenancy via independent custom domains only (no subdomains).
@@ -43,10 +44,15 @@ const decode = (segment: string) => {
 async function gate(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const isProtected = PROTECTED.test(pathname);
-  if (!isProtected && pathname !== "/change-password") return NextResponse.next();
+  const isMfa = MFA.test(pathname);
+  if (!isProtected && !isMfa && pathname !== "/change-password") return NextResponse.next();
+
+  const to = (path: string) => NextResponse.redirect(new URL(path, req.url));
+  const challenge = decodeChallenge(req.cookies.get(MFA_COOKIE)?.value);
+  if (isMfa) return challenge ? NextResponse.next() : to("/login");
 
   const session = decodeSession(req.cookies.get(SESSION_COOKIE)?.value);
-  const to = (path: string) => NextResponse.redirect(new URL(path, req.url));
+  if (!session && !isProtected && challenge) return NextResponse.next(); // /change-password during an MFA login
 
   if (!session) return to(isProtected ? `/login?next=${encodeURIComponent(pathname + search)}` : "/login");
   if (!isProtected) return NextResponse.next();

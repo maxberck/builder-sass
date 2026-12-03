@@ -12,6 +12,11 @@ export const instant = false;
 
 const RATE_LIMITED = "Trop de tentatives. Réessayez dans quelques minutes.";
 
+const LOGIN_ERRORS: Record<string, string> = {
+  rate: RATE_LIMITED,
+  config: "Connexion administrateur indisponible : configuration du serveur incomplète.",
+};
+
 const SIGNUP_ERRORS: Record<string, string> = {
   rate: RATE_LIMITED,
   invalid: "Adresse e-mail invalide.",
@@ -59,7 +64,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </form>
       ) : (
         <form action={loginAction} className="mt-8 space-y-5">
-          <FormError message={err ? (err === "rate" ? RATE_LIMITED : "E-mail ou mot de passe incorrect.") : undefined} />
+          <FormError message={err ? (LOGIN_ERRORS[err] ?? "E-mail ou mot de passe incorrect.") : undefined} />
           {nextPath && <input type="hidden" name="next" value={nextPath} />}
           <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />
           <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" required />

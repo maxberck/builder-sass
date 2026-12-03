@@ -1,0 +1,144 @@
+// Run: MFA_ENCRYPTION_KEY=<base64 32 bytes> npx tsx --conditions=react-server --env-file=.env src/lib/mfa.test.ts  (real database, temporary users)
+import assert from "node:assert/strict";
+import { createHash, randomUUID } from "node:crypto";
+import { enrolledAdmin } from "../../e2e/mfa-fixture";
+import { prisma } from "./prisma";
+import { allow, mfaChecks, rateKey } from "./rate-limit";
+import { acceptTotp, completeEnrollment, consumeBackupCode, consumeChallenge, issueChallengeRow, pendingSecret, resetMfa, type MfaUser } from "./mfa";
+import { base32Decode, decryptSecret, hashBackupCode, hotp, mfaKey, newBackupCodes, totpStep } from "./totp";
+
+const ids: string[] = [];
+const rateKeys: string[] = [];
+const key = mfaKey(process.env);
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+const email = () => `tmp-${randomUUID()}@example.test`;
+const row = (id: string) => prisma.user.findUniqueOrThrow({ where: { id } });
+const asMfaUser = (u: Awaited<ReturnType<typeof row>>): MfaUser => u;
+
+async function admin(extra: Record<string, unknown> = {}) {
+  const { data, secret } = enrolledAdmin(email());
+  const u = await prisma.user.create({ data: { ...data, ...extra } });
+  ids.push(u.id);
+  return { u, secret };
+}
+const checks = (uid: string, ip: string | null) => {
+  const c = mfaChecks(uid, ip);
+  rateKeys.push(...c.map((x) => x[0]));
+  return c;
+};
+
+async function main() {
+  const now = Date.now();
+  const step = totpStep(now);
+  const k = (s: string) => base32Decode(s);
+
+  // TOTP anti-replay
+  const a = await admin();
+  const code = hotp(k(a.secret), step);
+  assert.deepEqual((await Promise.all([acceptTotp(a.u.id, a.secret, code, now), acceptTotp(a.u.id, a.secret, code, now)])).sort(), [false, true]);
+  assert.equal(await acceptTotp(a.u.id, a.secret, hotp(k(a.secret), step - 1), now), false, "step <= lastStep");
+  assert.equal(await acceptTotp(a.u.id, a.secret, "000000", now), false, "wrong code");
+  assert.equal(await acceptTotp(a.u.id, a.secret, hotp(k(a.secret), step + 1), now), true, "later step");
+
+  // Backup codes
+  const codes = newBackupCodes();
+  await prisma.user.update({ where: { id: a.u.id }, data: { mfaBackupCodes: codes.map(hashBackupCode) } });
+  assert.equal(await consumeBackupCode(a.u.id, codes[0].toLowerCase().replaceAll("-", "")), true);
+  assert.equal(await consumeBackupCode(a.u.id, codes[0]), false);
+  assert.deepEqual((await Promise.all([consumeBackupCode(a.u.id, codes[1]), consumeBackupCode(a.u.id, codes[1])])).sort(), [false, true]);
+  assert.equal((await row(a.u.id)).mfaBackupCodes.length, 8);
+
+  // Challenge: single use, expiry, refused for unknown nonce
+  const nonce = await issueChallengeRow(asMfaUser(await row(a.u.id)), "verify");
+  assert.equal(await consumeChallenge(a.u.id, "nope"), false);
+  assert.equal(await consumeChallenge(a.u.id, nonce), true);
+  assert.equal(await consumeChallenge(a.u.id, nonce), false);
+  const np = await issueChallengeRow(asMfaUser(await row(a.u.id)), "verify");
+  assert.deepEqual((await Promise.all([consumeChallenge(a.u.id, np), consumeChallenge(a.u.id, np)])).sort(), [false, true]);
+  const n2 = await issueChallengeRow(asMfaUser(await row(a.u.id)), "verify");
+  await prisma.user.update({ where: { id: a.u.id }, data: { mfaChallengeExpiresAt: new Date(now - 1000) } });
+  assert.equal(await consumeChallenge(a.u.id, n2), false, "expired");
+  const n3 = await issueChallengeRow(asMfaUser(await row(a.u.id)), "verify");
+  const r3 = await row(a.u.id);
+  assert.equal(r3.mfaChallengeHash, sha(n3));
+  assert.ok(r3.mfaChallengeExpiresAt!.getTime() > Date.now() && r3.mfaChallengeExpiresAt!.getTime() <= Date.now() + 301_000);
+
+  // Enrollment: pending rotated on every challenge, then pending -> active
+  const e = await prisma.user.create({ data: { email: email(), passwordHash: "x", role: "ADMIN" } });
+  ids.push(e.id);
+  const en1 = await issueChallengeRow(asMfaUser(e), "enroll");
+  const e1 = asMfaUser(await row(e.id));
+  assert.ok(e1.totpPendingEnc);
+  const s1 = pendingSecret(e1);
+  assert.equal(s1, decryptSecret(e1.totpPendingEnc, e.id, key));
+  const en2 = await issueChallengeRow(e1, "enroll");
+  const s2 = pendingSecret(asMfaUser(await row(e.id)));
+  assert.notEqual(s2, s1, "pending rotated: a password holder can't pre-read the enrolled secret");
+  assert.equal(await completeEnrollment(asMfaUser(await row(e.id)), en1, step), null, "old nonce refused");
+  const done = await completeEnrollment(asMfaUser(await row(e.id)), en2, step);
+  assert.ok(done);
+  assert.equal(done.codes.length, 10);
+  assert.equal(done.sessionVersion, e.sessionVersion + 1);
+  const e2 = await row(e.id);
+  assert.equal(e2.totpPendingEnc, null);
+  assert.equal(e2.mfaChallengeHash, null);
+  assert.ok(e2.totpEnabledAt);
+  assert.equal(e2.totpLastStep, step);
+  assert.equal(decryptSecret(e2.totpSecretEnc!, e.id, key), s2);
+  assert.deepEqual(e2.mfaBackupCodes, done.codes.map(hashBackupCode));
+  assert.ok(!JSON.stringify(e2).includes(done.codes[0]), "no plaintext code in DB");
+  assert.equal(await completeEnrollment(e1, en2, step), null, "challenge single use / already enrolled");
+
+  // Concurrent confirmations: exactly one enrolls
+  const c = await prisma.user.create({ data: { email: email(), passwordHash: "x", role: "ADMIN" } });
+  ids.push(c.id);
+  const cn = await issueChallengeRow(asMfaUser(c), "enroll");
+  const cu = asMfaUser(await row(c.id));
+  const both = await Promise.all([completeEnrollment(cu, cn, step), completeEnrollment(cu, cn, step)]);
+  assert.equal(both.filter(Boolean).length, 1, "one concurrent enrollment wins");
+  assert.equal((await row(c.id)).sessionVersion, c.sessionVersion + 1);
+
+  // acceptTotp refuses a user without an active factor
+  const sec = pendingSecret(cu);
+  const plain = await prisma.user.create({ data: { email: email(), passwordHash: "x", role: "ADMIN" } });
+  ids.push(plain.id);
+  assert.equal(await acceptTotp(plain.id, sec, hotp(k(sec), step), now), false, "not enrolled");
+
+  // Rate checks
+  const u = randomUUID(), u2 = randomUUID(), u3 = randomUUID();
+  for (let i = 0; i < 5; i++) assert.ok(await allow(checks(u, "1.1.1.1")));
+  assert.equal(await allow(checks(u, "1.1.1.1")), false, "6th from the same IP");
+  for (let i = 0; i < 5; i++) assert.equal(await allow(checks(u2, null)), true);
+  assert.equal(await allow(checks(u2, null)), false, "6th with no IP header");
+  for (let ip = 1; ip <= 5; ip++) for (let i = 0; i < 4; i++) assert.ok(await allow(checks(u3, `9.9.9.${ip}`)));
+  assert.equal(await allow(checks(u3, "9.9.9.6")), false, "21st across IPs");
+
+  // resetMfa (admins only), also clears the uid MFA buckets
+  for (let i = 0; i < 6; i++) await allow(checks(a.u.id, "2.2.2.2"));
+  const buckets = [rateKey("mfa:uid", a.u.id), rateKey("mfa:uid-day", a.u.id)];
+  assert.equal(await prisma.rateLimit.count({ where: { key: { in: buckets } } }), 2);
+  const r = await resetMfa(a.u.email.toUpperCase());
+  assert.equal(r, true);
+  const z = await row(a.u.id);
+  assert.deepEqual([z.totpSecretEnc, z.totpPendingEnc, z.totpEnabledAt, z.totpLastStep, z.mfaChallengeHash, z.mfaChallengeExpiresAt], [null, null, null, null, null, null]);
+  assert.deepEqual(z.mfaBackupCodes, []);
+  assert.equal(z.sessionVersion, a.u.sessionVersion + 1);
+  assert.equal(await prisma.rateLimit.count({ where: { key: { in: buckets } } }), 0, "uid buckets cleared");
+  assert.equal(await resetMfa(email()), false);
+  const cl = await prisma.user.create({ data: { email: email(), passwordHash: "x", role: "CLIENT" } });
+  ids.push(cl.id);
+  assert.equal(await resetMfa(cl.email), false, "client refused");
+  assert.equal((await row(cl.id)).sessionVersion, cl.sessionVersion, "client sv untouched");
+  console.log("mfa ok");
+}
+
+main()
+  .finally(async () => {
+    await prisma.user.deleteMany({ where: { id: { in: ids } } });
+    await prisma.rateLimit.deleteMany({ where: { key: { in: rateKeys } } });
+    await prisma.$disconnect();
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

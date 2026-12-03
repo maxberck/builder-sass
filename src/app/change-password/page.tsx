@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { pillSecondary } from "@/components/ui/pills";
 import { getCurrentSession } from "@/lib/authorization";
+import { readChallenge } from "@/lib/mfa";
 import { cn } from "@/lib/utils";
 import { changePasswordAction, logoutAction } from "../login/actions";
 import { AuthShell, Field, FormError, submitClass } from "../login/AuthShell";
@@ -21,12 +22,15 @@ const ERRORS: Record<string, string> = {
 
 export default async function ChangePasswordPage({ searchParams }: PageProps<"/change-password">) {
   const session = await getCurrentSession();
-  if (!session) redirect("/login");
+  // Without a session: an admin's first login, between the password and the enrollment steps.
+  const firstLogin = !session && (await readChallenge("enroll"))?.user.mustChangePassword;
+  if (!session && !firstLogin) redirect("/login");
+  const mcp = firstLogin || session?.mcp;
   const { error } = await searchParams;
 
   return (
-    <AuthShell eyebrow={session.mcp ? "Première connexion" : "Sécurité"} title="Choisissez un nouveau mot de passe">
-      {session.mcp && (
+    <AuthShell eyebrow={mcp ? "Première connexion" : "Sécurité"} title="Choisissez un nouveau mot de passe">
+      {mcp && (
         <p className="mt-3 text-sm text-muted-foreground">
           Votre compte utilise un mot de passe provisoire. Remplacez-le pour accéder à l’administration, au tableau de bord et à l’éditeur.
         </p>

@@ -61,3 +61,10 @@ export const contactChecks = (siteId: string, email: string, ip: string | null):
   [rateKey("contact:site", siteId), 200, 60 * 60],
   ...ipCheck("contact:ip", ip, 5, 10 * 60),
 ];
+
+/** Per (uid, IP) 5 tries, plus per-account ceilings against distributed guessing (±1 step = 3 valid codes in 10^6). */
+export const mfaChecks = (uid: string, ip: string | null): Check[] => [
+  [rateKey("mfa:uid-ip", `${uid}|${ip ?? "-"}`), 5, 15 * 60],
+  [rateKey("mfa:uid", uid), 20, 15 * 60],
+  [rateKey("mfa:uid-day", uid), 50, 24 * 60 * 60],
+];

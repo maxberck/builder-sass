@@ -100,6 +100,33 @@ export function decodeSession(token: string | undefined, now = Date.now()): Sess
   }
 }
 
+// ---- MFA challenge: short-lived proof that the password step passed ----
+
+export const MFA_COOKIE = "mfa_challenge";
+export type Challenge = { uid: string; sv: number; nonce: string; purpose: "verify" | "enroll"; next: string | null; exp: number };
+export const challengeTtl = (purpose: Challenge["purpose"]) => (purpose === "verify" ? 300 : 900);
+
+// Signed over "mfa." + body so a session signature can never validate a challenge, and vice versa.
+export function encodeChallenge(c: Omit<Challenge, "exp">, now = Date.now()) {
+  const body = Buffer.from(JSON.stringify({ ...c, exp: Math.floor(now / 1000) + challengeTtl(c.purpose) })).toString("base64url");
+  return `${body}.${sign(`mfa.${body}`)}`;
+}
+
+export function decodeChallenge(token: string | undefined, now = Date.now()): Challenge | null {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const a = Buffer.from(sig);
+  const b = Buffer.from(sign(`mfa.${body}`));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const c = JSON.parse(Buffer.from(body, "base64url").toString()) as Challenge;
+    return (c.purpose === "verify" || c.purpose === "enroll") && c.exp * 1000 > now ? c : null;
+  } catch {
+    return null;
+  }
+}
+
 // ---- Cookie helpers (server components / actions / route handlers) ----
 
 export async function setSession(s: Omit<Session, "exp">) {
@@ -120,6 +147,28 @@ export async function getSession() {
   await connection(); // expiry check uses Date.now(): request-time only, never prerendered
   return decodeSession((await cookies()).get(SESSION_COOKIE)?.value);
 }
+
+export async function setChallengeCookie(c: Omit<Challenge, "exp">) {
+  (await cookies()).set(MFA_COOKIE, encodeChallenge(c), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: challengeTtl(c.purpose),
+  });
+}
+
+export async function clearChallengeCookie() {
+  (await cookies()).delete(MFA_COOKIE);
+}
+
+export async function getChallenge() {
+  await connection(); // expiry check uses Date.now(): request-time only, never prerendered
+  return decodeChallenge((await cookies()).get(MFA_COOKIE)?.value);
+}
+
+/** Admins must hold a TOTP factor; one without it is sent to enrolment after the password step. */
+export const adminNeedsMfa = (u: { role: string; totpEnabledAt: Date | null }) => u.role === "ADMIN" && u.totpEnabledAt === null;
 
 /** Cookie still matches the user's current session version (false for deleted users and pre-`sv` cookies). */
 export function isSessionCurrent<U extends { sessionVersion: number }>(s: Session, user: U | null): user is U {

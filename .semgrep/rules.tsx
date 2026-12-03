@@ -37,6 +37,17 @@ export async function guardedAdmin(id: string) {
   return id;
 }
 
+// ok: server-action-guard-first
+export async function guardedMfa(code: string) {
+  const { user, challenge } = await requireMfaChallenge("verify");
+  return [user, challenge, code];
+}
+// ruleid: server-action-guard-first
+export async function mfaTooLate(id: string) {
+  await prisma.user.delete({ where: { id } });
+  await requireMfaChallenge("verify");
+}
+
 // ruleid: direct-get-session
 const s = getSession();
 
