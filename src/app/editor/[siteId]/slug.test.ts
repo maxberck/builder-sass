@@ -61,6 +61,10 @@ for (const ok of ["https://example.com", "/carte", "#contact", "mailto:a@b.be", 
   assert.equal(unsafeUrl(linkPage(ok)), null, `accepts ${JSON.stringify(ok)}`);
 }
 assert.equal(unsafeUrl({ root: { props: { image: "javascript:x" } }, content: [] }), "javascript:x", "root props are checked too");
+import { isImageLink } from "./slug";
+for (const ok of ["https://x.fr/a.jpg", "/api/media/a.webp", "/photos/a.jpg"]) assert.ok(isImageLink(ok), `image link accepts ${ok}`);
+for (const bad of ["//evil.com/a.jpg", "/\\evil.com/a.jpg", "http://x.fr/a.jpg", "javascript:alert(1)", "a.jpg"]) assert.ok(!isImageLink(bad), `image link refuses ${bad}`);
+console.log("image links ok");
 assert.equal(unsafeUrl(RESTAURANTS), null, "no seeded demo would be refused");
 assert.equal(unsafeUrl(Object.values(puckConfig.components).map((c) => c.defaultProps)), null, "no block default would be refused");
 console.log("unsafe url ok");

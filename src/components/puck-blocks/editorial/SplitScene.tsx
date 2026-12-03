@@ -2,6 +2,7 @@ import type { ComponentConfig } from "@measured/puck";
 import { ArrowRight } from "lucide-react";
 import { TONES, toneField, type Tone } from "@/components/puck-blocks/tokens/tones";
 import { ItemActions, type Editable } from "@/components/puck-blocks/editing";
+import { alignRow, ctaWith, buttonField, alignField, type ButtonStyle, type CtaAlign } from "@/components/puck-blocks/tokens/buttons";
 
 // Split screen: at lg the atmosphere photo stays (sticky, full height) while the steps scroll beside it.
 // Mobile: photo first, then the steps. No motion-media: the photo is full-bleed (design-pipeline motion rule).
@@ -13,12 +14,14 @@ export type SplitSceneProps = {
   items: { title: string; body: string }[];
   ctaLabel: string;
   ctaHref: string;
+  ctaStyle?: ButtonStyle;
+  ctaAlign?: CtaAlign;
   tone: Tone;
 } & Editable;
 
 const blankStep = { title: "Nouvelle étape", body: "" };
 
-export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ctaHref, tone, puck, id }: SplitSceneProps) {
+export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ctaHref, ctaStyle, ctaAlign, tone, puck, id }: SplitSceneProps) {
   const t = TONES[tone] ?? TONES.default;
   const shown = items.filter((i) => i.title);
   const editing = puck?.isEditing && id;
@@ -46,12 +49,14 @@ export function SplitScene({ heading, image, imageAlt, side, items, ctaLabel, ct
             </ol>
           )}
           {editing && <div className="mb-6"><ItemActions id={id} prop="items" blank={blankStep} addLabel="+ Ajouter une étape" /></div>}
-          {ctaLabel && (
-            <a href={ctaHref} className="motion-cta mt-4 inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
-              {ctaLabel}
-              <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-            </a>
-          )}
+          {ctaLabel &&
+            alignRow(
+              ctaAlign,
+              <a href={ctaHref} className={ctaWith("mt-4", ctaStyle, "motion-cta mt-4 inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85")}>
+                {ctaLabel}
+                <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+              </a>,
+            )}
         </div>
       </div>
     </section>
@@ -74,6 +79,8 @@ export const SplitSceneConfig: ComponentConfig<SplitSceneProps> = {
     },
     ctaLabel: { type: "text", label: "Button label", contentEditable: true },
     ctaHref: { type: "text", label: "Button link" },
+    ctaStyle: buttonField("Bouton"),
+    ctaAlign: alignField,
     tone: toneField,
   },
   defaultProps: {

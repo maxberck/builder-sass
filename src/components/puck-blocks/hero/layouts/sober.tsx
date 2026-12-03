@@ -33,7 +33,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
             {p.badge && <p className={`text-sm font-medium ${t.muted}`}>{p.badge}</p>}
             <h1 className="mt-3 text-5xl leading-[1.02] text-balance sm:text-6xl">{p.heading}</h1>
             {p.subheading && <p className={`mt-6 max-w-lg text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
           <img src={shown[0].url} alt={shown[0].alt} className="aspect-[4/5] w-full rounded-[var(--radius)] object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
         </div>
@@ -92,7 +92,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
               {p.badge && <p className="text-xs tracking-[0.4em] uppercase">{p.badge}</p>}
               <h1 className="mt-3 text-6xl leading-none font-light text-balance sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mx-auto mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} center />
+              <Ctas p={p} onPrimary={p.tone === "primary"} center />
               {lines.length > 0 && (
                 <dl className="mx-auto mt-10 flex max-w-lg flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
                   {lines.map((l, i) => (
@@ -114,7 +114,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
             {badge}
             {h1("mt-4 text-5xl leading-none sm:text-6xl")}
             {sub("mt-6 max-w-[38ch]")}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
           <div className="lg:col-span-4 lg:col-start-9 lg:pt-40">
             {pic(a, "aspect-[4/5]")}
@@ -134,7 +134,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
           <div className="self-end">
             {p.note && <p className="site-heading text-xl italic">{p.note}</p>}
             {sub("mt-3 text-base")}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
         </div>,
         "px-6 py-10 sm:py-14",
@@ -181,7 +181,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
             <span aria-hidden className="h-1.5 bg-primary lg:col-span-12" />
             <div className="lg:col-span-5">
               {p.subheading && <p className="text-xl leading-snug text-pretty">{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {lines.length > 0 && (
               <ol className="lg:col-span-3 lg:col-start-6">
@@ -208,7 +208,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
             {badge}
             {h1("mt-3 text-[min(2.4rem,8.4vw)] leading-none sm:text-6xl")}
             {sub("mt-5")}
-            {p.primaryLabel && <Ctas p={p} />}
+            {p.primaryLabel && <Ctas p={p} onPrimary={p.tone === "primary"} />}
           </div>
           {rows("text-sm sm:text-base")}
         </div>,
@@ -222,7 +222,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
             {badge}
             {h1("mt-3 text-5xl leading-[0.98] sm:text-6xl")}
             {sub("mt-6")}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
           <div className="order-2 lg:order-3">{pic(a, "h-56 lg:h-[32rem]")}</div>
         </div>,
@@ -237,7 +237,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
           <div className="lg:row-span-2">{pic(a, "h-64 lg:h-full lg:min-h-[34rem]")}</div>
           <div className="self-end lg:pr-10">
             {sub()}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
             {rows("mt-8")}
           </div>
         </div>,
@@ -251,7 +251,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
               {badge}
               {h1("mt-2 text-6xl leading-[0.9] sm:text-8xl")}
               {sub("mt-5")}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {pic(a, "h-48 sm:h-64")}
           </div>
@@ -277,7 +277,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
               {badge}
               {h1("mt-3 text-5xl leading-none sm:text-7xl")}
               {sub("mt-5")}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {numbers("grid gap-px bg-border min-[26rem]:grid-cols-2 [&>div]:bg-background [&>div]:py-5 [&>div]:pr-4 min-[26rem]:[&>div:nth-child(even)]:pl-5")}
           </div>
@@ -299,7 +299,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
           </div>
           <div className="flex flex-col justify-center border-2 border-foreground p-6 sm:p-12">
             {sub()}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
         </div>,
         "p-3 sm:p-6",
@@ -329,7 +329,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
                     ))}
                   </dl>
                 )}
-                <Ctas p={p} />
+                <Ctas p={p} onPrimary={p.tone === "primary"} />
               </div>
               {img && (
                 <figure className="p-8 sm:p-10">
@@ -356,7 +356,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
               {p.badge && <p className="w-fit border border-current px-2 py-0.5 font-mono text-xs tracking-[0.15em] uppercase">{p.badge}</p>}
               <h1 className="mt-4 text-5xl leading-[0.95] text-balance sm:text-6xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-4 max-w-md text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <table className="mt-8 w-full max-w-md border-t border-current font-mono text-xs tabular-nums">
                   {p.boardTitle && <caption className="pb-2 text-left tracking-[0.2em] uppercase">{p.boardTitle}</caption>}
@@ -397,7 +397,7 @@ export function heroSober(layout: HeroLayout, { shown, t, p, lines, img, wrap, b
               </div>
               <div>
                 {sub()}
-                <Ctas p={p} />
+                <Ctas p={p} onPrimary={p.tone === "primary"} />
               </div>
             </div>
             {lines.length > 0 && (

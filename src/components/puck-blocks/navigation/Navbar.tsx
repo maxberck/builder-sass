@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import { buttonField, ctaWith, type ButtonStyle } from "@/components/puck-blocks/tokens/buttons";
 import type { ReactNode } from "react";
 import { pickVariant, variantOptions } from "@/components/puck-blocks/tokens/tones";
 import type { Editable } from "@/components/puck-blocks/editing";
@@ -22,7 +23,7 @@ const VARIANTS = [
 ] as const;
 export type NavbarVariant = (typeof VARIANTS)[number][0];
 
-export type NavbarProps = { variant?: NavbarVariant; brand: string; tagline?: string; links: { label: string; href: string; /** `contents`: the fact beside the link. */ note?: string }[]; /** `action`, `rail`, `dock`, `drawer`: the booking button. */ actionLabel?: string; actionHref?: string } & Editable;
+export type NavbarProps = { variant?: NavbarVariant; brand: string; tagline?: string; links: { label: string; href: string; /** `contents`: the fact beside the link. */ note?: string }[]; /** `action`, `rail`, `dock`, `drawer`: the booking button. */ actionLabel?: string; actionHref?: string; actionStyle?: ButtonStyle } & Editable;
 
 export const navbarVariant = (p: Pick<NavbarProps, "variant">) => pickVariant(p.variant, VARIANTS.map((v) => v[0]));
 
@@ -273,7 +274,7 @@ export function Navbar(props: NavbarProps) {
           {menu("flex flex-col gap-3 text-base")}
           <div className="max-lg:hidden lg:mt-auto">
             {tagline && <p className="text-sm whitespace-pre-line text-muted-foreground">{tagline}</p>}
-            {props.actionLabel && <a href={props.actionHref} className="motion-cta mt-5 inline-block bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/85">{props.actionLabel}</a>}
+            {props.actionLabel && <a href={props.actionHref} className={ctaWith("mt-5", props.actionStyle, "motion-cta mt-5 inline-block bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/85")}>{props.actionLabel}</a>}
           </div>
         </nav>
       );
@@ -291,7 +292,7 @@ export function Navbar(props: NavbarProps) {
         <nav className="flex items-center justify-between gap-x-6 border-b border-border bg-background px-6 py-3 text-foreground">
           <span className="site-heading min-w-0 text-xl lg:mr-auto">{brand}</span>
           {menu("flex flex-wrap gap-x-6 gap-y-1 text-sm")}
-          {props.actionLabel && <a href={props.actionHref} className="motion-cta shrink-0 rounded-[var(--radius)] bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/85 max-sm:hidden">{props.actionLabel}</a>}
+          {props.actionLabel && <a href={props.actionHref} className={ctaWith("shrink-0 max-sm:hidden", props.actionStyle, "motion-cta shrink-0 rounded-[var(--radius)] bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/85 max-sm:hidden")}>{props.actionLabel}</a>}
         </nav>
       );
     case "dock":
@@ -304,7 +305,7 @@ export function Navbar(props: NavbarProps) {
           </div>
           <div className="site-dock-bar fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-x-6 bg-foreground px-6 py-2 text-background">
             {menu("flex flex-wrap gap-x-8 gap-y-1 text-sm", "underline-offset-4 outline-current hover:underline")}
-            {props.actionLabel && <a href={props.actionHref} className="motion-cta flex min-h-11 min-w-0 items-center bg-primary px-5 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/85">{props.actionLabel}</a>}
+            {props.actionLabel && <a href={props.actionHref} className={ctaWith("min-h-11 min-w-0", props.actionStyle, "motion-cta flex min-h-11 min-w-0 items-center bg-primary px-5 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/85")}>{props.actionLabel}</a>}
           </div>
         </nav>
       );
@@ -329,7 +330,7 @@ export function Navbar(props: NavbarProps) {
               foot: (tagline || props.actionLabel) && (
                 <div className="max-lg:mt-auto max-lg:pt-6 lg:order-1">
                   {tagline && <p className="text-sm whitespace-pre-line">{tagline}</p>}
-                  {props.actionLabel && <a href={props.actionHref} className="motion-cta mt-4 inline-flex min-h-11 items-center bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/85">{props.actionLabel}</a>}
+                  {props.actionLabel && <a href={props.actionHref} className={ctaWith("mt-4 min-h-11", props.actionStyle, "motion-cta mt-4 inline-flex min-h-11 items-center bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/85")}>{props.actionLabel}</a>}
                 </div>
               ),
             })}
@@ -362,6 +363,7 @@ export const NavbarConfig: ComponentConfig<NavbarProps> = {
     },
     actionLabel: { type: "text", label: "Texte du bouton", contentEditable: true },
     actionHref: { type: "text", label: "Lien du bouton" },
+    actionStyle: buttonField("Bouton d'action"),
   },
   defaultProps: { variant: "bar", brand: "My Business", links: [{ label: "Contact", href: "#contact" }] },
   render: Navbar,

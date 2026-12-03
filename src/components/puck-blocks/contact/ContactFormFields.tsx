@@ -19,9 +19,9 @@ type Status = { state: "idle" | "sending" } | { state: "done"; key: "ok" | Conta
 export type FieldsLook = { formClass?: string; fieldClass?: string; captionClass?: string; fullClass?: string };
 
 export function ContactFormFields({
-  showPhone, submitLabel, inputClass, buttonClass, preview = false,
+  showPhone, submitLabel, inputClass, buttonClass, preview = false, sized = false,
   formClass = "grid gap-4 sm:grid-cols-2", fieldClass = "grid gap-1.5 text-sm font-medium", captionClass = "", fullClass = "sm:col-span-2",
-}: { showPhone: boolean; submitLabel: string; inputClass: string; buttonClass: string; preview?: boolean } & FieldsLook) {
+}: { showPhone: boolean; submitLabel: string; inputClass: string; buttonClass: string; preview?: boolean; /** The button style sets its own padding. */ sized?: boolean } & FieldsLook) {
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -74,7 +74,7 @@ export function ContactFormFields({
       <button
         type="submit"
         disabled={sending || preview}
-        className={`px-5 py-2.5 font-medium disabled:opacity-60 ${fullClass} ${buttonClass}`}
+        className={`${sized ? "" : "px-5 py-2.5 "}font-medium disabled:opacity-60 ${fullClass} ${buttonClass}`}
       >
         {sending ? "Envoi…" : submitLabel}
       </button>

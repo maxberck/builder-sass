@@ -1,4 +1,5 @@
 import type { ComponentConfig } from "@measured/puck";
+import { alignField, alignRow, buttonField, ctaWith, type ButtonStyle, type CtaAlign } from "@/components/puck-blocks/tokens/buttons";
 import { ArrowRight } from "lucide-react";
 import { ItemActions, type Editable } from "@/components/puck-blocks/editing";
 import { glue, TONES, toneField, pickVariant, variantOptions, type Tone } from "@/components/puck-blocks/tokens/tones";
@@ -31,6 +32,8 @@ export type CodaProps = {
   items: CodaItem[];
   ctaLabel: string;
   ctaHref: string;
+  ctaStyle?: ButtonStyle;
+  ctaAlign?: CtaAlign;
   tone: Tone;
 } & Editable;
 
@@ -53,11 +56,12 @@ export function Coda(props: CodaProps) {
   const t = TONES[tone] ?? TONES.default;
   const items = (props.items ?? []).filter((i) => i.label || i.value);
   const btn = tone === "primary" ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground";
-  const cta = ctaLabel && (
-    <a href={ctaHref} className={`motion-cta mt-8 inline-flex items-center gap-2 rounded-[var(--radius)] px-6 py-3 font-medium hover:opacity-90 ${btn}`}>
+  const cta = ctaLabel && alignRow(
+    props.ctaAlign,
+    <a href={ctaHref} className={ctaWith("mt-8", props.ctaStyle, `motion-cta mt-8 inline-flex items-center gap-2 rounded-[var(--radius)] px-6 py-3 font-medium hover:opacity-90 ${btn}`, tone === "primary")}>
       {ctaLabel}
       <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-    </a>
+    </a>,
   );
   const head = (cls = "") => (
     <div className={cls}>
@@ -151,12 +155,14 @@ export function Coda(props: CodaProps) {
               {eyebrow && <p className={`text-sm ${t.muted}`}>{eyebrow}</p>}
               {heading && <h2 className="mt-4 text-3xl leading-snug text-pretty sm:text-4xl">{glue(heading)}</h2>}
               {body && <p className={`mt-6 leading-relaxed text-pretty whitespace-pre-line ${t.muted}`}>{body}</p>}
-              {ctaLabel && (
-                <a href={ctaHref} className="motion-cta mt-8 inline-flex items-center gap-2 border-b border-primary pb-1 hover:text-primary">
-                  {ctaLabel}
-                  <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-                </a>
-              )}
+              {ctaLabel &&
+                alignRow(
+                  props.ctaAlign,
+                  <a href={ctaHref} className={ctaWith("mt-8", props.ctaStyle, "motion-cta mt-8 inline-flex items-center gap-2 border-b border-primary pb-1 hover:text-primary")}>
+                    {ctaLabel}
+                    <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+                  </a>,
+                )}
               {items.length > 0 && (
                 <dl className={`mt-12 space-y-1 text-sm ${t.muted}`}>
                   {items.map((it, i) => (
@@ -277,6 +283,8 @@ export const CodaConfig: ComponentConfig<CodaProps> = {
     },
     ctaLabel: { type: "text", label: "Button label", contentEditable: true },
     ctaHref: { type: "text", label: "Button link" },
+    ctaStyle: buttonField("Bouton"),
+    ctaAlign: alignField,
     tone: toneField,
   },
   defaultProps: {

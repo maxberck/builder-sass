@@ -96,7 +96,7 @@ export function heroIllustrated(layout: HeroLayout, { t, img, p, lines }: HeroCo
               {p.badge && <p className={`w-fit rounded-full bg-muted px-4 py-1 text-sm text-foreground ${img ? "" : "mx-auto"}`}>{p.badge}</p>}
               <h1 className="mt-4 text-5xl leading-tight text-balance sm:text-7xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-4 max-w-md text-lg text-pretty ${t.muted} ${img ? "" : "mx-auto"}`}>{p.subheading}</p>}
-              <Ctas p={p} center={!img} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} center={!img} />
               {lines.length > 0 && (
                 <ul className={`mt-8 flex flex-wrap gap-2 ${img ? "" : "justify-center"}`}>
                   {lines.map((l, i) => (
@@ -121,7 +121,7 @@ export function heroIllustrated(layout: HeroLayout, { t, img, p, lines }: HeroCo
                 <h1 className="px-2 text-4xl leading-none tracking-wide uppercase sm:px-4 sm:text-7xl">{p.heading}</h1>
               </div>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted} ${img ? "" : "mx-auto"}`}>{p.subheading}</p>}
-              <Ctas p={p} center={!img} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} center={!img} />
               {lines.length > 0 && (
                 <ul className={`mt-7 flex flex-wrap gap-2 ${img ? "" : "justify-center"}`}>
                   {lines.map((l, i) => (
@@ -155,7 +155,7 @@ export function heroIllustrated(layout: HeroLayout, { t, img, p, lines }: HeroCo
               {p.badge && <p className="inline-block bg-primary px-2 py-1 font-mono text-xs text-primary-foreground uppercase">{p.badge}</p>}
               <h1 className="mt-5 text-6xl leading-[0.9] break-words sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-6 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {(img || lines.length > 0) && (
               <figure className="m-3">
@@ -222,7 +222,7 @@ export function heroIllustrated(layout: HeroLayout, { t, img, p, lines }: HeroCo
               {p.badge && <p className="text-sm tracking-[0.35em] text-ring uppercase">{p.badge}</p>}
               <h1 className="mt-3 text-6xl leading-[0.95] break-words text-primary [text-shadow:4px_4px_0_var(--ring)] sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted} ${img ? "" : "mx-auto"}`}>{p.subheading}</p>}
-              <Ctas p={p} center={!img} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} center={!img} />
               {lines.length > 0 && (
                 <ul className={`mt-8 flex flex-wrap gap-2 ${img ? "" : "justify-center"}`}>
                   {lines.map((l, i) => (
@@ -245,7 +245,7 @@ export function heroIllustrated(layout: HeroLayout, { t, img, p, lines }: HeroCo
               <h1 className="mt-4 text-5xl leading-none font-bold break-words uppercase sm:text-7xl">{p.heading}</h1>
               <span aria-hidden data-ornament="" className="mt-4 block h-4 w-2/3 border-2 border-foreground" style={stripes(8, 0)} />
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <ul className="mt-8 flex flex-wrap gap-2">
                   {lines.map((l, i) => (

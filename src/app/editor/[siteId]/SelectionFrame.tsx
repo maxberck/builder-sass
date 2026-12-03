@@ -7,6 +7,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Carousel, GAP, moveTo, Panel, seenCanvas, tile, tool, usePuck, useStylePreview } from "./StyleCarousel";
+import { findImageProp, getPath } from "@/components/puck-blocks/image-props";
+import { useImageEdit } from "./ImagePanel";
 import { PAGE_FIELDS, styleFields } from "./styles";
 
 const canvas = () => document.querySelector<HTMLIFrameElement>("#preview-frame")?.contentDocument;
@@ -70,6 +72,8 @@ export function useToolGate() {
 export const CanvasFrame: Overrides["iframe"] = function CanvasFrame({ children, document: doc }) {
   const { tool, pending } = useStylePreview();
   const motion = pending?.page.motion;
+  const getPuck = useGetPuck();
+  const { open } = useImageEdit();
   useLayoutEffect(() => {
     if (!doc) return;
     doc.documentElement.setAttribute("data-tool", tool);
@@ -82,6 +86,26 @@ export const CanvasFrame: Overrides["iframe"] = function CanvasFrame({ children,
     doc.addEventListener("click", stay, true);
     return () => doc.removeEventListener("click", stay, true);
   }, [doc]);
+  // A photo of a block opens « Changer l'image », in any tool. Item controls, the burger and texts keep their own clicks; Puck still selects.
+  useEffect(() => {
+    if (!doc) return;
+    const pick = (e: MouseEvent) => {
+      // Puck's overlay sits over the block: the photo is found by position.
+      const img = doc.elementsFromPoint(e.clientX, e.clientY).find((el): el is HTMLImageElement => el instanceof (doc.defaultView as typeof window).HTMLImageElement && !!el.closest("[data-puck-component]"));
+      const block = img?.closest<HTMLElement>("[data-puck-component]");
+      if (!img || !block || (e.target as Element).closest?.("[data-editor-control], .site-menu, .site-burger, [contenteditable], [data-style-bar], [data-block-choice]")) return;
+      const props = getPuck().getItemById(block.getAttribute("data-puck-component")!)?.props;
+      const src = img.getAttribute("src");
+      if (!props || !src) return;
+      const n = [...block.querySelectorAll("img")].filter((x) => x.getAttribute("src") === src).indexOf(img);
+      const hit = findImageProp(props, src, n) ?? findImageProp(props, src, 0);
+      if (!hit) return;
+      e.preventDefault();
+      open({ id: block.getAttribute("data-puck-component")!, ...hit, src, alt: hit.altPath ? String(getPath(props, hit.altPath) ?? "") : "" });
+    };
+    doc.addEventListener("click", pick, true);
+    return () => doc.removeEventListener("click", pick, true);
+  }, [doc, getPuck, open]);
   useLayoutEffect(() => {
     if (!doc || !motion) return;
     doc.documentElement.setAttribute("data-motion-preview", motion);

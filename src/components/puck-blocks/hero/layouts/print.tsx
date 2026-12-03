@@ -77,7 +77,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
               {p.badge && <p className="w-fit bg-ring px-2 py-0.5 text-sm font-semibold text-background uppercase">{p.badge}</p>}
               <h1 className={`mt-4 text-5xl leading-[1.05] break-words text-primary uppercase sm:text-7xl ${OVERPRINT}`}>{p.heading}</h1>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <ul className="mt-8 flex flex-wrap gap-2">
                   {lines.map((l, i) => (
@@ -108,7 +108,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
               {p.badge && <p className="text-sm tracking-[0.3em] uppercase">{p.badge}</p>}
               <h1 className="mt-3 text-6xl leading-none text-balance italic sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <dl className="mt-8 max-w-sm divide-y divide-border border-y border-border">
                   {lines.map((l, i) => (
@@ -178,7 +178,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
                 <h1 className="mt-3 text-5xl leading-[0.9] break-words uppercase sm:text-7xl">{p.heading}</h1>
                 {p.subheading && <p className="mt-5 max-w-md text-lg text-pretty opacity-90">{p.subheading}</p>}
                 <div className="[&_a:first-child]:bg-muted [&_a:first-child]:text-muted-foreground [&_a:first-child:hover]:bg-muted/85">
-                  <Ctas p={p} />
+                  <Ctas p={p} onPrimary={p.tone === "primary"} />
                 </div>
               </div>
             </div>
@@ -220,7 +220,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
                   </ul>
                 </div>
               )}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {img && (
               <figure>
@@ -285,7 +285,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
                   ))}
                 </ul>
               )}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
           </div>
         </section>
@@ -299,7 +299,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
               {p.badge && <p className="font-mono text-xs tracking-[0.25em] text-primary uppercase">{p.badge}</p>}
               <h1 className="mt-3 text-6xl leading-none text-balance sm:text-8xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-5 max-w-md text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
               {lines.length > 0 && (
                 <ol className="mt-8 max-w-sm border-l-2 border-dashed border-primary/60 pl-4 text-sm">
                   {lines.map((l, i) => (
@@ -346,7 +346,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
             <div className={`mt-8 ${lines.length > 0 ? "grid gap-10 lg:grid-cols-[1.2fr_1fr]" : ""}`}>
               <div>
                 {p.subheading && <p className={`max-w-xl text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-                <Ctas p={p} />
+                <Ctas p={p} onPrimary={p.tone === "primary"} />
               </div>
               {lines.length > 0 && (
                 <div>
@@ -394,7 +394,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
                 </ul>
               </div>
             )}
-            <Ctas p={p} center />
+            <Ctas p={p} onPrimary={p.tone === "primary"} center />
           </div>
         </section>
       );
@@ -442,7 +442,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
                   </dl>
                 </div>
               )}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
           </div>
         </section>
@@ -490,7 +490,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
                   </svg>
                 </div>
               )}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
           </div>
         </section>
@@ -516,7 +516,7 @@ export function heroPrint(layout: HeroLayout, { p, t, shown, img, lines }: HeroC
                   </ul>
                 </div>
               )}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {img && (
               <figure className="mx-auto w-full max-w-md">

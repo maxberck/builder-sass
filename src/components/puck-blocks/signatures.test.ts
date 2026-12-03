@@ -17,6 +17,7 @@ import { WineList, WineListConfig, type WineListProps } from "./drinks/WineList"
 import { Spread, SpreadConfig, clampPct, pinsOverlap, type SpreadProps } from "./editorial/Spread";
 import { Sauces, SaucesConfig, sauceSwatch, type SaucesProps } from "./charts/Sauces";
 import { puckConfig } from "@/config/puck.config";
+import { ctaClass, alignClass, buttonField, alignField } from "./tokens/buttons";
 import { Fumage, FumageConfig } from "./sequence/Fumage";
 import { Bocaux, BocauxConfig, phPoints, dayShare } from "./menu/Bocaux";
 import { Foudres, FoudresConfig, fieldOf, bandRem } from "./drinks/Foudres";
@@ -986,4 +987,28 @@ console.log("spread + sauces ok");
   assert.ok(out.includes(euros(billTotal(bill.lines, 2))) && out.includes("par personne"), "…and the third keeps its own quantities");
   assert.ok(!/<table|<dl/.test(html(Additions, { ...bill, lines: [] })));
   console.log("convives, additions ok");
+}
+
+// Per-button style tokens: no choice = the block's own classes, any known axis = standard classes.
+{
+  assert.equal(ctaClass(undefined, "KEEP"), "KEEP");
+  assert.equal(ctaClass({}, "KEEP"), "KEEP");
+  assert.equal(ctaClass({ look: "", size: "", radius: "" }, "KEEP"), "KEEP");
+  assert.equal(ctaClass({ look: "bogus" as never }, "KEEP"), "KEEP");
+  assert.match(ctaClass({ look: "solid" }, "KEEP"), /\bbg-primary\b.*\btext-primary-foreground\b|\btext-primary-foreground\b.*\bbg-primary\b/);
+  assert.match(ctaClass({ look: "solid" }, "KEEP", true), /\bbg-primary-foreground\b/);
+  assert.match(ctaClass({ look: "solid" }, "KEEP"), /\bmotion-cta\b/);
+  assert.doesNotMatch(ctaClass({ look: "outline" }, "KEEP"), /bg-primary|#[0-9a-f]{3}/i);
+  assert.match(ctaClass({ radius: "pill" }, "KEEP"), /rounded-full/);
+  assert.match(ctaClass({ radius: "theme" }, "KEEP"), /rounded-\[var\(--radius\)\]/);
+  assert.match(ctaClass({ size: "lg" }, "KEEP"), /px-8/);
+  const partial = ctaClass({ size: "sm" }, "KEEP");
+  assert.ok(/bg-primary/.test(partial) && /rounded-\[var\(--radius\)\]/.test(partial) && !partial.includes("KEEP"), "partial: other axes take the standard value");
+  assert.equal(alignClass(undefined, "justify-center"), "justify-center");
+  assert.equal(alignClass("end", "x"), "justify-end");
+  assert.equal(alignClass("bogus" as never, "x"), "x");
+  assert.equal(buttonField("Bouton").objectFields.look.label, "Apparence");
+  assert.equal(alignField.label, "Alignement des boutons");
+  assert.equal(alignField.options[0].value, "", "alignment can return to the block default");
+  console.log("button tokens ok");
 }

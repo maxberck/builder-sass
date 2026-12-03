@@ -22,7 +22,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        // Not /api/media/*: that route sets its own sandbox CSP (a global one would override it; test: security-headers.test.ts).
+        source: "/((?!api/media/).*)",
         headers: [
           { key: "Content-Security-Policy", value: csp },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },

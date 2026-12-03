@@ -364,20 +364,20 @@
    shorthand resets animation-timeline. The first block after the navbar (children 1-2) never reveals: it is above the fold and would load half-faded on short viewports. The range is a length, not a share of the viewport: a section is fully shown once its first 120px are in, so scrolling never shows a blank screen (2026-11-29: `entry 80%` left up to 55 % empty). */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .site-theme[data-motion]:not([data-editing]) > section:nth-child(n + 3) {
+    .site-theme[data-motion]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3) {
       animation-duration: auto;
       animation-fill-mode: both;
       animation-timing-function: ease-out;
       animation-timeline: view();
       animation-range: entry 0px entry 120px;
     }
-    .site-theme[data-motion="calm"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-calm; }
-    .site-theme[data-motion="warm"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-warm; }
-    .site-theme[data-motion="dramatic"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-dramatic; }
-    .site-theme[data-motion="brutal"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-brutal; animation-timing-function: steps(3, start); }
-    .site-theme[data-motion="deco"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-deco; }
-    .site-theme[data-motion="ink"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-ink; }
-    .site-theme[data-motion="lift"]:not([data-editing]) > section:nth-child(n + 3) { animation-name: site-reveal-lift; }
+    .site-theme[data-motion="calm"]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3) { animation-name: site-reveal-calm; }
+    .site-theme[data-motion="warm"]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3) { animation-name: site-reveal-warm; }
+    .site-theme[data-motion="dramatic"]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3) { animation-name: site-reveal-dramatic; }
+    .site-theme[data-motion="brutal"]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3) { animation-name: site-reveal-brutal; animation-timing-function: steps(3, start); }
+    .site-theme[data-motion="deco"]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3) { animation-name: site-reveal-deco; }
+    .site-theme[data-motion="ink"]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3) { animation-name: site-reveal-ink; }
+    .site-theme[data-motion="lift"]:not([data-editing]) > :is(section, [data-font]):nth-child(n + 3) { animation-name: site-reveal-lift; }
   }
 }
 /* Entrances stay small: no section ever scales or squashes (text would distort). */
@@ -498,13 +498,16 @@
 
 /* Navbar `rail`: the links sit in a fixed left column from lg; the page makes room for it. */
 @media (min-width: 64rem) {
-  .site-theme:has(> .site-rail) { padding-left: 15rem; }
+  /* `[data-font] >`: the block wrapped by a per-block font (withFonts, puck.config.tsx). */
+  .site-theme:has(> .site-rail, > [data-font] > .site-rail) { padding-left: 15rem; }
   .site-rail { position: fixed; inset: 0 auto 0 0; width: 15rem; overflow-y: auto; z-index: 10; }
 }
 /* Navbar `dock`: the bottom bar is fixed, the page ends above it (4.5rem: its 44px controls and padding, and air). */
 .site-theme:has(.site-dock-bar) { padding-bottom: 4.5rem; }
-/* Navbar `overlay` above a page header without a photo: it becomes a solid bar (the header carries data-header="plain"). */
-.site-overlay:has(+ [data-header="plain"]) { position: static; background: #000; }
+/* Navbar `overlay` above a page header without a photo: it becomes a solid bar (the header carries data-header="plain").
+   Either block may be wrapped in a per-block font's [data-font] (withFonts, puck.config.tsx): four cases. */
+.site-overlay:has(+ [data-header="plain"], + [data-font] > [data-header="plain"]),
+[data-font]:has(+ [data-header="plain"], + [data-font] > [data-header="plain"]) > .site-overlay { position: static; background: #000; }
 
 /* Puck root `ornaments: "none"` (opt-in; pages saved without it keep their drawings): `data-ornament` = a drawn object,
    hidden; "shape" = a decorated box that keeps its content and loses the shape. */
@@ -589,7 +592,9 @@ html[data-tool]:not([data-tool="text"]) {
 }
 /* The canvas' burger and its sheet answer in every tool: Puck takes every block's content away from the pointer. Links stay out of
    reach (a click would leave the page being edited); their labels are texts. */
-[data-puck-component] :is(.site-burger, .site-menu, .site-menu > div, .site-dock-bar) { pointer-events: auto; }
+[data-puck-component] :is(.site-burger, .site-menu, .site-menu > div, .site-dock-bar, img) { pointer-events: auto; }
+/* A click on a photo opens « Changer l'image » in every tool (ImagePanel.tsx). */
+[data-puck-component] img { cursor: pointer; }
 /* « Motion » preview (canvas and centred thumbnail): each section plays its entrance once. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-motion-preview] [data-puck-component],

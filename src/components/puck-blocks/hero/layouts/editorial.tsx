@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import type { JSX } from "react";
 import { Ctas } from "@/components/puck-blocks/hero/HeroParts";
+import { ctaClass, withAlign } from "@/components/puck-blocks/tokens/buttons";
 import type { HeroLayout } from "@/components/puck-blocks/hero/ShowcaseHero";
 import { type HeroContext } from "./context";
 
@@ -50,7 +51,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
               <h1 className="mt-6 text-[min(var(--site-cap,99rem),clamp(2.75rem,4.4vw,4.75rem))] leading-[0.95] font-light text-balance break-words">{p.heading}</h1>
             </div>
             {p.subheading && <p className={`mt-6 max-w-md text-lg text-pretty sm:mt-8 ${t.muted}`}>{p.subheading}</p>}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
         </div>
       </section>
@@ -74,7 +75,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
                 ))}
               </ol>
             )}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
           {shown[0] && (
             <figure className="mt-12 w-44 shrink-0 sm:w-56 lg:mt-2 lg:w-60">
@@ -97,7 +98,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             {p.badge && <p className={`text-xs tracking-[0.3em] uppercase ${t.muted}`}>{p.badge}</p>}
             <h1 className="mt-3 text-5xl leading-none break-words sm:text-6xl">{p.heading}</h1>
             {p.subheading && <p className="site-heading mt-6 max-w-2xl text-2xl leading-snug font-light text-pretty sm:text-[min(var(--site-cap,99rem),2rem)]">{p.subheading}</p>}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
           {lines.length > 0 && (
             <dl className="mt-10 border-t border-current/20 lg:mt-2 lg:flex-1">
@@ -166,7 +167,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
         <div className={`mx-auto mt-8 max-w-6xl gap-10 px-4 sm:px-6 ${lines.length ? "lg:flex lg:items-end lg:justify-between" : ""}`}>
           <div className="max-w-xl">
             {p.subheading && <p className={`text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
           </div>
           {lines.length > 0 && (
             <div className="mt-10 lg:mt-0">
@@ -187,7 +188,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
   }
   if (layout === "diptych") {
     const pair = shown.slice(0, 2);
-    const doors = [[p.primaryLabel, p.primaryHref], [p.secondaryLabel, p.secondaryHref]];
+    const doors = [[p.primaryLabel, p.primaryHref, p.primaryStyle], [p.secondaryLabel, p.secondaryHref, p.secondaryStyle]] as const;
     const title = (
       <>
         <h1 className="text-[min(var(--site-cap,99rem),clamp(2.75rem,7vw,5.5rem))] leading-none tracking-wide text-balance break-words uppercase">{p.heading}</h1>
@@ -198,7 +199,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
     if (!pair.length) {
       return (
         <section className={`px-6 py-20 text-center ${t.section}`}>
-          <div className="mx-auto flex max-w-3xl flex-col items-center">{title}<Ctas p={p} center /></div>
+          <div className="mx-auto flex max-w-3xl flex-col items-center">{title}<Ctas p={p} onPrimary={p.tone === "primary"} center /></div>
         </section>
       );
     }
@@ -212,7 +213,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
                 {/* Same 55% scrim floor as "overlay": white text stays >= 4.7:1 on any photo. */}
                 <div aria-hidden className="absolute inset-0 -z-10 bg-black/55" />
                 {doors[i][0] && (
-                  <a href={doors[i][1]} className="motion-cta border border-white/70 bg-black/40 px-6 py-3 text-sm font-semibold tracking-[0.3em] uppercase hover:bg-black/60">
+                  <a href={doors[i][1]} className={ctaClass(doors[i][2], "motion-cta border border-white/70 bg-black/40 px-6 py-3 text-sm font-semibold tracking-[0.3em] uppercase hover:bg-black/60")}>
                     {doors[i][0]}
                   </a>
                 )}
@@ -236,15 +237,15 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             {p.badge && <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white">{p.badge}</p>}
             <h1 className="mt-4 text-[min(2.5rem,8.4vw)] text-balance sm:text-7xl">{p.heading}</h1>
             {p.subheading && <p className="mt-6 max-w-xl text-lg text-pretty text-white">{p.subheading}</p>}
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className={withAlign("mt-8 flex flex-wrap gap-3", p.ctaAlign)}>
               {p.primaryLabel && (
-                <a href={p.primaryHref} className="motion-cta inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85">
+                <a href={p.primaryHref} className={ctaClass(p.primaryStyle, "motion-cta inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/85")}>
                   {p.primaryLabel}
                   <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
                 </a>
               )}
               {p.secondaryLabel && (
-                <a href={p.secondaryHref} className="rounded-[var(--radius)] border border-white/40 px-6 py-3 font-medium hover:bg-white/10">
+                <a href={p.secondaryHref} className={ctaClass(p.secondaryStyle, "rounded-[var(--radius)] border border-white/40 px-6 py-3 font-medium hover:bg-white/10")}>
                   {p.secondaryLabel}
                 </a>
               )}
@@ -268,7 +269,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             <div className={`mt-8 ${img ? "grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}>
               <div className="min-w-0 lg:order-2">
                 {p.subheading && <p className="text-lg text-pretty first-letter:float-left first-letter:mr-2 first-letter:font-[family-name:var(--site-heading)] first-letter:text-6xl first-letter:leading-[0.8]">{p.subheading}</p>}
-                <Ctas p={p} />
+                <Ctas p={p} onPrimary={p.tone === "primary"} />
                 {lines.length > 0 && (
                   <div className="mt-8 border-t border-current pt-3">
                     {p.boardTitle && <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">{p.boardTitle}</p>}
@@ -305,7 +306,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-2">
             <div>
               {sub()}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {rows()}
           </div>
@@ -351,7 +352,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
               <div className="flex justify-center">{badge}</div>
               {h1("mt-2 text-5xl leading-none sm:text-7xl")}
               <div className="mt-5 flex justify-center">{sub()}</div>
-              <Ctas p={p} center />
+              <Ctas p={p} onPrimary={p.tone === "primary"} center />
             </div>
           </div>
         </div>,
@@ -367,7 +368,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
               {badge}
               {h1("mt-2 text-5xl leading-[0.95] sm:text-6xl")}
               {sub("mt-5")}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
           </div>
           {cols("mt-6")}
@@ -384,7 +385,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
               {p.badge && <p className="text-sm tracking-[0.35em] uppercase">{p.badge}</p>}
               <h1 className="mt-3 text-7xl leading-[0.85] text-balance lowercase sm:text-9xl">{p.heading}</h1>
               {p.subheading && <p className={`mt-6 max-w-md text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             <div className="min-w-0">
               {lines.length > 0 && (
@@ -417,7 +418,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <div>
                 {p.subheading && <p className={`max-w-prose text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-                <Ctas p={p} />
+                <Ctas p={p} onPrimary={p.tone === "primary"} />
               </div>
               {lines.length > 0 && (
                 <dl className="flex flex-wrap gap-x-4 gap-y-6 [&>*]:min-w-min [&>*]:flex-[1_1_26%] self-end border-t border-current pt-3">
@@ -456,7 +457,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
                 ))}
               </div>
               {p.subheading && <p className={`mt-6 max-w-md text-pretty ${t.muted}`}>{p.subheading}</p>}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {img && (
               <figure>
@@ -485,7 +486,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
           {h1("mt-4 text-[min(2.5rem,9vw)] leading-[0.95] sm:text-8xl")}
           <div className="mt-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-2 border-t border-current pt-5">
             {sub()}
-            {p.primaryLabel && <div className="-mt-6"><Ctas p={p} /></div>}
+            {p.primaryLabel && <div className="-mt-6"><Ctas p={p} onPrimary={p.tone === "primary"} /></div>}
           </div>
         </div>,
         "px-6 pt-16 pb-10 sm:pt-28",
@@ -508,7 +509,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
               {badge}
               {h1("mt-2 text-6xl leading-none sm:text-8xl")}
               {sub("mt-5")}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {pic(a, "h-60 lg:h-full lg:min-h-[26rem]")}
           </div>
@@ -529,7 +530,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
               </p>
             )}
             {sub("mt-5")}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
             {rest.length > 0 && (
               <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t border-current/30 pt-4">
                 {rest.map((l, i) => (
@@ -556,7 +557,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
               <h1 className="text-5xl leading-[0.92] text-balance uppercase sm:text-7xl lg:text-8xl">{p.heading}</h1>
               <div>
                 {p.subheading && <p className={`max-w-prose text-lg text-pretty ${t.muted}`}>{p.subheading}</p>}
-                <Ctas p={p} />
+                <Ctas p={p} onPrimary={p.tone === "primary"} />
               </div>
             </div>
             {img && (
@@ -655,7 +656,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             </div>
             <div>
               {sub()}
-              {p.primaryLabel && <Ctas p={p} />}
+              {p.primaryLabel && <Ctas p={p} onPrimary={p.tone === "primary"} />}
             </div>
           </div>
           {pic(a, "h-44 sm:h-64")}
@@ -670,7 +671,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             {badge}
             {h1("mt-4 text-6xl leading-[0.9] sm:text-8xl")}
             {sub("mt-6")}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
             {numbers("mt-12 flex flex-wrap gap-x-4 gap-y-6 [&>*]:min-w-min [&>*]:flex-[1_1_26%] border-t border-current/30 pt-6")}
           </div>
         </div>,
@@ -691,7 +692,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             </div>
             <div>
               {sub()}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {rows("self-start text-sm")}
           </div>
@@ -709,7 +710,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             </div>
             <div>
               {sub()}
-              <Ctas p={p} />
+              <Ctas p={p} onPrimary={p.tone === "primary"} />
             </div>
             {rows("self-start text-sm")}
           </div>
@@ -724,7 +725,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             <div className="flex justify-end">{badge}</div>
             {h1("mt-3 text-7xl leading-[0.9] sm:text-9xl")}
             <div className="mt-6 flex justify-end">{sub()}</div>
-            <div className="flex justify-end"><Ctas p={p} /></div>
+            <div className="flex justify-end"><Ctas p={p} onPrimary={p.tone === "primary"} /></div>
             <div className="mt-8 text-left">{rows()}</div>
           </div>
         </div>,
@@ -738,7 +739,7 @@ export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wra
             {badge}
             {h1("mt-3 text-5xl leading-none sm:text-7xl")}
             {sub("mt-5")}
-            <Ctas p={p} />
+            <Ctas p={p} onPrimary={p.tone === "primary"} />
             {rows("mt-8 w-full")}
           </div>
           <div className="max-lg:hidden lg:self-end">{pic(b, "h-[20rem]")}</div>
