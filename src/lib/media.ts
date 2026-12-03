@@ -58,3 +58,24 @@ export function parseMediaFile(file: string): { id: string; ext: string } | null
   const m = /^([A-Za-z0-9_-]{43})\.(jpg|png|webp|avif)$/.exec(file);
   return m ? { id: m[1], ext: m[2] } : null;
 }
+
+/** Reads a request body, or null as soon as it passes `max` bytes: a chunked body (no content-length) can't make the server buffer more. */
+export async function readCapped(body: ReadableStream<Uint8Array> | null, max: number): Promise<Uint8Array | null> {
+  const chunks: Uint8Array[] = [];
+  let n = 0;
+  const reader = body?.getReader();
+  for (;;) {
+    const r = reader ? await reader.read() : { done: true as const, value: undefined };
+    if (r.done) break;
+    n += r.value.length;
+    if (n > max) {
+      await reader!.cancel();
+      return null;
+    }
+    chunks.push(r.value);
+  }
+  const out = new Uint8Array(n);
+  let o = 0;
+  for (const c of chunks) (out.set(c, o), (o += c.length));
+  return out;
+}

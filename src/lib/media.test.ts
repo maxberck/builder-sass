@@ -1,7 +1,7 @@
 // Run: npx tsx src/lib/media.test.ts
 import assert from "node:assert/strict";
 import { unsafeUrl } from "@/app/editor/[siteId]/slug";
-import { MAX_BYTES, MEDIA_EXT, SITE_QUOTA, mediaUrl, parseMediaFile, sniffImage, stripJpegMetadata } from "./media";
+import { MAX_BYTES, MEDIA_EXT, SITE_QUOTA, mediaUrl, parseMediaFile, readCapped, sniffImage, stripJpegMetadata } from "./media";
 
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
 const jpeg = Uint8Array.from([0xff,0xd8, 0xff,0xe0,0,4,0x4a,0x46, 0xff,0xe1,0,6,0x45,0x78,0x69,0x66, 0xff,0xfe,0,3,0x41, 0xff,0xda,0,2, 1,2,3, 0xff,0xd9]);
@@ -23,4 +23,12 @@ for (const f of ["../x.png", `${"a".repeat(43)}.svg`, `${"a".repeat(42)}.png`, `
 assert.equal(MAX_BYTES, 3 * 1024 * 1024);
 assert.equal(SITE_QUOTA, 100 * 1024 * 1024);
 assert.equal(MEDIA_EXT["image/jpeg"], "jpg");
-console.log("media.test ok");
+
+// readCapped: stops (null) past the cap even without content-length, returns the exact bytes otherwise.
+const stream = (...parts: number[][]) => new ReadableStream<Uint8Array>({ start(c) { for (const p of parts) c.enqueue(Uint8Array.from(p)); c.close(); } });
+(async () => {
+  assert.deepEqual([...(await readCapped(stream([1, 2], [3]), 3))!], [1, 2, 3]);
+  assert.equal(await readCapped(stream([1, 2], [3, 4]), 3), null);
+  assert.deepEqual([...(await readCapped(null, 3))!], []);
+  console.log("media.test ok");
+})().catch((e) => { console.error(e); process.exitCode = 1; });
