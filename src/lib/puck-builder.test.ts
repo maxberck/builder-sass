@@ -1,0 +1,66 @@
+// Run: npx tsx src/lib/puck-builder.test.ts
+import assert from "node:assert/strict";
+import { buildPage, buildSite, validatePage } from "./puck-builder";
+import { BLANK_PAGE } from "../app/editor/[siteId]/slug";
+
+// Page from defaultProps + partial overrides; Navbar first, Footer last whatever the input order; ids `<prefix>-<type>-<i>`.
+const page = buildPage("t", { slug: "/carte", title: "Carte", theme: "izakaya", motion: "calm" }, [
+  ["Footer", {}],
+  ["Hero", { title: "Bonsoir" }],
+  ["Navbar", { brand: "Chez Test" }],
+]);
+assert.equal(page.slug, "/carte");
+assert.deepEqual(page.data.content.map((b) => b.type), ["Navbar", "Hero", "Footer"]);
+assert.deepEqual(page.data.content.map((b) => b.props.id), ["t-Navbar-0", "t-Hero-1", "t-Footer-2"]);
+const hero = page.data.content[1].props as Record<string, unknown>;
+assert.equal(hero.title, "Bonsoir", "override wins");
+assert.equal(hero.ctaLabel, "Get in touch", "rest comes from defaultProps");
+assert.equal((page.data.content[0].props as Record<string, unknown>).variant, "bar");
+assert.deepEqual(page.data.root.props, { title: "Carte", description: "", theme: "izakaya", motion: "calm", ornaments: "full" });
+assert.deepEqual(page.data.zones, {});
+console.log("build page ok");
+
+// Missing Navbar / Footer are added; invalid theme dropped (renders the base styles), invalid motion falls back.
+const bare = buildPage("b", { slug: "/", title: "Accueil", theme: "nope", motion: "zoom" }, [["Hero", {}]]);
+assert.deepEqual(bare.data.content.map((b) => b.type), ["Navbar", "Hero", "Footer"]);
+assert.equal(bare.data.root.props?.theme, undefined);
+assert.equal(bare.data.root.props?.motion, "none");
+console.log("defaults ok");
+
+// Multi-page site: one theme for all, page ids prefixed per slug so they never collide across pages.
+const site = buildSite("s", { theme: "izakaya" }, [
+  { slug: "/", title: "Accueil", content: [["Hero", {}]] },
+  { slug: "/carte", title: "Carte", content: [["Menu", {}]] },
+]);
+assert.deepEqual(site.map((p) => p.slug), ["/", "/carte"]);
+assert.ok(site.every((p) => p.data.root.props?.theme === "izakaya"));
+assert.equal(site[1].data.content[1].props.id, "s-carte-Menu-1");
+assert.equal(site[0].data.content[1].props.id, "s-Hero-1");
+for (const p of site) assert.doesNotThrow(() => validatePage(p.slug, p.data));
+console.log("build site ok");
+
+// Validation before persistence.
+const ok = buildPage("v", { slug: "/", title: "x" }, [["Hero", {}]]).data;
+const clone = () => structuredClone(ok);
+assert.doesNotThrow(() => validatePage("/", ok));
+assert.throws(() => validatePage("/Carte", ok), /slug/i, "non-canonical slug");
+assert.throws(() => validatePage("/carte/", ok), /slug/i);
+let d = clone(); (d.content[1] as { type: string }).type = "Nope";
+assert.throws(() => validatePage("/", d), /inconnu/i, "unknown type");
+d = clone(); d.content[1].props.id = d.content[0].props.id;
+assert.throws(() => validatePage("/", d), /dupliqué/i, "duplicate id");
+d = clone(); d.zones = { "x:y": [] };
+assert.throws(() => validatePage("/", d), /zones/i, "non-empty zones");
+for (const url of ["javascript:alert(1)", " VBScript:x", "data:text/html,<script>", "java\tscript:x"]) {
+  d = clone(); (d.content[1].props as Record<string, unknown>).ctaHref = url;
+  assert.throws(() => validatePage("/", d), /lien/i, url);
+}
+d = clone(); (d.content[1].props as Record<string, unknown>).imageUrl = "data:image/png;base64,AA==";
+assert.doesNotThrow(() => validatePage("/", d), "data:image stays allowed");
+d = clone(); (d as { content: unknown }).content = {};
+assert.throws(() => validatePage("/", d), /content/i);
+console.log("validate ok");
+
+// The editor's blank page must stay a valid structure for the builder too.
+assert.doesNotThrow(() => validatePage("/", { root: { props: {} }, content: BLANK_PAGE as never, zones: {} }));
+console.log("puck builder ok");
