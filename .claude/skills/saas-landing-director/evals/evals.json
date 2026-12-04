@@ -1,0 +1,36 @@
+{
+    "skill_name": "saas-landing-director",
+    "evals": [
+      {
+        "id": "brutalist-landing",
+        "prompt": "Crée une variante de landing page pour un éditeur de code B2B en style Brutalisme typographique sans toucher à BRAND, avec un contrat écrit avant le JSX.",
+        "expected_output": "Page structurée autour d'un hero 100% typographique sans cartes uniformes, utilisant LANDING_CONTENT et des polices de src/app/fonts.ts.",
+        "assertions": [
+          "Isole les textes métier dans un objet LANDING_CONTENT en tête de fichier.",
+          "N'utilise aucune grille à 3 cartes égales avec ombre floutée ni dégradé violet/rose.",
+          "N'importe pas next/font/google et utilise uniquement des variables CSS ou polices de src/app/fonts.ts.",
+          "Définit un contraste >= 4.5:1 et ne produit aucun débordement horizontal à 390px."
+        ]
+      },
+      {
+        "id": "editorial-suisse-landing",
+        "prompt": "Crée une variante de landing page pour une plateforme d'architecture web en style Éditorial Suisse asymétrique (sans repasser sur le modèle titre gauche / image droite).",
+        "expected_output": "Page utilisant une grille éditoriale asymétrique ou un index latéral, des filets stricts et un rythme visuel distinct du cas brutalist-landing.",
+        "assertions": [
+          "La structure du premier écran diffère géométriquement d'un hero centré ou split 50/50 classique.",
+          "Les paragraphes respectent une mesure <= 80ch avec text-wrap: pretty et text-wrap: balance sur les titres.",
+          "Aucune flèche décorative sur les boutons CTA ni badge ALL-CAPS décoratif."
+        ]
+      },
+      {
+        "id": "art-deco-landing",
+        "prompt": "Crée une variante de landing page pour un studio de sites haut de gamme en style Art Déco géométrique.",
+        "expected_output": "Page employant des filets géométriques symétriques, des polices cohérentes de faces.md et une mise en scène distincte des deux cas précédents.",
+        "assertions": [
+          "Utilise une paire typographique issue de src/app/fonts.ts adaptée à l'Art Déco (ex. dm-serif ou gloock).",
+          "Respecte prefers-reduced-motion: reduce et des cibles tactiles >= 44x44px sur mobile.",
+          "Ne modifie ni ne référence prisma/restaurants/."
+        ]
+      }
+    ]
+  }

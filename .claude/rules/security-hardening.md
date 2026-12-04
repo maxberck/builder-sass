@@ -1,3 +1,15 @@
+---
+paths:
+- "src/app/**/actions.ts"
+- "src/app/api/**"
+- "src/proxy.ts"
+- "src/lib/**"
+- "next.config.ts"
+- ".semgrep/**"
+- ".gitleaks.toml"
+- "trivy.yaml"
+---
+
 # Security Hardening & Scanners (2026-12-02 audit)
 
 ## Before calling a change done

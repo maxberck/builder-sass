@@ -3,6 +3,8 @@ paths:
   - "prisma/restaurants/**"
   - "src/components/puck-blocks/**"
   - ".claude/skills/**"
+  - ".claude/skills/uxplanet-style-architect/references/**"
+  - "docs/audits/last-audit.md"
 ---
 
 # Restaurant Design Pipeline (anti-slop)
@@ -20,7 +22,7 @@ The order of the four skills and the color steps: skill `restaurant-design-pipel
 | Galleries: every `Gallery` but `notebook` names a `frame`; captions are numbered by the block; nothing scrolls sideways | `restaurants.test.ts`, `signatures.test.ts` |
 | Every seeded prop is a Puck field | `restaurants.test.ts`: fix the block, never the test |
 | Section order is locked, clients insert nothing | `editor-permissions.md` |
-| Mobile burger popover | `.claude/skills/uxplanet-style-architect/block-catalog.md` (Navbar), auditor §2d |
+| Mobile burger popover | `.claude/skills/uxplanet-style-architect/references/block-catalog.md` (Navbar), auditor §2d |
 | New block, variant or motion: uniqueness, registration, gates | skill `puck-component-creation` |
 | Inline editing, phone/tablet in the editor, visual and motion invariants | `puck-block-invariants.md` |
 
@@ -29,7 +31,7 @@ The order of the four skills and the color steps: skill `restaurant-design-pipel
 **Wrapping is shared CSS, never a seed reword.** Headings are balanced, prose is `pretty` (`globals.css`); short French words are tied to the next one by `glue()` (`tones.ts`: 10-character cap in shared blocks, `Infinity` only where measured); words never split (`break-all` only on e-mail addresses); a skewed display heading gets `px-[0.12em]`.
 
 ## Current assignments
-`npx tsx prisma/restaurants/assignments.ts [site]` prints them from the seed; what the seed cannot say is in `.claude/skills/uxplanet-style-architect/site-assignments.md`. Before laying out a site, read its neighbours.
+`npx tsx prisma/restaurants/assignments.ts [site]` prints them from the seed; what the seed cannot say is in `.claude/skills/uxplanet-style-architect/references/site-assignments.md`. Before laying out a site, read its neighbours.
 
 ## Last audit
-- The latest `AuditVerdict` lives in `.claude/skills/anti-slop-ui-auditor/last-audit.md`; replace it after each audit.
+- The latest `AuditVerdict` lives in `docs/audits/last-audit.md`; replace it after each audit.

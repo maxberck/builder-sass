@@ -1,10 +1,11 @@
 ---
 paths:
-  - "src/config/puck.config.tsx"
-  - "src/app/editor/**"
-  - "src/app/%5Fsites/**"
-  - "prisma/restaurants/**"
-  - "prisma/seed*.ts"
+- "src/config/puck.config.tsx"
+- "src/app/editor/**"
+- "src/app/%5Fsites/**"
+- "prisma/restaurants/**"
+- "prisma/seed*.ts"
+- "src/lib/puck-builder*"
 ---
 
 # Puck Page Data Contract
