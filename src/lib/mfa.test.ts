@@ -112,6 +112,13 @@ async function main() {
   assert.equal(await allow(checks(u2, null)), false, "6th with no IP header");
   for (let ip = 1; ip <= 5; ip++) for (let i = 0; i < 4; i++) assert.ok(await allow(checks(u3, `9.9.9.${ip}`)));
   assert.equal(await allow(checks(u3, "9.9.9.6")), false, "21st across IPs");
+  // uid-day: 50 attempts spent in earlier 15-min windows (seeded; only this bucket is full) block the 51st
+  const u4 = randomUUID();
+  const day = checks(u4, "8.8.8.8").find(([k]) => k === rateKey("mfa:uid-day", u4))!;
+  assert.deepEqual(day.slice(1), [50, 24 * 60 * 60], "uid-day = 50 per 24 h");
+  await prisma.rateLimit.create({ data: { key: day[0], count: 50, resetAt: new Date(Date.now() + 20 * 3600_000) } });
+  assert.equal(await allow(checks(u4, "8.8.8.8")), false, "51st in the day refused while the 15-min buckets are empty");
+  assert.equal((await prisma.rateLimit.findUniqueOrThrow({ where: { key: rateKey("mfa:uid", u4) } })).count, 1, "15-min bucket was fresh");
 
   // resetMfa (admins only), also clears the uid MFA buckets
   for (let i = 0; i < 6; i++) await allow(checks(a.u.id, "2.2.2.2"));

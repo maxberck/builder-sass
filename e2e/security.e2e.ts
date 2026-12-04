@@ -512,6 +512,33 @@ async function main() {
     assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: U.id } })).mfaChallengeHash, null);
     step("unenrolled admin: change-password with the challenge only -> /mfa/setup -> 10 codes + session; stale-sv cookie and /mfa/setup afterwards -> /login");
 
+    // 5b. Enrollment is throttled too: 5 wrong codes refused on /mfa/setup, the 6th drops the challenge.
+    const W = track(await prisma.user.create({ data: { email: mfaMail("enroll-rate"), passwordHash: await hashPassword(PW_M), role: "ADMIN", mustChangePassword: false } }));
+    const w1 = await mfaCtx();
+    await mfaLogin(w1.pg, W.email, PW_M);
+    await onPath(w1.pg, "/mfa/setup", "unenrolled admin goes to /mfa/setup");
+    const enrollTry = async () => {
+      await w1.pg.getByLabel("Code à 6 chiffres").fill("000000");
+      await Promise.all([
+        w1.pg.waitForResponse((r) => r.request().method() === "POST", { timeout: 15_000 }),
+        w1.pg.getByRole("button", { name: "Activer" }).click(),
+      ]);
+    };
+    for (let i = 0; i < 5; i++) {
+      await enrollTry();
+      await w1.pg.getByText("Code invalide").waitFor({ timeout: 15_000 });
+      assert.equal(new URL(w1.pg.url()).pathname, "/mfa/setup", `wrong enrollment code ${i + 1} refused`);
+    }
+    await enrollTry();
+    await w1.pg.waitForURL(/\/login\?error=rate/, { timeout: 15_000 });
+    const wRow = await prisma.user.findUniqueOrThrow({ where: { id: W.id } });
+    assert.equal(wRow.mfaChallengeHash, null, "enroll challenge dropped");
+    assert.equal(wRow.totpEnabledAt, null, "nothing enrolled");
+    assert.ok(!(await names(w1.c)).includes(MFA_COOKIE), "challenge cookie cleared");
+    await resetMfaBuckets(W.id);
+    await prisma.rateLimit.deleteMany({ where: { key: { in: LOOPBACK.map((ip) => rateKey("login:email-ip", `${W.email}|${ip ?? "-"}`)) } } });
+    step("enrollment: 5 wrong codes refused on /mfa/setup, the 6th goes to /login?error=rate, challenge dropped, nothing enrolled");
+
     // 6. Forged session cookies.
     const V = track(await prisma.user.create({ data: { email: mfaMail("legacy"), passwordHash: await hashPassword(PW_M), role: "ADMIN", mustChangePassword: false } }));
     const f1 = await mfaCtx();

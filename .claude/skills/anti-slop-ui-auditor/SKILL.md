@@ -1,11 +1,11 @@
 ---
 name: anti-slop-ui-auditor
-description: Use when a site, demo, landing section or Puck block in this repo is about to be called done, or when pages look generic, cloned, cramped on mobile or AI-written, or footers, contact forms and info sections look the same across sites. Final gate after uxplanet-style-architect; outputs an AuditVerdict that blocks approval on any blocking finding.
+description: Audits rendered pages (gates, Playwright at four viewports, contrast, similarity, editor check) and outputs an AuditVerdict that blocks approval on any blocking finding; final gate after uxplanet-style-architect. Use when a site, demo, landing section or Puck block in this repo is about to be called done, or when pages look generic, cloned, cramped on mobile or AI-written, or footers, contact forms and info sections look the same across sites.
 ---
 
 # Anti-Slop UI Auditor → `AuditVerdict`
 
-Step 4 of 4 (`.claude/rules/design-pipeline.md`). Inputs: the three specs and the **rendered** pages. A verdict without a rendered check is not a verdict. Every `checks` entry below is required. Probes are functions of `scripts/probes.js`, run one at a time with Playwright `browser_evaluate`.
+Step 4 of 4 (skill `restaurant-design-pipeline`; hard rules: `.claude/rules/design-pipeline.md`). Inputs: the three specs and the **rendered** pages. A verdict without a rendered check is not a verdict. Every `checks` entry below is required. Probes are functions of `scripts/probes.js`, run one at a time with Playwright `browser_evaluate`.
 
 ## 1. `gates` — automated, all green first
 ```bash

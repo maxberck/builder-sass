@@ -1,3 +1,11 @@
+---
+paths:
+  - "src/lib/{auth,authorization,totp,mfa,rate-limit,accounts,people}*"
+  - "src/proxy.ts"
+  - "src/app/{login,mfa,change-password,admin/clients,dashboard/profil}/**"
+  - "prisma/seed*.ts"
+---
+
 # Authentication & Admin Bootstrap Rules
 
 Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.tsx` and `src/components/landing/`).

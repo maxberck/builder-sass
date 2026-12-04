@@ -1,11 +1,11 @@
 ---
 name: brand-color-typography-director
-description: Use when choosing or changing a site's colors, surface tokens or font pairing in this repo (a preset in src/components/puck-blocks/tokens/themes.ts), after a BriefSpec exists. Produces the PaletteSpec that uxplanet-style-architect consumes.
+description: Picks a site's palette, surface tokens and font pairing as a preset in src/components/puck-blocks/tokens/themes.ts, with WCAG ratios, and writes the PaletteSpec. Use when choosing or changing a site's colors, surface tokens or font pairing in this repo, after a BriefSpec exists. Produces the PaletteSpec that uxplanet-style-architect consumes.
 ---
 
 # Brand Color & Typography Director → `PaletteSpec`
 
-Step 2 of 4 (`.claude/rules/design-pipeline.md`). Input: a complete `BriefSpec`; a missing key sends it back. Owns layers 1 and 4 of the style vocabulary (movement mood, type) as **tokens**; structure belongs to the next step.
+Step 2 of 4 (skill `restaurant-design-pipeline`; hard rules: `.claude/rules/design-pipeline.md`). Input: a complete `BriefSpec`; a missing key sends it back. Owns layers 1 and 4 of the style vocabulary (movement mood, type) as **tokens**; structure belongs to the next step.
 
 ## Color — Shopify's five steps, in order
 1. **Identité**: `voice.adjectives` → emotions to evoke and to avoid. Name the sector's usual colors (every trattoria: red-white-green) and follow or break them, with one reason.
