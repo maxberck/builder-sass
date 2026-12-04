@@ -9,7 +9,7 @@ paths:
 
 # Puck Page Data Contract
 
-What a stored page is, what the server refuses, how to write pages from code. Block authoring: `puck-component-creation.md`; inline editing and the locked layout: `editor-permissions.md`; tokens and variants: `components-astryx.md`.
+What a stored page is, what the server refuses, how to write pages from code. Block authoring: skill `puck-component-creation` and `puck-block-invariants.md`; inline editing and the locked layout: `editor-permissions.md`; tokens and variants: `components-astryx.md`.
 
 ## Package
 `@measured/puck` 0.20.2 (`@measured/puck/rsc` for `Render`), not `@puckeditor/core`.

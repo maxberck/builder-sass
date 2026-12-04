@@ -23,7 +23,7 @@ paths:
 
 ## Template Previews (`/demo/[site]/[[...slug]]`)
 - Public, read-only previews of the 65 restaurant demos on the app domain (works in production with no seeding), linked from the landing `#modeles` section. `site` = demo domain without `.localhost` (`demoSiteKey()`), slug = one of the 4 seeded pages.
-- Rendered from the in-repo seed data (`prisma/restaurants`) via `src/lib/demo.ts`, never from the DB: the app domain holds the admin cookie, so it must not render client-editable Puck content. (Only exception: token previews, `/preview/[token]`, see `architecture.md`.) Editor changes to `demo-resto-*` sites therefore don't show here.
+- Rendered from the in-repo seed data (`prisma/restaurants`) via `src/lib/demo.ts`, never from the DB: the app domain holds the admin cookie, so it must not render client-editable Puck content. (Only exception: token previews, `/preview/[token]`, see `previews-and-proposals.md`.) Editor changes to `demo-resto-*` sites therefore don't show here.
 - `demoData()` rewrites every same-site `href`/`*Href` ("/x", not "//x") under `/demo/<site>` and sets `ContactForm.preview` (submit disabled, "Aperçu : formulaire désactivé."; `/api/contact` would answer `no-site` there anyway). Metadata: `title: { absolute: "… (démo)" }`, `robots: noindex, nofollow`.
 - Unknown site/page -> `notFound()`. With `cacheComponents` this streams the not-found UI with HTTP 200 (soft 404, same as `/_sites`); `dynamicParams = false` is not allowed.
 

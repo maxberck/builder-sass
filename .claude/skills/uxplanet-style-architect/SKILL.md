@@ -1,11 +1,11 @@
 ---
 name: uxplanet-style-architect
-description: Use when deciding the page structure of a site in this repo — which Puck blocks, in which order, with which variant/layout (Navbar, Footer, ShowcaseHero, Story, Gallery, Menu, Features, ContactForm, HoursAndAddress) — after BriefSpec and PaletteSpec exist, or when two sites look like clones, footers or contact forms look alike, or sections fall back on uniform card grids. Produces the LayoutSpec that anti-slop-ui-auditor checks.
+description: Decides a site's page structure and writes the LayoutSpec, which names the Puck blocks, their order and their variant/layout (Navbar, Footer, ShowcaseHero, Story, Gallery, Menu, Features, ContactForm, HoursAndAddress) plus the root motion. Use when deciding the page structure of a site in this repo after BriefSpec and PaletteSpec exist, or when two sites look like clones, footers or contact forms look alike, or sections fall back on uniform card grids. Produces the LayoutSpec that anti-slop-ui-auditor checks.
 ---
 
 # Style Architect → `LayoutSpec`
 
-Step 3 of 4 (`.claude/rules/design-pipeline.md`). Inputs: `BriefSpec` + `PaletteSpec`; missing either → stop. Colors and fonts are not a layout: this step names a style and turns it into **geometry**, using block variants only (`block-catalog.md`; the current distribution: `site-assignments.md`).
+Step 3 of 4 (skill `restaurant-design-pipeline`; hard rules: `.claude/rules/design-pipeline.md`). Inputs: `BriefSpec` + `PaletteSpec`; missing either → stop. Colors and fonts are not a layout: this step names a style and turns it into **geometry**, using block variants only (`block-catalog.md`; the current distribution: `site-assignments.md`).
 
 ## 1. Name the style on four layers
 One value per layer; a blank layer is where template fatigue gets in.

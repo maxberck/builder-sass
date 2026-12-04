@@ -1,11 +1,11 @@
 ---
 name: restaurant-brief-strategist
-description: Use when starting a restaurant (or food business) website in this repo — a new demo site under prisma/restaurants/, a client restaurant site, or rewriting one's copy — before any color, font or layout decision. Produces the BriefSpec that brand-color-typography-director consumes.
+description: Writes the BriefSpec (positioning, service facts, real French menu and prices, page purposes, voice, banned phrases) for a restaurant or food-business site in this repo, before any color, font or layout decision. Use when starting a restaurant (or food business) website in this repo — a new demo site under prisma/restaurants/, a client restaurant site, or rewriting one's copy. Produces the BriefSpec that brand-color-typography-director consumes.
 ---
 
 # Restaurant Brief Strategist → `BriefSpec`
 
-Step 1 of 4 (`.claude/rules/design-pipeline.md`). Decides **who the place is, what it serves, at what price, how it talks**, and supplies the raw facts every later block is built from. Nothing visual here. Vague facts here become uniform cards later: a card grid is what a designer reaches for when the content has no shape.
+Step 1 of 4 (skill `restaurant-design-pipeline`; hard rules: `.claude/rules/design-pipeline.md`). Decides **who the place is, what it serves, at what price, how it talks**, and supplies the raw facts every later block is built from. Nothing visual here. Vague facts here become uniform cards later: a card grid is what a designer reaches for when the content has no shape.
 
 Input: a description of the restaurant, or an existing `prisma/restaurants/<slug>.ts`.
 

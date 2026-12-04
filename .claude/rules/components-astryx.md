@@ -8,7 +8,7 @@ paths:
 
 # Puck Components & Astryx Catalog Rules
 
-Workflow for a new block, variant or motion: `puck-component-creation.md`.
+Workflow for a new block, variant or motion: skill `puck-component-creation`; invariants every block keeps: `puck-block-invariants.md`.
 
 ## Component Conversion Standard
 When importing any component (from Astryx or other sources):
