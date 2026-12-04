@@ -81,7 +81,7 @@ console.log(`aesthetics ok (${looks.length} looks + ${Object.keys(THEMES).length
     }),
     row("**Total**", looks.length, Object.keys(THEMES).length, ""), "",
   ].join("\n");
-  const path = ".claude/skills/uxplanet-style-architect/style-inventory.md";
+  const path = ".claude/skills/uxplanet-style-architect/references/style-inventory.md";
   if (process.env.UPDATE) writeFileSync(path, doc);
   assert.equal(readFileSync(path, "utf8"), doc, `${path} is stale: run this test with UPDATE=1`);
   const counts = [...withVariants].sort((a, b) => variantsOf(b)!.options!.length - variantsOf(a)!.options!.length).map((t) => `\`${t}\` ${variantsOf(t)!.options!.length}`).join(", ");

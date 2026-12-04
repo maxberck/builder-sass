@@ -13,7 +13,10 @@
     "security:secrets": "gitleaks git . --redact --no-banner",
     "security:scan": "semgrep --test --metrics=off --config .semgrep/rules.yaml .semgrep/rules.tsx && semgrep scan --metrics=off --error --quiet --config .semgrep/rules.yaml --config p/nextjs --config p/react --config p/owasp-top-ten . && node scripts/nosemgrep-check.mjs",
     "security:deps": "trivy fs --config trivy.yaml --quiet . && npm audit --omit=dev --audit-level=critical",
-    "security": "npm run security:secrets && npm run security:scan && npm run security:deps"
+    "security": "npm run security:secrets && npm run security:scan && npm run security:deps",
+    "verify:unit": "tsx src/lib/hosts.test.ts && tsx src/lib/contact.test.ts && tsx src/lib/media.test.ts && tsx src/lib/security-headers.test.ts && tsx src/components/puck-blocks/themes.test.ts && tsx src/components/puck-blocks/Menu.test.ts && tsx src/components/puck-blocks/variants.test.ts && tsx src/components/puck-blocks/signatures.test.ts && tsx src/components/puck-blocks/editing.test.ts && tsx src/components/puck-blocks/image-props.test.ts && tsx src/lib/demo.test.ts && tsx src/lib/boundaries.test.ts && tsx \"src/app/editor/[siteId]/slug.test.ts\" && tsx \"src/app/editor/[siteId]/styles.test.ts\" && tsx prisma/restaurants/restaurants.test.ts && tsx src/lib/catalog.test.ts && tsx src/lib/people.test.ts && tsx src/lib/puck-builder.test.ts && tsx --conditions=react-server src/lib/auth.test.ts && tsx --conditions=react-server src/lib/totp.test.ts",
+    "verify:db": "tsx --conditions=react-server --env-file=.env src/lib/mfa.test.ts && tsx --conditions=react-server --env-file=.env src/lib/rate-limit.test.ts && tsx --conditions=react-server --env-file=.env src/lib/contact-messages.test.ts && tsx --conditions=react-server --env-file=.env \"src/app/editor/[siteId]/pages.test.ts\" && tsx --conditions=react-server --env-file=.env src/lib/proposals.test.ts && tsx --conditions=react-server --env-file=.env src/lib/accounts.test.ts && tsx --conditions=react-server --env-file=.env src/lib/media-store.test.ts && tsx --conditions=react-server --env-file=.env src/lib/site-admin.test.ts",
+    "verify": "npm run verify:unit && npm run verify:db && tsc --noEmit && npm run lint"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

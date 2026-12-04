@@ -13,8 +13,8 @@ paths:
   - Use restrained editorial typography, clear visual hierarchy, high-contrast surfaces, and concrete domain copy (custom domains without subdomains, content editing with a locked section order (never « glisser-déposer »: `editor-permissions.md`), reusable imported blocks, B2B lead prospecting).
   - Leverage `design:design-system`, `design:ux-copy`, and `design:accessibility-review` skills before finalizing.
 
-## Visual Direction Reference (`https://kovalseo.com/`)
-- Inspect `https://kovalseo.com/` with Playwright MCP to capture its layout rhythm, section cadence, typography scale, palette, spacing, and card/CTA patterns.
+## Visual Direction Reference
+- Visual reference was kovalseo.com; don't re-inspect unless redesigning.
 - Reinterpret that aesthetic into a clean, distinctive SaaS homepage in `src/app/page.tsx` (do NOT copy KovalSEO trademarks, logos, or verbatim copy):
   - Adapt all copy, features, pricing/offerings, and social proof placeholders to our website-builder SaaS (independent custom domains without subdomains, locked-layout client editor, reusable block library, B2B prospecting).
   - Mark any temporary business info (company name, metrics, testimonials, contact details) clearly in a single config object at the top of `src/app/page.tsx` (`LANDING_CONTENT`; only `BRAND` lives in `src/components/landing/ui.tsx`, shared with `/demos` and the dashboards; client components import that file, so seed data and themes stay in `DemoCard.tsx`) so the user can swap in real data later in 2 minutes.
