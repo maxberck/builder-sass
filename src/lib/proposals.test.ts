@@ -85,6 +85,9 @@ async function main() {
   const moved = data("/", "x");
   moved.content.reverse();
   await assert.rejects(saveProposalPage(s2.id, "/", moved, admin.id), /verrouillée/);
+  const leaf = data("/", "x");
+  leaf.content.splice(1, 0, { type: "Prose", props: { id: "inj" } } as never);
+  await assert.rejects(saveProposalPage(s2.id, "/", leaf, admin.id), /racine|inconnu/, "leaf at root");
   await assert.rejects(saveProposalPage(s2.id, "/../x", data("/", "x"), admin.id));
   assert.equal(await prisma.siteProposal.count({ where: { siteId: s2.id } }), 0);
   assert.equal(await loadProposal(s2.id), null);

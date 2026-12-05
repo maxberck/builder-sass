@@ -1,6 +1,7 @@
 import { puckConfig, type Components, type PuckData } from "../config/puck.config";
 import { THEMES } from "../components/puck-blocks/tokens/themes";
 import { siteMotion, siteOrnaments } from "../components/puck-blocks/tokens/motion";
+import { validateSlotTree } from "./slot-tree";
 import { editorSlug, unsafeUrl } from "../app/editor/[siteId]/slug";
 
 // Builds valid Puck pages from code (contract: .claude/rules/puck-components.md). Writing them stays the caller's job
@@ -49,15 +50,7 @@ export function buildSite(prefix: string, root: Omit<PageSpec, "slug" | "title">
 /** Throws before persistence on what savePage or the renderer would refuse or break on. */
 export function validatePage(slug: string, data: PuckData): void {
   if (editorSlug(slug) !== slug) throw new Error(`Slug non canonique : ${slug}`);
-  if (!Array.isArray(data.content)) throw new Error("content doit être un tableau");
-  const ids = new Set<string>();
-  for (const b of data.content) {
-    if (!Object.hasOwn(puckConfig.components, b?.type)) throw new Error(`Type de bloc inconnu : ${String(b?.type)}`);
-    const id = b.props?.id;
-    if (typeof id !== "string" || !id || ids.has(id)) throw new Error(`id manquant ou dupliqué : ${String(id)}`);
-    ids.add(id);
-  }
-  if (data.zones && Object.keys(data.zones).length) throw new Error("zones doit être vide");
+  validateSlotTree(data, Object.keys(puckConfig.components));
   const bad = unsafeUrl(data);
   if (bad !== null) throw new Error(`Lien non autorisé : ${bad}`);
 }

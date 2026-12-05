@@ -59,6 +59,10 @@ d = clone(); (d.content[1].props as Record<string, unknown>).imageUrl = "data:im
 assert.doesNotThrow(() => validatePage("/", d), "data:image stays allowed");
 d = clone(); (d as { content: unknown }).content = {};
 assert.throws(() => validatePage("/", d), /content/i);
+// Strict slot tree gate (Prose is not registered yet: unknown until Task 6/7, then tightened to /racine/).
+d = clone(); d.content.splice(1, 0, { type: "Prose", props: { id: "p" } } as never);
+assert.throws(() => validatePage("/", d), /racine|inconnu/, "leaf at root");
+assert.throws(() => validatePage("/", JSON.parse(JSON.stringify(ok).replace('"props":{', '"props":{"__proto__":{"a":1},'))), /clé interdite/, "proto key");
 console.log("validate ok");
 
 // The editor's blank page must stay a valid structure for the builder too.
