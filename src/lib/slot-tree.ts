@@ -7,7 +7,14 @@ type Obj = Record<string, unknown>;
 type NodePos = { slotDepth: number; rule?: SlotRule; index?: number; last?: number };
 type Item = { value: unknown; depth: number; node?: NodePos };
 
-const isObj = (v: unknown): v is Obj => v !== null && typeof v === "object" && !Array.isArray(v);
+/** Plain object only (JSON shape): Map, Set, Date and class instances, which a Server Action can receive, are refused. */
+const isObj = (v: unknown): v is Obj => {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return false;
+  const proto = Object.getPrototypeOf(v);
+  return proto === Object.prototype || proto === null;
+};
+// Echo user input in a message only as a short string: never String() on an unwalked value (deep arrays, null-prototype objects).
+const label = (v: unknown) => (typeof v === "string" ? v.slice(0, MAX_ID_LENGTH) : typeof v);
 
 /**
  * Strict gate on a Puck page payload, before any recursive check (unsafeUrl) or persistence.
@@ -40,6 +47,7 @@ export function validateSlotTree(data: unknown, types: readonly string[], rules 
           if (FORBIDDEN.includes(k)) throw new Error(`clé interdite : ${k}`);
           stack.push({ value: value[k], depth: depth + 1 });
         }
+      else if (value !== null && typeof value === "object") throw new Error("objet non autorisé");
       continue;
     }
 
@@ -50,7 +58,7 @@ export function validateSlotTree(data: unknown, types: readonly string[], rules 
       if (!NODE_KEYS.includes(k)) throw new Error(`clé de bloc non autorisée : ${k}`);
     }
     const type = value.type;
-    if (typeof type !== "string" || !types.includes(type)) throw new Error(`Type de bloc inconnu : ${String(type)}`);
+    if (typeof type !== "string" || !types.includes(type)) throw new Error(`Type de bloc inconnu : ${label(type)}`);
     if (node.slotDepth > MAX_SLOT_DEPTH) throw new Error("profondeur de slot dépassée");
     if (node.rule) {
       if (!node.rule.allow.includes(type)) throw new Error(`Bloc interdit dans ce slot : ${type}`);
@@ -63,7 +71,7 @@ export function validateSlotTree(data: unknown, types: readonly string[], rules 
     const props = value.props;
     if (!isObj(props)) throw new Error(`props invalides : ${type}`);
     const id = Object.hasOwn(props, "id") ? props.id : undefined;
-    if (typeof id !== "string" || !id || id.length > MAX_ID_LENGTH || ids.has(id)) throw new Error(`id manquant ou dupliqué : ${String(id)}`);
+    if (typeof id !== "string" || !id || id.length > MAX_ID_LENGTH || ids.has(id)) throw new Error(`id manquant ou dupliqué : ${label(id)}`);
     ids.add(id);
     if (Object.hasOwn(value, "readOnly")) stack.push({ value: value.readOnly, depth: depth + 1 });
 
