@@ -49,6 +49,41 @@ assert.ok(!sameStructure(page, page.map((b) => ({ type: b.type }))), "missing pr
 assert.ok(!sameStructure([{ type: "Hero", props: {} }] as never, [{ type: "Hero", props: {} }]), "stored block without id");
 console.log("crafted payloads ok");
 
+// Slots: the lock also covers blocks nested in slot props (Band.content, Grid.items, Split.main/aside).
+{
+  type N = { type: string; props: Record<string, unknown> & { id: string } };
+  const B = { type: "Band", props: { id: "b", content: [{ type: "Grid", props: { id: "g", items: [{ type: "Prose", props: { id: "p1" } }, { type: "Media", props: { id: "m1" } }] } }] } };
+  const S = { type: "Split", props: { id: "s", main: [{ type: "Prose", props: { id: "a" } }], aside: [{ type: "Quote", props: { id: "q" } }] } };
+  const bandOf = (x: N) => ({ ...B, props: { ...B.props, content: [x] } });
+  const tree = [page[0], B, page[2]] as N[];
+  // immutable walk: apply f to the node with this id
+  const mapNode = (n: unknown, id: string, f: (x: N) => N): unknown => {
+    if (Array.isArray(n)) return n.map((c) => mapNode(c, id, f));
+    const x = n as N;
+    if (x.props.id === id) return f(x);
+    const props: Record<string, unknown> = { ...x.props };
+    for (const k of ["content", "items", "main", "aside"]) if (Array.isArray(props[k])) props[k] = mapNode(props[k], id, f);
+    return { ...x, props };
+  };
+  const edit = (t: N[], id: string, p: object) => mapNode(t, id, (x) => ({ ...x, props: { ...x.props, ...p } }));
+  const retype = (t: N[], id: string, type: string) => mapNode(t, id, (x) => ({ ...x, type }));
+  const setSlot = (t: N[], id: string, slot: string, v: unknown) => edit(t, id, { [slot]: v });
+  const items = (t: N[]) => ((t[1].props.content as N[])[0].props.items as N[]);
+  const insertInGrid = (t: N[], n: N) => setSlot(t, "g", "items", [...items(t), n]);
+  const dropFromGrid = (t: N[], id: string) => setSlot(t, "g", "items", items(t).filter((x) => x.props.id !== id));
+  const swapInGrid = (t: N[]) => setSlot(t, "g", "items", [...items(t)].reverse());
+  assert.ok(sameStructure(tree, structuredClone(tree)), "same tree");
+  assert.ok(sameStructure(tree, edit(tree, "p1", { body: "neuf" })), "content edit inside slot");
+  assert.ok(!sameStructure(tree, insertInGrid(tree, { type: "Prose", props: { id: "x" } })), "inserted in slot");
+  assert.ok(!sameStructure(tree, dropFromGrid(tree, "m1")), "deleted in slot");
+  assert.ok(!sameStructure(tree, swapInGrid(tree)), "reordered in slot");
+  assert.ok(!sameStructure(tree, retype(tree, "m1", "Quote")), "type swapped in slot");
+  assert.ok(!sameStructure([page[0], bandOf(S), page[2]], [page[0], bandOf({ ...S, props: { ...S.props, main: S.props.aside, aside: S.props.main } }), page[2]]), "moved across slots");
+  assert.ok(sameStructure([page[0], bandOf({ type: "Grid", props: { id: "g" } }), page[2]], [page[0], bandOf({ type: "Grid", props: { id: "g", items: [] } }), page[2]]), "missing slot equals []");
+  assert.ok(!sameStructure(tree, setSlot(tree, "g", "items", "nope")), "slot not an array");
+}
+console.log("slot structure ok");
+
 // savePageAction refuses script-capable URL schemes anywhere in the Puck JSON (props, nested arrays, root).
 import { unsafeUrl } from "./slug";
 import { RESTAURANTS } from "../../../../prisma/restaurants";
