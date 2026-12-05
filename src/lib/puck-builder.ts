@@ -1,6 +1,7 @@
 import { puckConfig, type Components, type PuckData } from "../config/puck.config";
 import { THEMES } from "../components/puck-blocks/tokens/themes";
 import { siteMotion, siteOrnaments } from "../components/puck-blocks/tokens/motion";
+import { BLOCK_TYPES } from "../config/slots";
 import { validateSlotTree } from "./slot-tree";
 import { editorSlug, unsafeUrl } from "../app/editor/[siteId]/slug";
 
@@ -50,7 +51,7 @@ export function buildSite(prefix: string, root: Omit<PageSpec, "slug" | "title">
 /** Throws before persistence on what savePage or the renderer would refuse or break on. */
 export function validatePage(slug: string, data: PuckData): void {
   if (editorSlug(slug) !== slug) throw new Error(`Slug non canonique : ${slug}`);
-  validateSlotTree(data, Object.keys(puckConfig.components));
+  validateSlotTree(data, BLOCK_TYPES);
   const bad = unsafeUrl(data);
   if (bad !== null) throw new Error(`Lien non autorisé : ${bad}`);
 }

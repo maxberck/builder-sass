@@ -13,6 +13,18 @@ export const SLOT_RULES: Readonly<Record<string, Readonly<Record<string, SlotRul
 /** Types that only live inside a slot, never in the page's root `content`. */
 export const SLOT_ONLY: readonly string[] = ["Grid", "Split", "Switcher", ...LEAVES];
 
+/** Every registered block type, React-free so server gates (pages.ts, proposals.ts) never load puck.config. Kept equal to puckConfig.components by puck-builder.test.ts: add new blocks here too. */
+export const BLOCK_TYPES: readonly string[] = [
+  "Navbar", "Hero", "ShowcaseHero", "Features", "Gallery", "ProductGrid", "ContactForm", "Footer", "Menu", "Story",
+  "HoursAndAddress", "Manifesto", "Courses", "SplitScene", "Bento", "Arrivals", "WineList", "Spread", "Sauces",
+  "Coda", "Vitrine", "Specs", "Affinage", "Timetable", "Almanac", "Pit", "Strata", "RoastCurve", "FlavourMap",
+  "Glassware", "Plating", "Jukebox", "Teglia", "Route", "Lots", "Tiffin", "Sprites", "Trompe", "TickSheet",
+  "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos",
+  "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose",
+  "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "Fumage", "Bocaux", "Foudres", "Typologie", "Dosage",
+  "Dossier", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "Convives", "Additions",
+];
+
 export const MAX_SLOT_DEPTH = 2;
 export const MAX_PAGE_NODES = 120;
 export const MAX_JSON_DEPTH = 32;

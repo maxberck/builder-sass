@@ -5,7 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { displayName } from "@/lib/people";
 import { checkPage, pageUpsert } from "@/app/editor/[siteId]/pages";
-import { puckConfig } from "@/config/puck.config";
+import { BLOCK_TYPES } from "@/config/slots";
 import { validateSlotTree } from "@/lib/slot-tree";
 import { unsafeUrl } from "@/app/editor/[siteId]/slug";
 
@@ -86,7 +86,7 @@ export async function acceptProposal(
     if (!slugs.length || slugs.some((s) => pageHash(live.find((p) => p.slug === s)?.puckData) !== pages[s].base))
       return { ok: false, reason: "stale" } as const;
     // Structure was checked at save time against this very base; URLs are checked again (defence in depth).
-    for (const s of slugs) validateSlotTree(pages[s].data, Object.keys(puckConfig.components));
+    for (const s of slugs) validateSlotTree(pages[s].data, BLOCK_TYPES);
     if (slugs.some((s) => unsafeUrl(pages[s].data) !== null)) throw new Error("Lien non autorisé (javascript:, data:…)");
     for (const s of slugs) await tx.page.upsert(pageUpsert(siteId, s, pages[s].data));
     await tx.siteProposal.update({ where: { siteId }, data: { status: "ACCEPTED", decidedAt: new Date() } });

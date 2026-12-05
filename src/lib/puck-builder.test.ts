@@ -1,6 +1,8 @@
 // Run: npx tsx src/lib/puck-builder.test.ts
 import assert from "node:assert/strict";
 import { buildPage, buildSite, validatePage } from "./puck-builder";
+import { BLOCK_TYPES } from "../config/slots";
+import { puckConfig } from "../config/puck.config";
 import { BLANK_PAGE } from "../app/editor/[siteId]/slug";
 
 // Page from defaultProps + partial overrides; Navbar first, Footer last whatever the input order; ids `<prefix>-<type>-<i>`.
@@ -59,6 +61,7 @@ d = clone(); (d.content[1].props as Record<string, unknown>).imageUrl = "data:im
 assert.doesNotThrow(() => validatePage("/", d), "data:image stays allowed");
 d = clone(); (d as { content: unknown }).content = {};
 assert.throws(() => validatePage("/", d), /content/i);
+assert.deepEqual([...BLOCK_TYPES].sort(), Object.keys(puckConfig.components).sort(), "BLOCK_TYPES matches puckConfig");
 // Strict slot tree gate (Prose is not registered yet: unknown until Task 6/7, then tightened to /racine/).
 d = clone(); d.content.splice(1, 0, { type: "Prose", props: { id: "p" } } as never);
 assert.throws(() => validatePage("/", d), /racine|inconnu/, "leaf at root");
