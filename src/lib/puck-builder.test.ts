@@ -1,6 +1,6 @@
 // Run: npx tsx src/lib/puck-builder.test.ts
 import assert from "node:assert/strict";
-import { buildPage, buildSite, validatePage } from "./puck-builder";
+import { buildPage, buildSite, validatePage, type BlockSpec } from "./puck-builder";
 import { BLOCK_TYPES } from "../config/slots";
 import { puckConfig } from "../config/puck.config";
 import { BLANK_PAGE } from "../app/editor/[siteId]/slug";
@@ -67,6 +67,17 @@ d = clone(); d.content.splice(1, 0, { type: "Prose", props: { id: "p" } } as nev
 assert.throws(() => validatePage("/", d), /racine/, "leaf at root");
 assert.throws(() => validatePage("/", JSON.parse(JSON.stringify(ok).replace('"props":{', '"props":{"__proto__":{"a":1},'))), /clé interdite/, "proto key");
 console.log("validate ok");
+
+// Nested slot specs: deterministic ids <parentId>-<slot>-<j>, validated by the slot grammar.
+const nestedSpec = (): BlockSpec[] => [["Band", { content: [["Grid", { items: [["Media", {}], ["Prose", {}]] }]] }]];
+const np = buildPage("x", { slug: "/", title: "T" }, nestedSpec());
+const nband = np.data.content[1] as any;
+assert.equal(nband.props.id, "x-Band-1");
+assert.equal(nband.props.content[0].props.id, "x-Band-1-content-0");
+assert.equal(nband.props.content[0].props.items[1].props.id, "x-Band-1-content-0-items-1");
+assert.doesNotThrow(() => validatePage("/", np.data));
+assert.deepEqual(buildPage("x", { slug: "/", title: "T" }, nestedSpec()), np, "stable ids");
+console.log("nested build ok");
 
 // The editor's blank page must stay a valid structure for the builder too.
 assert.doesNotThrow(() => validatePage("/", { root: { props: {} }, content: BLANK_PAGE as never, zones: {} }));
