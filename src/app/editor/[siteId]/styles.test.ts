@@ -8,6 +8,8 @@ import { puckConfig } from "@/config/puck.config";
 import { RESTAURANTS } from "../../../../prisma/restaurants";
 import { DEMO_TAGS } from "../../../../prisma/restaurants/tags";
 import { LOOKS, aestheticOf } from "../../../components/puck-blocks/tokens/aesthetics";
+import { BAND_PREVIEW_CHILDREN } from "../../../components/puck-blocks/layout/Band";
+import { BandPreviewContent } from "./bandPreview";
 import { STYLE_NAMES } from "./styleNames";
 import { PAGE_FIELDS, styleFields } from "./styles";
 import { MOTIONS } from "../../../components/puck-blocks/tokens/motion";
@@ -114,6 +116,18 @@ for (const r of RESTAURANTS)
         }
     }
 console.log(`thumbnails ok (${n} renders)`);
+
+// Band's thumbnail: its slot is the static BAND_PREVIEW_CHILDREN, rendered by <Render>; every tone renders and shows their text.
+{
+  const band = (puckConfig.components as unknown as Record<string, { render: ComponentType<Record<string, unknown>>; defaultProps: object }>).Band;
+  const tones = styleFields("Band").find((f) => f.prop === "tone")!.options;
+  assert.equal(tones.length, 3);
+  for (const o of tones) {
+    const out = renderToStaticMarkup(createElement(band.render, { ...band.defaultProps, tone: o.value, id: undefined, content: BandPreviewContent, puck: { isEditing: true } }));
+    assert.ok(out.includes(BAND_PREVIEW_CHILDREN[0].props.heading), `Band « ${o.value} » thumbnail shows the preview children`);
+  }
+  assert.ok(readFileSync("src/app/editor/[siteId]/StyleCarousel.tsx", "utf8").includes("BandPreviewContent"), "the carousel wires it");
+}
 
 const src = readFileSync("src/app/editor/[siteId]/StyleCarousel.tsx", "utf8");
 assert.equal(src.match(/dispatch|updateProps\(|updateRoot\(/g)?.length, 2, "Puck's data is written in one place");

@@ -82,6 +82,7 @@ import { ProseConfig, type ProseProps } from "@/components/puck-blocks/leaf/Pros
 import { QuoteConfig, type QuoteProps } from "@/components/puck-blocks/leaf/Quote";
 import { FactConfig, type FactProps } from "@/components/puck-blocks/leaf/Fact";
 import { MediaConfig, type MediaProps } from "@/components/puck-blocks/leaf/Media";
+import { BandConfig, type BandProps } from "@/components/puck-blocks/layout/Band";
 import { GridConfig, type GridProps } from "@/components/puck-blocks/layout/Grid";
 import { SplitConfig, type SplitProps } from "@/components/puck-blocks/layout/Split";
 import { SwitcherConfig, type SwitcherProps } from "@/components/puck-blocks/layout/Switcher";
@@ -172,6 +173,7 @@ type BlockProps = {
   Quote: QuoteProps;
   Fact: FactProps;
   Media: MediaProps;
+  Band: BandProps;
   Grid: GridProps;
   Split: SplitProps;
   Switcher: SwitcherProps;
@@ -233,7 +235,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Info: { title: "Infos pratiques", components: ["HoursAndAddress", "Timetable"] },
     Contact: { title: "Contact", components: ["ContactForm"] },
     Footer: { title: "Pied de page", components: ["Footer"] },
-    Composition: { title: "Composition", components: ["Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher"] },
+    Composition: { title: "Composition", components: ["Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher", "Band"] },
     // Internal/admin-only blocks go here; hidden from client editors.
     admin: { title: "Réservé aux admins", components: [] },
   },
@@ -344,6 +346,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Grid: GridConfig,
     Split: SplitConfig,
     Switcher: SwitcherConfig,
+    Band: BandConfig,
   }),
     // Leaves stay out of withFonts: its div[data-font] would become the grid item and break `inline`.
     ...({ Prose: ProseConfig, Media: MediaConfig, Quote: QuoteConfig, Fact: FactConfig } as unknown as Pick<NonNullable<Config<Components, RootProps>["components"]>, "Prose" | "Media" | "Quote" | "Fact">),

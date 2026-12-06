@@ -151,7 +151,7 @@ for (const [label, c, props] of samples) {
 console.log(`editor inline render ok (${samples.length} block renders)`);
 
 // --- Item controls: every block with a repeating list reaches ItemActions while editing (it needs <Puck>, so it throws here) ---
-const NO_LIST_CONTROLS = new Set(["Hero", "Story", "Navbar", "Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher"]); // no list (leaves, slot containers), or links that map the site's pages (labels inline only)
+const NO_LIST_CONTROLS = new Set(["Hero", "Story", "Navbar", "Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher", "Band"]); // no list (leaves, slot containers), or links that map the site's pages (labels inline only)
 for (const [name, c] of configs) {
   const props = { ...asEditor(c, c.defaultProps ?? {}), puck: { isEditing: true }, id: "b1" };
   if (NO_LIST_CONTROLS.has(name)) assert.doesNotThrow(() => draw(c, props), name);

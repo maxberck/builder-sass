@@ -73,6 +73,10 @@ async function main() {
     band.content.splice(1, 0, { type: "Prose", props: { id: "inj" } } as never);
     await assert.rejects(savePage(site.id, "/", band), /racine/, "leaf at root");
     assert.equal(JSON.stringify(await rows(site.id)), snap, "nothing written");
+    const injected = data("/");
+    injected.content.splice(1, 0, { type: "Band", props: { id: "inj-band", content: [{ type: "Grid", props: { id: "inj-grid", items: [{ type: "Prose", props: { id: "inj-prose" } }] } }] } } as never);
+    await assert.rejects(savePage(site.id, "/", injected), /verrouillée/, "a Band with a Grid and a Prose can't be added");
+    assert.equal(JSON.stringify(await rows(site.id)), snap, "nothing written");
 
     // A page that doesn't exist yet starts from the locked blank page, then is listed like the others.
     await assert.rejects(savePage(site.id, "/vins", home), /verrouillée/);

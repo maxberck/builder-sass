@@ -14,6 +14,7 @@ import { Render } from "@measured/puck/rsc";
 import type { Data } from "@measured/puck";
 import { puckConfig } from "@/config/puck.config";
 import { SLOT_RULES } from "@/config/slots";
+import { TONES } from "./tokens/tones";
 
 const puck = { isEditing: false, dragRef: null };
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, { ...p, puck } as P));
@@ -50,7 +51,7 @@ for (const [type, c] of Object.entries(comps)) {
   assert.deepEqual(slots.map(([k]) => k).sort(), Object.keys(SLOT_RULES[type] ?? {}).sort(), `${type}: slot names`);
   for (const [k, f] of slots) assert.deepEqual(f.allow, [...SLOT_RULES[type][k].allow], `${type}.${k}: allow`);
 }
-for (const type of Object.keys(SLOT_RULES)) if (type !== "Band") assert.ok(comps[type], `${type}: registered`);
+for (const type of Object.keys(SLOT_RULES)) assert.ok(comps[type], `${type}: registered`);
 
 const leaf = (id: string) => ({ type: "Fact", props: { id, ...FactConfig.defaultProps } });
 const items = [leaf("f1"), leaf("f2")];
@@ -79,4 +80,10 @@ assert.match(sw, /@container|container-type/);
 assert.doesNotMatch(sw, /<script/);
 // Leaves are direct children of the layout element: no wrapper div between them.
 assert.match(grid({}), /<div class="[^"]*grid[^"]*"><div class="min-w-0/, "no wrapper between grid and leaf");
+const band = (p: object) => page("Band", { as: "section", tone: "default", space: "md", width: "content", content: items, ...p });
+assert.match(band({ as: "aside" }), /<aside class=/);
+assert.match(band({ as: "nope" }), /<section class=/, "unknown tag falls back");
+for (const [tone, t] of Object.entries(TONES)) assert.ok(band({ tone }).includes(t.section), `Band tone ${tone} uses the measured pair`);
+assert.match(band({ tone: "nope" }), /bg-background text-foreground/, "unknown tone falls back");
+assert.doesNotMatch(band({}), /overflow-hidden/);
 console.log("composition ok");
