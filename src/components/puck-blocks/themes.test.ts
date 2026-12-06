@@ -40,7 +40,7 @@ for (const [name, vars] of Object.entries(THEMES)) {
   for (const s of ["--background", "--card", "--muted"]) assert.doesNotMatch(v[s].toLowerCase(), /^#f{3}(f{3})?$/, `${name}: ${s} is pure white`);
 }
 // Sites 56-65 on: the ring (data marks, rules) reads at 3:1 on the page and on the muted band.
-for (const name of ["fumoir", "fermenterie", "lambic", "grotte", "dosage", "edition", "glacier", "matinal", "durbuy", "lamian", "maregraphe"]) {
+for (const name of ["fumoir", "fermenterie", "lambic", "grotte", "dosage", "edition", "glacier", "matinal", "durbuy", "lamian", "maregraphe", "delacroix"]) {
   const v = (THEMES as Record<string, Record<string, string>>)[name];
   assert.ok(v, `${name} preset exists`);
   for (const bg of ["--background", "--muted"]) assert.ok(contrast(v["--ring"], v[bg]) >= 3, `${name}: --ring on ${bg} < 3:1`);

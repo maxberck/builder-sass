@@ -479,6 +479,14 @@ export const THEMES = {
     "--border": "#b7c5d3", "--input": "#6f849a", "--ring": "#a86410", "--radius": "0.125rem",
     "--site-heading": "var(--font-inter-tight), Arial, sans-serif", "--site-body": "var(--font-source-sans), ui-sans-serif, sans-serif",
   },
+  // Bookbinder's atelier (Maison Delacroix): aubergine goatskin field, wine-lees bands, powder-paper text, matte brass for rules,
+  // numerals and the action (brass on the page 6.1:1 but APCA Lc 46: display sizes and labels only, never body). No blue anywhere.
+  delacroix: {
+    "--background": "#23141c", "--foreground": "#f5efef", "--card": "#3f2433", "--card-foreground": "#f5efef",
+    "--primary": "#b59449", "--primary-foreground": "#23141c", "--muted": "#361e2b", "--muted-foreground": "#cfc1c5",
+    "--border": "#5a3a4a", "--input": "#7a5868", "--ring": "#b59449", "--radius": "0.125rem",
+    "--site-word": "6.8", "--site-heading": "var(--font-gloock), Didot, serif", "--site-body": "var(--font-raleway), ui-sans-serif, sans-serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -558,5 +566,6 @@ export const themeField = {
     { label: "Durbuy (Typographie expressive)", value: "durbuy" },
     { label: "Lamian (Spécimen typographique)", value: "lamian" },
     { label: "Marégraphe (École d'Ulm)", value: "maregraphe" },
+    { label: "Delacroix (Fine Press)", value: "delacroix" },
   ],
 };

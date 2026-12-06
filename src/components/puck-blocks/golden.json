@@ -262,5 +262,9 @@
  "demo-resto-maregraphe/": "72811d045860099dec87f9b1b4d0a5b4987399ba264c7cc031e9276823f8bb15",
  "demo-resto-maregraphe/carte": "c90144c835b2d503c383ed62f545f1755bb0fce6acbc2fe15bb58816fbd8e66c",
  "demo-resto-maregraphe/histoire": "831b8fc30191713b3ca480a5f483a2dd0c6423d744b3dd731b76926014e0f7f8",
- "demo-resto-maregraphe/contact": "2e56d5744ccafbf51ea9b29e5386ec812957b6103100462da69245e7b74997bf"
+ "demo-resto-maregraphe/contact": "2e56d5744ccafbf51ea9b29e5386ec812957b6103100462da69245e7b74997bf",
+ "demo-resto-delacroix/": "1acf4a3e1e51698a5814ba7eaff08c14ca731f7df8c91f12a4e854cf1b7e0f46",
+ "demo-resto-delacroix/carte": "a05f263bc96b5d1dffae05932f80f1b645e25efeb1399febdda5b6a2e1dfd7d3",
+ "demo-resto-delacroix/histoire": "dfb3e6db85a69ea389f4fe9cb4827b731c132027e570a496acfa004353212471",
+ "demo-resto-delacroix/contact": "848a9630632bdcc2e3d98dda36ac68b18807ecbfd21a93511e9aaf8d8be455d7"
 }

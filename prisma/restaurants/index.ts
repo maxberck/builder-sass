@@ -9,6 +9,7 @@ import { matin } from "./matin";
 import { durbuy } from "./durbuy";
 import { lamian } from "./lamian";
 import { maregraphe } from "./maregraphe";
+import { delacroix } from "./delacroix";
 import { alpage } from "./alpage";
 import { brume } from "./brume";
 import { bavard } from "./bavard";
@@ -65,4 +66,4 @@ import { sumac } from "./sumac";
 import { teglia } from "./teglia";
 import { vermeil } from "./vermeil";
 
-export const RESTAURANTS = [nordique, osteria, kuro, braise, marais, maree, vermeil, cabinet, sumac, friterie, lierre, bouillon, alpage, canal, cendre, fosse, ghislain, batte, pistil, peristyle, plomb, bibelot, teglia, liboke, gueridon, chandni, pojang, nuage, vapeur, ogive, volute, bulle, bombe, usagi, album, brume, bavard, supra, andorinha, velocita, gua, kogut, pommeraie, som, facette, buvette, mouture, epices, phare, verre, saisons, friture, laiterie, rail, clos, fumoir, saumure, foudre, folx, dosage, edition, glacier, matin, durbuy, lamian, maregraphe];
+export const RESTAURANTS = [nordique, osteria, kuro, braise, marais, maree, vermeil, cabinet, sumac, friterie, lierre, bouillon, alpage, canal, cendre, fosse, ghislain, batte, pistil, peristyle, plomb, bibelot, teglia, liboke, gueridon, chandni, pojang, nuage, vapeur, ogive, volute, bulle, bombe, usagi, album, brume, bavard, supra, andorinha, velocita, gua, kogut, pommeraie, som, facette, buvette, mouture, epices, phare, verre, saisons, friture, laiterie, rail, clos, fumoir, saumure, foudre, folx, dosage, edition, glacier, matin, durbuy, lamian, maregraphe, delacroix];

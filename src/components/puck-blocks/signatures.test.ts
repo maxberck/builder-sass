@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./hero/ShowcaseHero";
 import { Maregramme, MaregrammeConfig, scaleTop, tideAt, tideHour, tidePath, tidePoints, type MaregrammeProps } from "./hero/Maregramme";
 import { Annuaire, AnnuaireConfig, coefPct, type AnnuaireProps } from "./info/Annuaire";
-import { Gallery, stripSpan, GalleryConfig, galleryFrame, type GalleryProps } from "./editorial/Gallery";
+import { Gallery, stripSpan, staggerSlot, GalleryConfig, galleryFrame, type GalleryProps } from "./editorial/Gallery";
 import { Menu, type MenuProps } from "./menu/Menu";
 import { Manifesto, ManifestoConfig, type ManifestoProps } from "./hero/Manifesto";
 import { Courses, CoursesConfig, type CoursesProps } from "./menu/Courses";
@@ -127,6 +127,18 @@ assert.equal((nb.match(/data-note/g) ?? []).length, 2, "notebook: one slip per n
 assert.match(nb, /rotate-/, "notebook: tilted prints");
 const nbBare = html(Gallery, { heading: "Carnet", intro: "", layout: "notebook", tone: "default", images: [pic(1)] } as GalleryProps);
 assert.ok(!nbBare.includes("data-note"), "notebook: no slip without a note");
+
+// --- Gallery: staggered (2026-12-06) — each lg pair shares a row without overlapping, the second starting after the first ---
+const cols = (i: number) => { const c = staggerSlot(i)[0]; const s = +/lg:col-start-(\d+)/.exec(c)![1]; return [s, s + +/lg:col-span-(\d+)/.exec(c)![1] - 1]; };
+for (let i = 0; i < 6; i += 2) { const [a, b] = [cols(i), cols(i + 1)]; assert.ok(a[1] < b[0] && b[1] <= 12, `staggered: pair ${i / 2} overlaps or overflows (${a} / ${b})`); }
+assert.equal(new Set([0, 1, 2, 3, 4, 5].map((i) => staggerSlot(i)[1])).size >= 4, true, "staggered: >= 4 photo ratios");
+const st = html(Gallery, { heading: "Volumes", intro: "", layout: "staggered", frame: "hairline", tone: "default", images: [1, 2, 3, 4, 5, 6, 7].map((n) => pic(n)) } as GalleryProps);
+assert.equal((st.match(/<figure/g) ?? []).length, 7, "staggered: every photo");
+assert.ok(st.includes("lg:mt-24") && st.includes("justify-self-end") && st.includes(">07<"), "staggered: offsets, alternating sides, numbered captions");
+const bf = html(ShowcaseHero, { ...hero, layout: "bifolio" });
+assert.ok(bf.includes("minmax(0,45fr)_minmax(0,55fr)") && bf.includes("order-first") && bf.includes("<h1"), "bifolio: 45/55 leaves, photo first on phones");
+assert.ok(!bf.includes("<svg"), "bifolio: buttons carry no arrow");
+assert.ok(!html(ShowcaseHero, { ...hero, layout: "bifolio", images: [] }).includes("45fr"), "bifolio: one column without a photo");
 
 // --- Gallery: strip = static row (2026-11-30: no scroller, no counter, no arrows) ---
 const g = (p: Partial<GalleryProps>) => html(Gallery, { heading: "Le mur", intro: "", layout: "strip", tone: "default", images: [1, 2, 3, 4, 5].map((n) => pic(n)), ...p } as GalleryProps);

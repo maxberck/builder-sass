@@ -8,13 +8,13 @@ const AESTHETICS: readonly (readonly [name: string, looks: string])[] = [
   ["Apple / Soft UI", "ShowcaseHero:utility Degres ContactForm:soft Footer:shelf theme:glacier"],
   ["Suisse", `Navbar:rail,index,drawer ShowcaseHero:raster,facts,triple,quarter,stackline,ledgerside Features:ruled,numbered Menu:columns HoursAndAddress:ruled,table
     Coda:rules Dossier:farms,matrix ContactForm:index,ledger,three Footer:columns,ledger,grid,index2,stackrows,tablefoot theme:alpage,vapeur,epices,saisons,maregraphe`],
-  ["Éditorial", `Navbar:stacked ShowcaseHero:editorial,entry,sheet,masthead,crown,inlay,folio,aside Features:chronology,lead,margin Story:overlap,columns
-    Menu:list,gazette WineList Edition Dossier:sequence ContactForm:letter,report,column,sidebar,footnotes Footer:colophon,exlibris,imprint,letterfoot theme:cabinet,edition`],
+  ["Éditorial", `Navbar:stacked ShowcaseHero:editorial,entry,sheet,masthead,crown,inlay,folio,aside,bifolio Features:chronology,lead,margin Story:overlap,columns
+    Menu:list,gazette WineList Edition Dossier:sequence ContactForm:letter,report,column,sidebar,footnotes Footer:colophon,exlibris,imprint,letterfoot theme:cabinet,edition,delacroix`],
   ["Typographique", `Navbar:contents ShowcaseHero:concrete,stretch,specimen,title,clockline,bigprice Features:sentence,years Story:quote HoursAndAddress:address Coda:statement
     Dosage Mots Calibres Convives Dossier:pricewall ContactForm:verse,oneword,proof,sentence,spine
     Footer:wordmark,poem,colossal,ladder,hoursled,addressled,spinefoot,statement,lowright theme:liboke,dosage,durbuy,lamian`],
   ["Photographique", `Navbar:overlay ShowcaseHero:overlay,spotlight,horizon,diptych,witness,scan,flash,band,tower,trio,skyline,mirror,facade Features:photos
-    SplitScene Spread Gallery:masonry,strip Menu:cards,lead Fumage Typologie Pellicule Dossier:rows,shelf,parcels,plates,minutes
+    SplitScene Spread Gallery:masonry,strip,staggered Menu:cards,lead Fumage Typologie Pellicule Dossier:rows,shelf,parcels,plates,minutes
     ContactForm:darkbed,nightdesk,photo Footer:credits,scanbed,nightlog,photoband theme:izakaya,lierre,pistil,nuage,facette,fumoir,grotte,matinal`],
   ["Bento", "ShowcaseHero:pane,tray Bento Gallery:featured ContactForm:cells"],
   ["Brutalisme", "Manifesto Menu:ticket ContactForm:slip theme:fournil,clos"],
