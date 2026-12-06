@@ -66,4 +66,5 @@ export const DEMO_TAGS: Record<string, string[]> = {
   "demo-resto-matin": ["Café", "Comptoir", "Petit-déjeuner", "Sombre", "Flash direct"],
   "demo-resto-durbuy": ["Gastronomique", "Dégustation", "Belge", "Typographie expressive"],
   "demo-resto-lamian": ["Asiatique", "Chinois", "Nouilles", "Spécimen typographique"],
+  "demo-resto-koz": ["Grill", "Turc", "Bar de nuit", "Maximalisme"],
 };

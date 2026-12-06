@@ -2,7 +2,7 @@
 
 Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test fails when it is stale. Not auto-loaded. Classification: `src/components/puck-blocks/tokens/aesthetics.ts`; French names: `styleNames.ts` (variants), `label` (blocks).
 
-**380 looks** = 313 variants of 11 blocks + 67 single-look blocks (78 blocks). Page-wide: 66 themes, 8 motions. Per section: 3 tones.
+**381 looks** = 313 variants of 11 blocks + 68 single-look blocks (79 blocks). Page-wide: 67 themes, 8 motions. Per section: 3 tones.
 
 ## Per block family
 
@@ -19,7 +19,7 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Infos pratiques | `HoursAndAddress` | Horaires et adresse | 6 |
 | Récit et atouts | `Coda` | Fin de page | 7 |
 | Cartes et commandes | `Dossier` | Liste maison | 16 |
-| Ouvertures | `Hero` `Manifesto` | single look each | 2 |
+| Ouvertures | `Hero` `Manifesto` `Mangal` | single look each | 3 |
 | Récit et atouts | `SplitScene` `Bento` `Spread` | single look each | 3 |
 | Cartes et commandes | `ProductGrid` `Courses` `Specs` `Jukebox` `Teglia` `Sprites` `TickSheet` `Tally` `Stickers` `Bocaux` `Edition` `Convives` `Additions` | single look each | 13 |
 | Boissons et caves | `WineList` `Glassware` `Offices` `Toasts` `Cronometro` `Quarts` `Pose` `Armorial` `Foudres` `Dosage` | single look each | 10 |
@@ -28,7 +28,7 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Suites et soirées | `Tiffin` `Trompe` `Spectrum` `Tree` `Lineup` `Facets` `Fumage` `Mots` | single look each | 8 |
 | Murs et albums | `Vitrine` `Lots` `Salon` `Planche` `Album` `Azulejos` `Zine` `Affiches` `Typologie` `Pellicule` | single look each | 10 |
 | Infos pratiques | `Timetable` | single look each | 1 |
-| **Total** |  |  | 380 |
+| **Total** |  |  | 381 |
 
 ## Per aesthetic
 
@@ -44,8 +44,8 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Technique | 16 | 4 | `Navbar`: ribbon, action · `ShowcaseHero`: label, micro, gaugeline, sheetorder · `Arrivals` · `Specs` · `Bocaux` · `Dossier`: sheet · `ContactForm`: logbook, workorder, docket, metadata · `Footer`: manifest, nodes |
 | Imprimé / Gravure | 16 | 2 | `ShowcaseHero`: riso, cyanotype, linocut, sachplakat · `Zine` · `Pose` · `Criee` · `Affiches` · `ContactForm`: riso, cyan, gouge, billet · `Footer`: overprint, cyanotype, relief, platform |
 | Art nouveau / Botanique | 16 |  | `ShowcaseHero`: vitrail, wallpaper, plate, toile · `Vitrine` · `Orchard` · `Herbier` · `Pastorale` · `ContactForm`: vignette, printed, specimen, toile · `Footer`: frieze, morris, herbarium, toile |
-| Color block | 14 | 3 | `Navbar`: dock · `ShowcaseHero`: field, bandsplit, panelright, block · `HoursAndAddress`: board, halves · `Foudres` · `Dossier`: tiers · `ContactForm`: band, inverse, halves · `Footer`: fields, halfsplit |
-| Data viz | 14 |  | `Coda`: calendar, affluence · `Additions` · `Affinage` · `Pit` · `Strata` · `RoastCurve` · `FlavourMap` · `Route` · `Dossier`: delays, extraction, stats, hours, calendar |
+| Data viz | 15 |  | `Coda`: calendar, affluence · `Mangal` · `Additions` · `Affinage` · `Pit` · `Strata` · `RoastCurve` · `FlavourMap` · `Route` · `Dossier`: delays, extraction, stats, hours, calendar |
+| Color block | 14 | 4 | `Navbar`: dock · `ShowcaseHero`: field, bandsplit, panelright, block · `HoursAndAddress`: board, halves · `Foudres` · `Dossier`: tiers · `ContactForm`: band, inverse, halves · `Footer`: fields, halfsplit |
 | Folk / Artisanat | 14 | 3 | `ShowcaseHero`: tilework, papercut, miniature · `Tiffin` · `Azulejos` · `Tree` · `Advieh` · `ContactForm`: tile, folk, shamseh · `Footer`: kilim, azulejo, wycinanki, tazhib |
 | Cartoon / BD | 12 |  | `ShowcaseHero`: panel, bubble, iris · `Planche` · `Stickers` · `Cast` · `ContactForm`: balloon, puffy, titlecard · `Footer`: comic, mascot, iris |
 | Papier / Collage | 12 | 2 | `ShowcaseHero`: sketch, pasted, corners · `Gallery`: notebook · `Plating` · `Album` · `ContactForm`: draft, poster, mounted · `Footer`: margin, poster, endpaper |
@@ -61,4 +61,4 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Pixel art | 4 |  | `ShowcaseHero`: arcade · `Sprites` · `ContactForm`: dialog · `Footer`: hud |
 | Graffiti / Punk | 4 | 2 | `ShowcaseHero`: wall · `Tally` · `ContactForm`: stencil · `Footer`: spray |
 | Brutalisme | 3 | 2 | `Manifesto` · `Menu`: ticket · `ContactForm`: slip |
-| **Total** | 380 | 66 |  |
+| **Total** | 381 | 67 |  |

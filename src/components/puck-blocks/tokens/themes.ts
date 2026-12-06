@@ -472,6 +472,14 @@ export const THEMES = {
     "--border": "#b9c0b0", "--input": "#a4ac9e", "--ring": "#1f5a35", "--radius": "0.125rem",
     "--site-word": "7.4", "--site-heading": "var(--font-besley), 'Clarendon', serif", "--site-body": "var(--font-commissioner), ui-sans-serif, sans-serif",
   },
+  // Night ocakbaşı by the Gare du Midi (Maximalism): şalgam field (black-carrot juice poured with every adana), ayran ink,
+  // sumac-onion rose primary (dark text on it), copper-hood ring for the ember marks. 0 radius, 2 px rules, condensed black caps.
+  koz: {
+    "--background": "#2e0a24", "--foreground": "#f8ece9", "--card": "#3d1131", "--card-foreground": "#f8ece9",
+    "--primary": "#f4a6c0", "--primary-foreground": "#2e0a24", "--muted": "#47153a", "--muted-foreground": "#efd6e0",
+    "--border": "#6b2c58", "--input": "#7e3a69", "--ring": "#ec9a57", "--radius": "0rem",
+    "--site-heading": "var(--font-big-shoulders), Impact, sans-serif", "--site-body": "var(--font-hanken), ui-sans-serif, sans-serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -550,5 +558,6 @@ export const themeField = {
     { label: "Matinal (Flash direct)", value: "matinal" },
     { label: "Durbuy (Typographie expressive)", value: "durbuy" },
     { label: "Lamian (Spécimen typographique)", value: "lamian" },
+    { label: "Köz (Maximalisme)", value: "koz" },
   ],
 };

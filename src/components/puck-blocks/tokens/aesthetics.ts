@@ -19,10 +19,10 @@ const AESTHETICS: readonly (readonly [name: string, looks: string])[] = [
   ["Bento", "ShowcaseHero:pane,tray Bento Gallery:featured ContactForm:cells"],
   ["Brutalisme", "Manifesto Menu:ticket ContactForm:slip theme:fournil,clos"],
   ["Color block", `Navbar:dock ShowcaseHero:field,bandsplit,panelright,block HoursAndAddress:board,halves Foudres Dossier:tiers ContactForm:band,inverse,halves
-    Footer:fields,halfsplit theme:bulle,phare,lambic`],
+    Footer:fields,halfsplit theme:bulle,phare,lambic,koz`],
   ["Technique", `Navbar:ribbon,action ShowcaseHero:label,micro,gaugeline,sheetorder Arrivals Specs Bocaux Dossier:sheet
     ContactForm:logbook,workorder,docket,metadata Footer:manifest,nodes theme:bouillon,batte,pojang,fermenterie`],
-  ["Data viz", `Coda:calendar,affluence Additions Affinage Pit Strata RoastCurve FlavourMap Route Dossier:delays,extraction,stats,hours,calendar`],
+  ["Data viz", `Coda:calendar,affluence Mangal Additions Affinage Pit Strata RoastCurve FlavourMap Route Dossier:delays,extraction,stats,hours,calendar`],
   ["Bauhaus / Constructivisme", `ShowcaseHero:construct,montage Teglia Toasts ContactForm:blocks,agit Footer:construct,agitprop theme:teglia,supra`],
   ["Avant-garde", `ShowcaseHero:dots,easel,velocity,cubist,fauve Trompe Cronometro Facets Etals ContactForm:easel,dash,facet,fauve
     Footer:stipple,paradox,speed,facet,cutout theme:ogive,velocita,buvette`],
