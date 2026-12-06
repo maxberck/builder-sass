@@ -10,6 +10,10 @@ import { Fact, FactConfig } from "./leaf/Fact";
 import { Media, MediaConfig, type MediaProps } from "./leaf/Media";
 import { cellClass } from "./leaf/cell";
 import { findImageProp } from "./image-props";
+import { Render } from "@measured/puck/rsc";
+import type { Data } from "@measured/puck";
+import { puckConfig } from "@/config/puck.config";
+import { SLOT_RULES } from "@/config/slots";
 
 const puck = { isEditing: false, dragRef: null };
 const html = <P extends object>(C: FunctionComponent<P>, p: P) => renderToStaticMarkup(createElement(C, { ...p, puck } as P));
@@ -35,4 +39,36 @@ assert.equal(cellClass({ span: "", align: "" }), "");
 assert.match(cellClass({ span: "full", sticky: true }), /col-span-full.*sticky|sticky.*col-span-full/);
 for (const C of [ProseConfig, QuoteConfig, FactConfig, MediaConfig]) assert.equal(C.inline, true);
 for (const f of readdirSync("src/components/puck-blocks", { recursive: true, encoding: "utf8" }).filter((p) => /^(leaf|layout)[\\/][^\\/]+\.tsx$/.test(p)).map((p) => `src/components/puck-blocks/${p}`)) assert.doesNotMatch(readFileSync(f, "utf8"), /^["']use client["']/m, `${f}: Server Component`);
+
+
+// --- Containers: slot fields match SLOT_RULES both ways ---
+type SlotCfg = { fields?: Record<string, { type: string; allow?: string[] }> };
+const comps = puckConfig.components as unknown as Record<string, SlotCfg>;
+for (const [type, c] of Object.entries(comps)) {
+  const slots = Object.entries(c.fields ?? {}).filter(([, f]) => f.type === "slot");
+  if (!slots.length) continue;
+  assert.deepEqual(slots.map(([k]) => k).sort(), Object.keys(SLOT_RULES[type] ?? {}).sort(), `${type}: slot names`);
+  for (const [k, f] of slots) assert.deepEqual(f.allow, [...SLOT_RULES[type][k].allow], `${type}.${k}: allow`);
+}
+for (const type of Object.keys(SLOT_RULES)) if (type !== "Band") assert.ok(comps[type], `${type}: registered`);
+
+const leaf = (id: string) => ({ type: "Fact", props: { id, ...FactConfig.defaultProps } });
+const items = [leaf("f1"), leaf("f2")];
+const page = (type: string, props: object) =>
+  renderToStaticMarkup(createElement(Render, { config: puckConfig, data: { root: { props: {} }, content: [{ type, props: { id: "c1", ...props } }] } as unknown as Data }));
+const grid = (p: object) => page("Grid", { ratio: "1-1", align: "start", gap: "md", mobile: "stack", items, ...p });
+const split = (p: object) => page("Split", { side: "left", asideWidth: "narrow", stickyAside: false, mobile: "main-first", main: [leaf("m1")], aside: [leaf("a1")], ...p });
+assert.match(grid({ ratio: "1-2" }), /lg:grid-cols-\[1fr_2fr\]/);
+assert.match(grid({ mobile: "reverse" }), /flex-col-reverse/);
+assert.match(grid({ mobile: "two" }), /grid-cols-2/);
+assert.match(grid({ ratio: "nope", gap: "nope", mobile: "nope", align: "nope" }), /grid/, "unknown choices fall back");
+assert.match(split({ stickyAside: true }), /lg:sticky/);
+assert.match(split({ stickyAside: true }), /lg:self-start/);
+assert.doesNotMatch(split({}), /lg:sticky/);
+assert.match(split({ mobile: "aside-first" }), /max-lg:order-/);
+const sw = page("Switcher", { threshold: "md", items });
+assert.match(sw, /@container|container-type/);
+assert.doesNotMatch(sw, /<script/);
+// Leaves are direct children of the layout element: no wrapper div between them.
+assert.match(grid({}), /<div class="[^"]*grid[^"]*"><div class="min-w-0/, "no wrapper between grid and leaf");
 console.log("composition ok");

@@ -128,7 +128,10 @@ function asEditor(c: AnyConfig, props: Record<string, unknown>) {
   }
   return out;
 }
-const draw = (c: AnyConfig, props: Record<string, unknown>) => renderToStaticMarkup(createElement(c.render as never, props as never));
+// A slot prop is a component in render (Puck builds it); an empty stub stands in for it here.
+const stubSlots = (c: AnyConfig, props: Record<string, unknown>) =>
+  ({ ...props, ...Object.fromEntries(Object.entries(c.fields ?? {}).filter(([, f]) => f.type === "slot").map(([k]) => [k, () => null])) });
+const draw = (c: AnyConfig, props: Record<string, unknown>) => renderToStaticMarkup(createElement(c.render as never, stubSlots(c, props) as never));
 const samples: [string, AnyConfig, Record<string, unknown>][] = [];
 for (const [name, c] of configs) {
   samples.push([name, c, c.defaultProps ?? {}]);
@@ -148,7 +151,7 @@ for (const [label, c, props] of samples) {
 console.log(`editor inline render ok (${samples.length} block renders)`);
 
 // --- Item controls: every block with a repeating list reaches ItemActions while editing (it needs <Puck>, so it throws here) ---
-const NO_LIST_CONTROLS = new Set(["Hero", "Story", "Navbar", "Prose", "Media", "Quote", "Fact"]); // no list (leaves), or links that map the site's pages (labels inline only)
+const NO_LIST_CONTROLS = new Set(["Hero", "Story", "Navbar", "Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher"]); // no list (leaves, slot containers), or links that map the site's pages (labels inline only)
 for (const [name, c] of configs) {
   const props = { ...asEditor(c, c.defaultProps ?? {}), puck: { isEditing: true }, id: "b1" };
   if (NO_LIST_CONTROLS.has(name)) assert.doesNotThrow(() => draw(c, props), name);
@@ -186,7 +189,7 @@ console.log("hostile payload inert ok");
   const STYLED = ctaClass(PILL, "");
   const count = (html: string) => html.split(`class="${STYLED}`).length - 1 + html.split(` ${STYLED}"`).length - 1;
   const C = puckConfig.components as unknown as Record<string, { defaultProps?: Record<string, unknown>; fields?: Record<string, { options?: { value: string }[] }>; render: (p: never) => unknown }>;
-  const html = (name: string, props: Record<string, unknown>) => renderToStaticMarkup(createElement(C[name].render as never, { ...C[name].defaultProps, ...props, id: "b1", puck: { isEditing: false } }));
+  const html = (name: string, props: Record<string, unknown>) => renderToStaticMarkup(createElement(C[name].render as never, stubSlots(C[name] as never, { ...C[name].defaultProps, ...props, id: "b1", puck: { isEditing: false } }) as never));
   const looks = (name: string, key = "layout") => C[name].fields?.[key]?.options?.map((o) => o.value) ?? [];
   const check = (what: string, name: string, base: Record<string, unknown>, styles: string[], n: number, align: boolean) => {
     const set = { ...base, ...Object.fromEntries(styles.map((s) => [s, PILL])), ...(align ? { ctaAlign: "end" } : {}) };
@@ -253,7 +256,7 @@ console.log("hostile payload inert ok");
 // --- Per-block fonts: a known key wraps the block in [data-font], unset or unknown renders it untouched ---
 {
   const C = puckConfig.components as unknown as Record<string, { defaultProps?: Record<string, unknown>; fields?: Record<string, { type: string; label?: string }>; render: (p: never) => unknown }>;
-  const html = (name: string, props: Record<string, unknown>) => renderToStaticMarkup(createElement(C[name].render as never, { ...C[name].defaultProps, ...props, id: "b1", puck: { isEditing: false } }));
+  const html = (name: string, props: Record<string, unknown>) => renderToStaticMarkup(createElement(C[name].render as never, stubSlots(C[name] as never, { ...C[name].defaultProps, ...props, id: "b1", puck: { isEditing: false } }) as never));
   // Leaves are registered outside withFonts (its wrapper would become the grid item): no font fields, no wrapper.
   for (const l of LEAVES) assert.equal(C[l].fields?.headingFont, undefined, `${l}: leaf has no font wrapper`);
   for (const [name, c] of Object.entries(C).filter(([n]) => !(LEAVES as readonly string[]).includes(n))) {
@@ -319,4 +322,20 @@ console.log("hostile payload inert ok");
   for (const r of rules) assert.match(r, /\[data-font\]/, `globals.css: "${r}" reaches a block root, so it must also match it inside [data-font]`);
   assert.ok(rules.length >= 10, `block-root selectors found (${rules.length})`);
   console.log(`block-root selectors handle [data-font] (${rules.length} rules, ${markers.size} root hooks)`);
+}
+
+// --- Slot containers: leaves with inline-node props render clean in the public Render ---
+{
+  const node = (t: string) => createElement("span", null, t);
+  const leaves = [
+    { type: "Prose", props: { id: "l1", eyebrow: node("e"), heading: node("h"), level: "h2", body: node("b"), cta: { label: "", href: "#" } } },
+    { type: "Quote", props: { id: "l2", quote: node("q"), cite: node("a") } },
+    { type: "Fact", props: { id: "l3", value: node("1"), label: node("l") } },
+  ];
+  const content = [{ type: "Navbar", props: { id: "n", ...puckConfig.components.Navbar.defaultProps } }, { type: "Grid", props: { id: "g", ratio: "1-1", align: "start", gap: "md", mobile: "stack", items: leaves } }, { type: "Footer", props: { id: "f", ...puckConfig.components.Footer.defaultProps } }];
+  const out = renderToStaticMarkup(createElement(Render, { config: puckConfig, data: { root: { props: {} }, content } as unknown as Data }));
+  assert.match(out, /lg:grid-cols-2/, "Grid rendered");
+  assert.doesNotMatch(out, /\[object Object\]/, "slot leaves render inline nodes");
+  assert.doesNotMatch(out, /contenteditable/i, "no inline-edit markup in the public render");
+  console.log("slot containers public render ok");
 }

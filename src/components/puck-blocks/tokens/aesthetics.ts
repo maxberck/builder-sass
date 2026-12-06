@@ -3,7 +3,7 @@
 // also keeps the counts of style-inventory.md). It classifies the layout itself, whatever theme or ornaments a page sets.
 const AESTHETICS: readonly (readonly [name: string, looks: string])[] = [
   ["Minimal", `Navbar:bar,minimal Hero ShowcaseHero:centered,split,gutter,window,haze ProductGrid Features:cards Story:split,inset Gallery:grid
-    Menu:accordion HoursAndAddress:card Courses Spectrum Prose Media Quote Fact Coda:booking ContactForm:stacked,split,veil,fieldrow,narrow,message,after
+    Menu:accordion HoursAndAddress:card Courses Spectrum Prose Media Quote Fact Grid Split Switcher Coda:booking ContactForm:stacked,split,veil,fieldrow,narrow,message,after
     Footer:simple,mist,oneline,corners,slashes theme:default,plomb,volute,brume,kogut,laiterie`],
   ["Apple / Soft UI", "ShowcaseHero:utility Degres ContactForm:soft Footer:shelf theme:glacier"],
   ["Suisse", `Navbar:rail,index,drawer ShowcaseHero:raster,facts,triple,quarter,stackline,ledgerside Features:ruled,numbered Menu:columns HoursAndAddress:ruled,table

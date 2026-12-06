@@ -82,6 +82,9 @@ import { ProseConfig, type ProseProps } from "@/components/puck-blocks/leaf/Pros
 import { QuoteConfig, type QuoteProps } from "@/components/puck-blocks/leaf/Quote";
 import { FactConfig, type FactProps } from "@/components/puck-blocks/leaf/Fact";
 import { MediaConfig, type MediaProps } from "@/components/puck-blocks/leaf/Media";
+import { GridConfig, type GridProps } from "@/components/puck-blocks/layout/Grid";
+import { SplitConfig, type SplitProps } from "@/components/puck-blocks/layout/Split";
+import { SwitcherConfig, type SwitcherProps } from "@/components/puck-blocks/layout/Switcher";
 import { themeField, themeStyle } from "@/components/puck-blocks/tokens/themes";
 import { motionField, ornamentsField, siteMotion, siteOrnaments } from "@/components/puck-blocks/tokens/motion";
 import { fontOptions, fontVars } from "@/components/puck-blocks/tokens/fonts";
@@ -169,6 +172,9 @@ type BlockProps = {
   Quote: QuoteProps;
   Fact: FactProps;
   Media: MediaProps;
+  Grid: GridProps;
+  Split: SplitProps;
+  Switcher: SwitcherProps;
 };
 
 // Every block also takes a heading and a body face (keys of FONTS, never CSS), set per block by its owner.
@@ -227,7 +233,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Info: { title: "Infos pratiques", components: ["HoursAndAddress", "Timetable"] },
     Contact: { title: "Contact", components: ["ContactForm"] },
     Footer: { title: "Pied de page", components: ["Footer"] },
-    Composition: { title: "Composition", components: ["Prose", "Media", "Quote", "Fact"] },
+    Composition: { title: "Composition", components: ["Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher"] },
     // Internal/admin-only blocks go here; hidden from client editors.
     admin: { title: "Réservé aux admins", components: [] },
   },
@@ -335,6 +341,9 @@ export const puckConfig: Config<Components, RootProps> = {
     Calibres: CalibresConfig,
     Convives: ConvivesConfig,
     Additions: AdditionsConfig,
+    Grid: GridConfig,
+    Split: SplitConfig,
+    Switcher: SwitcherConfig,
   }),
     // Leaves stay out of withFonts: its div[data-font] would become the grid item and break `inline`.
     ...({ Prose: ProseConfig, Media: MediaConfig, Quote: QuoteConfig, Fact: FactConfig } as unknown as Pick<NonNullable<Config<Components, RootProps>["components"]>, "Prose" | "Media" | "Quote" | "Fact">),
