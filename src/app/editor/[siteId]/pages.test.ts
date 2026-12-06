@@ -71,7 +71,7 @@ async function main() {
     await assert.rejects(savePage("missing", "/", home), /Site not found/);
     const band = data("/");
     band.content.splice(1, 0, { type: "Prose", props: { id: "inj" } } as never);
-    await assert.rejects(savePage(site.id, "/", band), /interdit|racine|inconnu|verrouillée/, "leaf at root");
+    await assert.rejects(savePage(site.id, "/", band), /racine/, "leaf at root");
     assert.equal(JSON.stringify(await rows(site.id)), snap, "nothing written");
 
     // A page that doesn't exist yet starts from the locked blank page, then is listed like the others.

@@ -23,6 +23,7 @@ export const BLOCK_TYPES: readonly string[] = [
   "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose",
   "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "Fumage", "Bocaux", "Foudres", "Typologie", "Dosage",
   "Dossier", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "Convives", "Additions",
+  ...LEAVES,
 ];
 
 export const MAX_SLOT_DEPTH = 2;

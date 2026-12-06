@@ -1,5 +1,6 @@
 // Run: npx tsx src/components/puck-blocks/editing.test.ts
 // Locked editor: no structural permission anywhere, item controls only while editing, public renders untouched.
+import { LEAVES } from "@/config/slots";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -147,7 +148,7 @@ for (const [label, c, props] of samples) {
 console.log(`editor inline render ok (${samples.length} block renders)`);
 
 // --- Item controls: every block with a repeating list reaches ItemActions while editing (it needs <Puck>, so it throws here) ---
-const NO_LIST_CONTROLS = new Set(["Hero", "Story", "Navbar"]); // no list, or links that map the site's pages (labels inline only)
+const NO_LIST_CONTROLS = new Set(["Hero", "Story", "Navbar", "Prose", "Media", "Quote", "Fact"]); // no list (leaves), or links that map the site's pages (labels inline only)
 for (const [name, c] of configs) {
   const props = { ...asEditor(c, c.defaultProps ?? {}), puck: { isEditing: true }, id: "b1" };
   if (NO_LIST_CONTROLS.has(name)) assert.doesNotThrow(() => draw(c, props), name);
@@ -253,7 +254,9 @@ console.log("hostile payload inert ok");
 {
   const C = puckConfig.components as unknown as Record<string, { defaultProps?: Record<string, unknown>; fields?: Record<string, { type: string; label?: string }>; render: (p: never) => unknown }>;
   const html = (name: string, props: Record<string, unknown>) => renderToStaticMarkup(createElement(C[name].render as never, { ...C[name].defaultProps, ...props, id: "b1", puck: { isEditing: false } }));
-  for (const [name, c] of Object.entries(C)) {
+  // Leaves are registered outside withFonts (its wrapper would become the grid item): no font fields, no wrapper.
+  for (const l of LEAVES) assert.equal(C[l].fields?.headingFont, undefined, `${l}: leaf has no font wrapper`);
+  for (const [name, c] of Object.entries(C).filter(([n]) => !(LEAVES as readonly string[]).includes(n))) {
     assert.equal(c.fields?.headingFont?.label, "Police des titres", `${name}: headingFont field`);
     assert.equal(c.fields?.bodyFont?.label, "Police du texte", `${name}: bodyFont field`);
   }

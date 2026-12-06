@@ -2,7 +2,7 @@
 
 Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test fails when it is stale. Not auto-loaded. Classification: `src/components/puck-blocks/tokens/aesthetics.ts`; French names: `styleNames.ts` (variants), `label` (blocks).
 
-**380 looks** = 313 variants of 11 blocks + 67 single-look blocks (78 blocks). Page-wide: 66 themes, 8 motions. Per section: 3 tones.
+**384 looks** = 313 variants of 11 blocks + 71 single-look blocks (82 blocks). Page-wide: 66 themes, 8 motions. Per section: 3 tones.
 
 ## Per block family
 
@@ -28,15 +28,16 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Suites et soirées | `Tiffin` `Trompe` `Spectrum` `Tree` `Lineup` `Facets` `Fumage` `Mots` | single look each | 8 |
 | Murs et albums | `Vitrine` `Lots` `Salon` `Planche` `Album` `Azulejos` `Zine` `Affiches` `Typologie` `Pellicule` | single look each | 10 |
 | Infos pratiques | `Timetable` | single look each | 1 |
-| **Total** |  |  | 380 |
+| Composition | `Prose` `Media` `Quote` `Fact` | single look each | 4 |
+| **Total** |  |  | 384 |
 
 ## Per aesthetic
 
 | Aesthetic | Looks | Themes | Blocks and variants |
 | --- | --- | --- | --- |
 | Photographique | 36 | 8 | `Navbar`: overlay · `ShowcaseHero`: overlay, spotlight, horizon, diptych, witness, scan, flash, band, tower, trio, skyline, mirror, facade · `Features`: photos · `SplitScene` · `Spread` · `Gallery`: masonry, strip · `Menu`: cards, lead · `Fumage` · `Typologie` · `Pellicule` · `Dossier`: rows, shelf, parcels, plates, minutes · `ContactForm`: darkbed, nightdesk, photo · `Footer`: credits, scanbed, nightlog, photoband |
+| Minimal | 34 | 6 | `Navbar`: bar, minimal · `Hero` · `ShowcaseHero`: centered, split, gutter, window, haze · `ProductGrid` · `Features`: cards · `Story`: split, inset · `Gallery`: grid · `Menu`: accordion · `HoursAndAddress`: card · `Courses` · `Spectrum` · `Prose` · `Media` · `Quote` · `Fact` · `Coda`: booking · `ContactForm`: stacked, split, veil, fieldrow, narrow, message, after · `Footer`: simple, mist, oneline, corners, slashes |
 | Typographique | 31 | 4 | `Navbar`: contents · `ShowcaseHero`: concrete, stretch, specimen, title, clockline, bigprice · `Features`: sentence, years · `Story`: quote · `HoursAndAddress`: address · `Coda`: statement · `Dosage` · `Mots` · `Calibres` · `Convives` · `Dossier`: pricewall · `ContactForm`: verse, oneword, proof, sentence, spine · `Footer`: wordmark, poem, colossal, ladder, hoursled, addressled, spinefoot, statement, lowright |
-| Minimal | 30 | 6 | `Navbar`: bar, minimal · `Hero` · `ShowcaseHero`: centered, split, gutter, window, haze · `ProductGrid` · `Features`: cards · `Story`: split, inset · `Gallery`: grid · `Menu`: accordion · `HoursAndAddress`: card · `Courses` · `Spectrum` · `Coda`: booking · `ContactForm`: stacked, split, veil, fieldrow, narrow, message, after · `Footer`: simple, mist, oneline, corners, slashes |
 | Éditorial | 28 | 2 | `Navbar`: stacked · `ShowcaseHero`: editorial, entry, sheet, masthead, crown, inlay, folio, aside · `Features`: chronology, lead, margin · `Story`: overlap, columns · `Menu`: list, gazette · `WineList` · `Edition` · `Dossier`: sequence · `ContactForm`: letter, report, column, sidebar, footnotes · `Footer`: colophon, exlibris, imprint, letterfoot |
 | Suisse | 26 | 4 | `Navbar`: rail, index, drawer · `ShowcaseHero`: raster, facts, triple, quarter, stackline, ledgerside · `Features`: ruled, numbered · `Menu`: columns · `HoursAndAddress`: ruled, table · `Coda`: rules · `Dossier`: farms, matrix · `ContactForm`: index, ledger, three · `Footer`: columns, ledger, grid, index2, stackrows, tablefoot |
 | Rétro / Vintage | 20 | 8 | `ShowcaseHero`: board, plank, cameo, porthole, souvenir, lace · `Jukebox` · `Lots` · `Coda`: punch, setlist · `ContactForm`: tag, postcard, lot · `Footer`: receipt, brand, bill, postcard, lace, chart, gauge |
@@ -61,4 +62,4 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Pixel art | 4 |  | `ShowcaseHero`: arcade · `Sprites` · `ContactForm`: dialog · `Footer`: hud |
 | Graffiti / Punk | 4 | 2 | `ShowcaseHero`: wall · `Tally` · `ContactForm`: stencil · `Footer`: spray |
 | Brutalisme | 3 | 2 | `Manifesto` · `Menu`: ticket · `ContactForm`: slip |
-| **Total** | 380 | 66 |  |
+| **Total** | 384 | 66 |  |
