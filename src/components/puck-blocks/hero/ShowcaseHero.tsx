@@ -115,7 +115,6 @@ const LAYOUTS = [
   ["sheetorder", "Order sheet (rows, two photos)"],
   ["aside", "Aside (wide photo, copy right, data row)"],
   ["bigprice", "Big price (one giant number, photo right)"],
-  ["bifolio", "Bifolio (copy centred 45 | photo 55, fold rule)"],
 ] as const;
 export type HeroLayout = (typeof LAYOUTS)[number][0];
 

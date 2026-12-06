@@ -1,25 +1,27 @@
-# Last audit — 2026-12-06 (comparative test: maregraphe-roscoff vs delacroix-reliure)
+# Last audit — 2026-11-30 (demo distinctness rework, all 65 sites)
 
 ```yaml
 AuditVerdict:
-  scope: [maregraphe-roscoff, delacroix-reliure]   # 4 pages each, served from seed (/demo) on :3100
-  viewports: [390x844, 844x390, 768x1024, 1440x900]
-  not_run: [e2e/looks.e2e.tsx, e2e/responsive.e2e.ts, e2e/dashboards.e2e.ts, editor check, focus-ring pass, reduced-motion probe, CHECK_IMAGES=1]
-  gates: { restaurants: ok, themes: ok, variants: ok, tsc: ok, verify:unit: ok }
-  rendered: "32 page x viewport combos: no overflow, 0 broken images, 1 h1 each, 0 px mid-scroll void"
-  status: block
+  scope: [all 65 demos x 4 pages, shared blocks, pipeline skills]
+  viewports: [390x844, 844x390, 1440x900]
+  checks: [gates, rendered, wrap, nav, skeleton, similarity, concept, contrast, openings, signatures, template-fatigue, motion, void, reduced-motion, photos, editor]
+  status: pass
+  evidence:
+    gates: "19 commands exit 0 (the CLAUDE.md list + security-headers; rate-limit, contact-messages and site-admin on the real DB); CHECK_IMAGES=1: every image answers 200; tsc and lint clean"
+    rendered: "780 renders, scrolled to the bottom: 0 HTTP error, 0 console error, 0 horizontal overflow, 0 broken image, 0 missing alt, one h1 per page; 28 reworked homes: h1 and main action inside 844 at 390"
+    wrap: "9 630 headings: 0 mid-word, 0 spill, 0 text block under 12ch; minor items below"
+    nav: "130 passes (65 sites x 390 and 844): sheet opens at top 0 full width, 4 links, rows >= 44 px, min contrast 4.64:1, Escape returns focus, scrim tap does not navigate, link lands on /carte; 1440: no burger, links inside the viewport. The split trigger was 41-42 px on two sites: widened to 44"
+    similarity: "12x8 grid, 1440, pairs >= 80 % alike, before -> after: openings 110 -> 40, /carte header 247 -> 87, /histoire 395 -> 138, /contact 421 -> 120, forms 301 -> 112, footers 344 -> 166; no alike neighbours, no group above 8 (was 24)"
+    concept: "0 drawn element left on the 260 pages under ornaments: none; kept as photo crops (Facette, Peristyle) or labelled data (Teglia sold slices, Ghislain mm sections, RoastCurve, Bocaux)"
+    contrast: "0 text pair under 4.5:1 (3:1 display) after alpha compositing on solid surfaces, 780 renders; text over photos is covered by the 55 % scrim rule, not re-measured"
+    palette: "18 presets replaced; red on light paper 29 -> 15 sites; nearest pair printed by themes.test.ts"
+    void: "worst unrevealed band 40 px at any scroll step (was 55 % of the viewport)"
+    motion: "169 hovers: nothing moves, every shadow 0-blur; 0 sideways scroller, 0 blur filter, 0 backdrop-filter"
+    reduced-motion: "65 homes: 0 section with opacity, transform or animation"
+    photos: "assigned dish photos seen on contact sheets; dropped for labels or wrong subject: sojuStack, sojuShelf, cheeseWheels, ciderGlass, cheeseBoard, blackPlateDish, steelBowls, milkFlip, plateRed"
+    editor: "24 /editor homes: 49-96 inline fields, item controls, no burger, no hidden section, no [object Object], 0 console errors; Kogut: Dossier item added (6 -> 7) and undone, a drag leaves the order unchanged. Nothing published"
   findings:
-    - { severity: block, where: "maregraphe /carte - menu/Menu.tsx:76,79 (Menu:list)", detail: "header and section titles centred (text-center, mx-auto): breaks the 100% flush-left contract" }
-    - { severity: block, where: "maregraphe all pages - footer/layouts/sober.tsx:298-317 (Footer:nodes)", detail: "JetBrains Mono + 'N01 ·' numbered labels: breaks sans-only, AI-default #5" }
-    - { severity: block, where: "delacroix /contact - contact/layouts/editorial.tsx:176,183 (ContactForm:proof)", detail: "mono tracked 'ÉPREUVE · BON À TIRER' + fake 'c. 36/24/18' markers" }
-    - { severity: block, where: "delacroix /carte - Story:quote + delacroix.ts body", detail: "doubled guillemets « « … » »" }
-    - { severity: block, where: "delacroix /carte - Menu:gazette", detail: "broadsheet look #3; lead photo is coffee and pastries" }
-    - { severity: block, where: "delacroix gallery photos P.bookCafe, P.bookshopBright", detail: "teal/cool photos break zero-blue; 5 of 6 photos show cafés/bookshops, not a bindery" }
-    - { severity: warn, where: "maregraphe /contact ContactForm:ash", detail: "right 55% empty at 1440" }
-    - { severity: warn, where: "maregraphe Coda:rules / Coda:setlist", detail: "~47/53 text/list split reads close to 50/50" }
-    - { severity: warn, where: "maregraphe Coda:setlist CTA + Menu eyebrows", detail: "arrow glued to button; uppercase 0.25em tracked eyebrows" }
-    - { severity: warn, where: "delacroix /histoire Features:chronology", detail: "four equal big-numeral columns; category eyebrows ('L'atelier')" }
-    - { severity: warn, where: "delacroix /contact HoursAndAddress:address + captions", detail: "address repeated as eyebrow and h2; '50 %' breaks before %" }
-    - { severity: info, where: "delacroix Footer:colophon", detail: "tracked uppercase labels, same label-over-value micro-structure as maregraphe footer" }
-  reuse: "No type:layout value shared between the two sites. Shared at the system level: same per-page block-type skeleton on /carte, /histoire, /contact; fact-board + big-numeral Features on both /histoire; Gallery hairline frame with numbered captions; default/muted band rhythm, 1px hairlines, 0.125rem radius; label-over-value footers; HoursAndAddress day/time rows; eyebrow above every heading."
+    - { severity: minor, where: "le-peristyle / 390, pommeraie /histoire 390, maison-marais /histoire 1440", rule: wrap, fix: "one-word last line at one viewport" }
+    - { severity: minor, where: "maison-marais, lierre, clos-des-vignes, l-edition, liboke, le-gueridon, gua", rule: wrap, fix: "a short word ends a line because the tie is longer than 13 characters" }
+  not-covered: "mobile zone similarity; screen readers; real client domains after a dev-server restart (published pages are cached); next build"
 ```

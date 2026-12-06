@@ -11,7 +11,6 @@ import { FooterConfig, type FooterProps } from "@/components/puck-blocks/footer/
 import { MenuConfig, type MenuProps } from "@/components/puck-blocks/menu/Menu";
 import { StoryConfig, type StoryProps } from "@/components/puck-blocks/editorial/Story";
 import { ManifestoConfig, type ManifestoProps } from "@/components/puck-blocks/hero/Manifesto";
-import { MangalConfig, type MangalProps } from "@/components/puck-blocks/hero/Mangal";
 import { CoursesConfig, type CoursesProps } from "@/components/puck-blocks/menu/Courses";
 import { SplitSceneConfig, type SplitSceneProps } from "@/components/puck-blocks/editorial/SplitScene";
 import { BentoConfig, type BentoProps } from "@/components/puck-blocks/editorial/Bento";
@@ -66,7 +65,6 @@ import { PastoraleConfig, type PastoraleProps } from "@/components/puck-blocks/m
 import { AffichesConfig, type AffichesProps } from "@/components/puck-blocks/wall/Affiches";
 import { ArmorialConfig, type ArmorialProps } from "@/components/puck-blocks/drinks/Armorial";
 import { FumageConfig, type FumageProps } from "@/components/puck-blocks/sequence/Fumage";
-import { ClepsydreConfig, type ClepsydreProps } from "@/components/puck-blocks/sequence/Clepsydre";
 import { BocauxConfig, type BocauxProps } from "@/components/puck-blocks/menu/Bocaux";
 import { FoudresConfig, type FoudresProps } from "@/components/puck-blocks/drinks/Foudres";
 import { TypologieConfig, type TypologieProps } from "@/components/puck-blocks/wall/Typologie";
@@ -77,8 +75,6 @@ import { DegresConfig, type DegresProps } from "@/components/puck-blocks/charts/
 import { PelliculeConfig, type PelliculeProps } from "@/components/puck-blocks/wall/Pellicule";
 import { MotsConfig, type MotsProps } from "@/components/puck-blocks/sequence/Mots";
 import { CalibresConfig, type CalibresProps } from "@/components/puck-blocks/charts/Calibres";
-import { MaregrammeConfig, type MaregrammeProps } from "@/components/puck-blocks/hero/Maregramme";
-import { AnnuaireConfig, type AnnuaireProps } from "@/components/puck-blocks/info/Annuaire";
 import { ConvivesConfig, type ConvivesProps } from "@/components/puck-blocks/menu/Convives";
 import { AdditionsConfig, type AdditionsProps } from "@/components/puck-blocks/menu/Additions";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/info/HoursAndAddress";
@@ -107,7 +103,6 @@ type BlockProps = {
   Story: StoryProps;
   HoursAndAddress: HoursAndAddressProps;
   Manifesto: ManifestoProps;
-  Mangal: MangalProps;
   Courses: CoursesProps;
   SplitScene: SplitSceneProps;
   Bento: BentoProps;
@@ -162,7 +157,6 @@ type BlockProps = {
   Affiches: AffichesProps;
   Armorial: ArmorialProps;
   Fumage: FumageProps;
-  Clepsydre: ClepsydreProps;
   Bocaux: BocauxProps;
   Foudres: FoudresProps;
   Typologie: TypologieProps;
@@ -173,8 +167,6 @@ type BlockProps = {
   Pellicule: PelliculeProps;
   Mots: MotsProps;
   Calibres: CalibresProps;
-  Maregramme: MaregrammeProps;
-  Annuaire: AnnuaireProps;
   Convives: ConvivesProps;
   Additions: AdditionsProps;
   Prose: ProseProps;
@@ -223,7 +215,7 @@ export const puckConfig: Config<Components, RootProps> = {
   // One category per folder of src/components/puck-blocks/ (signatures.test.ts).
   categories: {
     Navigation: { title: "Navigation", components: ["Navbar"] },
-    Hero: { title: "Ouvertures", components: ["Hero", "ShowcaseHero", "Manifesto", "Maregramme", "Mangal"] },
+    Hero: { title: "Ouvertures", components: ["Hero", "ShowcaseHero", "Manifesto"] },
     Features: { title: "Récit et atouts", components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda", "Gallery"] },
     Menu: {
       title: "Cartes et commandes",
@@ -238,9 +230,9 @@ export const puckConfig: Config<Components, RootProps> = {
       components: ["Affinage", "Degres", "Calibres", "Pit", "Strata", "RoastCurve", "FlavourMap", "Advieh", "Sauces", "Route", "Orchard", "Plating"],
     },
     Market: { title: "Saisons et marché", components: ["Arrivals", "Criee", "Etals", "Almanac", "Kigo", "Herbier", "Pastorale", "Cast"] },
-    Sequence: { title: "Suites et soirées", components: ["Lineup", "Spectrum", "Facets", "Mots", "Trompe", "Tiffin", "Tree", "Fumage", "Clepsydre"] },
+    Sequence: { title: "Suites et soirées", components: ["Lineup", "Spectrum", "Facets", "Mots", "Trompe", "Tiffin", "Tree", "Fumage"] },
     Wall: { title: "Murs et albums", components: ["Vitrine", "Salon", "Planche", "Album", "Zine", "Affiches", "Azulejos", "Lots", "Typologie", "Pellicule"] },
-    Info: { title: "Infos pratiques", components: ["HoursAndAddress", "Timetable", "Annuaire"] },
+    Info: { title: "Infos pratiques", components: ["HoursAndAddress", "Timetable"] },
     Contact: { title: "Contact", components: ["ContactForm"] },
     Footer: { title: "Pied de page", components: ["Footer"] },
     Composition: { title: "Composition", components: ["Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher", "Band"] },
@@ -285,7 +277,6 @@ export const puckConfig: Config<Components, RootProps> = {
     Story: StoryConfig,
     HoursAndAddress: HoursAndAddressConfig,
     Manifesto: ManifestoConfig,
-    Mangal: MangalConfig,
     Courses: CoursesConfig,
     SplitScene: SplitSceneConfig,
     Bento: BentoConfig,
@@ -340,7 +331,6 @@ export const puckConfig: Config<Components, RootProps> = {
     Affiches: AffichesConfig,
     Armorial: ArmorialConfig,
     Fumage: FumageConfig,
-    Clepsydre: ClepsydreConfig,
     Bocaux: BocauxConfig,
     Foudres: FoudresConfig,
     Typologie: TypologieConfig,
@@ -351,8 +341,6 @@ export const puckConfig: Config<Components, RootProps> = {
     Pellicule: PelliculeConfig,
     Mots: MotsConfig,
     Calibres: CalibresConfig,
-    Maregramme: MaregrammeConfig,
-    Annuaire: AnnuaireConfig,
     Convives: ConvivesConfig,
     Additions: AdditionsConfig,
     Grid: GridConfig,

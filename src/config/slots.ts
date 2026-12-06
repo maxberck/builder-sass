@@ -22,7 +22,7 @@ export const BLOCK_TYPES: readonly string[] = [
   "Offices", "Salon", "Planche", "Tally", "Stickers", "Album", "Spectrum", "Cast", "Toasts", "Azulejos",
   "Cronometro", "Zine", "Tree", "Orchard", "Lineup", "Facets", "Etals", "Herbier", "Advieh", "Quarts", "Pose",
   "Kigo", "Criee", "Pastorale", "Affiches", "Armorial", "Fumage", "Bocaux", "Foudres", "Typologie", "Dosage",
-  "Dossier", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "Convives", "Additions", "Maregramme", "Annuaire", "Clepsydre", "Mangal",
+  "Dossier", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "Convives", "Additions",
   "Grid", "Split", "Switcher", "Band", ...LEAVES,
 ];
 

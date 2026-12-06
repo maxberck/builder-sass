@@ -12,7 +12,6 @@ const LAYOUTS = [
   ["masonry", "Masonry columns"],
   ["strip", "Static row (unequal widths)"],
   ["notebook", "Kitchen notebook"],
-  ["staggered", "Staggered (unequal sizes, offset rows)"],
 ] as const;
 
 // `frame` = the photo surface, picked from the site's surface layer (uxplanet-style-architect §2). Notebook keeps its prints.
@@ -77,18 +76,6 @@ export function stripSpan(i: number, n: number): string {
   const sm = last && n % 2 === 1 ? "sm:col-span-6" : Math.floor(i / 2) % 2 === i % 2 ? "sm:col-span-4" : "sm:col-span-2";
   return [phone, sm, LG[size][i % 5]].filter(Boolean).join(" ");
 }
-
-// Staggered: a 6-photo cycle of unequal widths, ratios and vertical offsets. From lg, two photos per row on a 12-column grid
-// (explicit column starts, so each pair shares a row and never overlaps); below lg, one column of alternating widths and sides.
-const STAGGER = [
-  ["w-[88%] lg:col-span-7 lg:col-start-1", "aspect-[4/3]"],
-  ["w-[70%] justify-self-end lg:col-span-4 lg:col-start-9 lg:mt-24", "aspect-[3/4]"],
-  ["w-[76%] justify-self-center lg:col-span-4 lg:col-start-2", "aspect-[4/5]"],
-  ["w-[92%] justify-self-end lg:col-span-6 lg:col-start-7 lg:mt-32", "aspect-[3/2]"],
-  ["w-[80%] lg:col-span-5 lg:col-start-1 lg:mt-8", "aspect-square"],
-  ["w-[66%] justify-self-end lg:col-span-3 lg:col-start-8", "aspect-[4/5]"],
-] as const;
-export const staggerSlot = (i: number) => STAGGER[i % STAGGER.length];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -164,25 +151,6 @@ export function Gallery(props: GalleryProps) {
             {shown.map((img, i) => (
               <figure key={i} className={stripSpan(i, shown.length)}>
                 {photo(img, "h-44 sm:h-64 lg:h-80")}
-                <Caption i={i} text={img.caption} muted={t.muted} />
-                {edit(img)}
-              </figure>
-            ))}
-          </div>
-        </div>
-        {add}
-      </section>
-    );
-  }
-  if (layout === "staggered") {
-    return (
-      <section className={`px-6 py-16 sm:py-24 ${t.section}`}>
-        <div className="mx-auto max-w-6xl">
-          {header}
-          <div className="mt-12 grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-16">
-            {shown.map((img, i) => (
-              <figure key={i} className={`min-w-0 lg:w-auto lg:justify-self-stretch ${staggerSlot(i)[0]}`}>
-                {photo(img, staggerSlot(i)[1])}
                 <Caption i={i} text={img.caption} muted={t.muted} />
                 {edit(img)}
               </figure>

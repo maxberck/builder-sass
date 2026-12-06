@@ -4,25 +4,25 @@
 const AESTHETICS: readonly (readonly [name: string, looks: string])[] = [
   ["Minimal", `Navbar:bar,minimal Hero ShowcaseHero:centered,split,gutter,window,haze ProductGrid Features:cards Story:split,inset Gallery:grid
     Menu:accordion HoursAndAddress:card Courses Spectrum Prose Media Quote Fact Grid Split Switcher Band Coda:booking ContactForm:stacked,split,veil,fieldrow,narrow,message,after
-    Footer:simple,mist,oneline,corners,slashes theme:default,plomb,volute,brume,kogut,laiterie,clepsydre`],
+    Footer:simple,mist,oneline,corners,slashes theme:default,plomb,volute,brume,kogut,laiterie`],
   ["Apple / Soft UI", "ShowcaseHero:utility Degres ContactForm:soft Footer:shelf theme:glacier"],
   ["Suisse", `Navbar:rail,index,drawer ShowcaseHero:raster,facts,triple,quarter,stackline,ledgerside Features:ruled,numbered Menu:columns HoursAndAddress:ruled,table
-    Coda:rules Dossier:farms,matrix ContactForm:index,ledger,three Footer:columns,ledger,grid,index2,stackrows,tablefoot theme:alpage,vapeur,epices,saisons,maregraphe`],
-  ["Éditorial", `Navbar:stacked ShowcaseHero:editorial,entry,sheet,masthead,crown,inlay,folio,aside,bifolio Features:chronology,lead,margin Story:overlap,columns
-    Menu:list,gazette WineList Edition Dossier:sequence ContactForm:letter,report,column,sidebar,footnotes Footer:colophon,exlibris,imprint,letterfoot theme:cabinet,edition,delacroix`],
+    Coda:rules Dossier:farms,matrix ContactForm:index,ledger,three Footer:columns,ledger,grid,index2,stackrows,tablefoot theme:alpage,vapeur,epices,saisons`],
+  ["Éditorial", `Navbar:stacked ShowcaseHero:editorial,entry,sheet,masthead,crown,inlay,folio,aside Features:chronology,lead,margin Story:overlap,columns
+    Menu:list,gazette WineList Edition Dossier:sequence ContactForm:letter,report,column,sidebar,footnotes Footer:colophon,exlibris,imprint,letterfoot theme:cabinet,edition`],
   ["Typographique", `Navbar:contents ShowcaseHero:concrete,stretch,specimen,title,clockline,bigprice Features:sentence,years Story:quote HoursAndAddress:address Coda:statement
     Dosage Mots Calibres Convives Dossier:pricewall ContactForm:verse,oneword,proof,sentence,spine
     Footer:wordmark,poem,colossal,ladder,hoursled,addressled,spinefoot,statement,lowright theme:liboke,dosage,durbuy,lamian`],
   ["Photographique", `Navbar:overlay ShowcaseHero:overlay,spotlight,horizon,diptych,witness,scan,flash,band,tower,trio,skyline,mirror,facade Features:photos
-    SplitScene Spread Gallery:masonry,strip,staggered Menu:cards,lead Fumage Typologie Pellicule Dossier:rows,shelf,parcels,plates,minutes
+    SplitScene Spread Gallery:masonry,strip Menu:cards,lead Fumage Typologie Pellicule Dossier:rows,shelf,parcels,plates,minutes
     ContactForm:darkbed,nightdesk,photo Footer:credits,scanbed,nightlog,photoband theme:izakaya,lierre,pistil,nuage,facette,fumoir,grotte,matinal`],
   ["Bento", "ShowcaseHero:pane,tray Bento Gallery:featured ContactForm:cells"],
   ["Brutalisme", "Manifesto Menu:ticket ContactForm:slip theme:fournil,clos"],
   ["Color block", `Navbar:dock ShowcaseHero:field,bandsplit,panelright,block HoursAndAddress:board,halves Foudres Dossier:tiers ContactForm:band,inverse,halves
-    Footer:fields,halfsplit theme:bulle,phare,lambic,koz`],
+    Footer:fields,halfsplit theme:bulle,phare,lambic`],
   ["Technique", `Navbar:ribbon,action ShowcaseHero:label,micro,gaugeline,sheetorder Arrivals Specs Bocaux Dossier:sheet
     ContactForm:logbook,workorder,docket,metadata Footer:manifest,nodes theme:bouillon,batte,pojang,fermenterie`],
-  ["Data viz", `Coda:calendar,affluence Additions Affinage Pit Strata RoastCurve FlavourMap Route Dossier:delays,extraction,stats,hours,calendar Clepsydre Maregramme Annuaire Mangal`],
+  ["Data viz", `Coda:calendar,affluence Additions Affinage Pit Strata RoastCurve FlavourMap Route Dossier:delays,extraction,stats,hours,calendar`],
   ["Bauhaus / Constructivisme", `ShowcaseHero:construct,montage Teglia Toasts ContactForm:blocks,agit Footer:construct,agitprop theme:teglia,supra`],
   ["Avant-garde", `ShowcaseHero:dots,easel,velocity,cubist,fauve Trompe Cronometro Facets Etals ContactForm:easel,dash,facet,fauve
     Footer:stipple,paradox,speed,facet,cutout theme:ogive,velocita,buvette`],

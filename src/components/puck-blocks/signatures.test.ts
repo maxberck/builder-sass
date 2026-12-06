@@ -6,12 +6,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./hero/ShowcaseHero";
-import { Maregramme, MaregrammeConfig, scaleTop, tideAt, tideHour, tidePath, tidePoints, type MaregrammeProps } from "./hero/Maregramme";
-import { Annuaire, AnnuaireConfig, coefPct, type AnnuaireProps } from "./info/Annuaire";
-import { Gallery, stripSpan, staggerSlot, GalleryConfig, galleryFrame, type GalleryProps } from "./editorial/Gallery";
+import { Gallery, stripSpan, GalleryConfig, galleryFrame, type GalleryProps } from "./editorial/Gallery";
 import { Menu, type MenuProps } from "./menu/Menu";
 import { Manifesto, ManifestoConfig, type ManifestoProps } from "./hero/Manifesto";
-import { Mangal, MangalConfig, emberPct, type MangalProps } from "./hero/Mangal";
 import { Courses, CoursesConfig, type CoursesProps } from "./menu/Courses";
 import { SplitScene, SplitSceneConfig, type SplitSceneProps } from "./editorial/SplitScene";
 import { Bento, BentoConfig, type BentoProps } from "./editorial/Bento";
@@ -32,7 +29,6 @@ import { Degres, DegresConfig, scaleOf, tempPct } from "./charts/Degres";
 import { Pellicule, PelliculeConfig, frameLabel, pickedFrame } from "./wall/Pellicule";
 import { Mots, MotsConfig, courseCount } from "./sequence/Mots";
 import { Calibres, CalibresConfig, corps, ruleOf } from "./charts/Calibres";
-import { Clepsydre, ClepsydreConfig, gapOf, minutesOf } from "./sequence/Clepsydre";
 import { Footer } from "./footer/Footer";
 import { glue } from "./tokens/tones";
 import { ContactForm } from "./contact/ContactForm";
@@ -130,18 +126,6 @@ assert.match(nb, /rotate-/, "notebook: tilted prints");
 const nbBare = html(Gallery, { heading: "Carnet", intro: "", layout: "notebook", tone: "default", images: [pic(1)] } as GalleryProps);
 assert.ok(!nbBare.includes("data-note"), "notebook: no slip without a note");
 
-// --- Gallery: staggered (2026-12-06) — each lg pair shares a row without overlapping, the second starting after the first ---
-const cols = (i: number) => { const c = staggerSlot(i)[0]; const s = +/lg:col-start-(\d+)/.exec(c)![1]; return [s, s + +/lg:col-span-(\d+)/.exec(c)![1] - 1]; };
-for (let i = 0; i < 6; i += 2) { const [a, b] = [cols(i), cols(i + 1)]; assert.ok(a[1] < b[0] && b[1] <= 12, `staggered: pair ${i / 2} overlaps or overflows (${a} / ${b})`); }
-assert.equal(new Set([0, 1, 2, 3, 4, 5].map((i) => staggerSlot(i)[1])).size >= 4, true, "staggered: >= 4 photo ratios");
-const st = html(Gallery, { heading: "Volumes", intro: "", layout: "staggered", frame: "hairline", tone: "default", images: [1, 2, 3, 4, 5, 6, 7].map((n) => pic(n)) } as GalleryProps);
-assert.equal((st.match(/<figure/g) ?? []).length, 7, "staggered: every photo");
-assert.ok(st.includes("lg:mt-24") && st.includes("justify-self-end") && st.includes(">07<"), "staggered: offsets, alternating sides, numbered captions");
-const bf = html(ShowcaseHero, { ...hero, layout: "bifolio" });
-assert.ok(bf.includes("minmax(0,45fr)_minmax(0,55fr)") && bf.includes("order-first") && bf.includes("<h1"), "bifolio: 45/55 leaves, photo first on phones");
-assert.ok(!bf.includes("<svg"), "bifolio: buttons carry no arrow");
-assert.ok(!html(ShowcaseHero, { ...hero, layout: "bifolio", images: [] }).includes("45fr"), "bifolio: one column without a photo");
-
 // --- Gallery: strip = static row (2026-11-30: no scroller, no counter, no arrows) ---
 const g = (p: Partial<GalleryProps>) => html(Gallery, { heading: "Le mur", intro: "", layout: "strip", tone: "default", images: [1, 2, 3, 4, 5].map((n) => pic(n)), ...p } as GalleryProps);
 const row = g({ frame: "hard" });
@@ -197,20 +181,6 @@ assert.ok(!noLines.includes("<h1") && noLines.includes(">S<"), "no lines: no h1,
 html(Manifesto, ManifestoConfig.defaultProps as ManifestoProps);
 assert.ok("Manifesto" in puckConfig.components && puckConfig.categories!.Hero.components!.includes("Manifesto"), "Manifesto registered in Hero");
 console.log("manifesto ok");
-
-// --- Mangal (Köz): ember columns scaled on the peak, flagged hour inverts, empty log draws nothing ---
-{
-  assert.deepEqual([emberPct(450, 900), emberPct(900, 900), emberPct(1200, 900), emberPct(0, 900), emberPct("x", 900), emberPct(450, 0)], [50, 100, 100, 0, 0, 50]);
-  const base = MangalConfig.defaultProps as MangalProps;
-  const mg = html(Mangal, { ...base, heading: "Köz", hours: [{ hour: "00 h", celsius: 860, lavash: "00:10", adana: 71, flag: "" }, { hour: "04 h", celsius: 590, lavash: "", adana: 0, flag: "Dernière commande 04:30" }, { hour: "", celsius: 1, lavash: "", adana: 0, flag: "" }] });
-  assert.equal((mg.match(/<h1/g) ?? []).length, 1, "mangal: one h1");
-  assert.equal((mg.match(/data-mark/g) ?? []).length, 2, "mangal: one mark per named hour");
-  assert.ok(mg.includes("height:96%") && mg.includes("860") && mg.includes("71 adana") && !mg.includes("0 adana"), "mangal: column follows the heat, counts only when > 0");
-  assert.ok(/bg-primary text-primary-foreground[^"]*"><p[^>]*>04 h/.test(mg) && mg.includes("bg-primary-foreground"), "mangal: flagged hour inverts its cell and its mark");
-  assert.ok(!html(Mangal, { ...base, hours: [] }).includes("<ol"), "mangal: empty log -> no strip");
-  assert.ok(puckConfig.categories!.Hero.components!.includes("Mangal"), "Mangal registered in Hero");
-  console.log("mangal ok");
-}
 
 // --- Courses ---
 const course = (name: string, producer = "", origin = "") => ({ name, note: "N", producer, origin });
@@ -926,17 +896,12 @@ console.log("spread + sauces ok");
   const ca = html(Calibres, { eyebrow: "", heading: "H", intro: "", price: "", footnote: "", tone: "default", gauges: [{ name: "Maoxi", meaning: "cheveu", mm: 1, bowl: "", note: "" }] });
   assert.ok(ca.includes("corps 18") && ca.includes("Épaisseur : 1 mm") && ca.includes("height:3px"), "calibres: specimen size, measured rule read out");
 
-  assert.deepEqual([minutesOf("12:00"), minutesOf("12 h 10"), minutesOf("14h"), minutesOf("25:00"), minutesOf("midi"), minutesOf(undefined)], [720, 730, 840, NaN, NaN, NaN]);
-  assert.deepEqual([gapOf("12:00", "12:20"), gapOf("12:20", "12:00"), gapOf("x", "12:00"), gapOf("08:00", "20:00")], [20, 0, 0, 240], "clepsydre: minutes between rows; junk and steps back = 0; capped");
-  const cl = html(Clepsydre, { ...ClepsydreConfig.defaultProps, headingLevel: "h1", steps: [{ time: "12:00", name: "Dashi", measure: "60 °C", note: "" }, { time: "12:40", name: "Riz", measure: "", note: "" }], endTime: "16:40" } as never);
-  assert.ok(cl.includes("<h1") && cl.includes("+40 min") && cl.includes("calc(var(--clep-px) * 40 + 1.25rem)") && cl.includes("calc(var(--clep-px) * 240 + 1.25rem)") && cl.includes("data-mark"), "clepsydre: rows at their minute, elapsed time printed, sunset row");
-
-  for (const [C, cfg, key] of [[Fumage, FumageConfig, "steps"], [Bocaux, BocauxConfig, "jars"], [Foudres, FoudresConfig, "casks"], [Typologie, TypologieConfig, "specimens"], [Dosage, DosageConfig, "drinks"], [Edition, EditionConfig, "stories"], [Degres, DegresConfig, "flavours"], [Pellicule, PelliculeConfig, "frames"], [Mots, MotsConfig, "courses"], [Calibres, CalibresConfig, "gauges"], [Clepsydre, ClepsydreConfig, "steps"]] as const) {
+  for (const [C, cfg, key] of [[Fumage, FumageConfig, "steps"], [Bocaux, BocauxConfig, "jars"], [Foudres, FoudresConfig, "casks"], [Typologie, TypologieConfig, "specimens"], [Dosage, DosageConfig, "drinks"], [Edition, EditionConfig, "stories"], [Degres, DegresConfig, "flavours"], [Pellicule, PelliculeConfig, "frames"], [Mots, MotsConfig, "courses"], [Calibres, CalibresConfig, "gauges"]] as const) {
     const empty = html(C as FunctionComponent<object>, { ...(cfg.defaultProps as object), [key]: [] });
     assert.ok(!/<ol|<ul|<article/.test(empty), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "Clepsydre"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   assert.equal(glue("Table de Durbuy"), "Table de\u00a0Durbuy");
   assert.equal(glue("Friture de la Senne"), "Friture de\u00a0la Senne", "a unit stays within 10 characters");
   assert.equal(glue("Pourquoi des pictogrammes"), "Pourquoi des pictogrammes", "over the cap: not tied");
@@ -1046,32 +1011,4 @@ console.log("spread + sauces ok");
   assert.equal(alignField.label, "Alignement des boutons");
   assert.equal(alignField.options[0].value, "", "alignment can return to the block default");
   console.log("button tokens ok");
-}
-
-// --- Marégraphe de Roscoff: the day's tide curve (opening) and the week's tide table (signature), 2026-12-06 ---
-{
-  assert.deepEqual([tideHour("06:28"), tideHour("6h30"), tideHour("24:00"), tideHour("24:01"), tideHour("7:75"), tideHour("x"), tideHour(6)], [6 + 28 / 60, 6.5, 24, null, null, null, null]);
-  const pts = tidePoints([{ time: "18:00", height: 8 }, { time: "nope", height: 3 }, { time: "06:00", height: 8 }, { time: "12:00", height: 1 }, { time: "13:00", height: Number.NaN }]);
-  assert.deepEqual(pts.map((p) => p.h), [6, 12, 18], "junk skipped, sorted by hour");
-  assert.equal(tideAt(pts, 6), 8);
-  assert.equal(tideAt(pts, 12), 1);
-  assert.ok(Math.abs(tideAt(pts, 9) - 4.5) < 1e-9, "cosine midpoint is the mean height");
-  assert.ok(Math.abs(tideAt(pts, 0) - 1) < 1e-9 && Math.abs(tideAt(pts, 24) - 1) < 1e-9, "ends mirror the next half-cycle");
-  assert.equal(scaleTop(pts), 8);
-  assert.deepEqual(tidePath(pts.slice(0, 1)), { line: "", area: "" }, "one extreme: no curve");
-  assert.equal(tidePath(pts).line.split("L").length, 241);
-  const mg = (p: Partial<MaregrammeProps>) => html(Maregramme, { ...(MaregrammeConfig.defaultProps as MaregrammeProps), ...p });
-  const day = mg({ ticker: [{ text: "Eau 12,1 °C" }] });
-  assert.equal((day.match(/<h1/g) ?? []).length, 1);
-  assert.ok(day.includes("data-mark") && day.includes("06:28") && day.includes("8,46 m") && day.includes("Pleine mer") && day.includes("Basse mer"), "maregramme: the curve prints every extreme it plots");
-  assert.ok(day.includes("site-ticker") && (day.match(/Eau 12,1 °C/g) ?? []).length === 2 && day.includes('aria-hidden="true" class="site-ticker-copy'), "maregramme: ticker with a hidden second copy");
-  assert.ok(!mg({ extremes: [] }).includes("<svg") && !mg({}).includes("site-ticker"), "maregramme: no extremes -> no curve, no ticker -> no ribbon");
-
-  assert.deepEqual([coefPct(120), coefPct(20), coefPct(70), coefPct(78, 83), coefPct(200), coefPct("x"), coefPct()], [100, 0, 50, 63, 100, 0, 0]);
-  const an = html(Annuaire, { ...(AnnuaireConfig.defaultProps as AnnuaireProps), days: [{ day: "Lundi 7", coef: 78, coef2: 83, high: "06:28 — 8,46 m", low: "", note: "" }, { day: "", coef: 50, coef2: 0, high: "", low: "", note: "" }] });
-  assert.ok(an.includes("<table") && an.includes(">78 / 83<") && an.includes("width:63%") && (an.match(/<tr /g) ?? []).length === 2, "annuaire: a real table, both coefficients, bar to scale, nameless day skipped");
-  assert.ok(an.includes('data-label="Basses mers"'), "annuaire: phone labels come from the column names");
-  assert.ok(!html(Annuaire, { ...(AnnuaireConfig.defaultProps as AnnuaireProps), days: [] }).includes("<table"), "annuaire: empty -> no table");
-  assert.ok(puckConfig.categories!.Hero.components!.includes("Maregramme") && restaurant.includes("Annuaire"), "Maregramme + Annuaire registered");
-  console.log("maregraphe ok");
 }

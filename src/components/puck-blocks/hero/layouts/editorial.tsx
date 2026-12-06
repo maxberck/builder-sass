@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import type { JSX } from "react";
 import { Ctas } from "@/components/puck-blocks/hero/HeroParts";
-import { ctaClass, rowAlign, withAlign } from "@/components/puck-blocks/tokens/buttons";
+import { ctaClass, withAlign } from "@/components/puck-blocks/tokens/buttons";
 import type { HeroLayout } from "@/components/puck-blocks/hero/ShowcaseHero";
 import { type HeroContext } from "./context";
 
@@ -34,51 +34,8 @@ import { type HeroContext } from "./context";
 // facade = photo | copy | photo
 // aside = wide photo left, copy right, data row under
 // bigprice = one giant price, photo bleeding right
-// bifolio  = Fine Press: a folded sheet, copy centred on the left leaf (45 %), photo on the right leaf (55 %) bleeding to the edge at
-//            full height, a 1px `ring` fold between them, `board` as colophon rows; photo first on phones. Its buttons carry no arrow.
 
 export function heroEditorial(layout: HeroLayout, { t, shown, p, lines, img, wrap, badge, h1, pic, a, sub, rows, cols, head, numbers, b, c }: HeroContext): JSX.Element | null {
-  if (layout === "bifolio") {
-    const onPrimary = p.tone === "primary";
-    return (
-      <section className={t.section}>
-        <div className={`grid ${img ? "lg:min-h-[86svh] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]" : ""}`}>
-          <div className="flex min-w-0 flex-col items-center justify-center px-6 py-10 text-center sm:px-10 sm:py-14 lg:border-r lg:border-ring lg:px-14 lg:py-20">
-            {p.badge && <p className={`text-sm tabular-nums ${p.tone === "default" ? "text-primary" : ""}`}>{p.badge}</p>}
-            {h1("mt-4 text-5xl leading-[0.95] sm:text-7xl")}
-            {sub("mx-auto mt-6 max-w-md")}
-            <div className={`mt-8 flex flex-wrap gap-3 ${rowAlign(p.ctaAlign, "justify-center")}`}>
-              {p.primaryLabel && (
-                <a href={p.primaryHref} className={ctaClass(p.primaryStyle, "motion-cta inline-flex min-h-11 items-center rounded-[var(--radius)] bg-primary px-6 py-3 text-lg font-semibold text-primary-foreground hover:bg-primary/85", onPrimary)}>
-                  {p.primaryLabel}
-                </a>
-              )}
-              {p.secondaryLabel && (
-                <a href={p.secondaryHref} className={ctaClass(p.secondaryStyle, "inline-flex min-h-11 items-center rounded-[var(--radius)] border border-current/30 px-6 py-3 text-lg underline-offset-4 hover:underline", onPrimary)}>
-                  {p.secondaryLabel}
-                </a>
-              )}
-            </div>
-            {lines.length > 0 && (
-              <dl className="mt-10 w-full max-w-sm border-t border-ring pt-3 text-sm">
-                {lines.map((l, i) => (
-                  <div key={i} className="flex items-baseline justify-between gap-6 py-1.5">
-                    <dt className={`min-w-0 text-left ${t.muted}`}>{l.name}</dt>
-                    <dd className="max-w-[60%] shrink-0 text-right whitespace-pre-line tabular-nums">{l.price}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-          {img && (
-            <div className="motion-media relative order-first min-h-[40svh] overflow-hidden bg-muted lg:order-none lg:min-h-0">
-              <img src={img.url} alt={img.alt} className="absolute inset-0 size-full object-cover" />
-            </div>
-          )}
-        </div>
-      </section>
-    );
-  }
   // Éditorial
   if (layout === "editorial") {
     return (

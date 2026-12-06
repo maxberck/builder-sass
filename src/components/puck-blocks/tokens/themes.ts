@@ -472,37 +472,6 @@ export const THEMES = {
     "--border": "#b9c0b0", "--input": "#a4ac9e", "--ring": "#1f5a35", "--radius": "0.125rem",
     "--site-word": "7.4", "--site-heading": "var(--font-besley), 'Clarendon', serif", "--site-body": "var(--font-commissioner), ui-sans-serif, sans-serif",
   },
-  // Hydrographic paper, marine inks, beacon ochre for data marks (ring darkened from #c97a16 to hold 3:1 on the muted band).
-  maregraphe: {
-    "--background": "#f4f7fa", "--foreground": "#0a1f33", "--card": "#fbfcfd", "--card-foreground": "#0a1f33",
-    "--primary": "#0057b8", "--primary-foreground": "#f4f7fa", "--muted": "#e3eaf1", "--muted-foreground": "#3b5168",
-    "--border": "#b7c5d3", "--input": "#6f849a", "--ring": "#a86410", "--radius": "0.125rem",
-    "--site-heading": "var(--font-inter-tight), Arial, sans-serif", "--site-body": "var(--font-source-sans), ui-sans-serif, sans-serif",
-  },
-  // Bookbinder's atelier (Maison Delacroix): aubergine goatskin field, wine-lees bands, powder-paper text, matte brass for rules,
-  // numerals and the action (brass on the page 6.1:1 but APCA Lc 46: display sizes and labels only, never body). No blue anywhere.
-  delacroix: {
-    "--background": "#23141c", "--foreground": "#f5efef", "--card": "#3f2433", "--card-foreground": "#f5efef",
-    "--primary": "#b59449", "--primary-foreground": "#23141c", "--muted": "#361e2b", "--muted-foreground": "#cfc1c5",
-    "--border": "#5a3a4a", "--input": "#7a5868", "--ring": "#b59449", "--radius": "0.125rem",
-    "--site-word": "6.8", "--site-heading": "var(--font-gloock), Didot, serif", "--site-body": "var(--font-raleway), ui-sans-serif, sans-serif",
-  },
-  // Daylight tasting room, Tournai (Light and Space): cool limewash field lit by a north window, honed pierre bleue de Tournai
-  // as the one ink (the counter slab). No warm accent, no red. Square, 2 px rules; Zen Kaku gothic heads over a Newsreader text serif.
-  clepsydre: {
-    "--background": "#dfe8e9", "--foreground": "#0f1e24", "--card": "#ecf2f2", "--card-foreground": "#0f1e24",
-    "--primary": "#294b5a", "--primary-foreground": "#ecf2f2", "--muted": "#cddadc", "--muted-foreground": "#2f4952",
-    "--border": "#a9bcc0", "--input": "#8ea4a9", "--ring": "#294b5a", "--radius": "0rem",
-    "--site-heading": "var(--font-zen-kaku), 'Hiragino Kaku Gothic ProN', sans-serif", "--site-body": "var(--font-newsreader), Georgia, serif",
-  },
-  // Night ocakbaşı by the Gare du Midi (Maximalism): şalgam field (black-carrot juice poured with every adana), ayran ink,
-  // sumac-onion rose primary (dark text on it), copper-hood ring for the ember marks. 0 radius, 2 px rules, condensed black caps.
-  koz: {
-    "--background": "#2e0a24", "--foreground": "#f8ece9", "--card": "#3d1131", "--card-foreground": "#f8ece9",
-    "--primary": "#f4a6c0", "--primary-foreground": "#2e0a24", "--muted": "#47153a", "--muted-foreground": "#efd6e0",
-    "--border": "#6b2c58", "--input": "#7e3a69", "--ring": "#ec9a57", "--radius": "0rem",
-    "--site-heading": "var(--font-big-shoulders), Impact, sans-serif", "--site-body": "var(--font-hanken), ui-sans-serif, sans-serif",
-  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -581,9 +550,5 @@ export const themeField = {
     { label: "Matinal (Flash direct)", value: "matinal" },
     { label: "Durbuy (Typographie expressive)", value: "durbuy" },
     { label: "Lamian (Spécimen typographique)", value: "lamian" },
-    { label: "Marégraphe (École d'Ulm)", value: "maregraphe" },
-    { label: "Delacroix (Fine Press)", value: "delacroix" },
-    { label: "Clepsydre (Light and Space)", value: "clepsydre" },
-    { label: "Köz (Maximalisme)", value: "koz" },
   ],
 };
