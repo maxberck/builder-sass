@@ -63,12 +63,16 @@ Per site, `http://localhost:3100/editor/<seed id>?slug=/contact` (ids like `demo
 Driving Puck (field ids, selects, canvas locators): `references/editor.md`.
 
 
+## 7. `focus` + `ai-defaults`
+Keyboard, per home at 1440 and 390: press Tab through the page; every link, button and field shows a ring ≥ 3:1 against its surface (`:focus-visible`, not `outline: none`), and focus order follows visual order. A missing ring is a `block`.
+AI-default looks: lay the openings sheet (§3) next to the five looks in `.claude/skills/uxplanet-style-architect/references/craft-floor.md`. A site that reads as one of them without its spec naming that choice is a `block` finding sent back to **uxplanet-style-architect**.
+
 ## Output — fenced YAML
 ```yaml
 AuditVerdict:
   scope: [l-atelier-nordique, ..., landing]
   viewports: [390x844, 844x390, 768x1024, 1440x900]
-  checks: [gates, rendered, wrap, nav, skeleton, similarity, concept, contrast, openings, signatures, template-fatigue, motion, void, reduced-motion, photos, editor]
+  checks: [gates, rendered, wrap, nav, skeleton, similarity, concept, contrast, openings, signatures, template-fatigue, motion, void, reduced-motion, photos, editor, focus, ai-defaults]
   status: pass            # pass | block
   findings:
     - { severity: block, where: "kuro-izakaya /carte 390", rule: overflow, fix: "Menu cards → 1 col below sm" }

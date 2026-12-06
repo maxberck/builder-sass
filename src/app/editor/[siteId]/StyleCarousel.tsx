@@ -10,6 +10,7 @@ import {
   type ComponentType, type CSSProperties, type PointerEvent, type ReactNode,
 } from "react";
 import { focus } from "@/components/landing/ui";
+import { BandPreviewContent } from "./bandPreview";
 import { updateProps, updateRoot } from "@/components/puck-blocks/editing";
 import { siteOrnaments } from "@/components/puck-blocks/tokens/motion";
 import { themeStyle } from "@/components/puck-blocks/tokens/themes";
@@ -127,7 +128,8 @@ const Thumb = memo(function Thumb({ type, props, root, near, size, play }: { typ
             {/* Editing without an id: plain lists, no item controls. */}
             <div ref={content} data-motion-target="">
               {createElement((puckConfig.components as unknown as Record<string, { render: ComponentType<Props> }>)[type].render, {
-                ...props, id: undefined, puck: { isEditing: true },
+                // A slot holds raw nodes here, not Puck's component: Band shows static children instead (never Puck's data).
+                ...props, ...(type === "Band" ? { content: BandPreviewContent } : null), id: undefined, puck: { isEditing: true },
               })}
             </div>
           </div>

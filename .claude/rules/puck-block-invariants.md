@@ -23,6 +23,10 @@ Every block keeps these, new or edited. Creating a block, variant or motion: ski
 - Puck takes the pointer from block content: what must answer gets `pointer-events: auto` in `globals.css`, next to `.site-burger`.
 - A `position: fixed` element must not meet the editor's panels: end `seenCanvas` there (`StyleCarousel.tsx`, as `.site-dock-bar`), and keep the page's end clear of it with `:has()`.
 
+## 2b. Composition blocks (`layout/`, `leaf/`)
+- Leaves are `inline: true` with `ref={puck?.dragRef}` on their root and are registered **outside** `withFonts`: its `div[data-font]` would become the grid item and break `inline`. Containers go through `withFonts`.
+- All of them: `permissions` `LOCKED`, no `resolveData` / `resolveFields` / `resolvePermissions`, Server Components, `overflow: clip` as the only `overflow`, no hover movement.
+
 ## 3. Visual and motion invariants
 - Theme tokens only, in pairs `themes.test.ts` measures (`bg-foreground` / `text-background`, `bg-card` / `text-card-foreground`…): no hex, no pure white, ≥ 4.5:1 (≥ 3:1 from 24 px). `--primary` on `--foreground` is not a measured pair.
 - 0-blur shadows, no blur, no glass, no `scale()`, no `translateX`; hover moves nothing (hooks: `motion-card`, `motion-media`, `motion-cta`).

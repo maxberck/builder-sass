@@ -69,6 +69,13 @@ async function main() {
     for (const slug of ["", "carte", "/Carte", "/carte/", "//x", "/a b"]) await assert.rejects(savePage(site.id, slug, home), /Invalid page/, `slug ${JSON.stringify(slug)}`);
     await assert.rejects(savePage(site.id, "/carte", { ...edited, root: { props: { title: "javascript:alert(1)" } } }), /Lien non autorisé/);
     await assert.rejects(savePage("missing", "/", home), /Site not found/);
+    const band = data("/");
+    band.content.splice(1, 0, { type: "Prose", props: { id: "inj" } } as never);
+    await assert.rejects(savePage(site.id, "/", band), /racine/, "leaf at root");
+    assert.equal(JSON.stringify(await rows(site.id)), snap, "nothing written");
+    const injected = data("/");
+    injected.content.splice(1, 0, { type: "Band", props: { id: "inj-band", content: [{ type: "Grid", props: { id: "inj-grid", items: [{ type: "Prose", props: { id: "inj-prose" } }] } }] } } as never);
+    await assert.rejects(savePage(site.id, "/", injected), /verrouillée/, "a Band with a Grid and a Prose can't be added");
     assert.equal(JSON.stringify(await rows(site.id)), snap, "nothing written");
 
     // A page that doesn't exist yet starts from the locked blank page, then is listed like the others.

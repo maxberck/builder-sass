@@ -2,6 +2,8 @@ import "server-only"; // callers (page.tsx, actions.ts) run requireSiteAccess() 
 import type { Data } from "@measured/puck";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
+import { BLOCK_TYPES } from "@/config/slots";
+import { validateSlotTree } from "@/lib/slot-tree";
 import { BLANK_PAGE, editorPages, editorSlug, sameStructure, unsafeUrl } from "./slug";
 
 /** One page's Puck data plus every page slug of the site, or null when the site is gone. */
@@ -23,6 +25,7 @@ export async function loadEditorPage(siteId: string, slug: string) {
 /** Every check a page save must pass (slug, URLs, locked structure). Returns the site's domains and the stored page. */
 export async function checkPage(siteId: string, slug: string, data: Data) {
   if (editorSlug(slug) !== slug || !Array.isArray(data?.content)) throw new Error("Invalid page payload");
+  validateSlotTree(data, BLOCK_TYPES);
   if (unsafeUrl(data) !== null) throw new Error("Lien non autorisé (javascript:, data:…)");
 
   const site = await prisma.site.findUnique({

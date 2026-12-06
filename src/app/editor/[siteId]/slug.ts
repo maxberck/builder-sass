@@ -1,3 +1,5 @@
+import { SLOT_RULES, slotRulesOf } from "@/config/slots";
+
 /** Page slug from the editor's `?slug=` param: "/" or lowercase "/seg/seg" (what the public site route looks up), else "/". */
 export function editorSlug(raw: string | string[] | undefined) {
   const s = Array.isArray(raw) ? raw[0] : raw;
@@ -27,19 +29,26 @@ export const BLANK_PAGE: Block[] = [
   { type: "Footer", props: { id: "Footer-initial" } },
 ];
 
-/** Section order is locked: a save must keep the same blocks (type + id) in the same order, with no nested zones. */
-export function sameStructure(before: Block[], after: unknown, zones?: unknown) {
+/** Section order is locked: a save must keep the same blocks (type + id) in the same order, also inside slot props, with no nested zones. */
+export function sameStructure(before: Block[], after: unknown, zones?: unknown, slots: typeof SLOT_RULES = SLOT_RULES) {
   // Exact strings: a server-action payload can carry arrays (["Hero"] stringifies to "Hero") or shift a ":" between type and id.
   const same = (b: unknown, s: Block) => {
     const x = b as Partial<Block> | null;
     return typeof s.props?.id === "string" && x?.type === s.type && x?.props?.id === s.props.id;
   };
-  return (
-    Array.isArray(after) &&
-    after.length === before.length &&
-    after.every((b, i) => same(b, before[i])) &&
-    (zones === undefined || (typeof zones === "object" && zones !== null && Object.keys(zones).length === 0))
-  );
+  // `before` is stored data (trusted), `after` is the untrusted payload; a missing slot counts as [].
+  const walk = (bs: Block[], xs: unknown): boolean => {
+    if (!Array.isArray(xs) || xs.length !== bs.length) return false;
+    return bs.every((b, i) => {
+      if (!same(xs[i], b)) return false;
+      const rules = slotRulesOf(b.type, slots);
+      if (!rules) return true;
+      const bp = b.props as Record<string, unknown>;
+      const ap = (xs[i] as Block).props as Record<string, unknown>;
+      return Object.keys(rules).every((k) => walk((bp[k] as Block[] | undefined) ?? [], ap[k] ?? []));
+    });
+  };
+  return walk(before, after) && (zones === undefined || (typeof zones === "object" && zones !== null && Object.keys(zones).length === 0));
 }
 
 /**
