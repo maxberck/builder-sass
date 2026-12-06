@@ -20,7 +20,10 @@ const SKEWED = /^ShowcaseHero:velocity|^ContactForm:dash/;
 type Block = { type: string; props: Record<string, unknown> };
 type Look = { name: string; vars: [string, string][]; html: string };
 const looks: Look[] = [];
+// Composition blocks only render inside a slot tree (Puck injects the slot renderers): slots.e2e.ts covers them.
+const composition = new Set<string>(puckConfig.categories?.Composition?.components ?? []);
 for (const [type, c] of Object.entries(puckConfig.components as unknown as Record<string, { render: ComponentType<Record<string, unknown>>; defaultProps?: object }>)) {
+  if (composition.has(type)) continue;
   const uses = RESTAURANTS.flatMap((r) => r.pages.flatMap((p) => (p.content as unknown as Block[]).filter((b) => b.type === type).map((b) => ({ r, b }))));
   if (!uses.length) uses.push({ r: RESTAURANTS[0], b: { type, props: {} } }); // no demo has it: its own defaults
   const every = Math.max(1, Math.floor(uses.length / CONTENTS));
