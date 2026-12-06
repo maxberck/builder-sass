@@ -187,9 +187,12 @@ export function Gallery(props: GalleryProps) {
         <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((img, i) => {
             const hero = featured && i === 0;
+            // Featured at lg: photos and captions share subgrid rows, and the tile beside the wide photo takes its exact
+            // height (a 3/1 ratio over 2 columns + gap never equals a 3/2 tile), so captions sit on one line.
+            const beside = featured && i === 1;
             return (
-              <figure key={i} className={hero ? "sm:col-span-2" : ""}>
-                {photo(img, hero ? "aspect-[3/2] lg:aspect-[3/1]" : "aspect-[3/2]", false)}
+              <figure key={i} className={featured ? `${hero ? "sm:col-span-2 " : ""}lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-y-0` : ""}>
+                {photo(img, hero ? "aspect-[3/2] lg:aspect-[3/1]" : beside ? "aspect-[3/2] lg:aspect-auto lg:h-0 lg:min-h-full" : "aspect-[3/2]", false)}
                 <Caption i={i} text={img.caption} muted={t.muted} />
                 {edit(img)}
               </figure>
