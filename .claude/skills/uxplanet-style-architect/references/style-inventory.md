@@ -25,7 +25,7 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Boissons et caves | `WineList` `Glassware` `Offices` `Toasts` `Cronometro` `Quarts` `Pose` `Armorial` `Foudres` `Dosage` | single look each | 10 |
 | Échelles, graphiques et plans | `Sauces` `Affinage` `Pit` `Strata` `RoastCurve` `FlavourMap` `Plating` `Route` `Orchard` `Advieh` `Degres` `Calibres` | single look each | 12 |
 | Saisons et marché | `Arrivals` `Almanac` `Cast` `Etals` `Herbier` `Kigo` `Criee` `Pastorale` | single look each | 8 |
-| Suites et soirées | `Tiffin` `Trompe` `Spectrum` `Tree` `Lineup` `Facets` `Fumage` `Mots` | single look each | 8 |
+| Suites et soirées | `Tiffin` `Trompe` `Spectrum` `Tree` `Lineup` `Facets` `Fumage` `Clepsydre` `Mots` | single look each | 9 |
 | Murs et albums | `Vitrine` `Lots` `Salon` `Planche` `Album` `Azulejos` `Zine` `Affiches` `Typologie` `Pellicule` | single look each | 10 |
 | Infos pratiques | `Timetable` `Annuaire` | single look each | 2 |
 | Composition | `Grid` `Split` `Switcher` `Band` `Prose` `Media` `Quote` `Fact` | single look each | 8 |
@@ -46,6 +46,7 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Data viz | 16 |  | `Coda`: calendar, affluence · `Additions` · `Affinage` · `Pit` · `Strata` · `RoastCurve` · `FlavourMap` · `Route` · `Dossier`: delays, extraction, stats, hours, calendar · `Maregramme` · `Annuaire` |
 | Imprimé / Gravure | 16 | 2 | `ShowcaseHero`: riso, cyanotype, linocut, sachplakat · `Zine` · `Pose` · `Criee` · `Affiches` · `ContactForm`: riso, cyan, gouge, billet · `Footer`: overprint, cyanotype, relief, platform |
 | Art nouveau / Botanique | 16 |  | `ShowcaseHero`: vitrail, wallpaper, plate, toile · `Vitrine` · `Orchard` · `Herbier` · `Pastorale` · `ContactForm`: vignette, printed, specimen, toile · `Footer`: frieze, morris, herbarium, toile |
+| Data viz | 15 |  | `Coda`: calendar, affluence · `Clepsydre` · `Additions` · `Affinage` · `Pit` · `Strata` · `RoastCurve` · `FlavourMap` · `Route` · `Dossier`: delays, extraction, stats, hours, calendar |
 | Color block | 14 | 3 | `Navbar`: dock · `ShowcaseHero`: field, bandsplit, panelright, block · `HoursAndAddress`: board, halves · `Foudres` · `Dossier`: tiers · `ContactForm`: band, inverse, halves · `Footer`: fields, halfsplit |
 | Folk / Artisanat | 14 | 3 | `ShowcaseHero`: tilework, papercut, miniature · `Tiffin` · `Azulejos` · `Tree` · `Advieh` · `ContactForm`: tile, folk, shamseh · `Footer`: kilim, azulejo, wycinanki, tazhib |
 | Cartoon / BD | 12 |  | `ShowcaseHero`: panel, bubble, iris · `Planche` · `Stickers` · `Cast` · `ContactForm`: balloon, puffy, titlecard · `Footer`: comic, mascot, iris |

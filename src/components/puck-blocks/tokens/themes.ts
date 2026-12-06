@@ -487,6 +487,14 @@ export const THEMES = {
     "--border": "#5a3a4a", "--input": "#7a5868", "--ring": "#b59449", "--radius": "0.125rem",
     "--site-word": "6.8", "--site-heading": "var(--font-gloock), Didot, serif", "--site-body": "var(--font-raleway), ui-sans-serif, sans-serif",
   },
+  // Daylight tasting room, Tournai (Light and Space): cool limewash field lit by a north window, honed pierre bleue de Tournai
+  // as the one ink (the counter slab). No warm accent, no red. Square, 2 px rules; Zen Kaku gothic heads over a Newsreader text serif.
+  clepsydre: {
+    "--background": "#dfe8e9", "--foreground": "#0f1e24", "--card": "#ecf2f2", "--card-foreground": "#0f1e24",
+    "--primary": "#294b5a", "--primary-foreground": "#ecf2f2", "--muted": "#cddadc", "--muted-foreground": "#2f4952",
+    "--border": "#a9bcc0", "--input": "#8ea4a9", "--ring": "#294b5a", "--radius": "0rem",
+    "--site-heading": "var(--font-zen-kaku), 'Hiragino Kaku Gothic ProN', sans-serif", "--site-body": "var(--font-newsreader), Georgia, serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -567,5 +575,6 @@ export const themeField = {
     { label: "Lamian (Spécimen typographique)", value: "lamian" },
     { label: "Marégraphe (École d'Ulm)", value: "maregraphe" },
     { label: "Delacroix (Fine Press)", value: "delacroix" },
+    { label: "Clepsydre (Light and Space)", value: "clepsydre" },
   ],
 };

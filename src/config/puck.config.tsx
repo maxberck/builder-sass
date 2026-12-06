@@ -65,6 +65,7 @@ import { PastoraleConfig, type PastoraleProps } from "@/components/puck-blocks/m
 import { AffichesConfig, type AffichesProps } from "@/components/puck-blocks/wall/Affiches";
 import { ArmorialConfig, type ArmorialProps } from "@/components/puck-blocks/drinks/Armorial";
 import { FumageConfig, type FumageProps } from "@/components/puck-blocks/sequence/Fumage";
+import { ClepsydreConfig, type ClepsydreProps } from "@/components/puck-blocks/sequence/Clepsydre";
 import { BocauxConfig, type BocauxProps } from "@/components/puck-blocks/menu/Bocaux";
 import { FoudresConfig, type FoudresProps } from "@/components/puck-blocks/drinks/Foudres";
 import { TypologieConfig, type TypologieProps } from "@/components/puck-blocks/wall/Typologie";
@@ -159,6 +160,7 @@ type BlockProps = {
   Affiches: AffichesProps;
   Armorial: ArmorialProps;
   Fumage: FumageProps;
+  Clepsydre: ClepsydreProps;
   Bocaux: BocauxProps;
   Foudres: FoudresProps;
   Typologie: TypologieProps;
@@ -234,7 +236,7 @@ export const puckConfig: Config<Components, RootProps> = {
       components: ["Affinage", "Degres", "Calibres", "Pit", "Strata", "RoastCurve", "FlavourMap", "Advieh", "Sauces", "Route", "Orchard", "Plating"],
     },
     Market: { title: "Saisons et marché", components: ["Arrivals", "Criee", "Etals", "Almanac", "Kigo", "Herbier", "Pastorale", "Cast"] },
-    Sequence: { title: "Suites et soirées", components: ["Lineup", "Spectrum", "Facets", "Mots", "Trompe", "Tiffin", "Tree", "Fumage"] },
+    Sequence: { title: "Suites et soirées", components: ["Lineup", "Spectrum", "Facets", "Mots", "Trompe", "Tiffin", "Tree", "Fumage", "Clepsydre"] },
     Wall: { title: "Murs et albums", components: ["Vitrine", "Salon", "Planche", "Album", "Zine", "Affiches", "Azulejos", "Lots", "Typologie", "Pellicule"] },
     Info: { title: "Infos pratiques", components: ["HoursAndAddress", "Timetable", "Annuaire"] },
     Contact: { title: "Contact", components: ["ContactForm"] },
@@ -335,6 +337,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Affiches: AffichesConfig,
     Armorial: ArmorialConfig,
     Fumage: FumageConfig,
+    Clepsydre: ClepsydreConfig,
     Bocaux: BocauxConfig,
     Foudres: FoudresConfig,
     Typologie: TypologieConfig,
