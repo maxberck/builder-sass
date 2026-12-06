@@ -31,4 +31,4 @@ export const MAX_PAGE_NODES = 120;
 export const MAX_JSON_DEPTH = 32;
 export const MAX_ID_LENGTH = 100;
 
-export const slotRulesOf = (type: string) => (Object.hasOwn(SLOT_RULES, type) ? SLOT_RULES[type] : undefined);
+export const slotRulesOf = (type: string, rules: typeof SLOT_RULES = SLOT_RULES) => (Object.hasOwn(rules, type) ? rules[type] : undefined);

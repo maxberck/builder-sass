@@ -1,4 +1,4 @@
-import { SLOT_RULES } from "@/config/slots";
+import { SLOT_RULES, slotRulesOf } from "@/config/slots";
 
 /** Page slug from the editor's `?slug=` param: "/" or lowercase "/seg/seg" (what the public site route looks up), else "/". */
 export function editorSlug(raw: string | string[] | undefined) {
@@ -41,7 +41,7 @@ export function sameStructure(before: Block[], after: unknown, zones?: unknown, 
     if (!Array.isArray(xs) || xs.length !== bs.length) return false;
     return bs.every((b, i) => {
       if (!same(xs[i], b)) return false;
-      const rules = Object.hasOwn(slots, b.type) ? slots[b.type] : undefined;
+      const rules = slotRulesOf(b.type, slots);
       if (!rules) return true;
       const bp = b.props as Record<string, unknown>;
       const ap = (xs[i] as Block).props as Record<string, unknown>;

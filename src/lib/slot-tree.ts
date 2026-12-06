@@ -1,4 +1,4 @@
-import { MAX_ID_LENGTH, MAX_JSON_DEPTH, MAX_PAGE_NODES, MAX_SLOT_DEPTH, SLOT_ONLY, SLOT_RULES, type SlotRule } from "@/config/slots";
+import { MAX_ID_LENGTH, MAX_JSON_DEPTH, MAX_PAGE_NODES, MAX_SLOT_DEPTH, SLOT_ONLY, SLOT_RULES, slotRulesOf, type SlotRule } from "@/config/slots";
 
 const FORBIDDEN = ["__proto__", "constructor", "prototype"];
 const NODE_KEYS = ["type", "props", "readOnly"];
@@ -78,7 +78,7 @@ export function validateSlotTree(data: unknown, types: readonly string[], rules 
     ids.add(id);
     if (Object.hasOwn(value, "readOnly")) stack.push({ value: value.readOnly, depth: depth + 1 });
 
-    const slots = Object.hasOwn(rules, type) ? rules[type] : {};
+    const slots = slotRulesOf(type, rules) ?? {};
     for (const k of Object.keys(props)) {
       if (FORBIDDEN.includes(k)) throw new Error(`clé interdite : ${k}`);
       if (!Object.hasOwn(slots, k)) stack.push({ value: props[k], depth: depth + 2 });

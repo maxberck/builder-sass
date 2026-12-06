@@ -1,7 +1,8 @@
 // WRITES to the database (one Page row, slug "/composition", on the admin site given by --site). Run by the user only:
 //   npx tsx --env-file=.env scripts/slot-fixture.ts --site <id>
 // Then: SLOT_SITE=<id> npx tsx --conditions=react-server --env-file=.env e2e/slots.e2e.ts
-// Refuses without --site, on a template or client-owned site, or when a database host has `prod`/`production` as a name segment. Prints the host before writing.
+// Afterwards: npx tsx --env-file=.env scripts/slot-fixture.ts --site <id> --delete   (removes /composition only)
+// Refuses without --site, on a template, client-owned or domain-holding site, or when a database host has `prod`/`production` as a name segment. Prints the host before writing.
 import { buildPage, validatePage, type BlockSpec } from "../src/lib/puck-builder";
 
 export const FIXTURE_SLUG = "/composition";
@@ -18,6 +19,11 @@ export function siteArg(argv: string[]): string {
 /** Throws on a template: clones copy every page of it and the fixture is written published. */
 export function assertNotTemplate(site: { isTemplate: boolean }, siteId: string): void {
   if (site.isTemplate) throw new Error(`Le site ${siteId} est un modèle (isTemplate) : la page de test serait clonée et publiée sur la démo`);
+}
+
+/** Throws when the site serves a custom domain: the fixture is written published and would go live there. */
+export function assertNoDomain(site: { domains: unknown[] }, siteId: string): void {
+  if (site.domains.length) throw new Error(`Le site ${siteId} a un domaine : la page de test y serait publique. Choisissez un site d'admin sans domaine`);
 }
 
 /** Host of a connection string; throws when a `-`, `.` or `_` separated segment of it is `prod` or `production`. */
@@ -54,16 +60,23 @@ async function main() {
   for (const u of [process.env.DATABASE_URL, process.env.DIRECT_URL]) if (u) safeHost(u);
   const write = process.env.DIRECT_URL || process.env.DATABASE_URL;
   console.log(`Base : ${safeHost(write)} (site ${siteId}, page ${FIXTURE_SLUG})`);
+  const remove = process.argv.includes("--delete");
   const { PrismaPg } = await import("@prisma/adapter-pg");
   const { PrismaClient } = await import("../src/generated/prisma/client");
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: write }) });
   try {
+    if (remove) {
+      const { count } = await db.page.deleteMany({ where: { siteId, slug: FIXTURE_SLUG } });
+      console.log(`OK: ${count} page ${FIXTURE_SLUG} supprimée.`);
+      return;
+    }
     const site = await db.site.findUnique({
       where: { id: siteId },
-      select: { isTemplate: true, owner: { select: { role: true } }, pages: { where: { slug: "/" }, select: { puckData: true } } },
+      select: { isTemplate: true, domains: { select: { id: true } }, owner: { select: { role: true } }, pages: { where: { slug: "/" }, select: { puckData: true } } },
     });
     if (!site) throw new Error(`Site introuvable : ${siteId}`);
     assertNotTemplate(site, siteId);
+    assertNoDomain(site, siteId);
     if (site.owner && site.owner.role !== "ADMIN") throw new Error("Le site appartient à un client : choisissez un site d'admin");
     const home = (site.pages[0]?.puckData as { root?: { props?: Record<string, string> } } | undefined)?.root?.props ?? {};
     const { slug, data } = buildPage(FIXTURE_PREFIX, { slug: FIXTURE_SLUG, title: "Composition", theme: home.theme, motion: home.motion, ornaments: home.ornaments }, fixtureItems());
@@ -74,7 +87,7 @@ async function main() {
       update: { puckData, published: true },
       create: { siteId, slug, title: "Composition", puckData, published: true },
     });
-    console.log(`Pour la supprimer ensuite : DELETE FROM "Page" WHERE "siteId" = '${siteId}' AND slug = '${slug}';`);
+    console.log(`Après le test : npx tsx --env-file=.env scripts/slot-fixture.ts --site ${siteId} --delete`);
     console.log(`OK: ${slug} écrite. updateTag ne marche que dans une Server Action : redémarrez \`next dev\` si le site public a déjà servi cette page.`);
   } finally {
     await db.$disconnect();

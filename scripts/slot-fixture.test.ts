@@ -1,7 +1,7 @@
 // Run: npx tsx scripts/slot-fixture.test.ts   (never touches Prisma)
 import assert from "node:assert/strict";
 import { buildPage, validatePage } from "../src/lib/puck-builder";
-import { assertNotTemplate, fixtureItems, FIXTURE_PREFIX, FIXTURE_SLUG, safeHost, siteArg } from "./slot-fixture";
+import { assertNoDomain, assertNotTemplate, fixtureItems, FIXTURE_PREFIX, FIXTURE_SLUG, safeHost, siteArg } from "./slot-fixture";
 
 assert.equal(siteArg(["node", "x", "--site", "abc"]), "abc");
 assert.throws(() => siteArg(["node", "x"]), /--site/);
@@ -10,6 +10,8 @@ assert.throws(() => siteArg(["node", "x", "--site", "--other"]), /--site/);
 
 assert.throws(() => assertNotTemplate({ isTemplate: true }, "s"), /modèle/);
 assert.doesNotThrow(() => assertNotTemplate({ isTemplate: false }, "s"));
+assert.throws(() => assertNoDomain({ domains: [{ id: "d" }] }, "s"), /domaine/);
+assert.doesNotThrow(() => assertNoDomain({ domains: [] }, "s"));
 
 assert.equal(safeHost("postgresql://u:p@aws-0-eu.pooler.supabase.com:5432/postgres"), "aws-0-eu.pooler.supabase.com");
 assert.equal(safeHost("postgresql://u:p@localhost:5432/db"), "localhost");
