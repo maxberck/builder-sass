@@ -163,7 +163,7 @@ async function main() {
 
     // ---- 5. « Texte »: the caret goes into the heading of a Prose in the slot ----
     await setTool("texte");
-    const heading = leaf(ID.gridProse).locator("[data-puck-overlay-portal][contenteditable]").filter({ hasText: "Titre de la grille" }).first();
+    const heading = leaf(ID.gridProse).locator("h2 [data-puck-overlay-portal][contenteditable]");
     await leaf(ID.gridProse).scrollIntoViewIfNeeded();
     await heading.hover({ force: true });
     await heading.and(canvas.locator('[contenteditable="plaintext-only"]')).waitFor({ timeout: 10_000 });
@@ -215,6 +215,7 @@ async function main() {
       assert.ok(data, "the page data is among the action arguments");
       const walk = (nodes: Node[]): Node | undefined => {
         for (const n of nodes) {
+          if (!n || typeof n !== "object" || !n.props) continue; // plain list items (Navbar links…), not blocks
           if (n.type === type) return n;
           for (const v of Object.values(n.props)) if (Array.isArray(v)) { const hit = walk(v as Node[]); if (hit) return hit; }
         }
