@@ -12,14 +12,15 @@ export type GridProps = {
 
 // Literal class names so Tailwind sees them.
 const RATIOS = { "1-1": "lg:grid-cols-2", "1-2": "lg:grid-cols-[1fr_2fr]", "2-1": "lg:grid-cols-[2fr_1fr]", "1-2-1": "lg:grid-cols-[1fr_2fr_1fr]", "3-2": "lg:grid-cols-[3fr_2fr]" };
-// Only from lg: below it the reverse mode is a flex column, where items-* would shrink leaves to their content width.
-const ALIGNS = { start: "lg:items-start", center: "lg:items-center", stretch: "lg:items-stretch" };
+const ALIGNS = { start: "items-start", center: "items-center", stretch: "items-stretch" };
+// Reverse is a flex column below lg, where items-* would shrink leaves to their content width: stretch there, align from lg.
+const ALIGNS_LG = { start: "lg:items-start", center: "lg:items-center", stretch: "lg:items-stretch" };
 const GAPS = { sm: "gap-4", md: "gap-8", lg: "gap-12" };
 const MOBILES = { stack: "grid grid-cols-1", reverse: "flex flex-col-reverse lg:grid", two: "grid grid-cols-2" };
 const pick = <T extends object>(t: T, k: unknown, d: keyof T): string => String(t[typeof k === "string" && Object.hasOwn(t, k) ? (k as keyof T) : d]);
 
 export const Grid: PuckComponent<GridProps> = ({ ratio, align, gap, mobile, items: Items }) => {
-  const cls = ["items-stretch", pick(MOBILES, mobile, "stack"), pick(RATIOS, ratio, "1-1"), pick(ALIGNS, align, "start"), pick(GAPS, gap, "md")].join(" ");
+  const cls = [pick(MOBILES, mobile, "stack"), pick(RATIOS, ratio, "1-1"), mobile === "reverse" ? `items-stretch ${pick(ALIGNS_LG, align, "start")}` : pick(ALIGNS, align, "start"), pick(GAPS, gap, "md")].join(" ");
   return <Items className={cls} />;
 };
 

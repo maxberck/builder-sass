@@ -64,6 +64,10 @@ for (const align of ["start", "center"]) {
   const c = /class="([^"]*flex-col-reverse[^"]*)"/.exec(grid({ mobile: "reverse", align }))?.[1].split(" ") ?? [];
   assert.ok(c.includes("items-stretch") && c.includes(`lg:items-${align}`) && !c.includes(`items-${align}`), `reverse + ${align}: leaves fill the row below lg`);
 }
+for (const align of ["start", "center"]) for (const mobile of ["two", "stack"]) {
+  const c = /class="([^"]*grid[^"]*)"/.exec(grid({ mobile, align }))?.[1].split(" ") ?? [];
+  assert.ok(c.includes(`items-${align}`), `${mobile} + ${align}: align applies on mobile too`);
+}
 assert.match(grid({ mobile: "two" }), /grid-cols-2/);
 assert.match(grid({ ratio: "nope", gap: "nope", mobile: "nope", align: "nope" }), /grid/, "unknown choices fall back");
 assert.match(split({ stickyAside: true }), /lg:sticky/);
