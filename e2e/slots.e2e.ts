@@ -60,6 +60,7 @@ async function main() {
       if (await b.isEnabled()) await b.click();
       await p.waitForTimeout(700);
     };
+    const dialog = p.getByRole("dialog", { name: "Changer l'image" });
     const toolButton = (name: string) => p.getByRole("button", { name, exact: true });
     const setTool = async (want: "none" | "sélection" | "texte") => {
       for (const name of ["sélection", "texte"]) {
@@ -83,9 +84,12 @@ async function main() {
       await p.mouse.move(from.x + ((to.x - from.x) * i) / 14 + from.width / 2, from.y + ((to.y - from.y) * i) / 14 + from.height / 2);
       await p.waitForTimeout(40);
     }
-    const awake = await canvas.locator('[class*="DropZone--isEnabled"], [class*="DropZone--isDestination"]').count();
+    // Puck sets data-puck-dragging on its entry element when a drag starts; its CSS only shows an enabled zone under it.
+    const dragging = await canvas.locator("[data-puck-dragging]").count();
+    const awake = await canvas.locator('[data-puck-dragging] [class*="DropZone--isEnabled"]').count();
     await p.mouse.up();
     await p.waitForTimeout(500);
+    assert.equal(dragging, 0, "mid-drag: no drag started");
     assert.equal(awake, 0, "mid-drag: no drop zone is active");
     assert.deepEqual(await order(), before, "the structure did not move after the drag");
     await state("Aucune modification");
@@ -96,6 +100,8 @@ async function main() {
     for (const id of Object.values(ID)) {
       await leaf(id).click({ force: true, position: { x: 5, y: 5 } });
       await p.waitForTimeout(250);
+      // A click on a Media's photo opens « Changer l'image » (any tool): close it, nothing is applied.
+      if (await dialog.isVisible()) await dialog.getByRole("button", { name: "Fermer" }).click();
       const n = (q: Page | ReturnType<Page["frameLocator"]>) => q.locator('button[title="Delete"], button[title="Duplicate"], button[title="Supprimer"], button[title="Dupliquer"]').count();
       assert.equal((await n(p)) + (await n(canvas)), 0, `${id}: no delete or duplicate button`);
     }
@@ -123,7 +129,6 @@ async function main() {
 
     // ---- 4. « Changer l'image » on a Media inside a slot: this image only, one history entry ----
     await setTool("none");
-    const dialog = p.getByRole("dialog", { name: "Changer l'image" });
     const img = leaf(ID.gridMedia).locator("img");
     const other = leaf(ID.splitMain).locator("img");
     const [oldSrc, otherSrc] = [(await img.getAttribute("src"))!, (await other.getAttribute("src"))!];
