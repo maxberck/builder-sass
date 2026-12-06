@@ -29,6 +29,7 @@ import { Degres, DegresConfig, scaleOf, tempPct } from "./charts/Degres";
 import { Pellicule, PelliculeConfig, frameLabel, pickedFrame } from "./wall/Pellicule";
 import { Mots, MotsConfig, courseCount } from "./sequence/Mots";
 import { Calibres, CalibresConfig, corps, ruleOf } from "./charts/Calibres";
+import { Clepsydre, ClepsydreConfig, gapOf, minutesOf } from "./sequence/Clepsydre";
 import { Footer } from "./footer/Footer";
 import { glue } from "./tokens/tones";
 import { ContactForm } from "./contact/ContactForm";
@@ -896,12 +897,17 @@ console.log("spread + sauces ok");
   const ca = html(Calibres, { eyebrow: "", heading: "H", intro: "", price: "", footnote: "", tone: "default", gauges: [{ name: "Maoxi", meaning: "cheveu", mm: 1, bowl: "", note: "" }] });
   assert.ok(ca.includes("corps 18") && ca.includes("Épaisseur : 1 mm") && ca.includes("height:3px"), "calibres: specimen size, measured rule read out");
 
-  for (const [C, cfg, key] of [[Fumage, FumageConfig, "steps"], [Bocaux, BocauxConfig, "jars"], [Foudres, FoudresConfig, "casks"], [Typologie, TypologieConfig, "specimens"], [Dosage, DosageConfig, "drinks"], [Edition, EditionConfig, "stories"], [Degres, DegresConfig, "flavours"], [Pellicule, PelliculeConfig, "frames"], [Mots, MotsConfig, "courses"], [Calibres, CalibresConfig, "gauges"]] as const) {
+  assert.deepEqual([minutesOf("12:00"), minutesOf("12 h 10"), minutesOf("14h"), minutesOf("25:00"), minutesOf("midi"), minutesOf(undefined)], [720, 730, 840, NaN, NaN, NaN]);
+  assert.deepEqual([gapOf("12:00", "12:20"), gapOf("12:20", "12:00"), gapOf("x", "12:00"), gapOf("08:00", "20:00")], [20, 0, 0, 240], "clepsydre: minutes between rows; junk and steps back = 0; capped");
+  const cl = html(Clepsydre, { ...ClepsydreConfig.defaultProps, headingLevel: "h1", steps: [{ time: "12:00", name: "Dashi", measure: "60 °C", note: "" }, { time: "12:40", name: "Riz", measure: "", note: "" }], endTime: "16:40" } as never);
+  assert.ok(cl.includes("<h1") && cl.includes("+40 min") && cl.includes("calc(var(--clep-px) * 40 + 1.25rem)") && cl.includes("calc(var(--clep-px) * 240 + 1.25rem)") && cl.includes("data-mark"), "clepsydre: rows at their minute, elapsed time printed, sunset row");
+
+  for (const [C, cfg, key] of [[Fumage, FumageConfig, "steps"], [Bocaux, BocauxConfig, "jars"], [Foudres, FoudresConfig, "casks"], [Typologie, TypologieConfig, "specimens"], [Dosage, DosageConfig, "drinks"], [Edition, EditionConfig, "stories"], [Degres, DegresConfig, "flavours"], [Pellicule, PelliculeConfig, "frames"], [Mots, MotsConfig, "courses"], [Calibres, CalibresConfig, "gauges"], [Clepsydre, ClepsydreConfig, "steps"]] as const) {
     const empty = html(C as FunctionComponent<object>, { ...(cfg.defaultProps as object), [key]: [] });
     assert.ok(!/<ol|<ul|<article/.test(empty), `${key}: empty -> nothing`);
     html(C as FunctionComponent<object>, cfg.defaultProps as object);
   }
-  for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
+  for (const b of ["Fumage", "Bocaux", "Foudres", "Typologie", "Dosage", "Edition", "Degres", "Pellicule", "Mots", "Calibres", "Clepsydre"] as const) assert.ok(restaurant.includes(b), `${b} registered in Restaurant`);
   assert.equal(glue("Table de Durbuy"), "Table de\u00a0Durbuy");
   assert.equal(glue("Friture de la Senne"), "Friture de\u00a0la Senne", "a unit stays within 10 characters");
   assert.equal(glue("Pourquoi des pictogrammes"), "Pourquoi des pictogrammes", "over the cap: not tied");

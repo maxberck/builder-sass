@@ -2,7 +2,7 @@
 
 Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test fails when it is stale. Not auto-loaded. Classification: `src/components/puck-blocks/tokens/aesthetics.ts`; French names: `styleNames.ts` (variants), `label` (blocks).
 
-**380 looks** = 313 variants of 11 blocks + 67 single-look blocks (78 blocks). Page-wide: 66 themes, 8 motions. Per section: 3 tones.
+**381 looks** = 313 variants of 11 blocks + 68 single-look blocks (79 blocks). Page-wide: 67 themes, 8 motions. Per section: 3 tones.
 
 ## Per block family
 
@@ -25,10 +25,10 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Boissons et caves | `WineList` `Glassware` `Offices` `Toasts` `Cronometro` `Quarts` `Pose` `Armorial` `Foudres` `Dosage` | single look each | 10 |
 | Échelles, graphiques et plans | `Sauces` `Affinage` `Pit` `Strata` `RoastCurve` `FlavourMap` `Plating` `Route` `Orchard` `Advieh` `Degres` `Calibres` | single look each | 12 |
 | Saisons et marché | `Arrivals` `Almanac` `Cast` `Etals` `Herbier` `Kigo` `Criee` `Pastorale` | single look each | 8 |
-| Suites et soirées | `Tiffin` `Trompe` `Spectrum` `Tree` `Lineup` `Facets` `Fumage` `Mots` | single look each | 8 |
+| Suites et soirées | `Tiffin` `Trompe` `Spectrum` `Tree` `Lineup` `Facets` `Fumage` `Clepsydre` `Mots` | single look each | 9 |
 | Murs et albums | `Vitrine` `Lots` `Salon` `Planche` `Album` `Azulejos` `Zine` `Affiches` `Typologie` `Pellicule` | single look each | 10 |
 | Infos pratiques | `Timetable` | single look each | 1 |
-| **Total** |  |  | 380 |
+| **Total** |  |  | 381 |
 
 ## Per aesthetic
 
@@ -36,7 +36,7 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | --- | --- | --- | --- |
 | Photographique | 36 | 8 | `Navbar`: overlay · `ShowcaseHero`: overlay, spotlight, horizon, diptych, witness, scan, flash, band, tower, trio, skyline, mirror, facade · `Features`: photos · `SplitScene` · `Spread` · `Gallery`: masonry, strip · `Menu`: cards, lead · `Fumage` · `Typologie` · `Pellicule` · `Dossier`: rows, shelf, parcels, plates, minutes · `ContactForm`: darkbed, nightdesk, photo · `Footer`: credits, scanbed, nightlog, photoband |
 | Typographique | 31 | 4 | `Navbar`: contents · `ShowcaseHero`: concrete, stretch, specimen, title, clockline, bigprice · `Features`: sentence, years · `Story`: quote · `HoursAndAddress`: address · `Coda`: statement · `Dosage` · `Mots` · `Calibres` · `Convives` · `Dossier`: pricewall · `ContactForm`: verse, oneword, proof, sentence, spine · `Footer`: wordmark, poem, colossal, ladder, hoursled, addressled, spinefoot, statement, lowright |
-| Minimal | 30 | 6 | `Navbar`: bar, minimal · `Hero` · `ShowcaseHero`: centered, split, gutter, window, haze · `ProductGrid` · `Features`: cards · `Story`: split, inset · `Gallery`: grid · `Menu`: accordion · `HoursAndAddress`: card · `Courses` · `Spectrum` · `Coda`: booking · `ContactForm`: stacked, split, veil, fieldrow, narrow, message, after · `Footer`: simple, mist, oneline, corners, slashes |
+| Minimal | 30 | 7 | `Navbar`: bar, minimal · `Hero` · `ShowcaseHero`: centered, split, gutter, window, haze · `ProductGrid` · `Features`: cards · `Story`: split, inset · `Gallery`: grid · `Menu`: accordion · `HoursAndAddress`: card · `Courses` · `Spectrum` · `Coda`: booking · `ContactForm`: stacked, split, veil, fieldrow, narrow, message, after · `Footer`: simple, mist, oneline, corners, slashes |
 | Éditorial | 28 | 2 | `Navbar`: stacked · `ShowcaseHero`: editorial, entry, sheet, masthead, crown, inlay, folio, aside · `Features`: chronology, lead, margin · `Story`: overlap, columns · `Menu`: list, gazette · `WineList` · `Edition` · `Dossier`: sequence · `ContactForm`: letter, report, column, sidebar, footnotes · `Footer`: colophon, exlibris, imprint, letterfoot |
 | Suisse | 26 | 4 | `Navbar`: rail, index, drawer · `ShowcaseHero`: raster, facts, triple, quarter, stackline, ledgerside · `Features`: ruled, numbered · `Menu`: columns · `HoursAndAddress`: ruled, table · `Coda`: rules · `Dossier`: farms, matrix · `ContactForm`: index, ledger, three · `Footer`: columns, ledger, grid, index2, stackrows, tablefoot |
 | Rétro / Vintage | 20 | 8 | `ShowcaseHero`: board, plank, cameo, porthole, souvenir, lace · `Jukebox` · `Lots` · `Coda`: punch, setlist · `ContactForm`: tag, postcard, lot · `Footer`: receipt, brand, bill, postcard, lace, chart, gauge |
@@ -44,8 +44,8 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Technique | 16 | 4 | `Navbar`: ribbon, action · `ShowcaseHero`: label, micro, gaugeline, sheetorder · `Arrivals` · `Specs` · `Bocaux` · `Dossier`: sheet · `ContactForm`: logbook, workorder, docket, metadata · `Footer`: manifest, nodes |
 | Imprimé / Gravure | 16 | 2 | `ShowcaseHero`: riso, cyanotype, linocut, sachplakat · `Zine` · `Pose` · `Criee` · `Affiches` · `ContactForm`: riso, cyan, gouge, billet · `Footer`: overprint, cyanotype, relief, platform |
 | Art nouveau / Botanique | 16 |  | `ShowcaseHero`: vitrail, wallpaper, plate, toile · `Vitrine` · `Orchard` · `Herbier` · `Pastorale` · `ContactForm`: vignette, printed, specimen, toile · `Footer`: frieze, morris, herbarium, toile |
+| Data viz | 15 |  | `Coda`: calendar, affluence · `Clepsydre` · `Additions` · `Affinage` · `Pit` · `Strata` · `RoastCurve` · `FlavourMap` · `Route` · `Dossier`: delays, extraction, stats, hours, calendar |
 | Color block | 14 | 3 | `Navbar`: dock · `ShowcaseHero`: field, bandsplit, panelright, block · `HoursAndAddress`: board, halves · `Foudres` · `Dossier`: tiers · `ContactForm`: band, inverse, halves · `Footer`: fields, halfsplit |
-| Data viz | 14 |  | `Coda`: calendar, affluence · `Additions` · `Affinage` · `Pit` · `Strata` · `RoastCurve` · `FlavourMap` · `Route` · `Dossier`: delays, extraction, stats, hours, calendar |
 | Folk / Artisanat | 14 | 3 | `ShowcaseHero`: tilework, papercut, miniature · `Tiffin` · `Azulejos` · `Tree` · `Advieh` · `ContactForm`: tile, folk, shamseh · `Footer`: kilim, azulejo, wycinanki, tazhib |
 | Cartoon / BD | 12 |  | `ShowcaseHero`: panel, bubble, iris · `Planche` · `Stickers` · `Cast` · `ContactForm`: balloon, puffy, titlecard · `Footer`: comic, mascot, iris |
 | Papier / Collage | 12 | 2 | `ShowcaseHero`: sketch, pasted, corners · `Gallery`: notebook · `Plating` · `Album` · `ContactForm`: draft, poster, mounted · `Footer`: margin, poster, endpaper |
@@ -61,4 +61,4 @@ Generated: `UPDATE=1 npx tsx "src/app/editor/[siteId]/styles.test.ts"`; the test
 | Pixel art | 4 |  | `ShowcaseHero`: arcade · `Sprites` · `ContactForm`: dialog · `Footer`: hud |
 | Graffiti / Punk | 4 | 2 | `ShowcaseHero`: wall · `Tally` · `ContactForm`: stencil · `Footer`: spray |
 | Brutalisme | 3 | 2 | `Manifesto` · `Menu`: ticket · `ContactForm`: slip |
-| **Total** | 380 | 66 |  |
+| **Total** | 381 | 67 |  |

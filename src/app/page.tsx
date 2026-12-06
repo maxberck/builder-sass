@@ -71,7 +71,7 @@ const LANDING_CONTENT: LandingContent = {
     heading: "Soixante-cinq restaurants, soixante-cinq structures",
     tail: "même bibliothèque.",
     body: "Ces sites partagent la même bibliothèque de blocs. Ce qui change : l’en-tête, la construction de l’ouverture, le rythme des sections et le pied de page, pas seulement la couleur. Cinq d’entre eux ci-dessous, chacun en lecture seule avec ses quatre pages.",
-    all: { label: "Voir les 65 démos", href: "/demos" },
+    all: { label: "Voir les 66 démos", href: "/demos" },
   },
   pillars: {
     heading: "Ce que fait la plateforme",
