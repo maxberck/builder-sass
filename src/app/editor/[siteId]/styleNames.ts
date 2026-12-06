@@ -4,7 +4,7 @@ const NAMES = `
 default Défaut|muted Doux|primary Marque
 bar Barre|minimal Minimal|centered Centré|ribbon Ruban|overlay Superposé|split Partagé|stacked Empilé|rail Colonne fixe|index Index|action Réservation|dock Barre du bas|contents Sommaire|drawer Volet
 calendar Calendrier|affluence Affluence|statement Phrase forte|rules Règles|booking Réserver|punch Carte fidélité|setlist Setlist
-grid Grille|featured Photo vedette|masonry Mosaïque|strip Rangée|notebook Carnet
+grid Grille|featured Photo vedette|masonry Mosaïque|strip Rangée|notebook Carnet|staggered Quinconce
 simple Simple|columns Colonnes|wordmark Nom géant|colophon Colophon|ledger Registre|plaque Plaque|receipt Ticket de caisse|frieze Frise|manifest Bordereau
 stamp Tampon|ember Braise|brand Fer à marquer|bill Affiche ancienne|margin En marge|postcard Carte postale|construct Bauhaus|poster Affiche|lace Dentelle
 chart Carte marine|etiquette Étiquette de vin|exlibris Ex-libris|kilim Kilim|pediment Fronton|gauge Cadran|stipple Pointillé|jali Jali|hud Jeu vidéo
@@ -31,7 +31,7 @@ papercut Rosace en papier|wallpaper Papier peint|swirl Tourbillon|cubist Cubiste
 sachplakat Affiche-objet|blazon Blason|witness Reportage|micro Micrographie|field Aplats|scan Scanner|concrete Poésie concrète|masthead Une de journal|utility Fiche produit
 flash Flash|stretch Pleine largeur|title Grand titre|facts Titre et données|tower Tour|crown Couronne|triple Triptyque|quarter Coins opposés|gutter Petite photo
 inlay Incrustation|trio Trois photos|skyline Panorama|mirror Miroir|stackline Lignes empilées|folio Folio|bandsplit Bandeau partagé|ledgerside Registre latéral|window Fenêtre
-clockline Horaires géants|panelright Panneau à droite|block Bloc|tray Plateau|facade Façade|gaugeline Ligne de mesures|sheetorder Bon de commande|aside Aparté|bigprice Prix géant
+clockline Horaires géants|panelright Panneau à droite|block Bloc|tray Plateau|facade Façade|gaugeline Ligne de mesures|sheetorder Bon de commande|aside Aparté|bigprice Prix géant|bifolio Bifeuillet
 overlap Chevauché|quote Citation|inset Médaillon
 list Une colonne|gazette Gazette|ticket Ticket|accordion Accordéon
 `;
