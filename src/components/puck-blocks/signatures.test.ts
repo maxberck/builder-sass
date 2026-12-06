@@ -11,6 +11,7 @@ import { Annuaire, AnnuaireConfig, coefPct, type AnnuaireProps } from "./info/An
 import { Gallery, stripSpan, staggerSlot, GalleryConfig, galleryFrame, type GalleryProps } from "./editorial/Gallery";
 import { Menu, type MenuProps } from "./menu/Menu";
 import { Manifesto, ManifestoConfig, type ManifestoProps } from "./hero/Manifesto";
+import { Mangal, MangalConfig, emberPct, type MangalProps } from "./hero/Mangal";
 import { Courses, CoursesConfig, type CoursesProps } from "./menu/Courses";
 import { SplitScene, SplitSceneConfig, type SplitSceneProps } from "./editorial/SplitScene";
 import { Bento, BentoConfig, type BentoProps } from "./editorial/Bento";
@@ -196,6 +197,20 @@ assert.ok(!noLines.includes("<h1") && noLines.includes(">S<"), "no lines: no h1,
 html(Manifesto, ManifestoConfig.defaultProps as ManifestoProps);
 assert.ok("Manifesto" in puckConfig.components && puckConfig.categories!.Hero.components!.includes("Manifesto"), "Manifesto registered in Hero");
 console.log("manifesto ok");
+
+// --- Mangal (Köz): ember columns scaled on the peak, flagged hour inverts, empty log draws nothing ---
+{
+  assert.deepEqual([emberPct(450, 900), emberPct(900, 900), emberPct(1200, 900), emberPct(0, 900), emberPct("x", 900), emberPct(450, 0)], [50, 100, 100, 0, 0, 50]);
+  const base = MangalConfig.defaultProps as MangalProps;
+  const mg = html(Mangal, { ...base, heading: "Köz", hours: [{ hour: "00 h", celsius: 860, lavash: "00:10", adana: 71, flag: "" }, { hour: "04 h", celsius: 590, lavash: "", adana: 0, flag: "Dernière commande 04:30" }, { hour: "", celsius: 1, lavash: "", adana: 0, flag: "" }] });
+  assert.equal((mg.match(/<h1/g) ?? []).length, 1, "mangal: one h1");
+  assert.equal((mg.match(/data-mark/g) ?? []).length, 2, "mangal: one mark per named hour");
+  assert.ok(mg.includes("height:96%") && mg.includes("860") && mg.includes("71 adana") && !mg.includes("0 adana"), "mangal: column follows the heat, counts only when > 0");
+  assert.ok(/bg-primary text-primary-foreground[^"]*"><p[^>]*>04 h/.test(mg) && mg.includes("bg-primary-foreground"), "mangal: flagged hour inverts its cell and its mark");
+  assert.ok(!html(Mangal, { ...base, hours: [] }).includes("<ol"), "mangal: empty log -> no strip");
+  assert.ok(puckConfig.categories!.Hero.components!.includes("Mangal"), "Mangal registered in Hero");
+  console.log("mangal ok");
+}
 
 // --- Courses ---
 const course = (name: string, producer = "", origin = "") => ({ name, note: "N", producer, origin });

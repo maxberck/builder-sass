@@ -69,4 +69,5 @@ export const DEMO_TAGS: Record<string, string[]> = {
   "demo-resto-maregraphe": ["Station de marées", "Données", "Clair", "École d'Ulm"],
   "demo-resto-delacroix": ["Artisanat", "Reliure", "Restauration de livres", "Sombre", "Fine Press"],
   "demo-resto-clepsydre": ["Gastronomique", "Japonais", "Dégustation", "Midi", "Light and Space"],
+  "demo-resto-koz": ["Grill", "Turc", "Bar de nuit", "Maximalisme"],
 };

@@ -266,5 +266,13 @@
  "demo-resto-delacroix/": "7d0b7a77b97fe51b6e73fd94a5c8aa967185b477a19b4e53da5863051da81545",
  "demo-resto-delacroix/carte": "c58e990a42f989d631e2b1aea8725b7b60ec491d7290e60a68255be615e490c9",
  "demo-resto-delacroix/histoire": "c36b90bb9aa6d29d6ccfc642080bdb6876144a87d9df6d606178aeb660932fcf",
- "demo-resto-delacroix/contact": "54de92f4b923f8e210748a92da1642563d17642121f6c10a9837d22e0bef48ac"
+ "demo-resto-delacroix/contact": "54de92f4b923f8e210748a92da1642563d17642121f6c10a9837d22e0bef48ac",
+ "demo-resto-koz/": "bc02f7e5e87972cd12a86b23f40c399ae07c67c466e3ce26bd8455463e3bd172",
+ "demo-resto-koz/carte": "e4bb07de6f4d909f4a1d61028e4adab8367858910070a850c7bdac36f7c884a6",
+ "demo-resto-koz/histoire": "6d00f1da45104d12ea5741fd06a5cebb2d0ed9e4e2df647ab5ab8e8d9c84863d",
+ "demo-resto-koz/contact": "ae8d7c4d9837b8e314d7d5b3f2b0db60ad730cf85920612f0252fe3a04719b79",
+ "demo-resto-clepsydre/": "4164efe9d63de8e7254dae6e9ce16ea8fe90e29dec93bd1be50fcd6745f45069",
+ "demo-resto-clepsydre/carte": "c1af5cd85633e9c3469f9fc8418f468b1491c9020690cebdfdc49e79a177c5ec",
+ "demo-resto-clepsydre/histoire": "7bc97f2ac744ca815721db3d0772ebc05bde79bb05ee8fae64bd3ce62eb1b01b",
+ "demo-resto-clepsydre/contact": "7b6df1f0edda52eb85cc44b754890e19c211ebd878601b06e96a898df34f9883"
 }

@@ -11,6 +11,7 @@ import { FooterConfig, type FooterProps } from "@/components/puck-blocks/footer/
 import { MenuConfig, type MenuProps } from "@/components/puck-blocks/menu/Menu";
 import { StoryConfig, type StoryProps } from "@/components/puck-blocks/editorial/Story";
 import { ManifestoConfig, type ManifestoProps } from "@/components/puck-blocks/hero/Manifesto";
+import { MangalConfig, type MangalProps } from "@/components/puck-blocks/hero/Mangal";
 import { CoursesConfig, type CoursesProps } from "@/components/puck-blocks/menu/Courses";
 import { SplitSceneConfig, type SplitSceneProps } from "@/components/puck-blocks/editorial/SplitScene";
 import { BentoConfig, type BentoProps } from "@/components/puck-blocks/editorial/Bento";
@@ -106,6 +107,7 @@ type BlockProps = {
   Story: StoryProps;
   HoursAndAddress: HoursAndAddressProps;
   Manifesto: ManifestoProps;
+  Mangal: MangalProps;
   Courses: CoursesProps;
   SplitScene: SplitSceneProps;
   Bento: BentoProps;
@@ -221,7 +223,7 @@ export const puckConfig: Config<Components, RootProps> = {
   // One category per folder of src/components/puck-blocks/ (signatures.test.ts).
   categories: {
     Navigation: { title: "Navigation", components: ["Navbar"] },
-    Hero: { title: "Ouvertures", components: ["Hero", "ShowcaseHero", "Manifesto", "Maregramme"] },
+    Hero: { title: "Ouvertures", components: ["Hero", "ShowcaseHero", "Manifesto", "Maregramme", "Mangal"] },
     Features: { title: "Récit et atouts", components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda", "Gallery"] },
     Menu: {
       title: "Cartes et commandes",
@@ -283,6 +285,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Story: StoryConfig,
     HoursAndAddress: HoursAndAddressConfig,
     Manifesto: ManifestoConfig,
+    Mangal: MangalConfig,
     Courses: CoursesConfig,
     SplitScene: SplitSceneConfig,
     Bento: BentoConfig,

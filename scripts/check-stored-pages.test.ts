@@ -5,7 +5,7 @@ import { BLOCK_TYPES } from "../src/config/slots";
 import { RESTAURANTS } from "../prisma/restaurants/index";
 
 const demos = RESTAURANTS.flatMap((s) => s.pages.map((p) => ({ siteId: s.id, slug: p.slug, puckData: { root: { props: {} }, content: p.content } })));
-assert.equal(demos.length, 268);
+assert.equal(demos.length, 276);
 assert.deepEqual(auditStored(demos, [], BLOCK_TYPES), [], "every demo passes");
 
 const bad = auditStored([{ siteId: "s1", slug: "/x", puckData: { content: [{ type: "Nope", props: { id: "a" } }] } }], [], BLOCK_TYPES);

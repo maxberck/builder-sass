@@ -495,6 +495,14 @@ export const THEMES = {
     "--border": "#a9bcc0", "--input": "#8ea4a9", "--ring": "#294b5a", "--radius": "0rem",
     "--site-heading": "var(--font-zen-kaku), 'Hiragino Kaku Gothic ProN', sans-serif", "--site-body": "var(--font-newsreader), Georgia, serif",
   },
+  // Night ocakbaşı by the Gare du Midi (Maximalism): şalgam field (black-carrot juice poured with every adana), ayran ink,
+  // sumac-onion rose primary (dark text on it), copper-hood ring for the ember marks. 0 radius, 2 px rules, condensed black caps.
+  koz: {
+    "--background": "#2e0a24", "--foreground": "#f8ece9", "--card": "#3d1131", "--card-foreground": "#f8ece9",
+    "--primary": "#f4a6c0", "--primary-foreground": "#2e0a24", "--muted": "#47153a", "--muted-foreground": "#efd6e0",
+    "--border": "#6b2c58", "--input": "#7e3a69", "--ring": "#ec9a57", "--radius": "0rem",
+    "--site-heading": "var(--font-big-shoulders), Impact, sans-serif", "--site-body": "var(--font-hanken), ui-sans-serif, sans-serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -576,5 +584,6 @@ export const themeField = {
     { label: "Marégraphe (École d'Ulm)", value: "maregraphe" },
     { label: "Delacroix (Fine Press)", value: "delacroix" },
     { label: "Clepsydre (Light and Space)", value: "clepsydre" },
+    { label: "Köz (Maximalisme)", value: "koz" },
   ],
 };

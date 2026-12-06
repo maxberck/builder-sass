@@ -30,7 +30,7 @@ for (const site of RESTAURANTS) {
 }
 if (process.env.UPDATE_GOLDEN) writeFileSync(file, JSON.stringify(actual, null, 1) + "\n");
 const golden = JSON.parse(readFileSync(file, "utf8")) as Record<string, string>;
-assert.equal(Object.keys(golden).length, 268, "268 demo pages");
+assert.equal(Object.keys(golden).length, 276, "276 demo pages");
 assert.deepEqual(Object.keys(actual).sort(), Object.keys(golden).sort(), "same set of pages");
 for (const [k, h] of Object.entries(actual)) assert.equal(h, golden[k], `${k}: public HTML changed`);
 console.log(`golden ok (${Object.keys(golden).length} pages)`);

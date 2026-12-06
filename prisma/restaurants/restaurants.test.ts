@@ -24,7 +24,7 @@ assert.equal(bootstrapAdminEmail({ BOOTSTRAP_ADMIN_EMAIL: " Admin@Example.com " 
 assert.equal(bootstrapAdminPassword({ BOOTSTRAP_ADMIN_PASSWORD: " a b " }), " a b ", "password kept verbatim: login does not trim");
 
 const N = RESTAURANTS.length;
-assert.equal(N, 68);
+assert.equal(N, 69);
 assert.equal(new Set(RESTAURANTS.map((r) => r.id)).size, N, "unique site ids");
 assert.equal(new Set(RESTAURANTS.map((r) => r.domain)).size, N, "unique domains");
 assert.equal(new Set(RESTAURANTS.map((r) => r.theme)).size, N, "one distinct theme per restaurant");
