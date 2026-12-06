@@ -38,5 +38,10 @@ When importing any component (from Astryx or other sources):
 - Layouts of the three big families: the default look is in `ShowcaseHero.tsx` / `ContactForm.tsx` / `Footer.tsx`, the others in `<family>/layouts/` by aesthetic group: `sober` (Minimal, Apple / Soft UI, Suisse, Bento, Technique, Data viz), `editorial` (Éditorial, Typographique, Photographique), `bold` (Brutalisme, Color block, Bauhaus, Avant-garde, Pop), `illustrated` (Cartoon, Pixel art, Graffiti, Op art), `print` (Imprimé, Papier, Rétro), `heritage` (Classique, Art nouveau, Baroque, Gothique, Folk, Japonais). Each returns null for a layout it does not draw; shared parts in `layouts/context.tsx`.
 - Gates read `puck-blocks/` recursively and fail under 100 files (`variants.test.ts`).
 
+## Composition (category `Composition`, admin only, absent from `CLIENT_CATEGORIES`)
+- Containers (`puck-blocks/layout/`, via `withFonts`): `Band` (section: `as`, `tone`, `space`, `width`; holds `Grid` | `Split` | `Switcher` | leaves, 1-4), `Grid` (`ratio`, `align`, `gap`, `mobile` stack | reverse | two; leaves 1-6), `Split` (`side`, `asideWidth`, `stickyAside`, `mobile` main-first | aside-first; 1-3 leaves per `main` / `aside`), `Switcher` (`threshold`; 2-4 leaves).
+- Leaves (`puck-blocks/leaf/`): `Prose` (eyebrow, heading h2/h3, body, cta), `Media` (native `<img>`, ratio 1/1 | 4/5 | 3/2 | 16/9, caption, `loading`), `Quote`, `Fact`; each has a `cell` (span, align, sticky). Containers and leaves are only valid inside a slot (root: `Band` between `Navbar` and `Footer`).
+- Grammar, limits and gate: `puck-components.md`; permissions: `editor-permissions.md`; markup rules: `puck-block-invariants.md`.
+
 ## Active Blocks Inventory
 Lives in `.claude/skills/uxplanet-style-architect/references/block-catalog.md` (not auto-loaded). Before editing or placing a block, grep its entry there (``grep -n '^- `Menu`'``); update that entry after each import or prop/variant change. Do not read the whole file.

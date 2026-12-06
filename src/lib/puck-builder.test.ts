@@ -71,7 +71,7 @@ console.log("validate ok");
 // Nested slot specs: deterministic ids <parentId>-<slot>-<j>, validated by the slot grammar.
 const nestedSpec = (): BlockSpec[] => [["Band", { content: [["Grid", { items: [["Media", {}], ["Prose", {}]] }]] }]];
 const np = buildPage("x", { slug: "/", title: "T" }, nestedSpec());
-const nband = np.data.content[1] as any;
+const nband = np.data.content[1] as { props: { id: string; content: { props: { id: string; items: { props: { id: string } }[] } }[] } };
 assert.equal(nband.props.id, "x-Band-1");
 assert.equal(nband.props.content[0].props.id, "x-Band-1-content-0");
 assert.equal(nband.props.content[0].props.items[1].props.id, "x-Band-1-content-0-items-1");
