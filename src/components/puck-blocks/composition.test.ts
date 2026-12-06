@@ -60,6 +60,10 @@ const grid = (p: object) => page("Grid", { ratio: "1-1", align: "start", gap: "m
 const split = (p: object) => page("Split", { side: "left", asideWidth: "narrow", stickyAside: false, mobile: "main-first", main: [leaf("m1")], aside: [leaf("a1")], ...p });
 assert.match(grid({ ratio: "1-2" }), /lg:grid-cols-\[1fr_2fr\]/);
 assert.match(grid({ mobile: "reverse" }), /flex-col-reverse/);
+for (const align of ["start", "center"]) {
+  const c = /class="([^"]*flex-col-reverse[^"]*)"/.exec(grid({ mobile: "reverse", align }))?.[1].split(" ") ?? [];
+  assert.ok(c.includes("items-stretch") && c.includes(`lg:items-${align}`) && !c.includes(`items-${align}`), `reverse + ${align}: leaves fill the row below lg`);
+}
 assert.match(grid({ mobile: "two" }), /grid-cols-2/);
 assert.match(grid({ ratio: "nope", gap: "nope", mobile: "nope", align: "nope" }), /grid/, "unknown choices fall back");
 assert.match(split({ stickyAside: true }), /lg:sticky/);
