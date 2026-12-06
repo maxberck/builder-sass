@@ -62,7 +62,7 @@ assert.doesNotThrow(() => validatePage("/", d), "data:image stays allowed");
 d = clone(); (d as { content: unknown }).content = {};
 assert.throws(() => validatePage("/", d), /content/i);
 assert.deepEqual([...BLOCK_TYPES].sort(), Object.keys(puckConfig.components).sort(), "BLOCK_TYPES matches puckConfig");
-// Strict slot tree gate (Prose is not registered yet: unknown until Task 6/7, then tightened to /racine/).
+// Strict slot tree gate (Prose is a slot-only leaf: refused at the root).
 d = clone(); d.content.splice(1, 0, { type: "Prose", props: { id: "p" } } as never);
 assert.throws(() => validatePage("/", d), /racine/, "leaf at root");
 assert.throws(() => validatePage("/", JSON.parse(JSON.stringify(ok).replace('"props":{', '"props":{"__proto__":{"a":1},'))), /clé interdite/, "proto key");

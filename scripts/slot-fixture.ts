@@ -1,7 +1,7 @@
 // WRITES to the database (one Page row, slug "/composition", on the admin site given by --site). Run by the user only:
 //   npx tsx --env-file=.env scripts/slot-fixture.ts --site <id>
 // Then: SLOT_SITE=<id> npx tsx --conditions=react-server --env-file=.env e2e/slots.e2e.ts
-// Refuses without --site, on a client-owned site, or when a database host has `prod`/`production` as a name segment. Prints the host before writing.
+// Refuses without --site, on a template or client-owned site, or when a database host has `prod`/`production` as a name segment. Prints the host before writing.
 import { buildPage, validatePage, type BlockSpec } from "../src/lib/puck-builder";
 
 export const FIXTURE_SLUG = "/composition";
@@ -13,6 +13,11 @@ export function siteArg(argv: string[]): string {
   const id = i >= 0 ? argv[i + 1] : undefined;
   if (!id || id.startsWith("--")) throw new Error("--site <id> est obligatoire");
   return id;
+}
+
+/** Throws on a template: clones copy every page of it and the fixture is written published. */
+export function assertNotTemplate(site: { isTemplate: boolean }, siteId: string): void {
+  if (site.isTemplate) throw new Error(`Le site ${siteId} est un modèle (isTemplate) : la page de test serait clonée et publiée sur la démo`);
 }
 
 /** Host of a connection string; throws when a `-`, `.` or `_` separated segment of it is `prod` or `production`. */
@@ -55,9 +60,10 @@ async function main() {
   try {
     const site = await db.site.findUnique({
       where: { id: siteId },
-      select: { owner: { select: { role: true } }, pages: { where: { slug: "/" }, select: { puckData: true } } },
+      select: { isTemplate: true, owner: { select: { role: true } }, pages: { where: { slug: "/" }, select: { puckData: true } } },
     });
     if (!site) throw new Error(`Site introuvable : ${siteId}`);
+    assertNotTemplate(site, siteId);
     if (site.owner && site.owner.role !== "ADMIN") throw new Error("Le site appartient à un client : choisissez un site d'admin");
     const home = (site.pages[0]?.puckData as { root?: { props?: Record<string, string> } } | undefined)?.root?.props ?? {};
     const { slug, data } = buildPage(FIXTURE_PREFIX, { slug: FIXTURE_SLUG, title: "Composition", theme: home.theme, motion: home.motion, ornaments: home.ornaments }, fixtureItems());
@@ -68,6 +74,7 @@ async function main() {
       update: { puckData, published: true },
       create: { siteId, slug, title: "Composition", puckData, published: true },
     });
+    console.log(`Pour la supprimer ensuite : DELETE FROM "Page" WHERE "siteId" = '${siteId}' AND slug = '${slug}';`);
     console.log(`OK: ${slug} écrite. updateTag ne marche que dans une Server Action : redémarrez \`next dev\` si le site public a déjà servi cette page.`);
   } finally {
     await db.$disconnect();

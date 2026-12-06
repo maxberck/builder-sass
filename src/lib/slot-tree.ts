@@ -55,7 +55,7 @@ export function validateSlotTree(data: unknown, types: readonly string[], rules 
     if (!isObj(value)) throw new Error("Bloc invalide");
     for (const k of Object.keys(value)) {
       if (FORBIDDEN.includes(k)) throw new Error(`clé interdite : ${k}`);
-      if (!NODE_KEYS.includes(k)) throw new Error(`clé de bloc non autorisée : ${k}`);
+      if (!NODE_KEYS.includes(k)) throw new Error(`clé de bloc non autorisée : ${label(k)}`);
     }
     const type = value.type;
     if (typeof type !== "string" || !types.includes(type)) throw new Error(`Type de bloc inconnu : ${label(type)}`);
@@ -64,8 +64,11 @@ export function validateSlotTree(data: unknown, types: readonly string[], rules 
       if (!node.rule.allow.includes(type)) throw new Error(`Bloc interdit dans ce slot : ${type}`);
     } else {
       if (SLOT_ONLY.includes(type)) throw new Error(`Bloc réservé aux slots à la racine : ${type}`);
-      // Only Band is placed: pages without it keep whatever order they were stored with.
-      if (type === "Band" && (node.index === 0 || node.index === node.last)) throw new Error("position de Band invalide");
+      // Only Band is placed (between a first Navbar and a last Footer): pages without it keep whatever order they were stored with.
+      if (type === "Band") {
+        const first = content[0], end = content[content.length - 1];
+        if (node.index === 0 || node.index === node.last || !isObj(first) || first.type !== "Navbar" || !isObj(end) || end.type !== "Footer") throw new Error("position de Band invalide : entre le premier Navbar et le dernier Footer");
+      }
     }
 
     const props = value.props;

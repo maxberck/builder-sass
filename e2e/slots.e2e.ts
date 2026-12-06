@@ -3,7 +3,7 @@
 // Blocking check of composable slots in the real editor, as an admin on /editor/<SLOT_SITE>?slug=/composition: a leaf cannot be dragged
 // into another slot, nothing accepts a drop, no delete/duplicate on a leaf, the photo and text tools work inside a slot, no horizontal
 // overflow at four sizes, Split mobile="aside-first" puts the aside on top, and a forged « Publier » request (a leaf added to Grid.items,
-// a Navbar to Band.content) is refused and stores nothing. Reads the fixture page; writes only through « Publier » (refused both times).
+// a Navbar to Band.content) is refused and stores nothing. Reads the fixture page; writes only through « Publier » (refused both times) plus one normal publish of a text edit.
 // The synthetic admin is deleted at the end (finally).
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -30,7 +30,7 @@ const FAILED = "La page n’a pas été publiée. Réessayez.";
 async function main() {
   assert.ok(SITE, "SLOT_SITE=<id of the admin site holding /composition> is required");
   const where = { siteId_slug: { siteId: SITE, slug: SLUG } };
-  const original = JSON.stringify((await prisma.page.findUniqueOrThrow({ where })).puckData);
+  let original = JSON.stringify((await prisma.page.findUniqueOrThrow({ where })).puckData);
   const user = await prisma.user.create({ data: enrolledAdmin(`e2e-${run}@example.test`).data });
   const browser = await chromium.launch();
   try {
@@ -178,6 +178,18 @@ async function main() {
     assert.ok((await heading.innerText()).includes(run), "the typed text is in the heading");
     step("« Texte »: the caret enters the heading of a Prose in a Grid slot and types");
 
+    const stored = async () => JSON.stringify((await prisma.page.findUniqueOrThrow({ where })).puckData);
+    // ---- 5b. A normal « Publier » of the slot page is accepted (strict gate) and the text persists ----
+    await p.getByRole("button", { name: "Publier" }).first().click();
+    await state("Page publiée");
+    await p.reload();
+    await canvas.locator("[data-puck-component]").first().waitFor({ state: "attached", timeout: 120_000 });
+    assert.ok((await leaf(ID.gridProse).innerText()).includes(run), "the published heading text persisted after reload");
+    assert.deepEqual(await order(), before, "structure unchanged by the text edit");
+    original = await stored();
+    step("normal Publier of a slot page: « Page publiée », text persists after reload");
+    await load();
+
     // ---- 6. Forged « Publier » requests: refused, nothing stored ----
     const forge = async (mutate: (args: unknown[]) => void) => {
       let hits = 0;
@@ -211,7 +223,6 @@ async function main() {
       assert.ok(hit, `a ${type} in the page data`);
       return hit;
     };
-    const stored = async () => JSON.stringify((await prisma.page.findUniqueOrThrow({ where })).puckData);
 
     await forge((args) => {
       const grid = findNode(args, "Grid");

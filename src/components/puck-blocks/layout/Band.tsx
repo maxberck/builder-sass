@@ -20,7 +20,7 @@ const pick = <T extends object>(t: T, k: unknown, d: keyof T): T[keyof T] => t[t
 
 /** What the style carousel shows inside a Band thumbnail: static, no id (src/app/editor/[siteId]/bandPreview.tsx). */
 export const BAND_PREVIEW_CHILDREN = [
-  { type: "Prose", props: { eyebrow: "Aperçu", heading: "Une bande de page", level: "h2", body: "Le fond et la couleur du texte suivent le ton choisi.", cta: { label: "", href: "#" } } },
+  { type: "Prose", props: { id: "band-preview-0", eyebrow: "Aperçu", heading: "Une bande de page", level: "h2", body: "Le fond et la couleur du texte suivent le ton choisi.", cta: { label: "", href: "#" } } },
 ];
 
 export const Band: PuckComponent<BandProps> = ({ as, tone, space, width, content: Content }) => {
