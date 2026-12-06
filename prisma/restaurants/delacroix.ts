@@ -87,10 +87,8 @@ const pages = buildSite("delacroix", { theme: "delacroix", motion: "ink", orname
         intro: "Chaque légende donne ce que l'on voit et ce qu'il a fallu : le cuir, la couture, les heures.",
         images: [
           { url: img(P.bookRoom, 1400), caption: "Rayonnage du fond : 41 volumes reliés attendent leur propriétaire" },
-          { url: img(P.libraryWindow, 1000), caption: "Côté fenêtre, le séchage : 24 h sous presse à 50 % d'humidité" },
+          { url: img(P.libraryWindow, 1000), caption: "Côté fenêtre, la réserve de reliures anciennes, gardée à 50 % d'humidité" },
           { url: img(P.openBookCandle, 1000), caption: "Un in-8 ouvert à plat, cousu sur 5 nerfs au fil de lin 18/3" },
-          { url: img(P.bookshopBright, 1200), caption: "La table de collation, 9 h : on compte les cahiers avant de coudre" },
-          { url: img(P.bookCafe, 1000), caption: "L'entrée, où l'on dépose les livres à restaurer" },
           { url: img(P.newspaperStack, 900), caption: "Papiers en attente de désacidification, 60 € le volume" },
         ],
         tone: "muted",
@@ -105,7 +103,7 @@ const pages = buildSite("delacroix", { theme: "delacroix", motion: "ink", orname
     content: [
       NAV,
       ["Menu", {
-        layout: "gazette",
+        layout: "list",
         headingLevel: "h1",
         eyebrow: "Tarifs 2026, format in-8",
         heading: "Travaux et prix",
@@ -130,7 +128,7 @@ const pages = buildSite("delacroix", { theme: "delacroix", motion: "ink", orname
         layout: "quote",
         eyebrow: "Tannerie de Wim, à Hamme",
         heading: "Le cuir vient de Flandre-Orientale",
-        body: "« Je n'achète que de la chèvre tannée au végétal, six semaines en fosse chez Wim, à Hamme. Elle vieillit sans craqueler, et on peut la reprendre dans cinquante ans. »\n\nLes peaux arrivent en mars et en septembre, quatre teintes seulement : aubergine, lie-de-vin, havane et noir. Une autre teinte se commande, comptez deux mois de plus.",
+        body: "Je n'achète que de la chèvre tannée au végétal, six semaines en fosse chez Wim, à Hamme. Elle vieillit sans craqueler, et on peut la reprendre dans cinquante ans.\n\nLes peaux arrivent en mars et en septembre, quatre teintes seulement : aubergine, lie-de-vin, havane et noir. Une autre teinte se commande, comptez deux mois de plus.",
         signature: "Hélène Delacroix",
         tone: "muted",
       }],
@@ -166,7 +164,7 @@ const pages = buildSite("delacroix", { theme: "delacroix", motion: "ink", orname
           { title: "1952", description: "Émile Delacroix ouvre l'atelier au fond de la cour : registres de notaires, thèses, missels." },
           { title: "1979", description: "Premier plein maroquin mosaïqué, pour un recueil de Verhaeren ; il revient en 2021 pour une coiffe." },
           { title: "2003", description: "Hélène reprend l'atelier avec la presse de 1911 et les 312 fers de son grand-père." },
-          { title: "2019", description: "L'étage devient l'atelier de restauration : 19 °C, 50 % d'humidité, toute l'année." },
+          { title: "2019", description: "L'étage devient l'atelier de restauration : 19 °C, 50 % d'humidité, toute l'année." },
         ],
       }],
       ["Story", {

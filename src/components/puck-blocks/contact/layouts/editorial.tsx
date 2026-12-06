@@ -172,20 +172,16 @@ export function contactEditorial(layout: ContactFormLayout, { section, p, headin
     case "proof":
       return section(
         <div className="mx-auto max-w-6xl border border-current p-6 sm:p-10">
-          <p className="border-b border-current pb-2 font-mono text-[0.7rem] tracking-[0.2em] uppercase">Épreuve · bon à tirer</p>
-          <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <div>
               <Heading level={p.headingLevel} className="text-4xl leading-none text-balance sm:text-6xl">{heading}</Heading>
               {intro && <p className={`mt-4 max-w-sm text-pretty ${t.muted}`}>{intro}</p>}
               {highlights.length > 0 && (
                 <dl className="mt-8 divide-y divide-current/20 border-y border-current/20">
                   {highlights.map((h, i) => (
-                    <div key={i} className="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5">
-                      <span className="font-mono text-[0.65rem] tabular-nums">c. {[36, 24, 18, 14, 12][Math.min(4, i)]}</span>
-                      <div>
-                        <dt className="site-heading text-xl">{h.title}</dt>
-                        <dd className={`text-sm ${t.muted}`}>{h.description}</dd>
-                      </div>
+                    <div key={i} className="py-2.5">
+                      <dt className="site-heading text-xl">{h.title}</dt>
+                      <dd className={`text-sm ${t.muted}`}>{h.description}</dd>
                     </div>
                   ))}
                 </dl>

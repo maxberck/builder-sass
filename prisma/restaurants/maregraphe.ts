@@ -37,7 +37,7 @@ export const maregraphe: RestaurantSeed = {
       actionHref: "/contact",
     },
     {
-      variant: "nodes",
+      variant: "poem",
       brand: "Marégraphe de Roscoff",
       address: ADDRESS,
       facts: [
@@ -138,8 +138,9 @@ export const maregraphe: RestaurantSeed = {
             headingLevel: "h1",
             eyebrow: "Mis à jour toutes les 10 minutes",
             heading: "Données et visites",
-            intro: "Les données sont libres de réutilisation, à condition de citer la station. Les visites et les annuaires se réservent sur la page Venir, écrire.",
-            layout: "list",
+            intro: "Les données sont libres de réutilisation, à condition de citer la station. Les visites et les annuaires se réservent sur la page Venir, écrire. Une série sur mesure (autre pas de temps, autre période) est préparée sous cinq jours ouvrés, sans frais pour la recherche et l'enseignement.",
+            layout: "columns",
+            footnote: "",
             items: [
               { section: "Données en accès libre", name: "Hauteurs d'eau à la minute, 1992 – 2026", description: "radar puis flotteur numérisé, zéro des cartes, CSV ou NetCDF, 1,2 Go", price: "Gratuit", allergens: "", pairing: "", image: "" },
               { section: "Données en accès libre", name: "Prédictions 2027", description: "143 composantes harmoniques, un point toutes les 10 minutes", price: "Gratuit", allergens: "", pairing: "", image: "" },
@@ -151,7 +152,6 @@ export const maregraphe: RestaurantSeed = {
               { section: "Imprimés", name: "Annuaire des marées 2027", description: "112 pages, Roscoff et l'île de Batz, imprimé à Morlaix", price: "7,50 €", allergens: "", pairing: "", image: "" },
               { section: "Imprimés", name: "Marégramme du 10 mars 2008", description: "la tempête relevée par le tambour de secours, format A3", price: "4 €", allergens: "", pairing: "", image: "" },
             ],
-            footnote: "Une série sur mesure (autre pas de temps, autre période) est préparée sous cinq jours ouvrés, sans frais pour la recherche et l'enseignement.",
           }],
           ["Coda", {
             layout: "rules",
