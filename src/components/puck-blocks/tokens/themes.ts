@@ -472,6 +472,13 @@ export const THEMES = {
     "--border": "#b9c0b0", "--input": "#a4ac9e", "--ring": "#1f5a35", "--radius": "0.125rem",
     "--site-word": "7.4", "--site-heading": "var(--font-besley), 'Clarendon', serif", "--site-body": "var(--font-commissioner), ui-sans-serif, sans-serif",
   },
+  // Hydrographic paper, marine inks, beacon ochre for data marks (ring darkened from #c97a16 to hold 3:1 on the muted band).
+  maregraphe: {
+    "--background": "#f4f7fa", "--foreground": "#0a1f33", "--card": "#fbfcfd", "--card-foreground": "#0a1f33",
+    "--primary": "#0057b8", "--primary-foreground": "#f4f7fa", "--muted": "#e3eaf1", "--muted-foreground": "#3b5168",
+    "--border": "#b7c5d3", "--input": "#6f849a", "--ring": "#a86410", "--radius": "0.125rem",
+    "--site-heading": "var(--font-inter-tight), Arial, sans-serif", "--site-body": "var(--font-source-sans), ui-sans-serif, sans-serif",
+  },
 } satisfies Record<string, ThemeVars>;
 
 export type ThemePreset = keyof typeof THEMES;
@@ -550,5 +557,6 @@ export const themeField = {
     { label: "Matinal (Flash direct)", value: "matinal" },
     { label: "Durbuy (Typographie expressive)", value: "durbuy" },
     { label: "Lamian (Spécimen typographique)", value: "lamian" },
+    { label: "Marégraphe (École d'Ulm)", value: "maregraphe" },
   ],
 };

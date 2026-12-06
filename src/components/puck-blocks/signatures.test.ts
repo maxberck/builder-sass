@@ -6,6 +6,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ShowcaseHero, ShowcaseHeroConfig, type ShowcaseHeroProps } from "./hero/ShowcaseHero";
+import { Maregramme, MaregrammeConfig, scaleTop, tideAt, tideHour, tidePath, tidePoints, type MaregrammeProps } from "./hero/Maregramme";
+import { Annuaire, AnnuaireConfig, coefPct, type AnnuaireProps } from "./info/Annuaire";
 import { Gallery, stripSpan, GalleryConfig, galleryFrame, type GalleryProps } from "./editorial/Gallery";
 import { Menu, type MenuProps } from "./menu/Menu";
 import { Manifesto, ManifestoConfig, type ManifestoProps } from "./hero/Manifesto";
@@ -1011,4 +1013,32 @@ console.log("spread + sauces ok");
   assert.equal(alignField.label, "Alignement des boutons");
   assert.equal(alignField.options[0].value, "", "alignment can return to the block default");
   console.log("button tokens ok");
+}
+
+// --- Marégraphe de Roscoff: the day's tide curve (opening) and the week's tide table (signature), 2026-12-06 ---
+{
+  assert.deepEqual([tideHour("06:28"), tideHour("6h30"), tideHour("24:00"), tideHour("24:01"), tideHour("7:75"), tideHour("x"), tideHour(6)], [6 + 28 / 60, 6.5, 24, null, null, null, null]);
+  const pts = tidePoints([{ time: "18:00", height: 8 }, { time: "nope", height: 3 }, { time: "06:00", height: 8 }, { time: "12:00", height: 1 }, { time: "13:00", height: Number.NaN }]);
+  assert.deepEqual(pts.map((p) => p.h), [6, 12, 18], "junk skipped, sorted by hour");
+  assert.equal(tideAt(pts, 6), 8);
+  assert.equal(tideAt(pts, 12), 1);
+  assert.ok(Math.abs(tideAt(pts, 9) - 4.5) < 1e-9, "cosine midpoint is the mean height");
+  assert.ok(Math.abs(tideAt(pts, 0) - 1) < 1e-9 && Math.abs(tideAt(pts, 24) - 1) < 1e-9, "ends mirror the next half-cycle");
+  assert.equal(scaleTop(pts), 8);
+  assert.deepEqual(tidePath(pts.slice(0, 1)), { line: "", area: "" }, "one extreme: no curve");
+  assert.equal(tidePath(pts).line.split("L").length, 241);
+  const mg = (p: Partial<MaregrammeProps>) => html(Maregramme, { ...(MaregrammeConfig.defaultProps as MaregrammeProps), ...p });
+  const day = mg({ ticker: [{ text: "Eau 12,1 °C" }] });
+  assert.equal((day.match(/<h1/g) ?? []).length, 1);
+  assert.ok(day.includes("data-mark") && day.includes("06:28") && day.includes("8,46 m") && day.includes("Pleine mer") && day.includes("Basse mer"), "maregramme: the curve prints every extreme it plots");
+  assert.ok(day.includes("site-ticker") && (day.match(/Eau 12,1 °C/g) ?? []).length === 2 && day.includes('aria-hidden="true" class="site-ticker-copy'), "maregramme: ticker with a hidden second copy");
+  assert.ok(!mg({ extremes: [] }).includes("<svg") && !mg({}).includes("site-ticker"), "maregramme: no extremes -> no curve, no ticker -> no ribbon");
+
+  assert.deepEqual([coefPct(120), coefPct(20), coefPct(70), coefPct(78, 83), coefPct(200), coefPct("x"), coefPct()], [100, 0, 50, 63, 100, 0, 0]);
+  const an = html(Annuaire, { ...(AnnuaireConfig.defaultProps as AnnuaireProps), days: [{ day: "Lundi 7", coef: 78, coef2: 83, high: "06:28 — 8,46 m", low: "", note: "" }, { day: "", coef: 50, coef2: 0, high: "", low: "", note: "" }] });
+  assert.ok(an.includes("<table") && an.includes(">78 / 83<") && an.includes("width:63%") && (an.match(/<tr /g) ?? []).length === 2, "annuaire: a real table, both coefficients, bar to scale, nameless day skipped");
+  assert.ok(an.includes('data-label="Basses mers"'), "annuaire: phone labels come from the column names");
+  assert.ok(!html(Annuaire, { ...(AnnuaireConfig.defaultProps as AnnuaireProps), days: [] }).includes("<table"), "annuaire: empty -> no table");
+  assert.ok(puckConfig.categories!.Hero.components!.includes("Maregramme") && restaurant.includes("Annuaire"), "Maregramme + Annuaire registered");
+  console.log("maregraphe ok");
 }

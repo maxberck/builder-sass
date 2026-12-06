@@ -7,7 +7,7 @@ const AESTHETICS: readonly (readonly [name: string, looks: string])[] = [
     Footer:simple,mist,oneline,corners,slashes theme:default,plomb,volute,brume,kogut,laiterie`],
   ["Apple / Soft UI", "ShowcaseHero:utility Degres ContactForm:soft Footer:shelf theme:glacier"],
   ["Suisse", `Navbar:rail,index,drawer ShowcaseHero:raster,facts,triple,quarter,stackline,ledgerside Features:ruled,numbered Menu:columns HoursAndAddress:ruled,table
-    Coda:rules Dossier:farms,matrix ContactForm:index,ledger,three Footer:columns,ledger,grid,index2,stackrows,tablefoot theme:alpage,vapeur,epices,saisons`],
+    Coda:rules Dossier:farms,matrix ContactForm:index,ledger,three Footer:columns,ledger,grid,index2,stackrows,tablefoot theme:alpage,vapeur,epices,saisons,maregraphe`],
   ["Éditorial", `Navbar:stacked ShowcaseHero:editorial,entry,sheet,masthead,crown,inlay,folio,aside Features:chronology,lead,margin Story:overlap,columns
     Menu:list,gazette WineList Edition Dossier:sequence ContactForm:letter,report,column,sidebar,footnotes Footer:colophon,exlibris,imprint,letterfoot theme:cabinet,edition`],
   ["Typographique", `Navbar:contents ShowcaseHero:concrete,stretch,specimen,title,clockline,bigprice Features:sentence,years Story:quote HoursAndAddress:address Coda:statement
@@ -22,7 +22,7 @@ const AESTHETICS: readonly (readonly [name: string, looks: string])[] = [
     Footer:fields,halfsplit theme:bulle,phare,lambic`],
   ["Technique", `Navbar:ribbon,action ShowcaseHero:label,micro,gaugeline,sheetorder Arrivals Specs Bocaux Dossier:sheet
     ContactForm:logbook,workorder,docket,metadata Footer:manifest,nodes theme:bouillon,batte,pojang,fermenterie`],
-  ["Data viz", `Coda:calendar,affluence Additions Affinage Pit Strata RoastCurve FlavourMap Route Dossier:delays,extraction,stats,hours,calendar`],
+  ["Data viz", `Coda:calendar,affluence Additions Affinage Pit Strata RoastCurve FlavourMap Route Dossier:delays,extraction,stats,hours,calendar Maregramme Annuaire`],
   ["Bauhaus / Constructivisme", `ShowcaseHero:construct,montage Teglia Toasts ContactForm:blocks,agit Footer:construct,agitprop theme:teglia,supra`],
   ["Avant-garde", `ShowcaseHero:dots,easel,velocity,cubist,fauve Trompe Cronometro Facets Etals ContactForm:easel,dash,facet,fauve
     Footer:stipple,paradox,speed,facet,cutout theme:ogive,velocita,buvette`],

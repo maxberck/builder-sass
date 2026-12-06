@@ -75,6 +75,8 @@ import { DegresConfig, type DegresProps } from "@/components/puck-blocks/charts/
 import { PelliculeConfig, type PelliculeProps } from "@/components/puck-blocks/wall/Pellicule";
 import { MotsConfig, type MotsProps } from "@/components/puck-blocks/sequence/Mots";
 import { CalibresConfig, type CalibresProps } from "@/components/puck-blocks/charts/Calibres";
+import { MaregrammeConfig, type MaregrammeProps } from "@/components/puck-blocks/hero/Maregramme";
+import { AnnuaireConfig, type AnnuaireProps } from "@/components/puck-blocks/info/Annuaire";
 import { ConvivesConfig, type ConvivesProps } from "@/components/puck-blocks/menu/Convives";
 import { AdditionsConfig, type AdditionsProps } from "@/components/puck-blocks/menu/Additions";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/info/HoursAndAddress";
@@ -167,6 +169,8 @@ type BlockProps = {
   Pellicule: PelliculeProps;
   Mots: MotsProps;
   Calibres: CalibresProps;
+  Maregramme: MaregrammeProps;
+  Annuaire: AnnuaireProps;
   Convives: ConvivesProps;
   Additions: AdditionsProps;
   Prose: ProseProps;
@@ -215,7 +219,7 @@ export const puckConfig: Config<Components, RootProps> = {
   // One category per folder of src/components/puck-blocks/ (signatures.test.ts).
   categories: {
     Navigation: { title: "Navigation", components: ["Navbar"] },
-    Hero: { title: "Ouvertures", components: ["Hero", "ShowcaseHero", "Manifesto"] },
+    Hero: { title: "Ouvertures", components: ["Hero", "ShowcaseHero", "Manifesto", "Maregramme"] },
     Features: { title: "Récit et atouts", components: ["Features", "Story", "SplitScene", "Bento", "Spread", "Coda", "Gallery"] },
     Menu: {
       title: "Cartes et commandes",
@@ -232,7 +236,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Market: { title: "Saisons et marché", components: ["Arrivals", "Criee", "Etals", "Almanac", "Kigo", "Herbier", "Pastorale", "Cast"] },
     Sequence: { title: "Suites et soirées", components: ["Lineup", "Spectrum", "Facets", "Mots", "Trompe", "Tiffin", "Tree", "Fumage"] },
     Wall: { title: "Murs et albums", components: ["Vitrine", "Salon", "Planche", "Album", "Zine", "Affiches", "Azulejos", "Lots", "Typologie", "Pellicule"] },
-    Info: { title: "Infos pratiques", components: ["HoursAndAddress", "Timetable"] },
+    Info: { title: "Infos pratiques", components: ["HoursAndAddress", "Timetable", "Annuaire"] },
     Contact: { title: "Contact", components: ["ContactForm"] },
     Footer: { title: "Pied de page", components: ["Footer"] },
     Composition: { title: "Composition", components: ["Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher", "Band"] },
@@ -341,6 +345,8 @@ export const puckConfig: Config<Components, RootProps> = {
     Pellicule: PelliculeConfig,
     Mots: MotsConfig,
     Calibres: CalibresConfig,
+    Maregramme: MaregrammeConfig,
+    Annuaire: AnnuaireConfig,
     Convives: ConvivesConfig,
     Additions: AdditionsConfig,
     Grid: GridConfig,
