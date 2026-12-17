@@ -38,7 +38,7 @@ export const durbuy: RestaurantSeed = {
   name: "Table de Durbuy",
   domain: "table-de-durbuy.localhost",
   theme: "durbuy",
-  motion: "dramatic",
+  motion: "lift",
   signature: "Mots",
   showcase: {
     style: "Exaggerated Type",
@@ -51,7 +51,7 @@ export const durbuy: RestaurantSeed = {
   pages: sitePages(
     "durbuy",
     {
-      variant: "overlay",
+      variant: "centered",
       brand: "Table de Durbuy",
       links: [{ label: "La table", href: "/" }, { label: "Le repas", href: "/carte" }, { label: "La maison", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
@@ -133,7 +133,7 @@ export const durbuy: RestaurantSeed = {
         title: "Le repas — Table de Durbuy",
         description: "Le repas de la semaine à la Table de Durbuy : sept plats, leurs producteurs de la vallée de l'Ourthe et l'accord des vins de Wallonie.",
         sections: [
-          ["ShowcaseHero", { ...STAGE("Le repas", "Ce que la vallée donne", "Sept plats, quatorze producteurs, un seul service.", P.plateWine, "Une assiette dressée à côté d'un verre de vin"), layout: "band" }],
+          ["ShowcaseHero", { ...STAGE("Le repas", "Ce que la vallée donne", "Sept plats, quatorze producteurs, un seul service.", P.plateWine, "Une assiette dressée à côté d'un verre de vin"), layout: "title" }],
           ["Mots", {
             tone: "default",
             eyebrow: "Semaine du 24 novembre",
@@ -169,7 +169,7 @@ export const durbuy: RestaurantSeed = {
         title: "La maison — Table de Durbuy",
         description: "La Table de Durbuy occupe une maison de pierre de la rue de la Prévôté, dans la vieille ville de Durbuy, depuis 2019.",
         sections: [
-          ["ShowcaseHero", { ...STAGE("La maison", "Rue de la Prévôté, depuis 2019", "Une maison de pierre du XVIIe siècle, une table, trois chambres.", P.roomWindows, "Une salle à manger lumineuse aux grandes fenêtres donnant sur des arbres"), layout: "title" }],
+          ["ShowcaseHero", { ...STAGE("La maison", "Rue de la Prévôté, depuis 2019", "Une maison de pierre du XVIIe siècle, une table, trois chambres.", P.roomWindows, "Une salle à manger lumineuse aux grandes fenêtres donnant sur des arbres"), layout: "editorial" }],
           ["Features", {
             layout: "lead",
             heading: "Ce qu'on ne fait pas",
@@ -198,7 +198,7 @@ export const durbuy: RestaurantSeed = {
         title: "Réserver — Table de Durbuy",
         description: "Réserver une place à la Table de Durbuy, rue de la Prévôté 9 à Durbuy.",
         sections: [
-          ["ShowcaseHero", { ...STAGE("Réserver", "Rue de la Prévôté 9", "Dans la vieille ville, à quatre minutes à pied du parking du Vieux Durbuy.", P.roomMarble, "Une salle à manger avec une table sombre et des chaises noires"), layout: "overlay" }],
+          ["ShowcaseHero", { ...STAGE("Réserver", "Rue de la Prévôté 9", "Dans la vieille ville, à quatre minutes à pied du parking du Vieux Durbuy.", P.roomMarble, "Une salle à manger avec une table sombre et des chaises noires"), layout: "split" }],
           ["HoursAndAddress", {
             tone: "default",
             layout: "ruled",

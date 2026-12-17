@@ -21,7 +21,7 @@ export function sameOrigin(origin: string | null, host: string | null) {
 
 /** Upload core of POST /api/media; the route only passes the request's values. Check order: see the design spec. */
 export async function storeMedia(input: {
-  session: Pick<Session, "uid" | "role"> | null;
+  session: Pick<Session, "uid" | "role" | "mcp"> | null;
   origin: string | null;
   host: string | null;
   siteId: unknown;
@@ -29,7 +29,7 @@ export async function storeMedia(input: {
 }): Promise<Result> {
   const { session, siteId, file } = input;
   if (!sameOrigin(input.origin, input.host)) return fail(403, "origin");
-  if (!session) return fail(401, "auth");
+  if (!session || session.mcp) return fail(401, "auth"); // mcp: temporary password not replaced yet (requireUser refuses it too)
   const site = typeof siteId === "string" ? await prisma.site.findUnique({ where: { id: siteId }, select: { id: true, ownerId: true } }) : null;
   if (!site || !canAccessSite(session, site.ownerId)) return fail(404, "not-found");
   if (!(await allow(mediaChecks(session.uid, site.id)))) return fail(429, "rate");

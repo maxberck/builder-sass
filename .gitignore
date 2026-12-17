@@ -33,6 +33,7 @@ playwright-report/
 *.p12
 *.pfx
 *.crt
+!certs/prod-ca-2021.crt
 *.jks
 *.keystore
 id_rsa*

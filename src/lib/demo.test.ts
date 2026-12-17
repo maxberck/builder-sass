@@ -60,7 +60,7 @@ assert.deepEqual(featuredDemos.map((r) => r.motion).sort(), ["brutal", "calm", "
 const landing = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 assert.doesNotMatch(landing, /RESTAURANTS\.map|otherDemos|import { RESTAURANTS/, "landing lists only featuredDemos");
 assert.match(landing, /featuredDemos\.map\(\(r, i\) => <DemoCard /, "featured demos render as cards");
-assert.match(landing, /\{ label: "modèles", href: "\/demos" \}/, "navbar modèles -> /demos");
+assert.match(landing, /\{ label: "Exemples", href: "\/demos" \}/, "navbar Exemples -> /demos");
 assert.match(landing, /all: \{ label: "[^"]+", href: "\/demos" \}/, "CTA -> /demos");
 const demos = readFileSync(new URL("../app/demos/page.tsx", import.meta.url), "utf8");
 assert.match(demos, /RESTAURANTS\.map\(\(r, i\) => <DemoCard [^>]*detailed/, "/demos renders all demos as detailed cards");

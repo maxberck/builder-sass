@@ -1,0 +1,392 @@
+[
+  {
+    "key": "l-atelier-nordique",
+    "style": "Japandi",
+    "file": "sites/l-atelier-nordique.json",
+    "errors": []
+  },
+  {
+    "key": "osteria-vecchia",
+    "style": "Farmhouse / Cottagecore",
+    "file": "sites/osteria-vecchia.json",
+    "errors": []
+  },
+  {
+    "key": "kuro-izakaya",
+    "style": "Tenebrism",
+    "file": "sites/kuro-izakaya.json",
+    "errors": []
+  },
+  {
+    "key": "braise-et-levain",
+    "style": "Néo-brutalisme",
+    "file": "sites/braise-et-levain.json",
+    "errors": []
+  },
+  {
+    "key": "maison-marais",
+    "style": "Art déco",
+    "file": "sites/maison-marais.json",
+    "errors": []
+  },
+  {
+    "key": "maree-basse",
+    "style": "Nautical",
+    "file": "sites/maree-basse.json",
+    "errors": []
+  },
+  {
+    "key": "vermeil",
+    "style": "Luxury Typography",
+    "file": "sites/vermeil.json",
+    "errors": []
+  },
+  {
+    "key": "le-cabinet",
+    "style": "Light Academia",
+    "file": "sites/le-cabinet.json",
+    "errors": []
+  },
+  {
+    "key": "sumac",
+    "style": "Bohemian",
+    "file": "sites/sumac.json",
+    "errors": []
+  },
+  {
+    "key": "friterie-pirotte",
+    "style": "Mid-Century",
+    "file": "sites/friterie-pirotte.json",
+    "errors": []
+  },
+  {
+    "key": "lierre",
+    "style": "Photos in Custom Shapes",
+    "file": "sites/lierre.json",
+    "errors": []
+  },
+  {
+    "key": "bouillon-midi",
+    "style": "Utilitarian",
+    "file": "sites/bouillon-midi.json",
+    "errors": []
+  },
+  {
+    "key": "alpage",
+    "style": "Swiss International",
+    "file": "sites/alpage.json",
+    "errors": []
+  },
+  {
+    "key": "cantine-du-canal",
+    "style": "Popping Colors",
+    "file": "sites/cantine-du-canal.json",
+    "errors": []
+  },
+  {
+    "key": "cendre",
+    "style": "Wabi Sabi",
+    "file": "sites/cendre.json",
+    "errors": []
+  },
+  {
+    "key": "la-fosse",
+    "style": "South West / Wild West",
+    "file": "sites/la-fosse.json",
+    "errors": []
+  },
+  {
+    "key": "maison-ghislain",
+    "style": "Quiet Luxury",
+    "file": "sites/maison-ghislain.json",
+    "errors": []
+  },
+  {
+    "key": "brulerie-batte",
+    "style": "Industrial Loft",
+    "file": "sites/brulerie-batte.json",
+    "errors": []
+  },
+  {
+    "key": "pistil",
+    "style": "Still Visuals",
+    "file": "sites/pistil.json",
+    "errors": []
+  },
+  {
+    "key": "le-peristyle",
+    "style": "Stripped Classicism",
+    "file": "sites/le-peristyle.json",
+    "errors": []
+  },
+  {
+    "key": "mine-de-plomb",
+    "style": "Precisionism",
+    "file": "sites/mine-de-plomb.json",
+    "errors": []
+  },
+  {
+    "key": "le-bibelot",
+    "style": "Receipt Prints",
+    "file": "sites/le-bibelot.json",
+    "errors": []
+  },
+  {
+    "key": "teglia",
+    "style": "Bauhaus",
+    "file": "sites/teglia.json",
+    "errors": []
+  },
+  {
+    "key": "liboke",
+    "style": "Oversized",
+    "file": "sites/liboke.json",
+    "errors": []
+  },
+  {
+    "key": "le-gueridon",
+    "style": "Grandmillennial",
+    "file": "sites/le-gueridon.json",
+    "errors": []
+  },
+  {
+    "key": "chandni",
+    "style": "Craft Modernism",
+    "file": "sites/chandni.json",
+    "errors": []
+  },
+  {
+    "key": "pojang",
+    "style": "Tech Spec",
+    "file": "sites/pojang.json",
+    "errors": []
+  },
+  {
+    "key": "pomme-nuage",
+    "style": "Split Imagery",
+    "file": "sites/pomme-nuage.json",
+    "errors": []
+  },
+  {
+    "key": "panier-vapeur",
+    "style": "Neo Swiss",
+    "file": "sites/panier-vapeur.json",
+    "errors": []
+  },
+  {
+    "key": "ogive",
+    "style": "Architectural Expressionism",
+    "file": "sites/ogive.json",
+    "errors": []
+  },
+  {
+    "key": "volute",
+    "style": "Luxury Minimal",
+    "file": "sites/volute.json",
+    "errors": []
+  },
+  {
+    "key": "bulle",
+    "style": "Supergraphics",
+    "file": "sites/bulle.json",
+    "errors": []
+  },
+  {
+    "key": "bombe",
+    "style": "Swiss Punk",
+    "file": "sites/bombe.json",
+    "errors": []
+  },
+  {
+    "key": "usagi",
+    "style": "Japanese Graphic",
+    "file": "sites/usagi.json",
+    "errors": []
+  },
+  {
+    "key": "album",
+    "style": "Mail Art",
+    "file": "sites/album.json",
+    "errors": []
+  },
+  {
+    "key": "brume",
+    "style": "Architectural Minimalism",
+    "file": "sites/brume.json",
+    "errors": []
+  },
+  {
+    "key": "bavard",
+    "style": "Dopamine Decor",
+    "file": "sites/bavard.json",
+    "errors": []
+  },
+  {
+    "key": "supra",
+    "style": "Constructivism",
+    "file": "sites/supra.json",
+    "errors": []
+  },
+  {
+    "key": "andorinha",
+    "style": "Critical Regionalism",
+    "file": "sites/andorinha.json",
+    "errors": []
+  },
+  {
+    "key": "velocita",
+    "style": "Futurism",
+    "file": "sites/velocita.json",
+    "errors": []
+  },
+  {
+    "key": "gua",
+    "style": "Risograph",
+    "file": "sites/gua.json",
+    "errors": []
+  },
+  {
+    "key": "kogut",
+    "style": "Organic Modern",
+    "file": "sites/kogut.json",
+    "errors": []
+  },
+  {
+    "key": "pommeraie",
+    "style": "Modern Farmhouse",
+    "file": "sites/pommeraie.json",
+    "errors": []
+  },
+  {
+    "key": "som",
+    "style": "New Wave",
+    "file": "sites/som.json",
+    "errors": []
+  },
+  {
+    "key": "facette",
+    "style": "Photographic Joiners",
+    "file": "sites/facette.json",
+    "errors": []
+  },
+  {
+    "key": "buvette-des-halles",
+    "style": "Fauvism",
+    "file": "sites/buvette-des-halles.json",
+    "errors": []
+  },
+  {
+    "key": "carnet-de-mouture",
+    "style": "Tactile Design",
+    "file": "sites/carnet-de-mouture.json",
+    "errors": []
+  },
+  {
+    "key": "chambre-epices",
+    "style": "Neo-Modernism",
+    "file": "sites/chambre-epices.json",
+    "errors": []
+  },
+  {
+    "key": "taverne-du-phare",
+    "style": "Flat Design",
+    "file": "sites/taverne-du-phare.json",
+    "errors": []
+  },
+  {
+    "key": "atelier-du-verre",
+    "style": "Cyanotype",
+    "file": "sites/atelier-du-verre.json",
+    "errors": []
+  },
+  {
+    "key": "maison-des-saisons",
+    "style": "Structuralism",
+    "file": "sites/maison-des-saisons.json",
+    "errors": []
+  },
+  {
+    "key": "friture-de-la-senne",
+    "style": "Coastal",
+    "file": "sites/friture-de-la-senne.json",
+    "errors": []
+  },
+  {
+    "key": "laiterie-des-ardennes",
+    "style": "Shaker",
+    "file": "sites/laiterie-des-ardennes.json",
+    "errors": []
+  },
+  {
+    "key": "comptoir-du-rail",
+    "style": "Popping Products",
+    "file": "sites/comptoir-du-rail.json",
+    "errors": []
+  },
+  {
+    "key": "clos-des-vignes",
+    "style": "Monolithic",
+    "file": "sites/clos-des-vignes.json",
+    "errors": []
+  },
+  {
+    "key": "fumoir-estacade",
+    "style": "Documentary Photography",
+    "file": "sites/fumoir-estacade.json",
+    "errors": []
+  },
+  {
+    "key": "la-saumure",
+    "style": "Micrographics",
+    "file": "sites/la-saumure.json",
+    "errors": []
+  },
+  {
+    "key": "au-foudre",
+    "style": "Colour Field",
+    "file": "sites/au-foudre.json",
+    "errors": []
+  },
+  {
+    "key": "caves-de-folx",
+    "style": "Scanography",
+    "file": "sites/caves-de-folx.json",
+    "errors": []
+  },
+  {
+    "key": "dosage",
+    "style": "Concrete Poetry",
+    "file": "sites/dosage.json",
+    "errors": []
+  },
+  {
+    "key": "l-edition",
+    "style": "Editorial Interface",
+    "file": "sites/l-edition.json",
+    "errors": []
+  },
+  {
+    "key": "glacier-mosan",
+    "style": "Soft Utility",
+    "file": "sites/glacier-mosan.json",
+    "errors": []
+  },
+  {
+    "key": "cafe-du-matin",
+    "style": "Direct Flash Editorial",
+    "file": "sites/cafe-du-matin.json",
+    "errors": []
+  },
+  {
+    "key": "table-de-durbuy",
+    "style": "Exaggerated Type",
+    "file": "sites/table-de-durbuy.json",
+    "errors": []
+  },
+  {
+    "key": "lamian-forest",
+    "style": "Type Specimen",
+    "file": "sites/lamian-forest.json",
+    "errors": []
+  }
+]

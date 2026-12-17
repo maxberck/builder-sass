@@ -20,7 +20,9 @@
     }
   },
   "enabledPlugins": {
-    "design@knowledge-work-plugins": true
+    "design@knowledge-work-plugins": true,
+    "frontend-design@claude-plugins-official": true,
+    "superpowers@superpowers-marketplace": true
   },
   "hooks": {
     "PreToolUse": [
@@ -46,6 +48,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify-design-gates.sh",
+            "timeout": 45
+          }
+        ]
+      }
     ]
-  }
+  },
+  "language": "french"
 }

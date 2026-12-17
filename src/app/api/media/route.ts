@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const origin = req.headers.get("origin"), host = req.headers.get("host");
   if (!sameOrigin(origin, host)) return Response.json({ ok: false, error: "origin" }, { status: 403 });
   const session = await getCurrentSession();
-  if (!session) return Response.json({ ok: false, error: "auth" }, { status: 401 });
+  if (!session || session.mcp) return Response.json({ ok: false, error: "auth" }, { status: 401 });
   const tooBig = Response.json({ ok: false, error: "too-big" }, { status: 413 });
   if (Number(req.headers.get("content-length")) > MAX_BYTES + 65536) return tooBig;
   const body = await readCapped(req.body, MAX_BYTES + 65536); // + multipart envelope

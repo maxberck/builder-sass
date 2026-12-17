@@ -33,3 +33,17 @@ For `bannedPhrases`, on top of the banned list in SKILL.md (mirrored in `restaur
 - Exaggerated Type: no « XXL » / « géant »
 - Type Specimen: no « police » puns
 - Any: « comme chez la nonna », « zen »
+
+- Neo-Brutalism: no « casse les codes », no « sans chichi » as a slogan; write the exact price and wait time
+- Luxury Typography: no « haute gastronomie d'exception », no « raffiné » / « prestigieux »
+- Modular Typography: no « design », no « sur mesure »
+- Dark Magic Academia: no « secret bien gardé », no « alchimie », no « envoûtant »
+- Light Academia: no « hors du temps », no « douceur de vivre »
+- Farmhouse / Cottagecore: no « terroir authentique », no « comme autrefois »; name the village and farmer
+- Bohemian: no « invitation au voyage », no « mille épices »
+- Coquette: no « gourmandise sucrée », no « péché mignon »
+- Acanthus: no « héritage antique », no « intemporel »
+- Mystical Western: no « sauvage », no « esprit du Far West »
+- Y2K / Cybercore: no « futuriste », no « nouvelle génération »
+- Synthwave / Vaporwave: no « nostalgie 80s » in copy; let the menu and hours carry the mood
+- Aurora / Glassmorphism / Neo Frutiger Aero: no « pur », no « cristallin », no « fraîcheur intense »

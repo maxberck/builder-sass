@@ -69,7 +69,7 @@ async function main() {
     assert.ok(clone.ok);
     const id = clone.siteId;
     const domain = `e2e-${run}.localhost`;
-    await prisma.customDomain.create({ data: { domain, siteId: id } });
+    await prisma.customDomain.create({ data: { domain, siteId: id, verified: true } });
     const live = await rows(id);
     // The page HTML changes per request (scripts, nonce): compare its texts instead.
     const home = await prisma.page.findUniqueOrThrow({ where: { siteId_slug: { siteId: id, slug: "/" } } });

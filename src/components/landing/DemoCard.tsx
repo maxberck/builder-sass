@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RevealItem } from "@/components/landing/motion";
-import { chip, Fill } from "@/components/landing/ui";
+import { chip, Fill, focus } from "@/components/landing/ui";
 import { THEMES } from "@/components/puck-blocks/tokens/themes";
 import { demoHref, wideCard } from "@/lib/demo";
 import { cn } from "@/lib/utils";
@@ -8,8 +8,63 @@ import type { RestaurantSeed } from "../../../prisma/restaurants/kit";
 
 export const DEMO_COPY = { cta: "voir la démo", pages: "accueil · carte · maison · réserver" };
 
-/** One #modeles card. `detailed` (on /demos) adds city, concept and the four style layers. */
-export function DemoCard({ r, i, n, detailed }: { r: RestaurantSeed; i: number; n: number; detailed?: boolean }) {
+// Landing bento (type-grid-card ref): 5 compact cards on 4 columns (one 2×2, four 1×1: two full rows), one tone each;
+// text colours keep AA on every field.
+const BENTO = [
+  { span: "md:col-span-2 lg:row-span-2", tone: "bg-cobalt text-white", sub: "text-white" },
+  { span: "", tone: "bg-[#111] text-white", sub: "text-white/90" },
+  { span: "", tone: "bg-pale text-[#111]", sub: "text-[#111]" },
+  { span: "", tone: "dots bg-paper text-[#111]", sub: "text-[#111]/90" },
+  { span: "", tone: "bg-navy text-white", sub: "text-white/80" },
+] as const;
+
+/** Bottom edge in 12px stairs (style-card-2 ref), stable per card. */
+function stairs(seed: number) {
+  const pts = ["0 0", "100% 0"];
+  for (let k = 10; k >= 0; k--) {
+    const y = ((seed * 7 + k * 5) % 4) * 12;
+    pts.push(`${k * 10 + 10}% calc(100% - ${y}px)`, `${k * 10}% calc(100% - ${y}px)`);
+  }
+  return `polygon(${pts.join(",")})`;
+}
+
+/** One landing bento card: the whole card links to the demo. */
+function BentoCard({ r, i }: { r: RestaurantSeed; i: number }) {
+  const b = BENTO[i % BENTO.length];
+  const big = i === 0;
+  return (
+    <li className={cn("group relative flex flex-col overflow-hidden rounded-xl", b.span, b.tone)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- Unsplash, next/image hosts not configured */}
+      <img
+        src={r.showcase.heroImage}
+        alt=""
+        loading="lazy"
+        style={{ clipPath: stairs(i) }}
+        className={cn("w-full object-cover grayscale-[35%] contrast-110 transition-[filter] duration-300 ease-crisp group-hover:grayscale-0 motion-reduce:transition-none", big ? "h-40 lg:h-0 lg:min-h-0 lg:flex-[1_1_0px]" : "h-28 sm:h-24")}
+      />
+      <div className={cn("flex flex-col gap-1.5 p-4", big && "lg:p-5")}>
+        <h3 className={cn("font-pixel leading-none", big ? "text-3xl sm:text-4xl" : "text-2xl")}>
+          <Link href={demoHref(r)} className={cn("after:absolute after:inset-0 after:rounded-xl", focus, "focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-current focus-visible:outline-0")}>
+            {r.name}
+            <span className="sr-only"> : {DEMO_COPY.cta}</span>
+          </Link>
+        </h3>
+        <p className={cn("line-clamp-2 max-w-prose text-sm leading-snug", b.sub)}>{r.showcase.character}</p>
+        <p className={cn("mt-1 flex flex-wrap items-center justify-between gap-2 font-mono text-xs", b.sub)}>
+          <span>{r.showcase.style}</span>
+          <span aria-hidden className="inline-flex items-center gap-1.5">
+            <span className="size-2 bg-current" />
+            {DEMO_COPY.cta}
+          </span>
+        </p>
+      </div>
+    </li>
+  );
+}
+
+/** One demo card. `detailed` (on /demos) adds city, concept and the four style layers; `bento` is the landing grid card. */
+export function DemoCard({ r, i, n, detailed, bento }: { r: RestaurantSeed; i: number; n: number; detailed?: boolean; bento?: boolean }) {
+  if (bento) return <BentoCard r={r} i={i} />;
   const t = THEMES[r.theme] as Record<string, string>;
   // Wide cards per breakpoint so neither the 2- nor the 3-column grid leaves an empty cell (wideCard, demo.test.ts).
   const w = wideCard(i, n);

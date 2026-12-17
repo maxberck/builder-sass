@@ -1,27 +1,27 @@
-# Last audit — 2026-11-30 (demo distinctness rework, all 65 sites)
+# Last audit — 2026-12-14 (65 demos: repetition, fidelity, block robustness)
+
+Evidence: `docs/audits/2026-12-14-demos/` (before/after captures, `layout-delta.md`, Lighthouse reports, auditor sheets),
+`docs/audits/similarity.md` (after), `docs/audits/style-measures/`. Pair matrix: `npx tsx scripts/pair-attributes.ts 2.5`.
 
 ```yaml
 AuditVerdict:
-  scope: [all 65 demos x 4 pages, shared blocks, pipeline skills]
-  viewports: [390x844, 844x390, 1440x900]
-  checks: [gates, rendered, wrap, nav, skeleton, similarity, concept, contrast, openings, signatures, template-fatigue, motion, void, reduced-motion, photos, editor]
-  status: pass
+  scope: [all 65 demos x 4 pages (public sweep, similarity, style measures); bombe + table-de-durbuy reworked]
+  viewports: [390x844, 844x390, 768x1024, 1440x900]
+  checks: [gates, rendered, nav, similarity, attributes, contrast, focus, lighthouse, editor-e2e]
+  status: block
   evidence:
-    gates: "19 commands exit 0 (the CLAUDE.md list + security-headers; rate-limit, contact-messages and site-admin on the real DB); CHECK_IMAGES=1: every image answers 200; tsc and lint clean"
-    rendered: "780 renders, scrolled to the bottom: 0 HTTP error, 0 console error, 0 horizontal overflow, 0 broken image, 0 missing alt, one h1 per page; 28 reworked homes: h1 and main action inside 844 at 390"
-    wrap: "9 630 headings: 0 mid-word, 0 spill, 0 text block under 12ch; minor items below"
-    nav: "130 passes (65 sites x 390 and 844): sheet opens at top 0 full width, 4 links, rows >= 44 px, min contrast 4.64:1, Escape returns focus, scrim tap does not navigate, link lands on /carte; 1440: no burger, links inside the viewport. The split trigger was 41-42 px on two sites: widened to 44"
-    similarity: "12x8 grid, 1440, pairs >= 80 % alike, before -> after: openings 110 -> 40, /carte header 247 -> 87, /histoire 395 -> 138, /contact 421 -> 120, forms 301 -> 112, footers 344 -> 166; no alike neighbours, no group above 8 (was 24)"
-    concept: "0 drawn element left on the 260 pages under ornaments: none; kept as photo crops (Facette, Peristyle) or labelled data (Teglia sold slices, Ghislain mm sections, RoastCurve, Bocaux)"
-    contrast: "0 text pair under 4.5:1 (3:1 display) after alpha compositing on solid surfaces, 780 renders; text over photos is covered by the 55 % scrim rule, not re-measured"
-    palette: "18 presets replaced; red on light paper 29 -> 15 sites; nearest pair printed by themes.test.ts"
-    void: "worst unrevealed band 40 px at any scroll step (was 55 % of the viewport)"
-    motion: "169 hovers: nothing moves, every shadow 0-blur; 0 sideways scroller, 0 blur filter, 0 backdrop-filter"
-    reduced-motion: "65 homes: 0 section with opacity, transform or animation"
-    photos: "assigned dish photos seen on contact sheets; dropped for labels or wrong subject: sojuStack, sojuShelf, cheeseWheels, ciderGlass, cheeseBoard, blackPlateDish, steelBowls, milkFlip, plateRed"
-    editor: "24 /editor homes: 49-96 inline fields, item controls, no burger, no hidden section, no [object Object], 0 console errors; Kogut: Dossier item added (6 -> 7) and undone, a drag leaves the order unchanged. Nothing published"
+    gates: "npm run verify exit 0 (DB included, 5 pre-existing lint warnings); looks.e2e 1958 renders ok; golden: only the 8 bombe/durbuy pages changed"
+    rendered: "1040 renders (65 x 4 pages x 4 viewports): 0 horizontal scroll, 0 distorted image, 0 console error, all HTTP 200, burger icon-only >= 44x44 everywhere, 0 native scrollbar, 0 slideshow control"
+    attributes: "0 pairs share >= 3 of {skeleton, fonts, palette, headers, footer, form, motion} (nav = 0.5), before and after; 13 -> 8 pairs at 2.5"
+    similarity: "ink >= 40 % whole sites 270 -> 269; header-carte 374 -> 359; cendre/ogive/bombe/durbuy pairs 43-59 % -> all < 40 %"
   findings:
-    - { severity: minor, where: "le-peristyle / 390, pommeraie /histoire 390, maison-marais /histoire 1440", rule: wrap, fix: "one-word last line at one viewport" }
-    - { severity: minor, where: "maison-marais, lierre, clos-des-vignes, l-edition, liboke, le-gueridon, gua", rule: wrap, fix: "a short word ends a line because the tie is longer than 13 characters" }
-  not-covered: "mobile zone similarity; screen readers; real client domains after a dev-server restart (published pages are cached); next build"
+    - { severity: block, where: "table-de-durbuy /histoire (ShowcaseHero editorial)", rule: clone, fix: "unresolved after 3 cycles: header-histoire pairs 6 -> 39, whole-site pairs >= 40 % 4 -> 7 (pistil 49 %, panier-vapeur 44 %)" }
+    - { severity: block, where: "ink gate 40 %", rule: similarity, fix: "structural: two sites sharing a header layout score ~100 % on that zone and the caps allow 8 sites per layout; needs more header layouts or a gate on cells >= 80 %" }
+    - { severity: block, preExisting: true, where: "globals.css base `outline-ring/50`", rule: focus, fix: ".site-theme :focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px } (2.08-2.39:1 today)" }
+    - { severity: block, preExisting: true, where: "presets bombe, durbuy, cendre, ogive --muted-foreground", rule: apca-contrast, fix: "brand-color-typography-director (WCAG 2 ratios pass, APCA Lc 42-75 fails)" }
+    - { severity: block, preExisting: true, where: "every motion-cta (HeroParts Ctas)", rule: generic-template-chrome, fix: "drop the arrow icon from the shared CTA" }
+    - { severity: minor, preExisting: true, where: "all demo pages", rule: a11y, fix: "no <main> landmark (root renders div.site-theme)" }
+    - { severity: minor, preExisting: true, where: "footer e-mail links", rule: target-size, fix: "20 px high below lg" }
+    - { severity: minor, preExisting: true, where: "e2e/style-carousel.e2e.ts", rule: editor, fix: "'selecting shifts nothing' fails: h0 read before the canvas settles (4328 / 8670 vs 3944)" }
+  not-covered: "slots.e2e (no /composition fixture: scripts/slot-fixture.ts must be run by the user); manual per-variant editor pass via MCP (no admin session; looks.e2e + responsive.e2e stand in); responsive.e2e step 4 (Next dev indicator intercepts the dock burger click)"
 ```

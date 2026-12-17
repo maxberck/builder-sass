@@ -74,7 +74,7 @@ async function main() {
             const [box, frame] = [(await image.boundingBox())!, (await image.locator("iframe").boundingBox())!];
             assert.ok(box.height > 100 && Math.abs(frame.width - box.width) < 3 && frame.height >= box.height - 3, `${what}: …fills its box`);
           }
-          const square = await p.locator("main").locator("button:not(h2 button), [class*='h-9']:is(a, select), [data-slot=badge]").evaluateAll((els) =>
+          const square = await p.locator("main").locator("button:not(:is(h2, h4) button), [class*='h-9']:is(a, select), [data-slot=badge]").evaluateAll((els) =>
             els.filter((e) => e.getClientRects().length && parseFloat(getComputedStyle(e).borderTopLeftRadius) < e.getBoundingClientRect().height / 2 - 1).map((e) => e.outerHTML.slice(0, 120)));
           assert.deepEqual(square, [], `${what}: full-radius controls`);
           await p.close();

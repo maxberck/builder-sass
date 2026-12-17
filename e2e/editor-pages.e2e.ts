@@ -45,7 +45,7 @@ async function main() {
     const clone = await cloneSite(template.id, `e2e-${run}`, { kind: "existing", userId: user.id });
     assert.ok(clone.ok);
     const id = clone.siteId;
-    await prisma.customDomain.create({ data: { domain: `e2e-${run}.localhost`, siteId: id } });
+    await prisma.customDomain.create({ data: { domain: `e2e-${run}.localhost`, siteId: id, verified: true } });
     const pages = async () => Object.fromEntries((await prisma.page.findMany({ where: { siteId: id } })).map((p) => [p.slug, JSON.stringify(p)]));
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
     await ctx.addCookies([{ name: SESSION_COOKIE, value: encodeSession({ uid: user.id, role: "CLIENT", mcp: false, sv: user.sessionVersion }), url: BASE }]);

@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { puckConfig, type PuckData } from "@/config/puck.config";
 import { previewContent } from "@/lib/demo";
 import { findPreviewPage } from "@/lib/site-admin";
+import { safeUrls } from "@/app/editor/[siteId]/slug";
 
 // Shareable read-only preview (/admin/sites "Partager"): any site, any page, by an unguessable token.
 // Unlike /demo this renders DB content on the app domain. Same exposure as the editor canvas (admins already render
@@ -39,6 +40,6 @@ export default async function PreviewPage({ params }: Props) {
   const found = await load(params);
   if (!found) notFound();
   const { token } = await params;
-  const data = found.page.puckData as unknown as PuckData;
+  const data = safeUrls(found.page.puckData as unknown as PuckData);
   return <Render config={puckConfig} data={{ ...data, content: previewContent(data.content ?? [], `/preview/${token}`) }} />;
 }

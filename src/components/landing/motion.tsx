@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, type Transition, type Variant } from "framer-motion";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject, type ReactNode } from "react";
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, type MotionValue, type Transition, type Variant } from "framer-motion";
+import { noise } from "./pixel";
 
 // Same curve kovalseo.com uses everywhere; no springs.
 const EASE = [0.35, 0, 0.15, 1] as const;
@@ -76,7 +77,7 @@ function lens(r: number) {
     }
   return `path("${d}")`;
 }
-const LENS = lens(64);
+const LENS = lens(44); // small, soft lens: the effect stays a hint
 const FINE_POINTER = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
 /**
@@ -134,27 +135,37 @@ export function ScrollRail({ marks }: { marks: { id: string; label: string }[] }
   const [current, setCurrent] = useState(0);
   useEffect(() => {
     const els = marks.map((m) => document.getElementById(m.id));
-    let raf = 0;
+    // Page height and marks are measured on resize only: reading scrollHeight in a scroll frame, after the stage
+    // wrote its styles, forced a layout every frame.
+    let raf = 0, pos: number[] = [], h = 1;
+    // Page y of each mark; inside the pinned stage (Scenes.tsx) a heading never scrolls, so its scene says (data-at).
     const measure = () => {
-      const h = document.documentElement.scrollHeight;
-      setAt(els.map((e) => (e ? (e.getBoundingClientRect().top + scrollY) / h : 0)));
+      h = document.documentElement.scrollHeight;
+      pos = els.map((e) => {
+        const at = e?.closest<HTMLElement>("[data-at]")?.dataset.at;
+        return at ? Number(at) : e ? e.getBoundingClientRect().top + scrollY : 0;
+      });
+      setAt(pos.map((y) => y / h));
     };
     const update = () => {
       raf = 0;
-      const h = document.documentElement.scrollHeight;
       if (thumb.current) {
         thumb.current.style.top = `${(scrollY / h) * 100}%`;
         thumb.current.style.height = `${(innerHeight / h) * 100}%`;
       }
-      const line = innerHeight * 0.4;
-      setCurrent(Math.max(0, els.findLastIndex((e) => e && e.getBoundingClientRect().top <= line)));
+      const line = scrollY + innerHeight * 0.4;
+      setCurrent(Math.max(0, pos.findLastIndex((y, i) => els[i] && y <= line)));
     };
     const queue = () => { raf ||= requestAnimationFrame(update); };
     const resize = () => { measure(); queue(); };
     resize();
+    // The page grows or shrinks without a window resize (the stages set their scroll length, fonts, photos).
+    const ro = new ResizeObserver(resize);
+    ro.observe(document.body);
     addEventListener("scroll", queue, { passive: true });
     addEventListener("resize", resize, { passive: true });
     return () => {
+      ro.disconnect();
       removeEventListener("scroll", queue);
       removeEventListener("resize", resize);
       cancelAnimationFrame(raf);
@@ -166,7 +177,7 @@ export function ScrollRail({ marks }: { marks: { id: string; label: string }[] }
     <nav
       aria-label="Sur cette page"
       data-end={end}
-      className="rail fixed top-24 right-2 bottom-6 z-30 hidden w-4 text-white mix-blend-difference md:block"
+      className="rail fixed top-32 right-2 bottom-6 z-30 hidden w-4 text-white mix-blend-difference md:block"
     >
       <span aria-hidden className="absolute inset-y-0 right-[7.5px] w-px bg-current/25" />
       {marks.map((m, i) => (
@@ -185,7 +196,7 @@ export function ScrollRail({ marks }: { marks: { id: string; label: string }[] }
       ))}
     </nav>
     {/* Cobalt progress hairline + current mark, unblended so they stay true #002eff over light and dark. */}
-    <div aria-hidden data-end={end} className="rail-accent pointer-events-none fixed top-24 right-2 bottom-6 z-30 hidden w-4 md:block">
+    <div aria-hidden data-end={end} className="rail-accent pointer-events-none fixed top-32 right-2 bottom-6 z-30 hidden w-4 md:block">
       <span ref={thumb} className="rail-thumb absolute right-[7px] w-0.5 bg-cobalt" />
       {at.length > 0 && <span className="rail-dot absolute right-1 size-2 bg-cobalt" style={{ top: `calc(${at[current] * 100}% - 4px)` }} />}
     </div>
@@ -194,19 +205,16 @@ export function ScrollRail({ marks }: { marks: { id: string; label: string }[] }
 }
 
 /**
- * Footer that arrives: while it scrolls in, its content trails the page (`--tide` 1 → 0 drives `.tide`), and
- * once half of it is on screen `data-arrived` flips so `.arrive` children wipe in. Both are CSS, so reduced
- * motion just drops the transform/transition and server and client markup match.
+ * Footer that arrives: once half of it is on screen `data-arrived` flips so `.arrive` children wipe in (CSS, so
+ * reduced motion just drops the transition and server and client markup match). It scrolls with the page: its top
+ * edge (CharRain) must stay glued to the band above.
  */
-export function ArrivingFooter({ children, className, ...rest }: Props & { "aria-labelledby"?: string }) {
+export function ArrivingFooter({ children, className }: Props) {
   const ref = useRef<HTMLElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
   const arrived = useInView(ref, { amount: 0.5 });
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  useMotionValueEvent(scrollYProgress, "change", (p) => inner.current?.style.setProperty("--tide", String(1 - p)));
   return (
-    <footer ref={ref} data-arrived={arrived ? "yes" : "no"} className={`overflow-hidden ${className ?? ""}`} {...rest}>
-      <div ref={inner} className="tide">{children}</div>
+    <footer ref={ref} data-arrived={arrived ? "yes" : "no"} className={`overflow-hidden ${className ?? ""}`}>
+      {children}
     </footer>
   );
 }
@@ -216,30 +224,51 @@ const STEP = 3, DOT = 2, SPRING = 0.08, DAMP = 0.8;
 // The hole edge settles at d = K·radius / (radius + K), K = push / SPRING; the cobalt ring fills d → radius.
 
 /**
- * Display text built from a 3px grid of 2px squares on a DPR-aware canvas. Pixels near the mouse are pushed
- * away (with a little jitter) and flash cobalt, then spring back to the grid. The glyphs are sampled from a
+ * Display text built from a `step` px grid of `dot` px squares on a DPR-aware canvas. Pixels near the mouse are
+ * pushed away (with a little jitter) and flash cobalt, then spring back to the grid. The glyphs are sampled from a
  * hidden copy of the real text, at the exact DOM position of each character, so layout, wrapping and
- * tracking come from CSS. That copy shows instead on touch, with reduced motion, and before JS runs.
+ * tracking come from CSS. That copy shows instead with reduced motion and before JS runs (touch: pixels, no push).
  * `radius` (CSS px) is the cursor's reach, `push` its strength (hole size); `decorative` drops the screen-reader heading (use inside an aria-hidden parent).
+ * `depth` (px) extrudes the text in 3D: cobalt copies of every pixel, one per px down-right, behind the ink.
+ * `face` / `side` / `hot` colour the face cells under the dots, the extrusion and the pixels the mouse pushes
+ * (default paper, cobalt, cobalt); the dots take the text colour.
+ * `reveal` (0..1) shows that share of the pixels, in noise order. `pixelsRef` receives the pixel grid (top-left
+ * corners, canvas px; subtract `pad` for CSS px from the component's top-left), to redraw it elsewhere (Journey's dive).
  */
-export function PixelDisplayText({ text, as: Tag = "h2", decorative, radius = 44, push = 1.6, className }: { text: string; as?: "h1" | "h2" | "p"; decorative?: boolean; radius?: number; push?: number; className?: string }) {
+export type TextPixels = { x: Float32Array; y: Float32Array; pad: number };
+export function PixelDisplayText({ text, as: Tag = "h2", decorative, radius = 28, push = 1, step = STEP, dot = DOT, depth = 0, face, side, hot: hotColor, reveal, pixelsRef, className }: { text: string; as?: "h1" | "h2" | "p"; decorative?: boolean; radius?: number; push?: number; step?: number; dot?: number; depth?: number; face?: string; side?: string; hot?: string; reveal?: MotionValue<number>; pixelsRef?: RefObject<TextPixels | null>; className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const glyphs = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = wrap.current, src = glyphs.current, cv = canvas.current, ctx = cv?.getContext("2d");
     if (!el || !src || !cv || !ctx) return;
-    const mq = matchMedia(FINE_POINTER);
-    let hx = new Float32Array(0), hy = hx, ox = hx, oy = hx, vx = hx, vy = hx;
-    let n = 0, w = 0, h = 0, pad = 0, mx = 0, my = 0, inside = false, ready = false, gone = false, raf = 0, ink = "", cobalt = "";
+    const mq = matchMedia(FINE_POINTER), still = matchMedia("(prefers-reduced-motion: reduce)");
+    let hx = new Float32Array(0), hy = hx, ox = hx, oy = hx, vx = hx, vy = hx, order = hx;
+    let n = 0, w = 0, h = 0, pad = 0, mx = 0, my = 0, inside = false, ready = false, gone = false, raf = 0, ink = "", cobalt = "", paper = "", flash = "";
+    let shown = reveal ? reveal.get() : 1;
+    const ext = document.createElement("canvas"), ectx = ext.getContext("2d");
 
     const hot = (i: number) => Math.abs(ox[i]) + Math.abs(oy[i]) > 0.6;
+    const on = (i: number) => order[i] < shown;
+    // The 3D extrusion only follows reveal, never the pointer: drawn once per reveal step into its own canvas.
+    // Solid cobalt volume (whole grid cells, one layer per px down-right), then the face in paper on top, so the
+    // ink dots read as a printed face standing out of a blue block.
+    const extrude = () => {
+      if (!depth || !ectx) return;
+      ectx.clearRect(0, 0, w, h);
+      ectx.fillStyle = cobalt;
+      for (let i = 0; i < n; i++) if (on(i)) for (let k = depth; k > 0; k--) ectx.fillRect(hx[i] + k, hy[i] + k, step, step);
+      ectx.fillStyle = paper;
+      for (let i = 0; i < n; i++) if (on(i)) ectx.fillRect(hx[i], hy[i], step, step);
+    };
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
+      if (depth) ctx.drawImage(ext, 0, 0, w, h);
       ctx.fillStyle = ink;
-      for (let i = 0; i < n; i++) if (!hot(i)) ctx.fillRect(hx[i] + ox[i], hy[i] + oy[i], DOT, DOT);
-      ctx.fillStyle = cobalt;
-      for (let i = 0; i < n; i++) if (hot(i)) ctx.fillRect(hx[i] + ox[i], hy[i] + oy[i], DOT, DOT);
+      for (let i = 0; i < n; i++) if (on(i) && !hot(i)) ctx.fillRect(hx[i] + ox[i], hy[i] + oy[i], dot, dot);
+      ctx.fillStyle = flash;
+      for (let i = 0; i < n; i++) if (on(i) && hot(i)) ctx.fillRect(hx[i] + ox[i], hy[i] + oy[i], dot, dot);
     };
     const tick = () => {
       raf = 0;
@@ -270,10 +299,10 @@ export function PixelDisplayText({ text, as: Tag = "h2", decorative, radius = 44
     const build = () => {
       cancelAnimationFrame(raf);
       raf = 0;
-      if (!ready || !mq.matches) return el.removeAttribute("data-live");
+      if (!ready || still.matches) return el.removeAttribute("data-live");
       const cs = getComputedStyle(src), box = el.getBoundingClientRect(), node = src.firstChild;
       if (!node) return;
-      pad = Math.ceil(parseFloat(cs.fontSize) * 0.3); // room for glyphs that overflow the line box
+      pad = Math.ceil(parseFloat(cs.fontSize) * 0.3) + depth; // room for glyphs that overflow the line box, and the extrusion
       w = Math.ceil(box.width) + pad * 2;
       h = Math.ceil(box.height) + pad * 2;
       const off = document.createElement("canvas");
@@ -294,24 +323,33 @@ export function PixelDisplayText({ text, as: Tag = "h2", decorative, radius = 44
         o.fillText(ch, r.left - box.left + pad, r.top - box.top + pad + o.measureText(ch).fontBoundingBoxAscent);
       }
       const alpha = o.getImageData(0, 0, w, h).data, xs: number[] = [], ys: number[] = [];
-      for (let y = 0; y + 1 < h; y += STEP) for (let x = 0; x + 1 < w; x += STEP) if (alpha[((y + 1) * w + x + 1) * 4 + 3] > 127) { xs.push(x); ys.push(y); }
+      for (let y = 0; y + 1 < h; y += step) for (let x = 0; x + 1 < w; x += step) if (alpha[((y + 1) * w + x + 1) * 4 + 3] > 127) { xs.push(x); ys.push(y); }
       n = xs.length;
       hx = Float32Array.from(xs);
       hy = Float32Array.from(ys);
+      order = Float32Array.from(xs, (x, i) => noise(x, ys[i] + 9001));
+      if (pixelsRef) pixelsRef.current = { x: hx, y: hy, pad };
       ox = new Float32Array(n); oy = new Float32Array(n); vx = new Float32Array(n); vy = new Float32Array(n);
       const dpr = devicePixelRatio || 1;
       cv.width = w * dpr;
       cv.height = h * dpr;
       Object.assign(cv.style, { left: `${-pad}px`, top: `${-pad}px`, width: `${w}px`, height: `${h}px` });
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ext.width = w * dpr;
+      ext.height = h * dpr;
+      ectx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       ink = cs.color;
-      cobalt = getComputedStyle(el).getPropertyValue("--accent-cobalt").trim() || "#002eff";
+      const root = getComputedStyle(el), blue = root.getPropertyValue("--accent-cobalt").trim() || "#002eff";
+      cobalt = side ?? blue;
+      paper = face ?? (root.getPropertyValue("--color-paper").trim() || "#fbfbfa");
+      flash = hotColor ?? blue;
+      extrude();
       draw();
       el.setAttribute("data-live", "");
     };
 
     const move = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || !el.hasAttribute("data-live")) return;
+      if (e.pointerType !== "mouse" || !mq.matches || !el.hasAttribute("data-live")) return;
       const box = el.getBoundingClientRect();
       mx = e.clientX - box.left + pad;
       my = e.clientY - box.top + pad;
@@ -322,23 +360,32 @@ export function PixelDisplayText({ text, as: Tag = "h2", decorative, radius = 44
     const ro = new ResizeObserver(build);
     ro.observe(el);
     document.fonts.ready.then(() => { if (!gone) { ready = true; build(); } });
-    mq.addEventListener("change", build);
+    still.addEventListener("change", build);
+    // Reveal steps of 1/40: redraw only when the visible set changes.
+    const stopReveal = reveal?.on("change", (v) => {
+      const q = Math.round(v * 40) / 40;
+      if (q === shown) return;
+      shown = q;
+      extrude();
+      draw();
+    });
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
     return () => {
       gone = true;
       ro.disconnect();
-      mq.removeEventListener("change", build);
+      still.removeEventListener("change", build);
+      stopReveal?.();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(raf);
     };
-  }, [text, radius, push]);
+  }, [text, radius, push, step, dot, depth, face, side, hotColor, reveal, pixelsRef]);
   return (
     <div ref={wrap} className={`group relative ${className ?? ""}`}>
       {!decorative && <Tag className="sr-only">{text}</Tag>}
       <span ref={glyphs} aria-hidden className="block group-data-live:invisible">{text}</span>
-      <canvas ref={canvas} aria-hidden className="pointer-events-none absolute hidden group-data-live:block" />
+      <canvas ref={canvas} aria-hidden className="pointer-events-none absolute hidden [image-rendering:pixelated] group-data-live:block" />
     </div>
   );
 }

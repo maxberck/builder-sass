@@ -73,3 +73,23 @@ rules:
       - metavariable-regex:
           metavariable: $URL
           regex: ^(?![A-Z][A-Z0-9_]*$) # constants like OVERPASS_URL are fixed hosts
+
+  - id: site-child-write-by-id
+    languages: [typescript]
+    severity: ERROR
+    message: "Write on a site-scoped model (Page, CustomDomain, ContactMessage, Media, SiteProposal) keyed by id alone: a forged id from another site would match. Put the site in the where ({ id, siteId } with updateMany/deleteMany, or siteId_slug / siteId)."
+    paths:
+      exclude: ["e2e/", "*.test.ts", "prisma/", "scripts/"] # tests, seeds and operator scripts, not request handlers
+    patterns:
+      - pattern: |
+          $DB.$M.$OP({ where: { id: $X }, ... })
+      - pattern-not: |
+          $DB.$M.$OP({ where: { id: $X, siteId: $S }, ... })
+      - pattern-not: |
+          $DB.$M.$OP({ where: { id: $X, siteId }, ... })
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(page|customDomain|contactMessage|media|siteProposal)$
+      - metavariable-regex:
+          metavariable: $OP
+          regex: ^(update|updateMany|delete|deleteMany|upsert)$

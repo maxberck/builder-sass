@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { requireSiteAccess } from "@/lib/authorization";
 import { sitePageTag } from "@/lib/cache-tags";
+import { dnsProvesOwnership } from "@/lib/domain-verify";
 import { DOMAIN_RE, isReservedDomain } from "@/lib/hosts";
 import { prisma } from "@/lib/prisma";
 
@@ -24,7 +25,11 @@ export async function addDomainAction(siteId: string, formData: FormData) {
   if (isReservedDomain(domain, process.env.NEXT_PUBLIC_APP_DOMAIN)) return { error: "Ce domaine est réservé à la plateforme." };
 
   try {
-    await prisma.customDomain.create({ data: { domain, siteId } });
+    // An unverified claim serves nothing: another site may take it over, so a squatter cannot block the real owner.
+    await prisma.$transaction([
+      prisma.customDomain.deleteMany({ where: { domain, verified: false, siteId: { not: siteId } } }),
+      prisma.customDomain.create({ data: { domain, siteId } }),
+    ]);
   } catch (e) {
     // Unique violation, including two concurrent claims of the same domain.
     if ((e as { code?: string }).code === "P2002") return { error: "Ce domaine est déjà relié à un site." };
@@ -32,7 +37,7 @@ export async function addDomainAction(siteId: string, formData: FormData) {
   }
   await refreshDomain(siteId, domain);
   revalidatePath(`/dashboard/sites/${siteId}/domains`);
-  return { error: null };
+  return { error: null as string | null };
 }
 
 export async function removeDomainAction(siteId: string, domainId: string) {
@@ -43,4 +48,17 @@ export async function removeDomainAction(siteId: string, domainId: string) {
   await prisma.customDomain.deleteMany({ where: { id: domainId, siteId } });
   await refreshDomain(siteId, found.domain);
   revalidatePath(`/dashboard/sites/${siteId}/domains`);
+}
+
+/** Marks the domain verified when its TXT record carries this site's token; only then does it serve the site. */
+export async function verifyDomainAction(siteId: string, domainId: string) {
+  await requireSiteAccess(siteId);
+  const found = await prisma.customDomain.findFirst({ where: { id: domainId, siteId }, select: { domain: true, verified: true } });
+  if (!found) return { error: "Domaine introuvable." };
+  if (!found.verified && !(await dnsProvesOwnership(siteId, found.domain)))
+    return { error: "Enregistrement TXT introuvable. Vérifiez sa valeur, puis réessayez (la propagation peut prendre quelques heures)." };
+  await prisma.customDomain.updateMany({ where: { id: domainId, siteId }, data: { verified: true } });
+  await refreshDomain(siteId, found.domain); // the page was cached as missing while the domain was unverified
+  revalidatePath(`/dashboard/sites/${siteId}/domains`);
+  return { error: null as string | null };
 }

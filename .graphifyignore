@@ -3,3 +3,6 @@ components.json
 tsconfig.json
 docs/superpowers/
 .claude/skills/anti-slop-ui-auditor/last-audit.md
+docs/audits/style-measures/
+docs/audits/2026-12-14-demos/
+docs/audits/similarity.md

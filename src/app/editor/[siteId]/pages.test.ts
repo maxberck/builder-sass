@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { Data } from "@measured/puck";
 import { prisma } from "@/lib/prisma";
-import { loadEditorPage, savePage } from "./pages";
+import { loadEditorPage, restoreDelivered, savePage } from "./pages";
 import { BLANK_PAGE } from "./slug";
 
 const data = (heading: string): Data => ({
@@ -69,12 +69,33 @@ async function main() {
     for (const slug of ["", "carte", "/Carte", "/carte/", "//x", "/a b"]) await assert.rejects(savePage(site.id, slug, home), /Invalid page/, `slug ${JSON.stringify(slug)}`);
     await assert.rejects(savePage(site.id, "/carte", { ...edited, root: { props: { title: "javascript:alert(1)" } } }), /Lien non autorisé/);
     await assert.rejects(savePage("missing", "/", home), /Site not found/);
+    const band = data("/");
+    band.content.splice(1, 0, { type: "Prose", props: { id: "inj" } } as never);
+    await assert.rejects(savePage(site.id, "/", band), /racine/, "leaf at root");
+    assert.equal(JSON.stringify(await rows(site.id)), snap, "nothing written");
+    const injected = data("/");
+    injected.content.splice(1, 0, { type: "Band", props: { id: "inj-band", content: [{ type: "Grid", props: { id: "inj-grid", items: [{ type: "Prose", props: { id: "inj-prose" } }] } }] } } as never);
+    await assert.rejects(savePage(site.id, "/", injected), /verrouillée/, "a Band with a Grid and a Prose can't be added");
     assert.equal(JSON.stringify(await rows(site.id)), snap, "nothing written");
 
     // A page that doesn't exist yet starts from the locked blank page, then is listed like the others.
     await assert.rejects(savePage(site.id, "/vins", home), /verrouillée/);
     await savePage(site.id, "/vins", { root: { props: { title: "Vins" } }, content: BLANK_PAGE });
     assert.deepEqual((await loadEditorPage(site.id, "/vins"))?.slugs, ["/", "/carte", "/contact", "/histoire", "/vins"]);
+
+    // Delivered version: nothing to restore before an admin write; an admin publish records it, a client publish keeps it.
+    assert.equal(await restoreDelivered(site.id, "/carte"), null, "no delivered version yet");
+    assert.equal((await loadEditorPage(site.id, "/carte"))?.restorable, false);
+    await savePage(site.id, "/carte", edited, true);
+    assert.equal((await loadEditorPage(site.id, "/carte"))?.restorable, false, "live = delivered");
+    const mine = data("/carte");
+    mine.content[0].props.brand = "Version du client";
+    await savePage(site.id, "/carte", mine);
+    assert.equal((await loadEditorPage(site.id, "/carte"))?.restorable, true);
+    const untouched = JSON.stringify((await rows(site.id)).filter((p) => p.slug !== "/carte"));
+    assert.deepEqual(await restoreDelivered(site.id, "/carte"), [domain], "returns the domains to refresh");
+    assert.deepEqual((await loadEditorPage(site.id, "/carte"))?.stored?.content, edited.content, "back to the delivered version");
+    assert.equal(JSON.stringify((await rows(site.id)).filter((p) => p.slug !== "/carte")), untouched, "other pages untouched");
     console.log("editor pages ok");
   } finally {
     await prisma.site.deleteMany({ where: { id: { in: [site.id, other.id] } } });

@@ -1,11 +1,12 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { pgConfig } from "../src/lib/db-tls";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth";
 import { bootstrapAdminEmail, bootstrapAdminPassword } from "./seed-guard";
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  adapter: new PrismaPg(pgConfig(process.env.DATABASE_URL)),
 });
 
 const DEMO_SITE_ID = "demo-site"; // fixed id makes the seed idempotent

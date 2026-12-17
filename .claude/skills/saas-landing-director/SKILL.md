@@ -1,8 +1,12 @@
 ---
 name: saas-landing-director
-description: Designs and builds non-restaurant SaaS, agency, or commercial landing pages in src/app/page.tsx, src/app/demos/page.tsx, and src/components/landing/ with LANDING_CONTENT isolation and W3C WCAG 2.2, MDN, and Core Web Vitals compliance. Do NOT use for restaurant demos under prisma/restaurants/ or Puck restaurant sites (use restaurant-design-pipeline instead).
-when_to_use: Trigger ONLY for commercial/SaaS landing pages outside prisma/restaurants/ (such as src/app/page.tsx, src/app/demos/page.tsx, src/components/landing/, or non-restaurant client landing routes). Never trigger when editing prisma/restaurants/ or restaurant Puck demos.
+description: Designs and builds non-restaurant SaaS, agency, or commercial landing pages in src/app/page.tsx, src/app/demos/page.tsx, and src/components/landing/ with LANDING_CONTENT isolation, spatial thesis, and W3C WCAG 2.2, APCA, OKLCH, MDN, and Core Web Vitals compliance. Restaurant demos under prisma/restaurants/ and Puck restaurant sites belong to restaurant-design-pipeline instead.
+when_to_use: Use for commercial or SaaS landing pages outside prisma/restaurants/, such as src/app/page.tsx, src/app/demos/page.tsx, src/components/landing/ or a non-restaurant client landing route. Edits to prisma/restaurants/ or restaurant Puck demos go to restaurant-design-pipeline, whose specs and gates differ.
 argument-hint: "[aesthetic-movement] [target-route]"
+paths:
+  - "src/app/page.tsx"
+  - "src/app/demos/page.tsx"
+  - "src/components/landing/**"
 arguments:
   - movement
   - route
@@ -13,31 +17,45 @@ allowed-tools:
   - Skill
 ---
 
-> **Périmètre strict :** Si `$route` ou la demande concerne un restaurant ou un fichier sous `prisma/restaurants/`, arrêter immédiatement et utiliser `restaurant-design-pipeline`.
+> **Périmètre :** si `$route` ou la demande concerne un restaurant ou un fichier sous `prisma/restaurants/`, passer à `restaurant-design-pipeline` : ses specs et ses tests (`restaurants.test.ts`, `themes.test.ts`) ne s'appliquent pas ici, et inversement.
 
-## Protocole en 2 passes (avant tout code JSX)
+## Passe 1 — Thèse spatiale, stratégie chromatique et contrat anti-clonage (avant tout JSX)
 
-### Passe 1 — Cadrage artistique et conformité
-1. Lire `.claude/rules/landing.md`, `references/design-standards.md`, `src/components/landing/ui.tsx` et `src/app/globals.css`.
-2. Définir un contrat écrit concis :
-   - **Mouvement (`$movement`) et grille :** composition asymétrique ou rythmée adaptée à `$route`, sans grille générique à 3 cartes identiques.
-   - **Typographie :** paires issues exclusivement des polices auto-hébergées de `src/app/fonts.ts` (jamais `next/font/google`) ; `text-wrap: balance` sur les titres et `text-wrap: pretty` avec mesure <= 80ch sur les paragraphes.
-   - **Couleurs et contrastes :** utiliser les jetons CSS de `globals.css` (`--accent-cobalt` sur le socle SaaS), ratio >= 4.5:1 (texte courant) et >= 3:1 (titres >= 24px et composants UI).
-   - **Séparation métier :** isoler tous les textes, offres et métriques temporaires dans un objet `LANDING_CONTENT` en tête de fichier (en laissant `BRAND` dans `src/components/landing/ui.tsx`).
+Lire `.claude/rules/landing.md`, `references/design-standards.md`, `src/components/landing/ui.tsx` et `src/app/globals.css`. Pour la thèse spatiale, lire aussi `../uxplanet-style-architect/references/layout.md` ; pour la couleur, `../brand-color-typography-director/references/colorize.md` (les règles propres aux tests Puck n'y concernent pas la landing).
 
-### Passe 2 — Contrôle anti-slop et boucle de revue
-1. Bannir dégradés violet/rose, ombres floutées/glassmorphism générique, badges ALL-CAPS répétitifs, compteurs `01/02/03` décoratifs et flèches décoratives sur boutons.
-2. Vérifier la suppression des animations non essentielles sous `@media (prefers-reduced-motion: reduce)` et des cibles tactiles >= 44x44 px sur mobile.
-3. Avant validation finale, appliquer les skills du plugin `design` (`design:design-system`, `design:ux-copy`, `design:design-critique`, `design:accessibility-review`) puis contrôler le rendu aux largeurs 390px et 1440px via Playwright MCP.
+Rédiger un contrat concis couvrant ces 6 décisions :
+1. **Thèse spatiale :**
+   - Chemin de lecture ou tâche principal.
+   - Ce qui va ensemble par proximité vs ce qui doit se séparer (avant d'ajouter des boîtes).
+   - Élément leader (validable au squint test) et éléments supports.
+   - Mode d'usage (`Persuade` / `Experience` pour vitrine, `Operate` / `Read` pour aperçus/docs) et rythme contrasté d'espacement (base 4 unités).
+   - Comportement structurel à `390px` (ne pas retomber dans une pile verticale uniforme).
+2. **Stratégie chromatique & polices (`globals.css`) :**
+   - Température, polarité claire/sombre justifiée par la scène d'usage (ne pas répliquer un papier clair par défaut), tokens OKLCH + vérification APCA (`Lc >= 75` colonnes, `Lc >= 60` hors bloc, `Lc >= 45` grands titres) et WCAG `4.5:1` / `3:1`.
+   - Paire issue uniquement de `src/app/fonts.ts` (jamais `next/font/google`).
+   - **Obligatoire si `.site-theme` est utilisé :** définir explicitement `--site-heading`, `--site-body` et `--site-word` en style inline sur le conteneur racine de la page afin que `globals.css` n'écrase pas la typographie vers `Instrument Sans`.
+3. **Matrice de différenciation par zone (viser < 60 % de similarité structurelle sur chaque zone) :**
+   - **Ouverture à `390px` :** le repère visuel ou typographique signature doit être visible dans le premier écran mobile (`< 600px`), jamais repoussé sous le pli par un empilement `titre -> texte -> 2 boutons`. Alterner entre ouverture 100 % typographique, visuel/fenêtre placé en tête ou côte à côte via grille intrinsèque, ou démonstration interactive directe.
+   - **Sections du corps (`Every Layout` / Shadeed) :** varier les topologies entre sections (`grid-cols-[auto_1fr]`, rail horizontal manuel `Reel`, split asymétrique `1fr 2fr`, tableau à filets `1px`, `subgrid` / `:has()`).
+   - **Boutons & CTAs (`NN/g`) :** hiérarchie primaire/secondaire/tertiaire distincte ; ne pas empiler deux boutons identiques par défaut ; varier rayon (`0px` vs pilule vs souligné) et ancrage.
+   - **Formulaires (`NN/g`) :** une colonne verticale, labels externes persistants, regroupement par proximité ; varier l'environnement (notes latérales, bandeau supérieur, filets ou encadré).
+   - **Footer (`NN/g`) :** <= 2 niveaux hiérarchiques, jamais en accordéon ; choisir explicitement une géométrie distincte (`colophon` étroit centré, `wordmark` pleine largeur sur 1 ligne, `ledger` 2 colonnes à filets, ou `split-asym`).
+4. **Médias réels :** utiliser de vraies images ou captures locales (jamais de blocs colorés vides en guise de visuel).
+5. **Look IA le plus proche :** nommer celui des cinq looks par défaut (`../uxplanet-style-architect/references/craft-floor.md` : crème/terracotta, dark acide/vermillon, journal broadsheet, kit de cartes SaaS uniforme, chrome générique) dont la page se rapproche le plus, et ce qui l'en éloigne.
+6. **Séparation métier :** isoler tous les textes, offres et métriques temporaires dans un objet `LANDING_CONTENT` en tête de fichier (en laissant `BRAND` dans `src/components/landing/ui.tsx`).
 
-- **Variables typographiques obligatoires (`globals.css` l. 324-331) :**
-  Ne jamais se contenter de classes Tailwind `font-*` si un conteneur `.site-theme` est actif. Toujours définir explicitement `--site-heading`, `--site-body` et `--site-word` en style inline sur le conteneur racine de la page à partir des variables CSS de `src/app/fonts.ts` (ex. `--site-heading: var(--font-bricolage); --site-body: var(--font-jetbrains);`).
+## Garde-fous contre les signatures IA 2026
 
-  ### Matrice obligatoire de différenciation par zone (anti-clonage 390px et 1440px)
-Avant d'écrire du JSX, choisir une géométrie différente des pages déjà livrées sur **toutes** ces zones :
-1. **Ouverture à 390px (sous 844px) :** l'élément visuel ou typographique signature doit être visible dès le premier écran mobile (`< 600px`), jamais repoussé sous le pli par un empilement `titre -> texte -> 2 boutons`. Alterner entre : (a) 100% typographique pleine largeur, (b) média/arche placé *au-dessus* ou en bandeau fractionné à 390px, (c) démonstration interactive compacte en haut de page.
-2. **Corps de page & sections produit (`éditeur` / `blocs`) :** interdire de répéter deux fois la même structure entre sections ou entre sites : alterner liste numérotée à 2 colonnes sur mobile (`grid-cols-[auto_1fr]`), rail horizontal manuel (`Reel`), split asymétrique `1fr 2fr` ou tableau tabulaire `1px`.
-3. **CTA final & Boutons :** ne jamais empiler deux boutons identiques par défaut ; varier l'alignement (pleine largeur, décalé à droite, intégré dans un encadré latéral, ou action unique + lien texte) et le rayon (`0px` vs pilule vs souligné).
-4. **Footer :** choisir explicitement une seule géométrie parmi : `colophon` (1 colonne étroite centrée), `wordmark` (nom géant pleine largeur + 1 ligne), `ledger` (lignes horizontales 2 colonnes label/valeur), ou `split-asym` (note éditoriale gauche + bloc liens droite).
-5. **Motion & Ambiance :** définir le couple fond/surface (éviter de tester deux fonds papier clairs identiques) et le profil de transition (ex. sec `180ms cubic-bezier(0.2, 0, 0, 1)` vs organique `280ms ease-out`, toujours coupé sous `prefers-reduced-motion: reduce`).
-6. **Médias réels :** utiliser de vraies images ou captures locales (issues de `public/` ou des assets vérifiés du dépôt), jamais de blocs colorés vides en guise de visuel.
+**Generic Template Chrome :** éviter les eyebrows en capitales espacées, les métadonnées à points médians décoratifs (`A · B · C`), les labels artificiels (`MOT — fragment`), les micro-labels monospace sans fonction, les flèches décoratives accolées aux boutons et la mise en italique ou en couleur systématique d'un seul mot dans chaque titre.
+
+**Règle Chanel :** concentrer l'audace sur un élément fort ; avant livraison, retirer l'accessoire décoratif le moins utile.
+
+**Micro-copy :** employer le vocabulaire actif et concret de l'utilisateur final, pas des slogans interchangeables.
+
+## Passe 2 — Revue critique contre le brief, puis contrôle `craft-floor`
+
+0. Avant d'écrire le JSX, relire le contrat contre la demande : chaque objectif de la page a-t-il une zone, et le contrat s'éloigne-t-il vraiment du look IA nommé ? Corriger le contrat d'abord.
+
+1. Vérifier les interdits de `references/design-standards.md` §6 (`0` eyebrow/kicker au-dessus des titres, `0` marqueur `01/02/03` non séquentiel, `0` carte imbriquée, `0` texte en dégradé, `0` glassmorphisme décoratif, `0` texte gris neutre sur fond coloré, `0` flèche collée au libellé d'un bouton, `0` puce médiane ` · ` décorative).
+2. Vérifier le mouvement selon Kowalski (`ease-out` personnalisé, jamais `ease-in`, <= `300ms`, `scale >= 0.9`, `transform-origin` sur déclencheur, `@media (prefers-reduced-motion: reduce)`) et les cibles tactiles (`>= 44x44px` sur mobile) ; parcourir la page au clavier (Tab) : focus visible >= 3:1 sur chaque contrôle.
+3. Utiliser les skills projet disponibles : `brand-color-typography-director` pour le système visuel et `anti-slop-ui-auditor` pour la critique du rendu et l'accessibilité. Le plugin `design` est désactivé dans ce dépôt afin d'éviter les collisions de routage. Auditer à `390x844` et `1440x900` via Playwright MCP (silhouette, similarité par zone, test « logos masqués »).

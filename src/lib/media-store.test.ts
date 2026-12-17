@@ -20,7 +20,7 @@ async function client(n: string) {
   const site = await prisma.site.create({ data: { name: `e2e-media-${run}-${n}`, ownerId: u.id } });
   siteIds.push(site.id);
   rateKeys.push(...mediaChecks(u.id, site.id).map((c) => c[0]));
-  return { session: { uid: u.id, role: "CLIENT" as const }, siteId: site.id };
+  return { session: { uid: u.id, role: "CLIENT" as const, mcp: false }, siteId: site.id };
 }
 
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0));
@@ -43,7 +43,7 @@ const err = (status: number, error: string) => ({ status, body: { ok: false, err
 async function main() {
   const a = await client("a");
   const b = await client("b");
-  const up = (who: { session: { uid: string; role: "CLIENT" } } | null, siteId: unknown, file: unknown, origin: string | null = ORIGIN) =>
+  const up = (who: { session: { uid: string; role: "CLIENT"; mcp: boolean } } | null, siteId: unknown, file: unknown, origin: string | null = ORIGIN) =>
     storeMedia({ session: who?.session ?? null, origin, host: HOST, siteId, file });
   const jpg = () => new File([JPEG], "x.jpg");
 
@@ -52,6 +52,8 @@ async function main() {
   assert.deepEqual(await up(a, a.siteId, jpg(), null), err(403, "origin"));
   assert.deepEqual(await up(a, a.siteId, jpg(), "not a url"), err(403, "origin"));
   assert.deepEqual(await up(null, a.siteId, jpg()), err(401, "auth"));
+  // A temporary password not yet replaced (mustChangePassword) has no rights anywhere else (requireUser): none here either.
+  assert.deepEqual(await up({ session: { ...a.session, mcp: true } }, a.siteId, jpg()), err(401, "auth"));
 
   // Another client's site, missing site, non-string siteId: indistinguishable 404.
   assert.deepEqual(await up(b, a.siteId, jpg()), err(404, "not-found"));

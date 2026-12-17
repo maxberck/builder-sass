@@ -37,7 +37,7 @@ assert.equal(safeNext("/admin/scraper"), "/admin/scraper");
 assert.equal(safeNext("//evil.com"), null);
 assert.equal(safeNext("/\\evil.com"), null);
 assert.equal(safeNext("https://evil.com"), null);
-for (const bad of ["http://evil.com", "javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "evil.com", "https:/evil.com"]) {
+for (const bad of ["http://evil.com", "javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "evil.com", "https:/evil.com", "%2F%2Fevil.com", decodeURIComponent("%2F%2Fevil.com"), "JaVaScRiPt:alert(1)"]) {
   assert.equal(safeNext(bad), null, JSON.stringify(bad));
 }
 assert.equal(safeNext("/%2F/evil.com"), "/%2F/evil.com", "encoded slash stays a same-origin path");

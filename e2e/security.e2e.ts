@@ -12,7 +12,7 @@ import { chromium, type Page, type Route } from "playwright";
 import { encodeChallenge, encodeSession, hashPassword, MFA_COOKIE, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { enrolledAdmin } from "./mfa-fixture";
-import { mfaChecks, rateKey } from "../src/lib/rate-limit";
+import { mediaChecks, mfaChecks, rateKey } from "../src/lib/rate-limit";
 import { base32Decode, hashBackupCode, hotp, newBackupCodes, totpStep } from "../src/lib/totp";
 import { cloneSite, issuePreviewToken, revokePreviewToken } from "../src/lib/site-admin";
 import { saveProposalPage } from "../src/lib/proposals";
@@ -70,6 +70,33 @@ async function publish(page: Page, tamper?: (args: Args) => void) {
   await page.unroute("**/editor/**", handler);
   return (await status.textContent()) ?? "";
 }
+
+// Server-action ids by exported name, from the build being tested (next dev: .next/dev, next start: .next). An attacker reads them in the page.
+const MANIFEST = join(process.cwd(), ".next", process.env.E2E_BASE ? "server" : "dev/server", "server-reference-manifest.json");
+function actionId(name: string) {
+  const m = JSON.parse(readFileSync(MANIFEST, "utf8")).node as Record<string, { exportedName?: string }>;
+  const id = Object.keys(m).find((k) => m[k].exportedName === name);
+  assert.ok(id, `${name} in ${MANIFEST}`);
+  return id;
+}
+
+/** Calls a server action directly from `pg`'s session with forged arguments (React's reply encoding: JSON, or FormData as "$K1"). */
+const forge = (pg: Page, path: string, name: string, args: unknown[], form?: Record<string, string>) =>
+  pg.evaluate(
+    async ({ url, id, args, form }) => {
+      const headers: Record<string, string> = { "Next-Action": id, Accept: "text/x-component" };
+      let body: BodyInit = JSON.stringify(args);
+      if (form) {
+        // React 19 reply encoding, in its order: the FormData's fields as "_<part>_<field>" first, then the root "0" (the server decodes as it streams).
+        const fd = new FormData();
+        for (const [k, v] of Object.entries(form)) fd.append(`_1_${k}`, v);
+        fd.append("0", JSON.stringify(args));
+        body = fd;
+      } else headers["Content-Type"] = "text/plain;charset=UTF-8";
+      return (await fetch(url, { method: "POST", headers, body })).status;
+    },
+    { url: `${BASE}${path}`, id: actionId(name), args, form },
+  );
 
 const pageJson = (siteId: string) =>
   prisma.page.findMany({ where: { siteId }, orderBy: { slug: "asc" }, select: { slug: true, puckData: true, published: true } }).then((p) => JSON.stringify(p));
@@ -311,6 +338,11 @@ async function main() {
       await pg.locator('[name="domain"]').fill(domain);
       await pg.getByRole("button", { name: "Ajouter le domaine" }).click();
       await pg.getByRole("button", { name: `Retirer ${domain}` }).waitFor();
+      assert.ok(!(await publicHome(domain)).html.includes(aText), "an unverified claim serves nothing");
+      // No real DNS here: the TXT proof is stubbed in the DB, « Vérifier » then refreshes the cached page.
+      await prisma.customDomain.update({ where: { domain }, data: { verified: true } });
+      await pg.getByRole("button", { name: `Vérifier ${domain}` }).click();
+      await pg.getByText("Vérifié", { exact: true }).waitFor();
     };
     await addDomain(a, siteA.siteId);
     const claimed = await publicHome(domain);
@@ -321,7 +353,62 @@ async function main() {
     await addDomain(b, siteB.siteId);
     const moved = await publicHome(domain);
     assert.ok(moved.status === 200 && !moved.html.includes(aText), "domain moved to B serves B's site, never A's cached page");
-    step("domain claim, removal and move to another site refresh the cached public page");
+    step("unverified claims serve nothing; verified claim, removal and move to another site refresh the cached public page");
+
+    // ---- 4b. Forged server-action calls and uploads: every site-scoped action and route, B against A ----
+    {
+      const domainsB = `/dashboard/sites/${siteB.siteId}/domains`;
+      const editorB = `/editor/${siteB.siteId}`;
+      const dA = await prisma.customDomain.create({ data: { domain: `e2e-${run}-a.example.test`, siteId: siteA.siteId } });
+      const aDomains = () => prisma.customDomain.findMany({ where: { siteId: siteA.siteId }, orderBy: { domain: "asc" } }).then((r) => JSON.stringify(r));
+      await b.goto(`${BASE}${domainsB}`);
+      // Controls on B's own site: the forged calls do work, so the refusals below come from the guards.
+      const ctl = `e2e-${run}-b2.example.test`;
+      await forge(b, domainsB, "addDomainAction", [siteB.siteId, "$K1"], { domain: ctl });
+      const ctlRow = await prisma.customDomain.findUnique({ where: { domain: ctl } });
+      assert.equal(ctlRow?.siteId, siteB.siteId, "control: forged addDomainAction works on B's own site");
+      const before = await aDomains();
+      const stray = `e2e-${run}-x.example.test`;
+      await forge(b, domainsB, "addDomainAction", [siteA.siteId, "$K1"], { domain: stray });
+      // A's domain id replayed with A's siteId (guard) and with B's own siteId (composed where { id, siteId }).
+      for (const site of [siteA.siteId, siteB.siteId]) {
+        await forge(b, domainsB, "verifyDomainAction", [site, dA.id]);
+        await forge(b, domainsB, "removeDomainAction", [site, dA.id]);
+      }
+      assert.equal(await aDomains(), before, "A's domains untouched: nothing added, verified or removed");
+      assert.equal(await prisma.customDomain.count({ where: { domain: stray } }), 0, "no domain added to A");
+      await forge(b, domainsB, "removeDomainAction", [siteB.siteId, ctlRow!.id]);
+      assert.equal(await prisma.customDomain.count({ where: { domain: ctl } }), 0, "control: forged removeDomainAction works on B's own domain");
+
+      // Editor actions: A's home differs from its delivered version, so a restore that got through would change it.
+      const home = await prisma.page.findUniqueOrThrow({ where: { siteId_slug: { siteId: siteA.siteId, slug: "/" } }, select: { puckData: true, delivered: true } });
+      assert.notEqual(JSON.stringify(home.delivered), JSON.stringify(home.puckData), "precondition: A's home is restorable");
+      const aPages = await pageJson(siteA.siteId);
+      const proposal = JSON.stringify(await prisma.siteProposal.findUnique({ where: { siteId: siteA.siteId } }));
+      await b.goto(`${BASE}${editorB}`);
+      await forge(b, editorB, "restoreDeliveredAction", [siteA.siteId, "/"]);
+      await forge(b, editorB, "discardProposalAction", [siteA.siteId]);
+      await forge(b, editorB, "savePageAction", [siteA.siteId, "/", JSON.parse(aPages)[0].puckData]);
+      assert.equal(await pageJson(siteA.siteId), aPages, "A's pages untouched by forged restore/save");
+      assert.equal(JSON.stringify(await prisma.siteProposal.findUnique({ where: { siteId: siteA.siteId } })), proposal, "A's proposal untouched by a forged discard");
+
+      // POST /api/media: siteId comes from the form, so it is checked against the session (404, nothing stored).
+      const png = { name: "x.png", mimeType: "image/png", buffer: Buffer.from([0x89, ...Buffer.from("PNG\r\n\x1a\n"), 0]) };
+      const upload = (siteId: string) => b.request.post(`${BASE}/api/media`, { headers: { origin: BASE }, multipart: { siteId, file: png } });
+      const aMedia = await prisma.media.count({ where: { siteId: siteA.siteId } });
+      for (const siteId of [siteA.siteId, template.id]) assert.equal((await upload(siteId)).status(), 404, "B can't upload to another site");
+      assert.equal(await prisma.media.count({ where: { siteId: siteA.siteId } }), aMedia, "nothing stored for A");
+      const own = await upload(siteB.siteId);
+      assert.equal(own.status(), 201, "control: B uploads to its own site");
+      const { url } = (await own.json()) as { url: string };
+      const served = await b.request.get(`${BASE}${url}`);
+      assert.equal(served.headers()["content-security-policy"], "default-src 'none'; sandbox", "uploaded media served sandboxed");
+      assert.equal(served.headers()["x-content-type-options"], "nosniff");
+      assert.match(served.headers()["strict-transport-security"] ?? "", /max-age=/);
+      await prisma.media.deleteMany({ where: { siteId: siteB.siteId } }); // Media.siteId is SetNull: the site cleanup would orphan it
+      await prisma.rateLimit.deleteMany({ where: { key: { in: mediaChecks(userB.id, siteB.siteId).map(([k]) => k) } } });
+      step("forged calls to add/verify/remove domain, restore, discard and save, and uploads, from B to A's site: refused, nothing written (controls on B's own site pass)");
+    }
 
     // ---- 5. Password change revokes other sessions ----
     const oldCookie = (await ctxA.cookies()).find((c) => c.name === "session")!;

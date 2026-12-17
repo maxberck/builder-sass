@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
       ...(dev ? [{ source: "/_next/static/chunks/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] }] : []),
     ];
   },
+  // src/lib/db-tls.ts reads the Supabase CA at runtime: the tracer can't see a readFileSync path, ship it to every function.
+  outputFileTracingIncludes: { "/**": ["./certs/prod-ca-2021.crt"] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

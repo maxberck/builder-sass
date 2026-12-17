@@ -1,6 +1,7 @@
 ---
 name: restaurant-brief-strategist
 description: Writes the BriefSpec (positioning, service facts, real French menu and prices, page purposes, voice, banned phrases) for a restaurant or food-business site in this repo, before any color, font or layout decision. Use when starting a restaurant (or food business) website in this repo — a new demo site under prisma/restaurants/, a client restaurant site, or rewriting one's copy. Produces the BriefSpec that brand-color-typography-director consumes.
+when_to_use: Use when starting or rewriting a restaurant or food-business brief ("créer un site de restaurant", "rédiger le contenu", "menu", "direction photo culinaire").
 ---
 
 # Restaurant Brief Strategist → `BriefSpec`
@@ -18,6 +19,7 @@ Input: a description of the restaurant, or an existing `prisma/restaurants/<slug
 | `service` | facts a guest can check: how to order, hours, meal length, booking policy | "Un seul service à 19 h 30" | "un moment convivial" |
 | `menu` | real dish names of that cuisine, 1-line ingredients/technique, `€` in band (`references/price-bands.md`), EU allergens in French. Mark `photo: true` on 1-2 dishes that lead the menu: a real photo of that dish exists, with no brand in frame | "Negima · 6 € · soja, gluten · photo" | invented fusion |
 | `pages` | `/`, `/carte`, `/histoire`, `/contact`: one purpose + one action each | `/contact`: "réserver le comptoir" | "découvrir" |
+| `photoDirection` | one line from `references/culinary-art-direction.md` matching the target style family (lighting, surface, framing) | "Tenebrism: raking side-light, matte dark slate, single dish isolated" | "belles photos appétissantes" |
 | `voice` | 3 adjectives + 2 sample sentences, as the owner says them | "On commande petit, on recommande souvent." | |
 | `localFlavour` | one recurring, checkable detail only this place has → the signature block | oven-out times, catch board, tea index | "le sourire du chef" |
 | `conceptData` | the dataset the signature plots, with units: a schedule (hh:mm), a process (°C, %, h), an index (hl, mm, ml, pH, days). The concept is told by these numbers, real photos and type: never by an object, mascot, shield, pictogram or scene to draw, and the copy never names one that is not in the room | « bokking : 06:10 criée, saumure 8 % 2 h, fumée 30 °C puis 75 °C » | « un hareng souriant », « des bulles dessinées » |
@@ -40,6 +42,8 @@ Input: a description of the restaurant, or an existing `prisma/restaurants/<slug
 **Headings**: short and concrete (« Place des Brabançons 6 », « Le piment, de 1 à 5 »). Wrapping is solved in CSS (balanced headings): never shorten or reword a heading to fix a line break.
 
 ## Banned phrases (always, case-insensitive)
+
+No fabricated social proof: never invent ratings (for example « 4,9/5 sur 800 avis »), awards, press quotes, or « Plus de 10 000 clients » badges not supplied by the user brief. Leave a clearly marked placeholder or omit the claim.
 `voyage culinaire`, `symphonie de saveurs`, `expérience unique`, `laissez-vous tenter`, `au cœur de`, `écrin`, `savoureux mélange`, `passion`, `explosion de saveurs`, `fait maison avec amour`, `incontournable`, `sublimer`, `niché`, `véritable institution`, `ambiance chaleureuse`, `produits frais et de saison`, `cadre idyllique`, `pour les papilles`, `pépite`. Mirrored in `BANNED` in `prisma/restaurants/restaurants.test.ts`: change both together. Add the style's own clichés to `bannedPhrases`: `references/cliches.md`. Every claim needs a concrete noun: a product, a number, a name, a place.
 
 ## Output — fenced YAML, all keys required
@@ -55,6 +59,7 @@ BriefSpec:
   priceBand: "25-45 € par personne"
   menu: [{ section: "Yakitori · binchōtan", name: "Negima", price: "6 €", allergens: "soja, gluten" }]
   pages: [{ slug: "/", purpose: "donner envie de venir ce soir", action: "Réserver le comptoir" }]
+  photoDirection: "Tenebrism: raking side-light, matte dark slate, single dish isolated"
   localFlavour: "40 sakés notés à la craie, le comptoir de 12 places"
   conceptData: [{ label: "Binchōtan", value: "800 °C" }, { label: "Dernière commande", value: "0:30" }]
   timeFacts: ["Ouvert jusqu'à 1 h le vendredi"]

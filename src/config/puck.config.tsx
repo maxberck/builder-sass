@@ -78,6 +78,14 @@ import { CalibresConfig, type CalibresProps } from "@/components/puck-blocks/cha
 import { ConvivesConfig, type ConvivesProps } from "@/components/puck-blocks/menu/Convives";
 import { AdditionsConfig, type AdditionsProps } from "@/components/puck-blocks/menu/Additions";
 import { HoursAndAddressConfig, type HoursAndAddressProps } from "@/components/puck-blocks/info/HoursAndAddress";
+import { ProseConfig, type ProseProps } from "@/components/puck-blocks/leaf/Prose";
+import { QuoteConfig, type QuoteProps } from "@/components/puck-blocks/leaf/Quote";
+import { FactConfig, type FactProps } from "@/components/puck-blocks/leaf/Fact";
+import { MediaConfig, type MediaProps } from "@/components/puck-blocks/leaf/Media";
+import { BandConfig, type BandProps } from "@/components/puck-blocks/layout/Band";
+import { GridConfig, type GridProps } from "@/components/puck-blocks/layout/Grid";
+import { SplitConfig, type SplitProps } from "@/components/puck-blocks/layout/Split";
+import { SwitcherConfig, type SwitcherProps } from "@/components/puck-blocks/layout/Switcher";
 import { themeField, themeStyle } from "@/components/puck-blocks/tokens/themes";
 import { motionField, ornamentsField, siteMotion, siteOrnaments } from "@/components/puck-blocks/tokens/motion";
 import { fontOptions, fontVars } from "@/components/puck-blocks/tokens/fonts";
@@ -161,13 +169,21 @@ type BlockProps = {
   Calibres: CalibresProps;
   Convives: ConvivesProps;
   Additions: AdditionsProps;
+  Prose: ProseProps;
+  Quote: QuoteProps;
+  Fact: FactProps;
+  Media: MediaProps;
+  Band: BandProps;
+  Grid: GridProps;
+  Split: SplitProps;
+  Switcher: SwitcherProps;
 };
 
 // Every block also takes a heading and a body face (keys of FONTS, never CSS), set per block by its owner.
 export type BlockFont = { headingFont?: string; bodyFont?: string };
 export type Components = { [K in keyof BlockProps]: BlockProps[K] & BlockFont };
 
-type Blocks = NonNullable<Config<BlockProps, RootProps>["components"]>;
+type Blocks = Omit<NonNullable<Config<BlockProps, RootProps>["components"]>, "Prose" | "Media" | "Quote" | "Fact">;
 type AnyProps = BlockFont & Record<string, unknown>;
 
 /** Adds « Police des titres » / « Police du texte » to every block. A known face wraps the block in `div[data-font]` that
@@ -219,6 +235,7 @@ export const puckConfig: Config<Components, RootProps> = {
     Info: { title: "Infos pratiques", components: ["HoursAndAddress", "Timetable"] },
     Contact: { title: "Contact", components: ["ContactForm"] },
     Footer: { title: "Pied de page", components: ["Footer"] },
+    Composition: { title: "Composition", components: ["Prose", "Media", "Quote", "Fact", "Grid", "Split", "Switcher", "Band"] },
     // Internal/admin-only blocks go here; hidden from client editors.
     admin: { title: "Réservé aux admins", components: [] },
   },
@@ -246,7 +263,8 @@ export const puckConfig: Config<Components, RootProps> = {
       );
     },
   },
-  components: withFonts({
+  components: {
+    ...withFonts({
     Navbar: NavbarConfig,
     Hero: HeroConfig,
     ShowcaseHero: ShowcaseHeroConfig,
@@ -325,7 +343,14 @@ export const puckConfig: Config<Components, RootProps> = {
     Calibres: CalibresConfig,
     Convives: ConvivesConfig,
     Additions: AdditionsConfig,
+    Grid: GridConfig,
+    Split: SplitConfig,
+    Switcher: SwitcherConfig,
+    Band: BandConfig,
   }),
+    // Leaves stay out of withFonts: its div[data-font] would become the grid item and break `inline`.
+    ...({ Prose: ProseConfig, Media: MediaConfig, Quote: QuoteConfig, Fact: FactConfig } as unknown as Pick<NonNullable<Config<Components, RootProps>["components"]>, "Prose" | "Media" | "Quote" | "Fact">),
+  },
 };
 
 export type PuckCategory = keyof NonNullable<typeof puckConfig.categories>;

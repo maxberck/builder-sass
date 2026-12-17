@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Deliberately vulnerable semgrep fixture (semgrep --test), never compiled.
     ".semgrep/**",
+    // Local, git-ignored research tools (.gitignore), not part of the app.
+    ".superpowers/**",
   ]),
 ]);
 

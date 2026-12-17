@@ -1,6 +1,25 @@
 // Run: npx tsx src/lib/scraper.test.ts
 import assert from "node:assert/strict";
-import { fetchHtml, isPrivateAddress, normalizeUrl, parsePage, scoreAudit } from "./scraper";
+import { byContact, mapsUrl, priorityOf, searchRank } from "../app/admin/scraper/statuses";
+import { fetchHtml, isPrivateAddress, normalizeUrl, notYetSaved, overpassQuery, parsePage, scoreAudit } from "./scraper";
+
+// Overpass query: multilingual area name, country scope, capped limit, no quote break-out.
+const oq = overpassQuery("restaurant", 'saint-gilles"];out;', "be", 99_999);
+assert.ok(oq.includes('area["name:nl"="saint-gilles];out;"]') && oq.includes('area["name:fr"="Saint-Gilles];out;"]'), oq);
+assert.ok(oq.includes('area["ISO3166-1"="BE"]'));
+assert.ok(oq.endsWith("out tags center 5000;"));
+
+// Already saved: same OSM object, same site (any path, www kept), or same name+city without a site.
+const B = (companyName: string, websiteUrl: string | null, osmUrl: string | null, city = "Ixelles") => ({ companyName, websiteUrl, osmUrl, city, phone: null, email: null });
+const found = [B("A", null, "osm/1"), B("B", "https://b.be/menu", "osm/2"), B("C", null, "osm/3"), B("C", null, "osm/4", "Namur"), B("D", "d.be", "osm/5")];
+const known = [{ osmUrl: "osm/1", websiteUrl: null, companyName: "A", city: "Ixelles" }, { osmUrl: null, websiteUrl: "https://b.be", companyName: "B", city: null }, { osmUrl: null, websiteUrl: null, companyName: "C", city: "ixelles" }];
+assert.deepEqual(notYetSaved(found, known).map((b) => b.osmUrl), ["osm/4", "osm/5"]);
+assert.ok(overpassQuery("cafe", "Namur", "BE", 0).endsWith("out tags center 1;"));
+
+// Buckets and order inside a bucket.
+const L = (websiteUrl: string | null, techScore: number, email: string | null = null, phone: string | null = null) => ({ websiteUrl, techScore, email, phone });
+assert.deepEqual([L(null, 0), L("a", 49), L("a", 50), L("a", 80)].map(priorityOf), ["none", "rebuild", "refresh", "ok"]);
+assert.deepEqual([L("a", 10), L("a", 40, "x@y.be"), L("a", 20, null, "+32")].sort(byContact).map((l) => l.techScore), [40, 20, 10]);
 
 const modern = parsePage(`<html><head><title>Boulangerie</title>
 <meta name="viewport" content="width=device-width"><meta name="description" content="Pain frais"></head>
@@ -55,3 +74,14 @@ async function ssrf() {
 }
 
 ssrf().then(() => console.log("scraper tests passed"), (e) => { console.error(e); process.exit(1); });
+
+// Lead search: name first, then street; accents and case ignored.
+const lead = { companyName: "Café Georgette", address: "Rue du Marché au Charbon 37, 1000 Bruxelles", city: "Bruxelles" };
+assert.equal(searchRank(lead, "cafe georgette"), 0);
+assert.equal(searchRank(lead, "Café"), 1);
+assert.equal(searchRank(lead, "georg"), 2);
+assert.equal(searchRank(lead, "marche au charbon"), 3);
+assert.equal(searchRank(lead, "georgette charbon"), 4);
+assert.equal(searchRank(lead, "pizza"), null);
+assert.ok(mapsUrl(lead).endsWith(encodeURIComponent("Café Georgette, Rue du Marché au Charbon 37, 1000 Bruxelles")));
+assert.ok(mapsUrl({ companyName: "Kline", address: "Rue Haute 2", city: "Bruxelles" }).endsWith(encodeURIComponent("Kline, Rue Haute 2, Bruxelles")));

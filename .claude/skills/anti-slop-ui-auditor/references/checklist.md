@@ -13,7 +13,7 @@ Count headings checked and report the hits per viewport.  The fix is shared CSS 
 Then compare what the eye sees, zone by zone (opening, page header, form, footer): paint each zone's rects on a 12×8 grid (text 1, field 2, image 3, heading 4) and compare sites cell by cell at 1440. Two neighbours ≥ 80 % alike in the same zone, or a group of more than 8 sites ≥ 80 % alike, is a `clone` finding whatever their variant names are.
 
 ## 2d. `nav` — mobile burger, every site, 390×844, 844×390 and 768×1024
-Per home page: `.site-burger` visible and ≥ 44×44, no overflow, `nav` inside the viewport. Click it: `#site-menu` is `:popover-open`, its panel (`#site-menu > div`) sits where its variant puts it (`dock`: bottom edge, full width, ≥ 48 px of scrim above; `contents`: top 0, full width, ≥ 50 px of scrim below; `drawer`: right edge, full height, scrim on the left; every other: top 0, full width), not pure white; 4 links, each row ≥ 44 px, link/panel contrast ≥ 4.5:1 (composite alpha), no word on 2 lines (Range rects), none past the right edge. `Escape` closes and focus returns to the burger; a tap on the scrim closes **without navigating** (the URL must not change: a native `::backdrop` passes the tap to the link under it, 2026-11-29); at 390, Enter on the burger then Tab ×2 lands on the first link. Follow one link (URL ends `/carte`) and an in-page `#anchor` (sheet closes). At 1440: no burger, `#site-menu` computes `display: contents`, 4 links inside the `nav` box. Under `reducedMotion: "reduce"` the open panel has `transition-duration: 0s`. `dock`: nothing of the footer ends under the fixed bar.
+Per home page: `.site-burger` visible and ≥ 44×44, icon only (no visible text, named by its `aria-label`), no overflow, `nav` inside the viewport. Click it: `#site-menu` is `:popover-open`, its panel (`#site-menu > div`) sits where its variant puts it (`dock`: bottom edge, full width, ≥ 48 px of scrim above; `contents`: top 0, full width, ≥ 50 px of scrim below; `drawer`: right edge, full height, scrim on the left; every other: top 0, full width), not pure white; 4 links, each row ≥ 44 px, link/panel contrast ≥ 4.5:1 (composite alpha), no word on 2 lines (Range rects), none past the right edge. `Escape` closes and focus returns to the burger; a tap on the scrim closes **without navigating** (the URL must not change: a native `::backdrop` passes the tap to the link under it, 2026-11-29); at 390, Enter on the burger then Tab ×2 lands on the first link. Follow one link (URL ends `/carte`) and an in-page `#anchor` (sheet closes). At 1440: no burger, `#site-menu` computes `display: contents`, 4 links inside the `nav` box. Under `reducedMotion: "reduce"` the open panel has `transition-duration: 0s`. `dock`: nothing of the footer ends under the fixed bar.
 
 Editor (`/editor/<seed id>`, never publish): at phone and tablet canvas `.site-burger` is required, ≥ 44×44, on top, and opens its sheet in every tool; Escape and the scrim close it, Enter on it opens it, Enter on a link never leaves the canvas, labels are inline-editable in the opened sheet (« Texte »). Hidden on the 1440 canvas, where links are inline. With `dock` the style carousel stays above the bottom bar. Automated: `e2e/responsive.e2e.ts`.
 
@@ -24,6 +24,18 @@ Every hit is a `drawing` finding unless it plots a number it also prints (`data-
 
 ## 2f. `contrast` — stacked surfaces and overlays
 For every text node on a non-page surface (bands, stamps, inverse footers, chips, text on photos), composite the alpha chain to the first opaque ancestor and compare with the text colour: ≥ 4.5:1, ≥ 3:1 for display ≥ 24 px. Text on a photo needs its own backing (scrim ≥ 55 % black or a solid stamp); measure against the lightest pixel the backing allows (white under the scrim). Report the minimum per site and viewport. Tailwind v4 computes `/85` alphas and some tokens as `oklab(…)`: convert through a 1 px canvas (`fillStyle` → `getImageData`) before computing luminance, or the probe reads them as black (2026-11-29: a false 1.00:1 on the Pellicule sheet, really 14.9:1).
+
+## 2g. `ai-defaults` — Generic Template Chrome
+
+Inspect headings, metadata, labels and CTAs across the rendered page:
+- No default all-caps, letter-spaced eyebrow above every heading.
+- No decorative middle-dot metadata (`A · B · C`) or artificial labels such as `MOT — fragment`.
+- No purposeless monospace micro-labels.
+- No decorative arrow attached to a button label.
+- Do not mechanically italicize or recolor one word in every heading.
+- Micro-copy uses the active, concrete vocabulary of the end user.
+
+**Chanel rule:** concentrate the visual boldness in one strong element. Before delivery, remove the least useful decorative accessory.
 
 ## Blocking findings (any one → `status: block`)
 | Rule | Check |
@@ -38,6 +50,7 @@ For every text node on a non-page surface (bands, stamps, inverse footers, chips
 | wrap | a word split mid-word at any viewport; a widow or a dangling « de / la » on an h1-h2 at two or more of the four viewports, over-cap ties excepted (§2b); at one viewport it is minor |
 | skeleton-clone | the macro-architecture test fails, or two sites in a window of 5 share their page cadence with only the signature swapped (§2c) |
 | cookie-cutter | hero → 3 icon cards → testimonial → CTA; centered-everything; gradients/blobs/glass |
+| generic-template-chrome | repeated uppercase eyebrows, decorative `A · B · C`, `MOT — fragment` labels, purposeless mono micro-labels, button arrows, or mechanically accented single words in every heading (§2g) |
 | broken-flow | no primary CTA on home, nav link to a 404, form field without a label |
 | drawing | any site: a drawn object, mascot or decorative shape stands for the concept (§2e); data marks that carry their numbers are fine |
 | void | more than 135 px of blank, unrevealed section at any scroll step (§5) |
@@ -49,5 +62,7 @@ For every text node on a non-page surface (bands, stamps, inverse footers, chips
 | motion | hover overflow/shift, content stuck below `opacity: 1`, any motion under reduce; a hover that scales, floats up, glows or casts a blurred shadow (nothing moves on hover; `brutal` = 0-blur inset press); any entrance that moves sideways (`translateX`); a hover cue that does not match the LayoutSpec `hover:` |
 | no-signature | signature missing, a uniform card grid, or used by another site |
 | editor | a seeded prop with no Puck field (fix the block, never the test), a field that can't be typed, a block that can be dragged, inserted or deleted, in-canvas item buttons that do nothing, console errors |
+| apca-contrast | `probes.apcaAudit()` reports any visible body text < Lc 75 (target 90) or display >= 36px < Lc 45 under APCA 0.98G-4g, especially on dark presets |
+| style-fidelity | `probes.styleFidelity(style)` fails, or the rendered page misses 1+ verifiable markers declared in `LayoutSpec.styleFidelityMarkers` |
 
 Non-blocking (`severity: minor`): spacing drift, one weak crop, copy that could be sharper.
