@@ -11,7 +11,7 @@ import { Modal } from "@/components/app/Modal";
 import { microPill, pillAccent, pillLink, pillOutline, segment, segments } from "@/components/ui/pills";
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
 import { cn } from "@/lib/utils";
-import { discardProposalAction, savePageAction } from "./actions";
+import { discardProposalAction, restoreDeliveredAction, savePageAction } from "./actions";
 import { ImageEditProvider, ImagePanel } from "./ImagePanel";
 import { BlockOverlay, CanvasFrame, Outline, showSidebars, useEditText, useToolGate } from "./SelectionFrame";
 import { editorHref, pageLabel, puckPermissions, type EditorPermissions } from "./slug";
@@ -33,6 +33,8 @@ type Props = {
   proposal?: Proposal | null;
   /** Client whose site has a pending proposal. */
   clientNotice?: boolean;
+  /** The page differs from the version the client received. */
+  restorable?: boolean;
 };
 type Proposal = { clientName: string; stale: boolean; pending: boolean };
 
@@ -254,7 +256,41 @@ function ProposalBar({ siteId, proposal }: { siteId: string; proposal: Proposal 
   );
 }
 
-export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, clientNotice = false }: Props) {
+/** « Revenir au design d'origine »: puts the open page back live as the client received it, after a confirmation. */
+function RestoreDelivered({ siteId, slug, onDone }: { siteId: string; slug: string; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "busy" | "failed">("idle");
+  return (
+    <>
+      <button type="button" className={pillOutline} onClick={() => setOpen(true)}>Revenir au design d’origine</button>
+      {open && (
+        <Modal title="Revenir au design d’origine ?" closeLabel="Annuler" onClose={() => setOpen(false)}>
+          <p className="text-sm text-foreground/75">
+            Cette page redevient telle que vous l’avez reçue, et elle est publiée tout de suite. Vos modifications de cette page sont perdues ; les autres pages ne changent pas.
+          </p>
+          {phase === "failed" && <p role="alert" className="text-sm text-destructive">La page n’a pas été rétablie. Réessayez.</p>}
+          <button
+            type="button"
+            aria-disabled={phase === "busy"}
+            className={pillAccent}
+            onClick={async () => {
+              if (phase === "busy") return;
+              setPhase("busy");
+              const res = await restoreDeliveredAction(siteId, slug).catch(() => null);
+              if (!res?.ok) return setPhase("failed");
+              onDone();
+              location.reload(); // the canvas shows the restored page
+            }}
+          >
+            Revenir au design d’origine
+          </button>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, clientNotice = false, restorable = false }: Props) {
   const draftKey = `draft:${siteId}:${slug}`;
   const [draft] = useState(() => keptDraft(draftKey, content(initialData)));
   const [phase, setPhase] = useState<Phase>("idle");
@@ -333,6 +369,8 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
       </nav>
       <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
         {proposal && <ProposalBar siteId={siteId} proposal={proposal} />}
+        {/* No beforeunload prompt on the reload: the edits it drops are the ones being thrown away. */}
+        {restorable && <RestoreDelivered siteId={siteId} slug={slug} onDone={() => { saved.current = content(edited.current); }} />}
         {clientNotice && (
           <a href={`/dashboard/sites/${siteId}/proposition`} className={pillLink}>Une proposition de modification attend votre décision</a>
         )}

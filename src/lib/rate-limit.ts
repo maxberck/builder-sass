@@ -27,10 +27,12 @@ export async function allow(checks: Check[]) {
   return results.every(Boolean);
 }
 
-// shortcut: trusts x-forwarded-for's first hop, only sound behind a proxy that overwrites it (Vercel, a reverse proxy); email-keyed limits still hold otherwise.
+// Last x-forwarded-for hop: the one our edge proxy appended (nginx, Cloudflare) or wrote alone (Vercel); hops before it come from the client.
+// shortcut: sound behind exactly one trusted proxy; with none (next start exposed) or two (CDN + nginx) set the rule for that host. Email/uid keys hold anyway.
 /** null when no proxy header is present: callers skip IP buckets instead of sharing one global "unknown" bucket. */
 export function clientIp(h: Headers): string | null {
-  return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip")?.trim() || null;
+  const hops = h.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
+  return hops?.at(-1) || h.get("x-real-ip")?.trim() || null;
 }
 
 export type Check = [key: string, limit: number, windowS: number];
@@ -61,6 +63,13 @@ export const contactChecks = (siteId: string, email: string, ip: string | null):
   [rateKey("contact:site", siteId), 200, 60 * 60],
   ...ipCheck("contact:ip", ip, 5, 10 * 60),
 ];
+
+/**
+ * Notification e-mails of the contact form (no sender yet). Separate from storage: past the cap a message is stored but not
+ * mailed, so a bot can't drain the send quota nor burn the sending domain's reputation.
+ */
+export const NOTIFY_PER_DAY = 50;
+export const notifyChecks = (siteId: string): Check[] => [[rateKey("notify:site-day", siteId), NOTIFY_PER_DAY, 24 * 60 * 60]];
 
 /** Per (uid, IP) 5 tries, plus per-account ceilings against distributed guessing (±1 step = 3 valid codes in 10^6). */
 export const mfaChecks = (uid: string, ip: string | null): Check[] => [

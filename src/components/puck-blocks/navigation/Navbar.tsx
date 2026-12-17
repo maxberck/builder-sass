@@ -30,12 +30,10 @@ export const navbarVariant = (p: Pick<NavbarProps, "variant">) => pickVariant(p.
 // One Navbar per page (structural block), so a fixed id is safe.
 export const MENU_ID = "site-menu";
 
-/** Mobile sheet per variant (below lg): `trigger` = burger/close look, `text` = « Pages » / « Fermer » beside the
- *  icon (else its aria-label), `sheet` = the panel surface on the scrim, `list` / `link` = stacked list overrides (prefixed max-lg: so desktop is unchanged). */
-export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; sheet: string; head: string; list: string; link: string }> = {
+/** Mobile sheet per variant (below lg): `trigger` = burger/close look (icon only, named by its aria-label), `sheet` = the panel surface on the scrim, `list` / `link` = stacked list overrides (prefixed max-lg: so desktop is unchanged). */
+export const SHEETS: Record<NavbarVariant, { trigger: string; sheet: string; head: string; list: string; link: string }> = {
   bar: {
     trigger: "size-11 justify-center rounded-[var(--radius)] border border-border hover:border-foreground",
-    text: false,
     sheet: "border-b border-border bg-background text-foreground",
     head: "justify-end",
     list: "max-lg:flex-col max-lg:gap-0 max-lg:divide-y max-lg:divide-border max-lg:text-lg",
@@ -43,7 +41,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   minimal: {
     trigger: "min-h-11 px-1 text-xs tracking-[0.2em] uppercase hover:text-primary",
-    text: true,
     sheet: "border-b border-border bg-background text-foreground",
     head: "justify-end",
     list: "max-lg:flex-col max-lg:gap-0 max-lg:divide-y max-lg:divide-border max-lg:text-sm max-lg:tracking-[0.3em]",
@@ -51,7 +48,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   centered: {
     trigger: "mt-6 min-h-11 w-full justify-center border-y border-foreground/70 text-xs tracking-wide uppercase hover:text-primary",
-    text: true,
     sheet: "bg-background text-center text-foreground",
     head: "justify-center",
     list: "max-lg:mt-2 max-lg:flex-col max-lg:items-center max-lg:gap-1 max-lg:border-0 max-lg:py-4 max-lg:text-base",
@@ -59,7 +55,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   ribbon: {
     trigger: "min-h-11 rounded-[var(--radius)] bg-muted px-3 text-sm hover:text-primary",
-    text: true,
     sheet: "border-b border-border bg-card text-foreground",
     head: "justify-end",
     list: "max-lg:flex-col max-lg:gap-1 max-lg:text-base",
@@ -67,7 +62,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   overlay: {
     trigger: "size-11 justify-center border border-white/60 text-white hover:border-white",
-    text: false,
     sheet: "bg-black text-white",
     head: "justify-end",
     list: "max-lg:flex-col max-lg:gap-1 max-lg:py-4 max-lg:text-2xl",
@@ -75,7 +69,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   split: {
     trigger: "min-h-11 min-w-11 justify-center border-b border-foreground px-2 text-sm hover:text-primary",
-    text: true,
     sheet: "border-b-2 border-foreground bg-card text-foreground",
     head: "justify-center",
     list: "max-lg:mt-2 max-lg:flex max-lg:flex-col max-lg:items-center max-lg:gap-1 max-lg:text-xl",
@@ -83,7 +76,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   stacked: {
     trigger: "min-h-11 border-2 border-foreground px-4 text-sm font-semibold hover:bg-foreground hover:text-background",
-    text: true,
     sheet: "border-b-2 border-foreground bg-muted text-foreground",
     head: "justify-start",
     list: "max-lg:mt-3 max-lg:flex-col max-lg:gap-0 max-lg:divide-y-2 max-lg:divide-foreground/20 max-lg:border-0 max-lg:text-lg",
@@ -91,7 +83,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   rail: {
     trigger: "size-11 justify-center bg-foreground text-background hover:bg-primary hover:text-primary-foreground",
-    text: false,
     sheet: "bg-foreground text-background",
     head: "justify-end",
     list: "max-lg:flex max-lg:flex-col max-lg:gap-2 max-lg:py-4 max-lg:text-3xl",
@@ -99,7 +90,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   index: {
     trigger: "min-h-11 min-w-11 justify-center px-1 font-mono text-xs uppercase hover:text-primary",
-    text: true,
     sheet: "border-b border-foreground bg-background text-foreground",
     head: "justify-end",
     list: "max-lg:grid max-lg:grid-cols-1 max-lg:gap-0 max-lg:divide-y max-lg:divide-foreground/25",
@@ -107,7 +97,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   action: {
     trigger: "min-h-11 border border-border px-3 text-sm hover:border-foreground rounded-[var(--radius)]",
-    text: true,
     sheet: "border-b-4 border-primary bg-background text-foreground",
     head: "justify-start",
     list: "max-lg:flex-col max-lg:gap-1 max-lg:text-lg",
@@ -116,7 +105,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   // The panel rises from the bottom bar; the scrim keeps 3rem above it.
   dock: {
     trigger: "min-h-11 border border-current px-4 text-sm outline-current hover:underline",
-    text: true,
     sheet: "bg-foreground text-background max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[calc(100%-3rem)] max-lg:overflow-y-auto",
     head: "justify-between",
     list: "max-lg:flex-col max-lg:gap-0 max-lg:divide-y max-lg:divide-current/25 max-lg:text-xl",
@@ -125,7 +113,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   // Equal rows over the screen's height, but for a strip of scrim (what a tap closes on).
   contents: {
     trigger: "min-h-11 border-y-2 border-foreground px-1 text-sm hover:text-primary",
-    text: true,
     sheet: "border-b-2 border-foreground bg-background text-foreground max-lg:flex max-lg:min-h-[calc(100dvh-3.5rem)] max-lg:flex-col",
     head: "justify-end",
     list: "max-lg:mt-3 max-lg:flex-1 max-lg:auto-rows-fr max-lg:border-t max-lg:border-foreground/30",
@@ -133,7 +120,6 @@ export const SHEETS: Record<NavbarVariant, { trigger: string; text: boolean; she
   },
   drawer: {
     trigger: "size-11 justify-center border-l-2 border-foreground hover:text-primary",
-    text: false,
     sheet: "bg-card text-card-foreground max-lg:ml-auto max-lg:flex max-lg:min-h-dvh max-lg:w-[min(20rem,85vw)] max-lg:flex-col max-lg:border-l-2 max-lg:border-foreground",
     head: "justify-end",
     list: "max-lg:mt-3 max-lg:gap-1 max-lg:text-xl",
@@ -160,17 +146,15 @@ function Icon({ close }: { close?: boolean }) {
 /** `id` of the sheet. None in a style thumbnail: several sit on one page, and nothing in them can be pressed. */
 function Trigger({ variant, id, close }: { variant: NavbarVariant; id?: string; close?: boolean }) {
   const s = SHEETS[variant];
-  const word = close ? "Fermer" : "Pages";
   return (
     <button
       type="button"
       popoverTarget={id}
       popoverTargetAction={close ? "hide" : "show"}
-      aria-label={s.text ? undefined : close ? "Fermer le menu" : "Pages du site"}
-      className={`site-burger inline-flex shrink-0 cursor-pointer items-center gap-2.5 lg:hidden ${s.trigger}`}
+      aria-label={close ? "Fermer le menu" : "Pages du site"}
+      className={`site-burger inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center lg:hidden ${s.trigger}`}
     >
       <Icon close={close} />
-      {s.text && <span>{word}</span>}
     </button>
   );
 }

@@ -27,9 +27,14 @@
 
 ## Tooling, Skills & Workflow Guardrails
 - **Authoritative Docs**: `.claude/rules/*.md` and `CLAUDE.md` are the single source of truth. Do not create duplicate files under `docs/plans/` unless explicitly requested.
-- **Superpowers Discipline**: Invoke `superpowers:brainstorming`, `superpowers:writing-plans`, and `superpowers:test-driven-development` **only** for new features, Prisma/schema changes, auth/security logic, or API endpoints — never for minor CSS/UI or copy adjustments.
 - **Verification & Browser Checks**: Enforce `superpowers:verification-before-completion`: before concluding a code change, run `npm run verify` (`verify:db` needs a real DB and `MFA_ENCRYPTION_KEY`; `npm run verify:unit` works without one). After a block, theme or `globals.css` change also run `npx tsx e2e/looks.e2e.tsx` (app on :3100), and use the `playwright` MCP to verify visual/interactive changes on `http://localhost:3100`.
 - **Graphify Hygiene**: Remind the user to run `/graphify` and `/clear` after structural code, schema or route updates.
 - **Tool & Skill Noise Filtering**: Ignore all unauthenticated/unconfigured plugin MCPs.
+
+## Workflow et Planification (Superpowers)
+- **Plans de développement :** Utiliser systématiquement les "superpowers" pour structurer et valider l'architecture technique (Next.js, Cloudflare, intégrations) avant de commencer à coder.
+- **Skills Actifs :** Activer et appeler les références des skills de génération (ex: puck-site-generator) chaque fois que l'implémentation l'exige.
+- **Validation :** Exécuter obligatoirement `npm run verify` pour valider le code et s'assurer de l'absence de régressions.
+- **Périmètre :** les superpowers (`brainstorming`, `writing-plans`, `test-driven-development`) servent aux fonctionnalités, au schéma Prisma, à l'auth et aux API. Pour un site, un bloc Puck ou une landing, `restaurant-design-pipeline` (ou `saas-landing-director`) **remplace** `brainstorming` et `writing-plans` : pas de design doc superpowers. `verification-before-completion` et `npm run verify` restent obligatoires partout.
 
 @AGENTS.md

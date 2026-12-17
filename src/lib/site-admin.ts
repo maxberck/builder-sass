@@ -47,6 +47,7 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
           title: p.title,
           published: p.published,
           puckData: structuredClone(p.puckData) as Prisma.InputJsonValue,
+          delivered: structuredClone(p.puckData) as Prisma.InputJsonValue, // what the client receives (not the template's later edits)
         })),
       });
       return { ok: true, siteId: site.id, clientEmail: email } as const;

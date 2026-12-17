@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { puckConfig, type PuckData } from "@/config/puck.config";
 import { sitePageTag } from "@/lib/cache-tags";
 import { cleanHost } from "@/lib/hosts";
+import { safeUrls } from "@/app/editor/[siteId]/slug";
 
 type Props = PageProps<"/_sites/[domain]/[[...slug]]">;
 
@@ -20,7 +21,7 @@ async function getPage(domain: string, slug: string) {
   domain = decodeURIComponent(domain).toLowerCase();
   cacheLife("max");
   cacheTag(sitePageTag(domain, slug));
-  return prisma.page.findFirst({ where: { slug, published: true, site: { domains: { some: { domain } } } } });
+  return prisma.page.findFirst({ where: { slug, published: true, site: { domains: { some: { domain, verified: true } } } } });
 }
 
 async function resolve(params: Props["params"]) {
@@ -42,5 +43,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SitePage({ params }: Props) {
   const page = await resolve(params);
   if (!page) notFound();
-  return <Render config={puckConfig} data={page.puckData as unknown as PuckData} />;
+  return <Render config={puckConfig} data={safeUrls(page.puckData as unknown as PuckData)} />;
 }

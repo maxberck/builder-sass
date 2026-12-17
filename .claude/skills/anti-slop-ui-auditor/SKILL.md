@@ -1,8 +1,8 @@
 ---
 name: anti-slop-ui-auditor
 description: Audits rendered pages (gates, Playwright at four viewports, contrast, similarity, editor check) and outputs an AuditVerdict that blocks approval on any blocking finding; final gate after uxplanet-style-architect. Use when a site, demo, landing section or Puck block in this repo is about to be called done, or when pages look generic, cloned, cramped on mobile or AI-written.
-when_to_use: Run as Step 4 after uxplanet-style-architect or before approving any demo, landing page, or Puck block change.
-argument-hint: "[slug-or-url]"
+when_to_use: Run as Step 4 after uxplanet-style-architect or before approving any demo, landing page, or Puck block change ("auditer le design", "vérifier le rendu", "contraste", "fidélité au style").
+argument-hint: "[brief-spec-path] [palette-spec-path] [layout-spec-path] [preview-url]"
 context: fork
 agent: visual-qa-auditor
 background: false
@@ -11,6 +11,7 @@ allowed-tools:
   - Grep
   - Glob
   - Bash
+  - mcp__playwright__*
 disallowed-tools:
   - Write
   - Edit
@@ -18,7 +19,7 @@ disallowed-tools:
 
 # Anti-Slop UI Auditor -> `AuditVerdict`
 
-Step 4 of 4 (skill `restaurant-design-pipeline`; hard rules: `.claude/rules/design-pipeline.md`). Target: `$ARGUMENTS`. Inputs: the three specs and the **rendered** pages. A verdict without a rendered check is not a verdict. Every `checks` entry below is required. Probes are functions of `scripts/probes.js`, run one at a time with Playwright `browser_evaluate`.
+Step 4 of 4 (skill `restaurant-design-pipeline`; hard rules: `.claude/rules/design-pipeline.md`). Arguments: the on-disk paths to `BriefSpec`, `PaletteSpec`, and `LayoutSpec`, followed by the preview URL. This skill runs with `context: fork` and has no access to the caller's conversation history: never infer or reconstruct these inputs from prior chat. If any path or the preview URL is missing, stop and request the missing value. Read all three specs from disk before auditing. Target: `$ARGUMENTS`. Inputs: the three specs and the **rendered** pages. A verdict without a rendered check is not a verdict. Every `checks` entry below is required. Probes are functions of `scripts/probes.js`, run one at a time with Playwright `browser_evaluate`.
 
 Read `references/checklist.md` (mandatory criteria §2b-§2f and blocking rules) and `references/editor.md` (driving Puck in §6) before running checks.
 
@@ -67,12 +68,18 @@ Driving Puck (field ids, selects, canvas locators): `references/editor.md`.
 Keyboard, per home at 1440 and 390: press Tab through the page; every link, button and field shows a ring ≥ 3:1 against its surface (`:focus-visible`, not `outline: none`), and focus order follows visual order. A missing ring is a `block`.
 AI-default looks: lay the openings sheet (§3) next to the five looks in `.claude/skills/uxplanet-style-architect/references/craft-floor.md`. A site that reads as one of them without its spec naming that choice is a `block` finding sent back to **uxplanet-style-architect**.
 
+## 8. `apca` + `style-fidelity`
+
+Run `probes.apcaAudit()` at 1440×900 and 390×844 on every rendered page: any body text < Lc 75 or display >= 36px < Lc 45 is a block (`apca-contrast`).
+
+Then run `probes.styleFidelity("<LayoutSpec.style>")`: verify that the declared style's measurable CSS/DOM signatures are actually rendered, not merely claimed in YAML. Any failed fidelity check or missing marker from `LayoutSpec.styleFidelityMarkers` is a block (`style-fidelity`) sent back to `uxplanet-style-architect`.
+
 ## Output — fenced YAML
 ```yaml
 AuditVerdict:
   scope: [l-atelier-nordique, ..., landing]
   viewports: [390x844, 844x390, 768x1024, 1440x900]
-  checks: [gates, rendered, wrap, nav, skeleton, similarity, concept, contrast, openings, signatures, template-fatigue, motion, void, reduced-motion, photos, editor, focus, ai-defaults]
+  checks: [gates, rendered, wrap, nav, skeleton, similarity, concept, contrast, apca, style-fidelity, openings, signatures, template-fatigue, motion, void, reduced-motion, photos, editor, focus, ai-defaults]
   status: pass            # pass | block
   findings:
     - { severity: block, where: "kuro-izakaya /carte 390", rule: overflow, fix: "Menu cards → 1 col below sm" }

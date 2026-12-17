@@ -1,7 +1,7 @@
-// READ-ONLY audit: every stored Page and every PENDING SiteProposal page must pass the strict save gates (validateSlotTree + sameStructure).
+// READ-ONLY audit: every stored Page and every PENDING SiteProposal page must pass the strict save gates (validateSlotTree + sameStructure + unsafeUrl).
 // Run: npx tsx --env-file=.env scripts/check-stored-pages.ts   (exit 1 and the list of refusals if any page fails; writes nothing)
 import { validateSlotTree } from "../src/lib/slot-tree";
-import { sameStructure } from "../src/app/editor/[siteId]/slug";
+import { sameStructure, unsafeUrl } from "../src/app/editor/[siteId]/slug";
 import { BLOCK_TYPES } from "../src/config/slots";
 
 // A stored `{}` (Page.puckData default, no content) is reported as its own message, not thrown.
@@ -12,6 +12,8 @@ function check(data: unknown, types: readonly string[]): string | null {
     validateSlotTree(data, types);
     // the page's own content as before and after: the shape a save of the unchanged page would send
     if (!sameStructure(content as never, content)) return "structure invalide";
+    const url = unsafeUrl(data);
+    if (url !== null) return `lien refusé: ${JSON.stringify(url.slice(0, 80))}`;
     return null;
   } catch (e) {
     return e instanceof Error ? e.message : String(e);
@@ -44,7 +46,8 @@ export function auditStored(
 async function main() {
   const { PrismaPg } = await import("@prisma/adapter-pg");
   const { PrismaClient } = await import("../src/generated/prisma/client");
-  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL }) });
+  const { pgConfig } = await import("../src/lib/db-tls");
+  const db = new PrismaClient({ adapter: new PrismaPg(pgConfig(process.env.DIRECT_URL || process.env.DATABASE_URL)) });
   try {
     const pages = await db.page.findMany({ select: { siteId: true, slug: true, puckData: true } });
     const proposals = await db.siteProposal.findMany({ where: { status: "PENDING" }, select: { siteId: true, pages: true } });

@@ -20,3 +20,6 @@ const p = auditStored([], [{ siteId: "s3", pages }, { siteId: "s4", pages: "oops
 assert.equal(p.length, 2);
 assert.ok(p.every((e) => e.startsWith("proposal ")));
 console.log("check-stored-pages ok");
+// A link the save gate would refuse (allow-list, 2026-12-16) is reported, so stored data is fixed before it blocks a save.
+const http = [{ siteId: "s3", slug: "/", puckData: { root: { props: {} }, content: [...(demos[0].puckData as { content: object[] }).content.slice(0, 1).map((b) => ({ ...b, props: { ...(b as { props: object }).props, ctaHref: "http://x.be" } })), ...(demos[0].puckData as { content: object[] }).content.slice(1)] } }];
+assert.deepEqual(auditStored(http, [], BLOCK_TYPES), ['s3/: lien refusé: "http://x.be"']);

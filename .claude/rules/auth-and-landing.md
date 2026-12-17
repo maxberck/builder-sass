@@ -66,9 +66,10 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 | `changePasswordAction` (`rateKey` inline) | `pwchange:uid` 5 / 15 min |
 | `/mfa` verify and enroll (`mfaChecks`) | `mfa:uid-ip` 5 / 15 min (key `uid\|ip` or `-`), `mfa:uid` 20 / 15 min, `mfa:uid-day` 50 / 24 h |
 | `POST /api/contact` (`contactChecks`) | see `demo-and-contact.md` |
-| `POST /api/media` (`mediaChecks`, `storeMedia` in `media-store.ts`, after the site check, before reading the file) | `media:uid` 30 / 1 h, `media:site-day` 200 / 24 h |
+| `POST /api/media` (`mediaChecks`, `storeMedia` in `media-store.ts`, after the site check, before reading the file; a `mustChangePassword` session gets 401, 2026-12-16) | `media:uid` 30 / 1 h, `media:site-day` 200 / 24 h |
+| contact notification e-mails (`notifyChecks`) | `notify:site-day` 50 / 24 h (`demo-and-contact.md`) |
 - Throttled auth actions redirect with `?error=rate` (contact answers 429) and show the generic French message: "Trop de tentatives. Réessayez dans quelques minutes."
-- `clientIp()` trusts the first `x-forwarded-for` hop (then `x-real-ip`): only sound behind a proxy that overwrites these headers (Vercel, a reverse proxy). Email/uid keys still hold if the IP is spoofed. It returns `null` when neither header exists, and IP-only buckets are then skipped (never one shared global bucket).
+- `clientIp()` takes the last `x-forwarded-for` hop (then `x-real-ip`), 2026-12-16: the one the edge proxy appended (nginx, Cloudflare) or wrote alone (Vercel); earlier hops are the client's. Next only sets the header when absent (`??=`), so `next start` without a proxy trusts the client. Email/uid keys still hold if the IP is spoofed. `null` when neither header exists: IP-only buckets are skipped (never one shared global bucket). Tested in `rate-limit.test.ts`.
 - Deploy order: run `npx prisma db push` (no migrations folder) before deploying code that reads `sessionVersion` / `RateLimit`, otherwise every protected page and login returns 500.
 - Expired rows are reused on the next hit but never swept (`shortcut:` comment in code).
 

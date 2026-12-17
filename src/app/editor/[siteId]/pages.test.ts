@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { Data } from "@measured/puck";
 import { prisma } from "@/lib/prisma";
-import { loadEditorPage, savePage } from "./pages";
+import { loadEditorPage, restoreDelivered, savePage } from "./pages";
 import { BLANK_PAGE } from "./slug";
 
 const data = (heading: string): Data => ({
@@ -82,6 +82,20 @@ async function main() {
     await assert.rejects(savePage(site.id, "/vins", home), /verrouillée/);
     await savePage(site.id, "/vins", { root: { props: { title: "Vins" } }, content: BLANK_PAGE });
     assert.deepEqual((await loadEditorPage(site.id, "/vins"))?.slugs, ["/", "/carte", "/contact", "/histoire", "/vins"]);
+
+    // Delivered version: nothing to restore before an admin write; an admin publish records it, a client publish keeps it.
+    assert.equal(await restoreDelivered(site.id, "/carte"), null, "no delivered version yet");
+    assert.equal((await loadEditorPage(site.id, "/carte"))?.restorable, false);
+    await savePage(site.id, "/carte", edited, true);
+    assert.equal((await loadEditorPage(site.id, "/carte"))?.restorable, false, "live = delivered");
+    const mine = data("/carte");
+    mine.content[0].props.brand = "Version du client";
+    await savePage(site.id, "/carte", mine);
+    assert.equal((await loadEditorPage(site.id, "/carte"))?.restorable, true);
+    const untouched = JSON.stringify((await rows(site.id)).filter((p) => p.slug !== "/carte"));
+    assert.deepEqual(await restoreDelivered(site.id, "/carte"), [domain], "returns the domains to refresh");
+    assert.deepEqual((await loadEditorPage(site.id, "/carte"))?.stored?.content, edited.content, "back to the delivered version");
+    assert.equal(JSON.stringify((await rows(site.id)).filter((p) => p.slug !== "/carte")), untouched, "other pages untouched");
     console.log("editor pages ok");
   } finally {
     await prisma.site.deleteMany({ where: { id: { in: [site.id, other.id] } } });

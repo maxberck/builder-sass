@@ -4,7 +4,7 @@ import { puckConfig, type PuckData } from "@/config/puck.config";
 import { requireSiteAccess } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
 import { loadProposal } from "@/lib/proposals";
-import { editorSlug } from "@/app/editor/[siteId]/slug";
+import { editorSlug, safeUrls } from "@/app/editor/[siteId]/slug";
 
 export const metadata: Metadata = { title: "Aperçu", robots: { index: false, follow: false } };
 
@@ -25,5 +25,5 @@ export default async function SiteImagePage({ params, searchParams }: PageProps<
     const page = await prisma.page.findUnique({ where: { siteId_slug: { siteId, slug } }, select: { puckData: true } });
     data = page?.puckData as unknown as PuckData | undefined;
   }
-  return data?.content?.length ? <Render config={puckConfig} data={data} /> : null;
+  return data?.content?.length ? <Render config={puckConfig} data={safeUrls(data)} /> : null;
 }

@@ -1,6 +1,7 @@
 ---
 name: uxplanet-style-architect
-description: Decides a site's page structure and writes the LayoutSpec, which names the Puck blocks, their order and their variant/layout (Navbar, Footer, ShowcaseHero, Story, Gallery, Menu, Features, ContactForm, HoursAndAddress) plus the root motion. Use when deciding the page structure of a site in this repo after BriefSpec and PaletteSpec exist, or when two sites look like clones, footers or contact forms look alike, or sections fall back on uniform card grids. Produces the LayoutSpec that anti-slop-ui-auditor checks.
+description: Decides a site's page structure and writes the LayoutSpec (Puck blocks, their order, variant/layout and root motion). Use when deciding the page structure of a site in this repo after BriefSpec and PaletteSpec exist, or when two sites look like clones, footers or contact forms look alike, or sections fall back on uniform card grids. Produces the LayoutSpec that anti-slop-ui-auditor checks.
+when_to_use: Use after BriefSpec and PaletteSpec to pick the Tilda layout skeleton, UX Planet visual grammar, Puck block variants, and root motion ("architecture de page", "variantes Puck", "style UX Planet", "éviter les sites clones").
 ---
 
 # Style Architect → `LayoutSpec`
@@ -8,7 +9,7 @@ description: Decides a site's page structure and writes the LayoutSpec, which na
 Step 3 of 4 (skill `restaurant-design-pipeline`; hard rules: `.claude/rules/design-pipeline.md`). Inputs: `BriefSpec` + `PaletteSpec`; missing either → stop. Colors and fonts are not a layout: this step names a style and turns it into **geometry**, using block variants only (`references/block-catalog.md`; the current distribution: `references/site-assignments.md`).
 
 ## 0. Spatial Thesis (mandatory before block selection)
-Before picking variants, read `references/layout.md` and state in 5 lines:
+Before picking variants, read `references/layout.md`, `references/tilda-layout-skeletons.md`, and `references/style-grammar-50.md`. For any conflict style, also read `references/zero-blur-translations.md`. State in 5 lines:
 1. The primary reading or task path.
 2. What belongs together by proximity vs what must separate (use spacing before adding containers/cards).
 3. Which element leads and which supports (verified with a squint test).
@@ -19,7 +20,7 @@ Before picking variants, read `references/layout.md` and state in 5 lines:
 One value per layer; a blank layer is where template fatigue gets in.
 | Layer | What to write |
 |---|---|
-| 1 Movement | one name from an art / design movement that fits the brief (`The brief wins`). Check availability: `npx tsx prisma/restaurants/assignments.ts`. Avoid default AI-slop implementations of Aurora, Glassmorphism, or Bento (translucent blurs without function, glowing blobs, purple gradients); if a brief explicitly demands a contemporary or tactile style, ground it in real surface rules (`references/craft-floor.md`) rather than decorative defaults; name the nearest of its five AI-default looks and how this site differs. |
+| 1 Movement | Read `references/style-grammar-50.md` (aesthetic skin) and `references/tilda-layout-skeletons.md` (structural skeleton). Name both explicitly. For conflict styles (Aurora, Glassmorphism, Neo Frutiger Aero, Synthwave, Cybercore, Vaporwave), apply `references/zero-blur-translations.md` verbatim. Name the nearest of the five AI-default looks (`references/craft-floor.md`) and how this site diverges. |
 | 2 Grid | where the photo, the name and the data sit: asymmetric split, photo band, 2x2, ruled rows, folio, fixed rail, measured axis… |
 | 3 Surface | token fields, hairlines, 2 px rules, solid panels. Name what replaces the card on every info section |
 | 4 Type | PaletteSpec `fonts` + `details`, and one named treatment for opening, signature, pre-footer, form, footer |
@@ -100,6 +101,11 @@ LayoutSpec:
   pages: { "/": [ShowcaseHero:spotlight, SplitScene, Menu:cards:muted, HoursAndAddress:board] }
   skeleton: { "/": [SIG, Menu, HoursAndAddress], "/carte": [Menu], "/histoire": [Gallery, Story], "/contact": [HoursAndAddress, ContactForm] }
   differsFrom: { osteria-vecchia: [navbar, header, footer geometry, form geometry, motion] }
+  skeletonType: "Editorial Style"      # one of the 9 Tilda skeletons
+  styleFidelityMarkers:                # 3 verifiable DOM/CSS markers checked by probes.js
+    - "dark ground L <= 0.20 (Tenebrism)"
+    - "single lit photo focal point"
+    - "0px blur shadows, no uniform card grid"
 ```
 `motion` and `signature` go to the seed fields of the same name; `style`, `layers`, `character` to `showcase` (`kit.ts`).
 

@@ -3,6 +3,10 @@ name: saas-landing-director
 description: Designs and builds non-restaurant SaaS, agency, or commercial landing pages in src/app/page.tsx, src/app/demos/page.tsx, and src/components/landing/ with LANDING_CONTENT isolation, spatial thesis, and W3C WCAG 2.2, APCA, OKLCH, MDN, and Core Web Vitals compliance. Restaurant demos under prisma/restaurants/ and Puck restaurant sites belong to restaurant-design-pipeline instead.
 when_to_use: Use for commercial or SaaS landing pages outside prisma/restaurants/, such as src/app/page.tsx, src/app/demos/page.tsx, src/components/landing/ or a non-restaurant client landing route. Edits to prisma/restaurants/ or restaurant Puck demos go to restaurant-design-pipeline, whose specs and gates differ.
 argument-hint: "[aesthetic-movement] [target-route]"
+paths:
+  - "src/app/page.tsx"
+  - "src/app/demos/page.tsx"
+  - "src/components/landing/**"
 arguments:
   - movement
   - route
@@ -40,10 +44,18 @@ Rédiger un contrat concis couvrant ces 6 décisions :
 5. **Look IA le plus proche :** nommer celui des cinq looks par défaut (`../uxplanet-style-architect/references/craft-floor.md` : crème/terracotta, dark acide/vermillon, journal broadsheet, kit de cartes SaaS uniforme, chrome générique) dont la page se rapproche le plus, et ce qui l'en éloigne.
 6. **Séparation métier :** isoler tous les textes, offres et métriques temporaires dans un objet `LANDING_CONTENT` en tête de fichier (en laissant `BRAND` dans `src/components/landing/ui.tsx`).
 
+## Garde-fous contre les signatures IA 2026
+
+**Generic Template Chrome :** éviter les eyebrows en capitales espacées, les métadonnées à points médians décoratifs (`A · B · C`), les labels artificiels (`MOT — fragment`), les micro-labels monospace sans fonction, les flèches décoratives accolées aux boutons et la mise en italique ou en couleur systématique d'un seul mot dans chaque titre.
+
+**Règle Chanel :** concentrer l'audace sur un élément fort ; avant livraison, retirer l'accessoire décoratif le moins utile.
+
+**Micro-copy :** employer le vocabulaire actif et concret de l'utilisateur final, pas des slogans interchangeables.
+
 ## Passe 2 — Revue critique contre le brief, puis contrôle `craft-floor`
 
 0. Avant d'écrire le JSX, relire le contrat contre la demande : chaque objectif de la page a-t-il une zone, et le contrat s'éloigne-t-il vraiment du look IA nommé ? Corriger le contrat d'abord.
 
 1. Vérifier les interdits de `references/design-standards.md` §6 (`0` eyebrow/kicker au-dessus des titres, `0` marqueur `01/02/03` non séquentiel, `0` carte imbriquée, `0` texte en dégradé, `0` glassmorphisme décoratif, `0` texte gris neutre sur fond coloré, `0` flèche collée au libellé d'un bouton, `0` puce médiane ` · ` décorative).
 2. Vérifier le mouvement selon Kowalski (`ease-out` personnalisé, jamais `ease-in`, <= `300ms`, `scale >= 0.9`, `transform-origin` sur déclencheur, `@media (prefers-reduced-motion: reduce)`) et les cibles tactiles (`>= 44x44px` sur mobile) ; parcourir la page au clavier (Tab) : focus visible >= 3:1 sur chaque contrôle.
-3. Appliquer les skills du plugin `design` (`design:design-system`, `design:ux-copy`, `design:design-critique`, `design:accessibility-review`), puis faire auditer le rendu à `390x844` et `1440x900` via Playwright MCP (vérification de silhouette à l'œil + similarité par zone + test « logos masqués »).
+3. Utiliser les skills projet disponibles : `brand-color-typography-director` pour le système visuel et `anti-slop-ui-auditor` pour la critique du rendu et l'accessibilité. Le plugin `design` est désactivé dans ce dépôt afin d'éviter les collisions de routage. Auditer à `390x844` et `1440x900` via Playwright MCP (silhouette, similarité par zone, test « logos masqués »).

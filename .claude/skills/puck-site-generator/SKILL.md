@@ -13,21 +13,23 @@ allowed-tools:
   - Bash
 ---
 
-## Contrat strict de génération et d'adaptation
+# Puck Site Generator
 
-Avant toute écriture pour `$slug`, lire :
-1. `src/lib/puck-builder.ts`
-2. `src/config/puck.config.tsx`
-3. `prisma/restaurants/kit.ts`
+Turns validated specs (`BriefSpec`, `PaletteSpec`, `LayoutSpec`) into stored pages for `$slug`. The page JSON contract and save gate live in `.claude/rules/puck-components.md`; this skill is the build-and-check loop.
 
-### Règles impératives (faible degré de liberté)
-- **Construction typée :** toujours construire les pages avec `buildPage` / `buildSite` à partir des `defaultProps` réels des blocs ; ne jamais inventer de valeur `variant`, `layout`, `theme`, `motion` ou `tone` absente des registres.
-- **Structure verrouillée (`@measured/puck` 0.20.2) :** `Navbar` en premier élément, `Footer` en dernier élément, exactement un `h1` par page, et `zones` toujours absent ou `{}`.
-- **Sécurité :** vérifier l'absence de schémas `javascript:`, `vbscript:` ou `data:` non-image (`unsafeUrl`) et appeler `validatePage()` avant toute écriture Prisma.
-- **Cache :** après écriture directe en base, invalider via `updateTag(sitePageTag(domain, slug))` ou redémarrer le serveur dev.
+Read these three files first, because every value you write must already exist in them:
+1. `src/lib/puck-builder.ts`: `buildPage`, `buildSite`, `validatePage`.
+2. `src/config/puck.config.tsx`: blocks, fields and `defaultProps`.
+3. `prisma/restaurants/kit.ts`: `sitePages()` and the seed shape.
 
-### Boucle de validation obligatoire
-Exécuter ces trois vérifications dans l'ordre et corriger toute erreur avant de conclure :
+## Rules
+- **Build through the typed helpers.** `buildPage` / `buildSite` start from each block's real `defaultProps`, so the editor opens the page with every field it expects. A `variant`, `layout`, `theme`, `motion` or `tone` that is not in a registry renders the fallback silently; when one is missing, report it and add it to the block instead of writing it inline.
+- **Keep the locked structure.** `Navbar` first, `Footer` last, exactly one `h1` per page, `zones` absent or `{}`. Puck 0.20.2 stores a flat content array, and the editor's locked section order depends on it.
+- **Validate before any write.** `validatePage()` rejects `javascript:`, `vbscript:` and non-image `data:` URLs (`unsafeUrl`) along with the structure errors above; call it before every Prisma write, since a stored page is served as-is.
+- **Refresh the cache after a direct DB write.** Pages are cached by tag: call `updateTag(sitePageTag(domain, slug))` (`src/lib/cache-tags.ts`) or restart the dev server, as `prisma/seed-restaurants.ts` does.
+
+## Check loop
+Run these in order and fix every failure before concluding:
 1. `npx tsx src/lib/puck-builder.test.ts`
 2. `npx tsx --conditions=react-server src/app/editor/[siteId]/slug.test.ts`
 3. `npx tsx src/components/puck-blocks/editing.test.ts`

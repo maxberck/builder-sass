@@ -4,8 +4,19 @@ import { BlockList, isIP } from "node:net";
 
 const UA = "Mozilla/5.0 (compatible; LeadAudit/1.0)";
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+// overpass-api.de answers 406 to browser-like agents ("Mozilla/5.0 ..."): it wants a plain tool name.
+const OVERPASS_UA = "LeadAudit/1.0";
 
-export type Business = { companyName: string; websiteUrl: string | null; phone: string | null; email: string | null; city: string };
+export type Business = {
+  companyName: string;
+  websiteUrl: string | null;
+  phone: string | null;
+  email: string | null;
+  city: string;
+  address?: string | null;
+  cuisine?: string | null;
+  osmUrl?: string | null;
+};
 
 export type PageSignals = {
   hasViewport: boolean;
@@ -28,28 +39,69 @@ export type Audit = {
 
 /** Overpass QL strings are double-quoted; strip anything that could break out of them. */
 const q = (s: string) => s.replace(/["\\\n\r]/g, "").trim();
+/** "saint-gilles" → "Saint-Gilles": OSM names are capitalised and the area lookup is an exact, indexed match. */
+const capitalise = (s: string) => s.replace(/(^|[\s-])\p{Ll}/gu, (m) => m.toUpperCase());
+
+export const MAX_RESULTS = 200; // sites audited per run
+const MAX_FETCH = 5000; // OSM objects listed per run (tags only, cheap): room to skip the ones already saved
+
+/**
+ * Areas whose name, name:fr, name:nl, name:en or name:de is `city` ("Bruxelles" finds "Bruxelles - Brussel"), restricted
+ * to `country` (ISO 3166-1 alpha-2) so a same-named town abroad does not leak in. Exact tags, not a key regex: the regex
+ * scans every area on the planet (~100 s on overpass-api.de).
+ */
+export function overpassQuery(niche: string, city: string, country: string, limit: number) {
+  const cc = q(country).toUpperCase().slice(0, 2);
+  const names = [...new Set([q(city), capitalise(q(city))])];
+  const areas = names.flatMap((n) => ["name", "name:fr", "name:nl", "name:en", "name:de"].map((k) => `area["${k}"="${n}"]["boundary"="administrative"];`));
+  return `[out:json][timeout:90];
+area["ISO3166-1"="${cc}"]["boundary"="administrative"]->.c;
+(${areas.join("")})->.a;
+nwr["name"][~"^(shop|amenity|craft|office|healthcare)$"~"${q(niche)}",i](area.a)(area.c);
+out tags center ${Math.min(Math.max(1, Math.floor(limit)), MAX_FETCH)};`;
+}
 
 /** Businesses in `city` whose shop/amenity/craft/office/healthcare tag matches `niche` (OSM tag value, e.g. "bakery", "plumber"). */
-export async function overpassSearch(niche: string, city: string, limit = 50): Promise<Business[]> {
-  const query = `[out:json][timeout:25];
-area["name"="${q(city)}"]["boundary"="administrative"]->.a;
-nwr["name"][~"^(shop|amenity|craft|office|healthcare)$"~"${q(niche)}",i](area.a);
-out tags center ${limit};`;
-  const res = await fetch(OVERPASS_URL, {
-    method: "POST",
-    headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ data: query }),
-    signal: AbortSignal.timeout(30_000),
+export async function overpassSearch(niche: string, city: string, country = "BE", limit = 50): Promise<Business[]> {
+  const body = new URLSearchParams({ data: overpassQuery(niche, city, country, limit) });
+  let res: Response | undefined;
+  // The public endpoint often answers 429/504 "at capacity": two retries with backoff.
+  for (const wait of [0, 4_000, 10_000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    res = await fetch(OVERPASS_URL, {
+      method: "POST",
+      headers: { "User-Agent": OVERPASS_UA, "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(100_000),
+    });
+    if (res.status !== 429 && res.status < 500) break;
+  }
+  if (!res!.ok) throw new Error(`Overpass error ${res!.status}${res!.status === 429 || res!.status >= 500 ? " (serveur public saturé, réessayez dans une minute)" : ""}`);
+  const json = (await res!.json()) as { elements: { type: string; id: number; tags?: Record<string, string> }[] };
+  return json.elements.map(({ type, id, tags = {} }) => {
+    const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
+    const town = [tags["addr:postcode"], tags["addr:city"]].filter(Boolean).join(" ");
+    return {
+      companyName: tags.name,
+      websiteUrl: tags.website ?? tags["contact:website"] ?? null,
+      phone: tags.phone ?? tags["contact:phone"] ?? null,
+      email: tags.email ?? tags["contact:email"] ?? null,
+      city: tags["addr:city"] ?? capitalise(city.trim()),
+      address: [street, town].filter(Boolean).join(", ") || null,
+      cuisine: tags.cuisine?.replace(/;/g, ", ") ?? null,
+      osmUrl: `https://www.openstreetmap.org/${type}/${id}`,
+    };
   });
-  if (!res.ok) throw new Error(`Overpass error ${res.status}`);
-  const json = (await res.json()) as { elements: { tags?: Record<string, string> }[] };
-  return json.elements.map(({ tags = {} }) => ({
-    companyName: tags.name,
-    websiteUrl: tags.website ?? tags["contact:website"] ?? null,
-    phone: tags.phone ?? tags["contact:phone"] ?? null,
-    email: tags.email ?? tags["contact:email"] ?? null,
-    city: tags["addr:city"] ?? city,
-  }));
+}
+
+type Known = { osmUrl: string | null; websiteUrl: string | null; companyName: string; city: string | null };
+/** Businesses not saved yet: same OSM object, same site origin, or (no site) same name in the same city. */
+export function notYetSaved<B extends Business>(found: B[], known: Known[]): B[] {
+  const keys = new Set(known.flatMap((k) => [k.osmUrl, k.websiteUrl, `${k.companyName}|${(k.city ?? "").toLowerCase()}`]).filter(Boolean));
+  return found.filter((b) => {
+    const origin = b.websiteUrl ? normalizeUrl(b.websiteUrl) : null;
+    return !keys.has(b.osmUrl ?? "") && !(origin && keys.has(origin)) && !keys.has(`${b.companyName}|${b.city.toLowerCase()}`);
+  });
 }
 
 /** Normalize to an origin (https:// assumed when missing). Rejects non-http(s) and private/local hosts (SSRF guard). */

@@ -57,8 +57,11 @@ for (const url of ["javascript:alert(1)", " VBScript:x", "data:text/html,<script
   d = clone(); (d.content[1].props as Record<string, unknown>).ctaHref = url;
   assert.throws(() => validatePage("/", d), /lien/i, url);
 }
+// Image props take https or a site path only (allow-list, 2026-12-16): inline data: images are refused too.
 d = clone(); (d.content[1].props as Record<string, unknown>).imageUrl = "data:image/png;base64,AA==";
-assert.doesNotThrow(() => validatePage("/", d), "data:image stays allowed");
+assert.throws(() => validatePage("/", d), /lien/i, "data:image refused in an image prop");
+d = clone(); (d.content[1].props as Record<string, unknown>).imageUrl = "/api/media/a.webp";
+assert.doesNotThrow(() => validatePage("/", d), "uploaded media allowed");
 d = clone(); (d as { content: unknown }).content = {};
 assert.throws(() => validatePage("/", d), /content/i);
 assert.deepEqual([...BLOCK_TYPES].sort(), Object.keys(puckConfig.components).sort(), "BLOCK_TYPES matches puckConfig");

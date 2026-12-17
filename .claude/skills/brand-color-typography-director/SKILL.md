@@ -1,6 +1,7 @@
 ---
 name: brand-color-typography-director
 description: Picks a site's palette, surface tokens and font pairing as a preset in src/components/puck-blocks/tokens/themes.ts, with WCAG ratios, and writes the PaletteSpec. Use when choosing or changing a site's colors, surface tokens or font pairing in this repo, after a BriefSpec exists. Produces the PaletteSpec that uxplanet-style-architect consumes.
+when_to_use: Use after BriefSpec to author OKLCH color tokens, WCAG 2.2 + APCA contrast pairs, and Typewolf-classified font pairings ("palette", "couleurs OKLCH", "polices", "contraste WCAG APCA").
 ---
 
 # Brand Color & Typography Director → `PaletteSpec`
@@ -11,9 +12,11 @@ Step 2 of 4 (skill `restaurant-design-pipeline`; hard rules: `.claude/rules/desi
 1. **Identité**: `voice.adjectives` → emotions to evoke and to avoid. Name the sector's usual colors (every trattoria: red-white-green) and follow or break them, with one reason.
 2. **Couleur principale**: one `--primary`, sourced from something real in the place (charcoal ember, bottle-green banquette); write the source next to the hex. Warm = dynamic, cool = calm.
 3. **Secondaires**: "une ou deux" max, relationship named on the color wheel (`complémentaires`, `analogues`, `triadiques`, `complémentaires divisées`, `monochromatique`). They become `--muted` / `--card`.
-Read `references/colorize.md` (roles, OKLCH ramps, dark elevation) before steps 3–5.
+Read `references/colorize.md` and `references/oklch-style-palettes.md` before choosing any hex or completing steps 3–5. Never invent raw hex values by intuition when a style-family range exists in `oklch-style-palettes.md`.
 4. **Arrière-plan**: derive polarity (light, dark, or saturated chromatic field in `Persuade`/`Experience`) from the venue's physical setting and lighting, not from a category habit. Avoid `#fff` only where `themes.test.ts` enforces tinted surfaces; pure neutral gray is valid when it serves the visual world. Prefer **OKLCH** values when deriving ramps, reducing chroma `C` near white and black (avoid uniform high chroma at extreme lightness), and compose dark surface elevation explicitly instead of mechanically inverting light palettes.
-5. **Typographie & Contraste (WCAG 2.2 + APCA)**: one primary body color; on colored surfaces, **tint secondary text from the surface hue or foreground** — never use washed-out neutral gray. Verify **both** WCAG 2.2 pairs (`themes.test.ts`: >= 4.5:1 text, >= 3:1 `--ring` and non-text UI per SC 1.4.11) **and** perceptual **APCA** (`0.98G-4g`, since WCAG 2.x overstates contrast near black): `Lc >= 90` target / `Lc >= 75` minimum for body columns, `Lc >= 60` for standalone content, `Lc >= 45` for heavy display >= 36px/400 or 24px/700. No test computes APCA yet: measure it by hand and write the values under `apca`.
+5. **Typographie & Contraste (WCAG 2.2 + APCA)**: one primary body color; on colored surfaces, **tint secondary text from the surface hue or foreground** — never use washed-out neutral gray. Pairing mechanics (Typewolf / editorial craft): pick two faces that disagree on exactly one dimension (e.g. stroke contrast and terminals) while agreeing on x-height (within ~5%) and lowercase width. Reserve high-contrast Didones (`bodoni`, `dm-serif`, `gloock`, `cormorant`, `abril`) strictly for display >= 40px and hand all copy <= 24px to the quiet companion sans/serif.
+
+Verify **both** WCAG 2.2 pairs (`themes.test.ts`: >= 4.5:1 text, >= 3:1 `--ring` and non-text UI per SC 1.4.11) **and** perceptual **APCA** (`0.98G-4g`, since WCAG 2.x overstates contrast near black): `Lc >= 90` target / `Lc >= 75` minimum for body columns, `Lc >= 60` for standalone content, `Lc >= 45` for heavy display >= 36px/400 or 24px/700. No test computes APCA yet: measure it by hand and write the values under `apca`.
 
 ## Type — studio vocabulary (Typewolf classes)
 Name the pairing by class, not by mood. The faces loaded in `src/app/fonts.ts` are listed in `references/faces.md` (variable, class, use): grep the class you want, do not read it whole.

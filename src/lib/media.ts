@@ -76,6 +76,9 @@ export async function readCapped(body: ReadableStream<Uint8Array> | null, max: n
   }
   const out = new Uint8Array(n);
   let o = 0;
-  for (const c of chunks) (out.set(c, o), (o += c.length));
+  for (const c of chunks) {
+    out.set(c, o);
+    o += c.length;
+  }
   return out;
 }

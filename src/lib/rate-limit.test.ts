@@ -32,7 +32,11 @@ async function main() {
   assert.equal(rateKey("x", "v"), rateKey("x", "v"));
   assert.notEqual(rateKey("x", "v"), rateKey("y", "v"));
 
-  assert.equal(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 10.0.0.1" })), "1.2.3.4");
+  // Last hop = the address our own proxy appended; the hops before it are whatever the client sent (forgeable).
+  assert.equal(clientIp(new Headers({ "x-forwarded-for": "6.6.6.6, 1.2.3.4" })), "1.2.3.4", "forged first hop ignored");
+  assert.equal(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4" })), "1.2.3.4");
+  assert.equal(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, " })), "1.2.3.4", "empty trailing hop skipped");
+  assert.equal(clientIp(new Headers({ "x-forwarded-for": "6.6.6.6, 1.2.3.4", "x-real-ip": "9.9.9.9" })), "1.2.3.4", "x-forwarded-for wins");
   assert.equal(clientIp(new Headers({ "x-real-ip": "5.6.7.8" })), "5.6.7.8");
   assert.equal(clientIp(new Headers()), null, "no shared 'unknown' bucket");
 

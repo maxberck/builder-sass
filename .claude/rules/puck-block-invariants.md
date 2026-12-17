@@ -33,4 +33,3 @@ Every block keeps these, new or edited. Creating a block, variant or motion: ski
 - Entrances: transform, opacity, filter or clip-path, vertical; ≤ 135 px blank at any scroll step. Use px in a clip (a share blanks tall sections) and give both ends an `inset()`: `none` does not interpolate, so an entrance to it jumps.
 - Nothing drawn stands for an idea. Non-data ornament: `data-ornament`; a mark that plots a number it prints: `data-mark`.
 - Any content, from 320 px (`components-astryx.md`, item 11).
-

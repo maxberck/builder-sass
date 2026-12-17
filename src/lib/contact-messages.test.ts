@@ -2,15 +2,15 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./prisma";
-import { contactChecks } from "./rate-limit";
+import { contactChecks, NOTIFY_PER_DAY, notifyChecks } from "./rate-limit";
 import { listContactMessages, submitContact } from "./contact-messages";
 
 const siteIds: string[] = [];
 const rateKeys: string[] = [];
 
-async function tmpSite() {
+async function tmpSite(verified = true) {
   const domain = `tmp-${randomUUID()}.test`;
-  const site = await prisma.site.create({ data: { name: "tmp contact test", domains: { create: { domain } } } });
+  const site = await prisma.site.create({ data: { name: "tmp contact test", domains: { create: { domain, verified } } } });
   siteIds.push(site.id);
   return { siteId: site.id, domain };
 }
@@ -49,6 +49,9 @@ async function main() {
   // Unknown / missing host (e.g. the app domain or editor preview).
   assert.deepEqual(await submitContact(body(), "unknown-host.test", ip()), { status: 404, body: { ok: false, error: "no-site" } });
   assert.deepEqual(await submitContact(body(), null, ip()), { status: 404, body: { ok: false, error: "no-site" } });
+  // A domain claimed but not proven by DNS TXT reaches no site.
+  const unverified = await tmpSite(false);
+  assert.deepEqual(await submitContact(body(), unverified.domain, ip()), { status: 404, body: { ok: false, error: "no-site" } });
 
   // Invalid body.
   assert.deepEqual(await submitContact(body({ email: "nope" }), a.domain, ip()), { status: 400, body: { ok: false, error: "invalid" } });
@@ -76,6 +79,31 @@ async function main() {
   track(a.siteId, m6.email, flood);
   assert.equal((await submitContact(m6, a.domain, flood)).status, 429);
   assert.equal(contactChecks(a.siteId, "x@y.be", null).length, 2, "IP bucket skipped when IP is unknown");
+
+  // Notification e-mails: capped per site per day, separately from storage. Past the cap the message is stored, nothing is sent.
+  const c = await tmpSite();
+  const sent: string[] = [];
+  const notify = async (siteId: string) => void sent.push(siteId);
+  rateKeys.push(notifyChecks(c.siteId)[0][0]);
+  await prisma.rateLimit.create({ data: { key: notifyChecks(c.siteId)[0][0], count: NOTIFY_PER_DAY - 1, resetAt: new Date(Date.now() + 3600_000) } });
+  for (let i = 0; i < 2; i++) {
+    const m = body(), x = ip();
+    track(c.siteId, m.email, x);
+    assert.deepEqual(await submitContact(m, c.domain, x, notify), { status: 200, body: { ok: true } });
+  }
+  assert.deepEqual(sent, [c.siteId], "only the send under the cap goes out");
+  assert.equal(await prisma.contactMessage.count({ where: { siteId: c.siteId } }), 2, "both messages stored");
+  // A failing sender never loses the message nor fails the visitor's submission.
+  const d = await tmpSite();
+  rateKeys.push(notifyChecks(d.siteId)[0][0]);
+  const m = body(), x = ip();
+  track(d.siteId, m.email, x);
+  assert.equal((await submitContact(m, d.domain, x, async () => { throw new Error("smtp down"); })).status, 200);
+  assert.equal(await prisma.contactMessage.count({ where: { siteId: d.siteId } }), 1);
+  // The honeypot and throttled submissions never reach the sender.
+  const before = sent.length;
+  await submitContact(body({ website: "x" }), c.domain, ip(), notify);
+  assert.equal(sent.length, before);
 
   // Listing is scoped to one site, newest first.
   const listA = await listContactMessages(a.siteId);

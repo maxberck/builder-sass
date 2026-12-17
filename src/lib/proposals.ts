@@ -88,7 +88,7 @@ export async function acceptProposal(
     // Structure was checked at save time against this very base; URLs are checked again (defence in depth).
     for (const s of slugs) validateSlotTree(pages[s].data, BLOCK_TYPES);
     if (slugs.some((s) => unsafeUrl(pages[s].data) !== null)) throw new Error("Lien non autorisé (javascript:, data:…)");
-    for (const s of slugs) await tx.page.upsert(pageUpsert(siteId, s, pages[s].data));
+    for (const s of slugs) await tx.page.upsert(pageUpsert(siteId, s, pages[s].data, true));
     await tx.siteProposal.update({ where: { siteId }, data: { status: "ACCEPTED", decidedAt: new Date() } });
     const domains = await tx.customDomain.findMany({ where: { siteId }, select: { domain: true } });
     return { ok: true, domains: domains.map((d) => d.domain), slugs } as const;

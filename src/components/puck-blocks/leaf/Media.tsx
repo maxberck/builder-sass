@@ -19,6 +19,7 @@ export function Media({ image, alt, ratio, caption, loading, cell, puck }: Media
     <figure ref={puck?.dragRef} className={leafClass(cell)}>
       <div className={`${box} w-full bg-muted`}>
         {typeof image === "string" && image && (
+          // eslint-disable-next-line @next/next/no-img-element -- arbitrary client URLs
           <img src={image} alt={typeof alt === "string" ? alt : ""} loading={eager ? "eager" : "lazy"} {...(eager ? { fetchPriority: "high" as const } : {})} className="size-full object-cover" />
         )}
       </div>

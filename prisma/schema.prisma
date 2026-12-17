@@ -45,6 +45,7 @@ model Page {
   slug      String
   title     String
   puckData  Json    @default("{}")
+  delivered Json? // what the client received: last admin write (clone, admin publish, accepted proposal); « Revenir au design d'origine » restores it
   published Boolean @default(false)
   siteId    String
   site      Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
@@ -57,6 +58,9 @@ model Lead {
   companyName      String
   category         String?
   city             String?
+  address          String? // OSM addr:* (street number, postcode city)
+  cuisine          String? // OSM cuisine tag, e.g. "italian, pizza"
+  osmUrl           String? // link to the OSM object, to check or fix the source data
   websiteUrl       String?  @unique
   email            String?
   phone            String?
@@ -66,6 +70,7 @@ model Lead {
   auditNotes       String?
   status           String   @default("NEW") // NEW | CONTACTED | CONVERTED
   createdAt        DateTime @default(now())
+  auditedAt        DateTime @default(now()) // set by each scrape run (a status change does not touch it)
 }
 
 model User {

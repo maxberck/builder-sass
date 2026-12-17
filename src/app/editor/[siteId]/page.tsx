@@ -8,7 +8,7 @@ import { loadProposal, proposalMode } from "@/lib/proposals";
 import { CLIENT_CATEGORIES, puckConfig, type PuckCategory } from "@/config/puck.config";
 import { EditorClient } from "./EditorClient";
 import { loadEditorPage } from "./pages";
-import { BLANK_PAGE, LOCKED_LAYOUT, editorSlug, newPageRoot, type EditorPermissions } from "./slug";
+import { BLANK_PAGE, LOCKED_LAYOUT, editorSlug, newPageRoot, safeUrls, type EditorPermissions } from "./slug";
 
 // Per-request, per-user data: render on demand instead of prerendering.
 export const instant = false;
@@ -26,7 +26,7 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
   const [asProposal, proposal] = await Promise.all([proposalMode(siteId, role), loadProposal(siteId)]);
   const pending = proposal?.status === "PENDING" ? proposal : null;
   const proposed = asProposal ? (pending?.pages[slug]?.data as Partial<Data> | undefined) : undefined;
-  const stored = proposed ?? page.stored;
+  const stored = safeUrls(proposed ?? page.stored);
   const owner = asProposal
     ? (await prisma.site.findUnique({ where: { id: siteId }, select: { owner: { select: { firstName: true, lastName: true, email: true } } } }))?.owner
     : null;
@@ -58,6 +58,7 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
       allowedCategories={allowedCategories}
       proposal={owner ? { clientName: displayName(owner), stale: !!pending?.stale.includes(slug), pending: !!pending } : null}
       clientNotice={role === "CLIENT" && !!pending}
+      restorable={!asProposal && page.restorable}
     />
   );
 }

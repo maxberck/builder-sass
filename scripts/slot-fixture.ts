@@ -63,7 +63,8 @@ async function main() {
   const remove = process.argv.includes("--delete");
   const { PrismaPg } = await import("@prisma/adapter-pg");
   const { PrismaClient } = await import("../src/generated/prisma/client");
-  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: write }) });
+  const { pgConfig } = await import("../src/lib/db-tls");
+  const db = new PrismaClient({ adapter: new PrismaPg(pgConfig(write)) });
   try {
     if (remove) {
       const { count } = await db.page.deleteMany({ where: { siteId, slug: FIXTURE_SLUG } });

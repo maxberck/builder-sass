@@ -8,6 +8,13 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-cobalt: var(--accent-cobalt);
+  /* Home page pixel palette (src/app/page.tsx, .home): navy cartouches, pale blue and paper fields. */
+  --color-navy: #1b2250;
+  --color-pale: #c9d5f7;
+  --color-paper: #fbfbfa;
+  /* Method cartouches (dither × ASCII ref, measured): printed ink on speckled paper. */
+  --color-night: #171837;
+  --font-pixel: var(--font-pixelify), ui-monospace, monospace;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-heading: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
@@ -204,7 +211,7 @@
 .raster {
   inset: 0;
   background: var(--foreground);
-  opacity: 0.1;
+  opacity: 0.07;
   mask: var(--tile-fine) 0 0 / 3px 3px;
 }
 .loupe {
@@ -214,7 +221,7 @@
   height: 192px;
   background: var(--background);
   opacity: 0;
-  transition: opacity 0.2s linear;
+  transition: opacity 0.45s linear;
   will-change: transform;
   &[data-on] {
     opacity: 1;
@@ -223,7 +230,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
     mask: var(--tile-coarse) 0 0 / 6px 6px;
   }
 }
@@ -261,10 +268,7 @@
   border-color: currentColor;
 }
 
-/* Footer arrival: content rises slower than the page (`--tide` 1 → 0, set from scroll), then the wordmark wipes in. */
-.tide {
-  transform: translateY(calc(var(--tide, 0) * 35%));
-}
+/* Footer arrival: the wordmark wipes in. */
 .arrive {
   clip-path: inset(0 0 0 0);
   transition: clip-path 0.9s var(--ease-crisp) 0.1s;
@@ -274,9 +278,6 @@
   clip-path: inset(0 100% 0 0);
 }
 @media (prefers-reduced-motion: reduce) {
-  .tide {
-    transform: none;
-  }
   .arrive,
   .rail-thumb,
   .rail-mark,
@@ -609,4 +610,232 @@ html[data-tool]:not([data-tool="text"]) {
   [data-motion-preview="deco"] { --preview-reveal: site-reveal-deco; }
   [data-motion-preview="ink"] { --preview-reveal: site-reveal-ink; }
   [data-motion-preview="lift"] { --preview-reveal: site-reveal-lift; }
+}
+
+/* ---- Home page (src/app/page.tsx): pale grey page, pixel display face, intro overlay ---- */
+.home {
+  --background: #efefed; /* style-head-page ref: very pale grey */
+  --muted-foreground: #474747; /* APCA Lc ≥ 75 on the page white and the method paper */
+}
+
+/* One pinned screen from #produit to the contact (Stage in Scenes.tsx): with data-live every scene sits on the same
+   screen and only the current one shows (opacity: it stays in the DOM and the accessibility tree). Without it (no JS,
+   reduced motion, short screen, a scene too tall): the sections in plain flow. */
+.stage[data-live] {
+  z-index: 1; /* over the journey: its last screen scrolls away under the pinned stage, never over it */
+  & > .stage-screen {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    pointer-events: none; /* it overlaps the journey's last screen before it pins: only the scene on takes the pointer */
+  }
+  /* Transparent while it overlaps the journey (nothing drawn); once pinned, the page white under every scene. */
+  &[data-pinned] > .stage-screen {
+    background: var(--stage-page);
+  }
+  & [data-scene] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  & [data-scene][data-on] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Method field (#methode), after the dither × ASCII ref measured pixel by pixel: #f5f5f5 paper with ~5 % fine dark
+   specks, stretched sideways (scripts/grain.py dense). The flat colour is FIELD in page.tsx, the colour the screen
+   fills with before it. */
+
+/* Paper field with a coarse pixel dot texture (bento card, info cartouches). */
+.dots {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in oklab, var(--color-navy) 14%, transparent);
+    mask: var(--tile-coarse) 0 0 / 6px 6px;
+  }
+}
+/* Dotted rule, as in the DN25 cartouche ref. */
+.rule-dots {
+  height: 2px;
+  background: radial-gradient(circle, currentColor 1px, transparent 1.2px) 0 0 / 6px 2px repeat-x;
+}
+/* Checkerboard of pixels (decoration in the cartouches). */
+.checker {
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+}
+/* Paper grain: fine noise over the navy band, no image request. */
+.grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.18;
+    background: var(--tile-fine) 0 0 / 3px 3px;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+}
+/* Scanline picture (style-head-page ref): grey photo cut into horizontal lines that thicken in the shadows. */
+.scanlines {
+  filter: grayscale(1) contrast(1.35);
+  mask: repeating-linear-gradient(to bottom, #000 0 2px, transparent 2px 5px);
+}
+
+/* Header slides in once the intro hands over (it waits off-screen while #intro plays). */
+.home-head {
+  transition: transform 0.5s var(--ease-crisp), background-color 0.3s var(--ease-crisp), border-color 0.3s var(--ease-crisp);
+}
+.home:has(.intro[data-play]) .home-head {
+  transform: translateY(-110%);
+}
+
+/* Intro overlay: hidden unless public/intro-gate.js armed it before first paint. */
+.intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: #000;
+  &[data-play] {
+    display: block;
+  }
+}
+html:has(.intro[data-play]) {
+  overflow: hidden;
+}
+/* Keyboard focus never lands under the sticky header (~93 px). */
+html:has(.home) {
+  scroll-padding-top: 7rem;
+}
+.intro-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.intro-canvas,
+.intro-grid {
+  position: absolute;
+  image-rendering: pixelated;
+}
+.intro-grid {
+  inset: 0;
+}
+.intro-frame {
+  position: absolute;
+  border: 3px solid #cfcfcf;
+  clip-path: inset(0 100% 0 0);
+}
+.intro-frame-bar,
+.intro-win-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-pixel);
+  & i {
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 13px;
+    font-style: normal;
+    font-size: 10px;
+    line-height: 1;
+  }
+}
+.intro-frame-bar {
+  padding: 3px 4px 3px 8px;
+  border-bottom: 3px solid #cfcfcf;
+  color: #cfcfcf;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  & i {
+    border: 1.5px solid #cfcfcf;
+  }
+}
+/* Windows-95-like window (eye_window ref): bevelled grey chrome, cobalt title bar. */
+.intro-win {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+  padding: 3px;
+  background: #c0c0c0;
+  box-shadow: inset -2px -2px #404040, inset 2px 2px #fff, inset -3px -3px #808080, inset 3px 3px #dfdfdf;
+  color: #000;
+  font-size: 13px;
+}
+.intro-win-bar {
+  padding: 3px 3px 3px 6px;
+  background: var(--accent-cobalt);
+  color: #fff;
+  font-size: 14px;
+  & i {
+    background: #c0c0c0;
+    color: #000;
+    box-shadow: inset -1px -1px #404040, inset 1px 1px #fff;
+  }
+}
+.intro-win-icon {
+  width: 14px;
+  height: 11px;
+  border: 2px solid #fff;
+  border-bottom-width: 4px;
+}
+.intro-win-menu {
+  display: flex;
+  gap: 14px;
+  padding: 4px 6px;
+  font-family: var(--font-pixel);
+}
+.intro-win-view {
+  display: block;
+  box-shadow: inset 2px 2px #808080, inset -2px -2px #fff;
+  image-rendering: pixelated;
+}
+.intro-win-status {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 3px;
+  margin-top: 3px;
+  font-family: var(--font-pixel);
+  & span {
+    padding: 2px 6px;
+    min-height: 20px;
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #fff;
+  }
+}
+.intro-skip {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #fff;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: pointer;
+  &:hover {
+    background: #fff;
+    color: #000;
+  }
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
 }

@@ -57,3 +57,14 @@ fetch(input, { method: "GET" });
 fetch(OVERPASS_URL, { method: "POST" });
 // ok: server-fetch-dynamic-url
 fetch("https://overpass-api.de/api/interpreter");
+
+// ruleid: site-child-write-by-id
+await prisma.page.update({ where: { id: page.id }, data: { published: true } });
+// ruleid: site-child-write-by-id
+await tx.customDomain.deleteMany({ where: { id: domainId } });
+// ok: site-child-write-by-id
+await prisma.customDomain.deleteMany({ where: { id: domainId, siteId } });
+// ok: site-child-write-by-id
+await prisma.page.update({ where: { siteId_slug: { siteId, slug } }, data: { published: true } });
+// ok: site-child-write-by-id
+await prisma.lead.update({ where: { id }, data: { status } });

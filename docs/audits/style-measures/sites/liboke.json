@@ -1,0 +1,1534 @@
+{
+  "key": "liboke",
+  "style": "Oversized",
+  "measuredAt": "2026-12-14T12:42:04.514Z",
+  "pages": {
+    "/": {
+      "390": {
+        "h1": {
+          "fontFamily": "anton",
+          "fontSize": 60,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "uppercase",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "h2": {
+          "fontFamily": "anton",
+          "fontSize": 48,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "uppercase",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "p": {
+          "fontFamily": "atkinson",
+          "fontSize": 18,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#c9c0ad",
+            "oklch": [
+              0.81,
+              0.028,
+              85.7
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "button": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 2,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          "background": {
+            "hex": "#e3a72f",
+            "oklch": [
+              0.766,
+              0.145,
+              79.8
+            ]
+          }
+        },
+        "nav": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 1,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "footer": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "sections": [
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        ]
+      },
+      "1440": {
+        "h1": {
+          "fontFamily": "anton",
+          "fontSize": 72,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "uppercase",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "h2": {
+          "fontFamily": "anton",
+          "fontSize": 60,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "uppercase",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "p": {
+          "fontFamily": "atkinson",
+          "fontSize": 18,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#c9c0ad",
+            "oklch": [
+              0.81,
+              0.028,
+              85.7
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "button": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 2,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          "background": {
+            "hex": "#e3a72f",
+            "oklch": [
+              0.766,
+              0.145,
+              79.8
+            ]
+          }
+        },
+        "nav": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 1,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "footer": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "sections": [
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        ]
+      }
+    },
+    "/carte": {
+      "390": {
+        "h1": {
+          "fontFamily": "anton",
+          "fontSize": 32.76,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "h2": {
+          "fontFamily": "anton",
+          "fontSize": 36,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          }
+        },
+        "p": {
+          "fontFamily": "atkinson",
+          "fontSize": 18,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#c9c0ad",
+            "oklch": [
+              0.81,
+              0.028,
+              85.7
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "button": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 2,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          "background": {
+            "hex": "#e3a72f",
+            "oklch": [
+              0.766,
+              0.145,
+              79.8
+            ]
+          }
+        },
+        "nav": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 1,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "footer": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "sections": [
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        ]
+      },
+      "1440": {
+        "h1": {
+          "fontFamily": "anton",
+          "fontSize": 60,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "h2": {
+          "fontFamily": "anton",
+          "fontSize": 48,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          }
+        },
+        "p": {
+          "fontFamily": "atkinson",
+          "fontSize": 18,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#c9c0ad",
+            "oklch": [
+              0.81,
+              0.028,
+              85.7
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "button": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 2,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          "background": {
+            "hex": "#e3a72f",
+            "oklch": [
+              0.766,
+              0.145,
+              79.8
+            ]
+          }
+        },
+        "nav": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 1,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "footer": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "sections": [
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        ]
+      }
+    },
+    "/histoire": {
+      "390": {
+        "h1": {
+          "fontFamily": "anton",
+          "fontSize": 44,
+          "fontWeight": 300,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "h2": {
+          "fontFamily": "anton",
+          "fontSize": 32.76,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          }
+        },
+        "p": {
+          "fontFamily": "atkinson",
+          "fontSize": 18,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#c9c0ad",
+            "oklch": [
+              0.81,
+              0.028,
+              85.7
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "button": null,
+        "nav": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 1,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "footer": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "sections": [
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        ]
+      },
+      "1440": {
+        "h1": {
+          "fontFamily": "anton",
+          "fontSize": 63.36,
+          "fontWeight": 300,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "h2": {
+          "fontFamily": "anton",
+          "fontSize": 48,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          }
+        },
+        "p": {
+          "fontFamily": "atkinson",
+          "fontSize": 18,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#c9c0ad",
+            "oklch": [
+              0.81,
+              0.028,
+              85.7
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "button": null,
+        "nav": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 1,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "footer": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "sections": [
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        ]
+      }
+    },
+    "/contact": {
+      "390": {
+        "h1": {
+          "fontFamily": "anton",
+          "fontSize": 36,
+          "fontWeight": 700,
+          "letterSpacing": -0.9,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "h2": {
+          "fontFamily": "anton",
+          "fontSize": 30,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "p": {
+          "fontFamily": "atkinson",
+          "fontSize": 18,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#c9c0ad",
+            "oklch": [
+              0.81,
+              0.028,
+              85.7
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "button": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 500,
+          "letterSpacing": 2.4,
+          "textTransform": "uppercase",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          "background": {
+            "hex": "#e3a72f",
+            "oklch": [
+              0.766,
+              0.145,
+              79.8
+            ]
+          }
+        },
+        "nav": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 1,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "footer": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "sections": [
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        ]
+      },
+      "1440": {
+        "h1": {
+          "fontFamily": "anton",
+          "fontSize": 60,
+          "fontWeight": 700,
+          "letterSpacing": -1.5,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "h2": {
+          "fontFamily": "anton",
+          "fontSize": 44,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "p": {
+          "fontFamily": "atkinson",
+          "fontSize": 18,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#c9c0ad",
+            "oklch": [
+              0.81,
+              0.028,
+              85.7
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "button": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 500,
+          "letterSpacing": 2.4,
+          "textTransform": "uppercase",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          "background": {
+            "hex": "#e3a72f",
+            "oklch": [
+              0.766,
+              0.145,
+              79.8
+            ]
+          }
+        },
+        "nav": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 1,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "footer": {
+          "fontFamily": "atkinson",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "textTransform": "none",
+          "borderRadius": 0,
+          "borderWidth": 0,
+          "boxShadow": "none",
+          "color": {
+            "hex": "#f3ead8",
+            "oklch": [
+              0.939,
+              0.026,
+              84.6
+            ]
+          },
+          "background": {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        },
+        "sections": [
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          },
+          {
+            "hex": "#233a26",
+            "oklch": [
+              0.323,
+              0.046,
+              147.7
+            ]
+          },
+          {
+            "hex": "#16130e",
+            "oklch": [
+              0.188,
+              0.011,
+              80.5
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "errors": []
+}

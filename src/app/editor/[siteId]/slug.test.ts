@@ -92,13 +92,32 @@ const linkPage = (href: unknown) => ({ root: { props: { title: "x" } }, content:
 for (const bad of ["javascript:alert(1)", "  JavaScript:alert(1)", "java\tscript:alert(1)", "\njavascript:x", "vbscript:msgbox", "data:text/html,<script>alert(1)</script>", "DATA:text/html;base64,PHNjcmlwdD4="]) {
   assert.equal(unsafeUrl(linkPage(bad)), bad, `rejects ${JSON.stringify(bad)}`);
 }
-for (const ok of ["https://example.com", "/carte", "#contact", "mailto:a@b.be", "tel:+32", "data:image/png;base64,AAAA", "Le javascript: c'est pas pour ici", 42, null]) {
+for (const ok of ["https://example.com", "/carte", "#contact", "mailto:a@b.be", "tel:+32", 42, null]) {
   assert.equal(unsafeUrl(linkPage(ok)), null, `accepts ${JSON.stringify(ok)}`);
 }
+const textPage = (label: string) => ({ root: { props: { title: "x" } }, content: [{ type: "Navbar", props: { id: "n", links: [{ label, href: "/" }] } }] });
+for (const ok of ["data:image/png;base64,AAAA", "Le javascript: c'est pas pour ici"]) assert.equal(unsafeUrl(textPage(ok)), null, `text accepts ${JSON.stringify(ok)}`);
+for (const bad of ["javascript:alert(1)", "data:text/html,x"]) assert.equal(unsafeUrl(textPage(bad)), bad, `text still refuses ${bad}`);
 assert.equal(unsafeUrl({ root: { props: { image: "javascript:x" } }, content: [] }), "javascript:x", "root props are checked too");
+// Allow-list on link/image keys (2026-12-16): anything not https:, mailto:, tel:, a site path or an #anchor is refused there.
+const prop = (k: string, v: string) => ({ root: { props: {} }, content: [{ type: "Hero", props: { id: "h", [k]: v } }] });
+for (const k of ["href", "ctaHref", "primaryHref", "mapUrl"]) {
+  for (const bad of ["http://evil.com", "//evil.com", "/\\evil.com", "/\t/evil.com", "ftp://x", "evil.com", "data:image/png;base64,AAAA", "intent://x"]) assert.equal(unsafeUrl(prop(k, bad)), bad, `${k} refuses ${JSON.stringify(bad)}`);
+  for (const ok of ["https://www.thefork.fr/r", "mailto:a@b.be", "tel:+3221234567", "/carte", "#contact", "#", ""]) assert.equal(unsafeUrl(prop(k, ok)), null, `${k} accepts ${JSON.stringify(ok)}`);
+}
+for (const k of ["image", "heroImage", "imageUrl", "url", "coverImage"]) {
+  for (const bad of ["http://x.fr/a.jpg", "//evil.com/a.jpg", "mailto:a@b.be", "#x", "data:image/png;base64,AAAA"]) assert.equal(unsafeUrl(prop(k, bad)), bad, `${k} refuses ${JSON.stringify(bad)}`);
+  for (const ok of ["https://images.unsplash.com/a", "/api/media/a.webp", ""]) assert.equal(unsafeUrl(prop(k, ok)), null, `${k} accepts ${JSON.stringify(ok)}`);
+}
+assert.equal(unsafeUrl(prop("title", "http://pas-un-lien.be")), null, "plain text keys keep the deny-list only");
+// Render-time scrub (defence in depth): a refused value becomes "", everything else is kept as is.
+import { safeUrls } from "./slug";
+const dirty = { root: { props: { title: "t" } }, content: [{ type: "Navbar", props: { id: "n", links: [{ label: "a", href: "//evil.com" }, { label: "b", href: "/carte" }], e2e: "javascript:x" } }] };
+assert.deepEqual(safeUrls(dirty), { root: { props: { title: "t" } }, content: [{ type: "Navbar", props: { id: "n", links: [{ label: "a", href: "" }, { label: "b", href: "/carte" }], e2e: "" } }] });
+assert.equal(unsafeUrl(safeUrls(dirty)), null);
 import { isImageLink } from "./slug";
 for (const ok of ["https://x.fr/a.jpg", "/api/media/a.webp", "/photos/a.jpg"]) assert.ok(isImageLink(ok), `image link accepts ${ok}`);
-for (const bad of ["//evil.com/a.jpg", "/\\evil.com/a.jpg", "http://x.fr/a.jpg", "javascript:alert(1)", "a.jpg"]) assert.ok(!isImageLink(bad), `image link refuses ${bad}`);
+for (const bad of ["//evil.com/a.jpg", "/\\evil.com/a.jpg", "/\t/evil.com/a.jpg", "http://x.fr/a.jpg", "javascript:alert(1)", "a.jpg"]) assert.ok(!isImageLink(bad), `image link refuses ${bad}`);
 console.log("image links ok");
 assert.equal(unsafeUrl(RESTAURANTS), null, "no seeded demo would be refused");
 assert.equal(unsafeUrl(Object.values(puckConfig.components).map((c) => c.defaultProps)), null, "no block default would be refused");

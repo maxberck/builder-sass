@@ -3,9 +3,10 @@
 // Run: npx tsx --env-file=.env scripts/db-lockdown.ts          (apply)
 //      npx tsx --env-file=.env scripts/db-lockdown.ts --check  (exit 1 on any table with RLS off or an anon/authenticated grant)
 import { PrismaPg } from "@prisma/adapter-pg";
+import { pgConfig } from "../src/lib/db-tls";
 import { Prisma, PrismaClient } from "../src/generated/prisma/client";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL }) });
+const db = new PrismaClient({ adapter: new PrismaPg(pgConfig(process.env.DIRECT_URL || process.env.DATABASE_URL)) });
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 async function main() {

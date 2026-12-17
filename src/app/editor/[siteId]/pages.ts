@@ -9,7 +9,7 @@ import { BLANK_PAGE, editorPages, editorSlug, sameStructure, unsafeUrl } from ".
 /** One page's Puck data plus every page slug of the site, or null when the site is gone. */
 export async function loadEditorPage(siteId: string, slug: string) {
   const [site, all] = await Promise.all([
-    prisma.site.findUnique({ where: { id: siteId }, select: { name: true, pages: { where: { slug: { in: [slug, "/"] } }, select: { slug: true, puckData: true } } } }),
+    prisma.site.findUnique({ where: { id: siteId }, select: { name: true, pages: { where: { slug: { in: [slug, "/"] } }, select: { slug: true, puckData: true, delivered: true } } } }),
     prisma.page.findMany({ where: { siteId }, select: { slug: true } }),
   ]);
   if (!site) return null;
@@ -18,6 +18,8 @@ export async function loadEditorPage(siteId: string, slug: string) {
     siteName: site.name,
     slugs: editorPages(all.map((p) => p.slug), slug),
     stored: data(slug),
+    /** The open page differs from what the client received: « Revenir au design d'origine » can bring it back. */
+    restorable: site.pages.some((p) => p.slug === slug && p.delivered != null && JSON.stringify(p.delivered) !== JSON.stringify(p.puckData)),
     homeRoot: data("/")?.root?.props as Record<string, unknown> | undefined,
   };
 }
@@ -42,19 +44,33 @@ export async function checkPage(siteId: string, slug: string, data: Data) {
   return { domains: site.domains.map((d) => d.domain), stored };
 }
 
-/** Writes exactly one (siteId, slug) row; returns the site's domains, whose cached page must be refreshed. */
-export async function savePage(siteId: string, slug: string, data: Data) {
+/** Writes exactly one (siteId, slug) row; returns the site's domains, whose cached page must be refreshed.
+ *  `delivered`: an admin's publish, which becomes the version « Revenir au design d'origine » brings back. */
+export async function savePage(siteId: string, slug: string, data: Data, delivered = false) {
   const { domains } = await checkPage(siteId, slug, data);
-  await prisma.page.upsert(pageUpsert(siteId, slug, data));
+  await prisma.page.upsert(pageUpsert(siteId, slug, data, delivered));
   return domains;
 }
 
 /** The publish write, shared with acceptProposal. */
-export function pageUpsert(siteId: string, slug: string, data: Data) {
+export function pageUpsert(siteId: string, slug: string, data: Data, delivered = false) {
   const puckData = data as unknown as Prisma.InputJsonValue;
+  const written = delivered ? { puckData, delivered: puckData } : { puckData };
   return {
     where: { siteId_slug: { siteId, slug } },
-    update: { puckData, published: true },
-    create: { siteId, slug, title: data.root?.props?.title || "Home", puckData, published: true },
+    update: { ...written, published: true },
+    create: { siteId, slug, title: data.root?.props?.title || "Home", ...written, published: true },
   };
+}
+
+/** Puts the delivered version back live. Null when the page has none (sites delivered before it was recorded). */
+export async function restoreDelivered(siteId: string, slug: string) {
+  const site = await prisma.site.findUnique({
+    where: { id: siteId },
+    select: { domains: { select: { domain: true } }, pages: { where: { slug }, select: { delivered: true } } },
+  });
+  const page = site?.pages[0];
+  if (!site || !page?.delivered) return null;
+  await prisma.page.update({ where: { siteId_slug: { siteId, slug } }, data: { puckData: page.delivered as Prisma.InputJsonValue, published: true } });
+  return site.domains.map((d) => d.domain);
 }

@@ -23,7 +23,7 @@ export const bombe: RestaurantSeed = {
   name: "Bombe",
   domain: "bombe.localhost",
   theme: "bombe",
-  motion: "dramatic",
+  motion: "ink",
   signature: "Tally",
   showcase: {
     style: "Swiss Punk",
@@ -36,7 +36,7 @@ export const bombe: RestaurantSeed = {
   pages: sitePages(
     "bombe",
     {
-      variant: "overlay",
+      variant: "index",
       brand: "Bombe",
       links: [{ label: "Le grill", href: "/" }, { label: "La carte", href: "/carte" }, { label: "Le mur", href: "/histoire" }, { label: "Réserver", href: "/contact" }],
     },
@@ -111,7 +111,7 @@ export const bombe: RestaurantSeed = {
         description: "La carte de Bombe à Anderlecht : brochettes au charbon, lahmacun, pide, dürüm et boissons, prix et allergènes.",
         sections: [
           ["ShowcaseHero", {
-            layout: "band",
+            layout: "title",
             badge: "La carte",
             heading: "Tout passe par le charbon",
             subheading: "Cinq brochettes, trois pains, deux boissons. Les frites, le vendredi et le samedi seulement.",
@@ -158,7 +158,8 @@ export const bombe: RestaurantSeed = {
         description: "Un grill de nuit dans un ancien atelier de la rue Ropsy-Chaudron, dont le mur est repeint chaque saison par un crew bruxellois : l'histoire de Bombe.",
         sections: [
           ["ShowcaseHero", {
-            layout: "title",
+            layout: "facts",
+            board: [{ name: "Repeint", price: "mars, juin, septembre, décembre" }, { name: "Le dessin", price: "choisi par le crew" }, { name: "Le jour", price: "un lundi, grill fermé" }],
             badge: "Le mur",
             heading: "Quatre saisons, quatre crews",
             subheading: "Le mur du fond est repeint en mars, juin, septembre et décembre. On ne choisit pas le dessin, seulement la date.",
@@ -210,7 +211,7 @@ export const bombe: RestaurantSeed = {
         description: "Réserver la table du fond (12 places) ou proposer le mur à un crew chez Bombe, rue Ropsy-Chaudron 31 à Anderlecht.",
         sections: [
           ["ShowcaseHero", {
-            layout: "overlay",
+            layout: "centered",
             badge: "Réserver",
             heading: "La table du fond, ou le mur",
             subheading: "Le reste du grill ne se réserve pas : on vient, on fait la file, on mange debout ou au comptoir.",
