@@ -3,11 +3,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/authorization";
-import { issueChallenge, readChallenge } from "@/lib/mfa";
+import { issueChallenge, readChallenge, startEmailChallenge } from "@/lib/mfa";
 import { prisma } from "@/lib/prisma";
 import { mfaKeyProblem } from "@/lib/totp";
 import { allow, clientIp, hit, loginChecks, rateKey, signupChecks } from "@/lib/rate-limit";
-import { clearChallengeCookie, clearSession, credentialsError, dummyHash, hashPassword, homePath, needsRehash, passwordError, safeNext, setSession, verifyPassword } from "@/lib/auth";
+import { clearChallengeCookie, clearSession, credentialsError, dummyHash, getDevice, hashPassword, homePath, needsRehash, passwordError, safeNext, setSession, verifyPassword } from "@/lib/auth";
 
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -40,6 +40,13 @@ export async function loginAction(formData: FormData) {
     redirect(purpose === "verify" ? "/mfa/verify" : user.mustChangePassword ? "/change-password" : "/mfa/setup");
   }
 
+  // Clients: a trusted device (same uid and sessionVersion) skips the e-mail code; admins never reach this.
+  const device = await getDevice();
+  if (device?.uid !== user.id || device.sv !== user.sessionVersion) {
+    await clearSession();
+    await startEmailChallenge(user, next);
+    redirect("/mfa/email");
+  }
   await setSession({ uid: user.id, role: "CLIENT", mcp: user.mustChangePassword, sv: user.sessionVersion });
   redirect(user.mustChangePassword ? "/change-password" : (next ?? homePath("CLIENT")));
 }

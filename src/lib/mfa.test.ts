@@ -1,11 +1,24 @@
 // Run: MFA_ENCRYPTION_KEY=<base64 32 bytes> npx tsx --conditions=react-server --env-file=.env src/lib/mfa.test.ts  (real database, temporary users)
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
+import { readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { enrolledAdmin } from "../../e2e/mfa-fixture";
 import { prisma } from "./prisma";
-import { allow, mfaChecks, rateKey } from "./rate-limit";
-import { acceptTotp, completeEnrollment, consumeBackupCode, consumeChallenge, issueChallengeRow, pendingSecret, resetMfa, type MfaUser } from "./mfa";
+import { allow, emailCodeKey, mfaChecks, rateKey } from "./rate-limit";
+import { acceptEmailCode, acceptTotp, checkChallenge, completeEnrollment, consumeBackupCode, consumeChallenge, issueChallengeRow, issueEmailCode, pendingSecret, resetMfa, type MfaUser } from "./mfa";
 import { base32Decode, decryptSecret, hashBackupCode, hotp, mfaKey, newBackupCodes, totpStep } from "./totp";
+
+// Mails go to a temp outbox, never to Resend.
+const outbox = join(tmpdir(), `mfa-test-${randomUUID()}.jsonl`);
+process.env.MAIL_OUTBOX = outbox;
+delete process.env.RESEND_API_KEY;
+const lastCode = (to: string) => {
+  const m = readFileSync(outbox, "utf8").trim().split("\n").map((l) => JSON.parse(l) as { to: string; subject: string; text: string }).filter((x) => x.to === to).at(-1)!;
+  assert.equal(m.subject, "Votre code de connexion");
+  return /\b(\d{6})\b/.exec(m.text)![1];
+};
 
 const ids: string[] = [];
 const rateKeys: string[] = [];
@@ -136,6 +149,46 @@ async function main() {
   ids.push(cl.id);
   assert.equal(await resetMfa(cl.email), false, "client refused");
   assert.equal((await row(cl.id)).sessionVersion, cl.sessionVersion, "client sv untouched");
+
+  // E-mail code (clients)
+  const ec = await prisma.user.create({ data: { email: email(), passwordHash: "x", role: "CLIENT" } });
+  ids.push(ec.id);
+  const en = await issueEmailCode(asMfaUser(ec));
+  rateKeys.push(emailCodeKey(en));
+  const good = lastCode(ec.email);
+  assert.ok((await checkChallenge({ uid: ec.id, sv: ec.sessionVersion, nonce: en, purpose: "email", next: null, exp: 0 }, "email")), "client email challenge readable");
+  assert.equal(await acceptEmailCode(ec.id, en, good === "000000" ? "111111" : "000000"), false, "wrong code");
+  assert.equal(await acceptEmailCode(ec.id, en, good), true, "good code");
+  const ecr = await row(ec.id);
+  assert.ok(ecr.emailVerifiedAt, "emailVerifiedAt set");
+  assert.deepEqual([ecr.emailCodeHash, ecr.mfaChallengeHash], [null, null], "code and challenge spent");
+  assert.equal(await acceptEmailCode(ec.id, en, good), false, "single use");
+  // Spaces stripped
+  const es = await issueEmailCode(asMfaUser(ecr));
+  rateKeys.push(emailCodeKey(es));
+  const sp = lastCode(ec.email);
+  assert.equal(await acceptEmailCode(ec.id, es, ` ${sp.slice(0, 3)} ${sp.slice(3)} `), true, "code with spaces");
+  assert.equal((await row(ec.id)).emailVerifiedAt!.getTime(), ecr.emailVerifiedAt!.getTime(), "emailVerifiedAt kept");
+  // 5 wrong tries, then the good one is refused
+  const e5 = await issueEmailCode(asMfaUser(await row(ec.id)));
+  rateKeys.push(emailCodeKey(e5));
+  const c5 = lastCode(ec.email);
+  const wrong = c5 === "999999" ? "999998" : "999999";
+  for (let i = 0; i < 5; i++) assert.equal(await acceptEmailCode(ec.id, e5, wrong), false);
+  assert.equal(await acceptEmailCode(ec.id, e5, c5), false, "6th try refused even with the good code");
+  // A new challenge kills the old code
+  const o1 = await issueEmailCode(asMfaUser(await row(ec.id)));
+  const old = lastCode(ec.email);
+  const o2 = await issueEmailCode(asMfaUser(await row(ec.id)));
+  rateKeys.push(emailCodeKey(o1), emailCodeKey(o2));
+  assert.equal(await acceptEmailCode(ec.id, o2, old), lastCode(ec.email) === old, "old code refused after a new challenge");
+  assert.equal(await acceptEmailCode(ec.id, o1, old), false, "old nonce refused");
+  // An admin never passes an email challenge, a client never a TOTP one
+  const ea = await admin();
+  const an = await issueChallengeRow(asMfaUser(await row(ea.u.id)), "email");
+  assert.equal(await checkChallenge({ uid: ea.u.id, sv: ea.u.sessionVersion, nonce: an, purpose: "email", next: null, exp: 0 }, "email"), null, "admin refused on email");
+  const cv = await issueChallengeRow(asMfaUser(await row(ec.id)), "verify");
+  assert.equal(await checkChallenge({ uid: ec.id, sv: ec.sessionVersion, nonce: cv, purpose: "verify", next: null, exp: 0 }, "verify"), null, "client refused on verify");
   console.log("mfa ok");
 }
 
@@ -144,6 +197,7 @@ main()
     await prisma.user.deleteMany({ where: { id: { in: ids } } });
     await prisma.rateLimit.deleteMany({ where: { key: { in: rateKeys } } });
     await prisma.$disconnect();
+    rmSync(outbox, { force: true });
   })
   .catch((err) => {
     console.error(err);

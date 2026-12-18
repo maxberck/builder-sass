@@ -78,6 +78,10 @@ export const mfaChecks = (uid: string, ip: string | null): Check[] => [
   [rateKey("mfa:uid-day", uid), 50, 24 * 60 * 60],
 ];
 
+/** Login code e-mails (resend button) per account; tries per e-mail challenge. */
+export const emailSendChecks = (uid: string): Check[] => [[rateKey("emailsend:uid", uid), 5, 60 * 60]];
+export const emailCodeKey = (nonce: string) => rateKey("emailcode:nonce", nonce);
+
 /** Uploads: per user against one account flooding storage, per site per day against several owners/admins together. */
 export const mediaChecks = (uid: string, siteId: string): Check[] => [
   [rateKey("media:uid", uid), 30, 60 * 60],

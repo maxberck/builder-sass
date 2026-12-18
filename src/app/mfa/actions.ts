@@ -2,10 +2,10 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { clearChallengeCookie, safeNext, setSession } from "@/lib/auth";
+import { clearChallengeCookie, safeNext, setDeviceCookie, setSession } from "@/lib/auth";
 import { requireMfaChallenge } from "@/lib/authorization";
-import { acceptTotp, consumeBackupCode, consumeChallenge, dropChallenge } from "@/lib/mfa";
-import { allow, clientIp, mfaChecks } from "@/lib/rate-limit";
+import { acceptEmailCode, acceptTotp, consumeBackupCode, consumeChallenge, dropChallenge, startEmailChallenge } from "@/lib/mfa";
+import { allow, clientIp, emailSendChecks, mfaChecks } from "@/lib/rate-limit";
 import { decryptSecret, mfaKey } from "@/lib/totp";
 
 export async function verifyMfaAction(formData: FormData) {
@@ -25,4 +25,25 @@ export async function verifyMfaAction(formData: FormData) {
   await setSession({ uid: user.id, role: "ADMIN", mcp: user.mustChangePassword, sv: user.sessionVersion });
   await clearChallengeCookie();
   redirect(user.mustChangePassword ? "/change-password" : (safeNext(challenge.next) ?? "/admin/sites"));
+}
+
+export async function verifyEmailCodeAction(formData: FormData) {
+  const { user, challenge } = await requireMfaChallenge("email");
+  if (!(await allow(mfaChecks(user.id, clientIp(await headers()))))) {
+    await dropChallenge(user.id);
+    redirect("/login?error=rate");
+  }
+  if (!(await acceptEmailCode(user.id, challenge.nonce, String(formData.get("code") ?? "")))) redirect("/mfa/email?error=code");
+
+  await setSession({ uid: user.id, role: "CLIENT", mcp: user.mustChangePassword, sv: user.sessionVersion });
+  if (formData.get("remember") === "on") await setDeviceCookie({ uid: user.id, sv: user.sessionVersion });
+  await clearChallengeCookie();
+  redirect(user.mustChangePassword ? "/change-password" : (safeNext(challenge.next) ?? "/dashboard"));
+}
+
+export async function resendEmailCodeAction() {
+  const { user, challenge } = await requireMfaChallenge("email");
+  if (!(await allow(emailSendChecks(user.id)))) redirect("/mfa/email?error=rate");
+  await startEmailChallenge(user, challenge.next);
+  redirect("/mfa/email?sent=1");
 }

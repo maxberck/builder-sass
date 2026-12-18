@@ -37,7 +37,7 @@ export async function requireAdmin() {
 }
 
 /** Pending MFA step (verify or enroll) from the signed challenge cookie, else /login. Guard for the MFA server actions. */
-export async function requireMfaChallenge(purpose: "verify" | "enroll"): Promise<{ user: MfaUser; challenge: Challenge }> {
+export async function requireMfaChallenge(purpose: "verify" | "enroll" | "email"): Promise<{ user: MfaUser; challenge: Challenge }> {
   const c = await readChallenge(purpose);
   if (!c) redirect("/login");
   if (purpose === "enroll" && c.user.mustChangePassword) redirect("/change-password");
