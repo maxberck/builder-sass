@@ -1,0 +1,49 @@
+// Run: npx tsx --conditions=react-server src/lib/mail.test.ts
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { appUrl, mailProblem, sendMail } from "./mail";
+
+void (async () => {
+const mail = { to: "client@exemple.be", subject: "Sujet", text: "texte", html: "<p>texte</p>" };
+const realFetch = globalThis.fetch;
+
+assert.ok(mailProblem({ NODE_ENV: "production" }));
+assert.equal(mailProblem({ NODE_ENV: "production", RESEND_API_KEY: "re_x", MAIL_FROM: "a@exemple.be" }), null);
+assert.equal(mailProblem({ NODE_ENV: "development" }), null);
+
+const outbox = join(mkdtempSync(join(tmpdir(), "mail-")), "out.jsonl");
+assert.equal(await sendMail(mail, { NODE_ENV: "development", MAIL_OUTBOX: outbox }), true);
+assert.deepEqual(JSON.parse(readFileSync(outbox, "utf8").trim()), { to: mail.to, subject: mail.subject, text: mail.text });
+
+let call: { url: string; init: RequestInit } | undefined;
+let status = 200;
+globalThis.fetch = (async (url: string, init: RequestInit) => {
+  call = { url, init };
+  return new Response("{}", { status });
+}) as typeof fetch;
+const env = { NODE_ENV: "production", RESEND_API_KEY: "re_key", MAIL_FROM: "Studio <noreply@exemple.be>" };
+assert.equal(await sendMail(mail, env), true);
+assert.equal(call!.url, "https://api.resend.com/emails");
+assert.equal((call!.init.headers as Record<string, string>).Authorization, "Bearer re_key");
+assert.deepEqual(JSON.parse(call!.init.body as string), { from: env.MAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html });
+
+status = 500;
+const logged: string[] = [];
+const realError = console.error;
+console.error = (...a: unknown[]) => void logged.push(a.join(" "));
+assert.equal(await sendMail(mail, env), false);
+globalThis.fetch = (async () => {
+  throw new Error(`boom ${mail.to}`);
+}) as typeof fetch;
+assert.equal(await sendMail(mail, env), false);
+assert.equal(await sendMail(mail, { NODE_ENV: "production" }), false);
+console.error = realError;
+globalThis.fetch = realFetch;
+assert.ok(logged.length === 3 && logged.every((l) => !l.includes(mail.to)), "address never logged in clear");
+
+assert.equal(appUrl("/reset-password?token=x", { NEXT_PUBLIC_APP_DOMAIN: "exemple.be" }), "https://exemple.be/reset-password?token=x");
+assert.equal(appUrl("/a", { NEXT_PUBLIC_APP_DOMAIN: "localhost:3100" }), "http://localhost:3100/a");
+console.log("mail ok");
+})();
