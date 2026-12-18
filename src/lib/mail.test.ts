@@ -23,7 +23,7 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
   call = { url, init };
   return new Response("{}", { status });
 }) as typeof fetch;
-const env = { NODE_ENV: "production", RESEND_API_KEY: "re_key", MAIL_FROM: "Studio <noreply@exemple.be>" };
+const env = { NODE_ENV: "production", RESEND_API_KEY: "re_key", MAIL_FROM: "Studio <noreply@exemple.be>" } as NodeJS.ProcessEnv;
 assert.equal(await sendMail(mail, env), true);
 assert.equal(call!.url, "https://api.resend.com/emails");
 assert.equal((call!.init.headers as Record<string, string>).Authorization, "Bearer re_key");
@@ -39,17 +39,19 @@ globalThis.fetch = (async () => {
 }) as typeof fetch;
 assert.equal(await sendMail(mail, env), false);
 assert.equal(await sendMail(mail, { NODE_ENV: "production" }), false);
+let recorded: RequestInit | undefined;
 globalThis.fetch = (async (_u: string, init: RequestInit) => {
-  assert.ok(init.signal, "fetch gets a timeout signal");
+  recorded = init;
   throw new DOMException("timed out", "TimeoutError");
 }) as typeof fetch;
 assert.equal(await sendMail(mail, env), false);
+assert.ok(recorded?.signal, "fetch gets a timeout signal");
 assert.equal(await sendMail(mail, { NODE_ENV: "development", MAIL_OUTBOX: "/nonexistent-dir/x.jsonl" }), false);
 console.error = realError;
 globalThis.fetch = realFetch;
 assert.ok(logged.length === 5 && logged.every((l) => !l.includes(mail.to)), "address never logged in clear");
 
-assert.equal(appUrl("/reset-password?token=x", { NEXT_PUBLIC_APP_DOMAIN: "exemple.be" }), "https://exemple.be/reset-password?token=x");
-assert.equal(appUrl("/a", { NEXT_PUBLIC_APP_DOMAIN: "localhost:3100" }), "http://localhost:3100/a");
+assert.equal(appUrl("/reset-password?token=x", { NODE_ENV: "test", NEXT_PUBLIC_APP_DOMAIN: "exemple.be" }), "https://exemple.be/reset-password?token=x");
+assert.equal(appUrl("/a", { NODE_ENV: "test", NEXT_PUBLIC_APP_DOMAIN: "localhost:3100" }), "http://localhost:3100/a");
 console.log("mail ok");
 })();
