@@ -1,18 +1,19 @@
 // Run (app on :3100 first, e.g. `npm run dev`): npx tsx --conditions=react-server --env-file=.env e2e/security.e2e.ts
 // Also run it on a production build (dev serves no prerendered shell, so HTTP statuses differ): `npx next build && npx next start -p 3199`, then E2E_BASE=http://localhost:3199.
-// Live security lifecycle in a real browser: signup/login, cookie flags, open redirects, password change + session revocation,
+// The app must write mail to the same MAIL_OUTBOX file (default .mail-outbox.jsonl, no RESEND_API_KEY): codes and reset links are read from it.
+// Live security lifecycle in a real browser: signup + e-mail code, trusted device, forgot password, login, cookie flags, open redirects, password change + session revocation,
 // tenant isolation (pages + tampered server-action requests), editor lock, hostile URLs, preview tokens, headers.
 // Synthetic users/sites are named e2e-<run> and always deleted at the end (finally).
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID, scryptSync } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { get } from "node:http";
 import { chromium, type Page, type Route } from "playwright";
-import { encodeChallenge, encodeSession, hashPassword, MFA_COOKIE, SESSION_COOKIE } from "../src/lib/auth";
+import { decodeChallenge, DEVICE_COOKIE, encodeChallenge, encodeSession, hashPassword, MFA_COOKIE, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { enrolledAdmin } from "./mfa-fixture";
-import { mediaChecks, mfaChecks, rateKey } from "../src/lib/rate-limit";
+import { emailCodeKey, emailSendChecks, mediaChecks, mfaChecks, rateKey } from "../src/lib/rate-limit";
 import { base32Decode, hashBackupCode, hotp, newBackupCodes, totpStep } from "../src/lib/totp";
 import { cloneSite, issuePreviewToken, revokePreviewToken } from "../src/lib/site-admin";
 import { saveProposalPage } from "../src/lib/proposals";
@@ -25,10 +26,41 @@ const emailAdmin = `e2e-${run}-admin@example.test`;
 const badEmail = `e2e-${run}-not-an-email`;
 const PW_A = `e2e-${run}-pass-A1`;
 const PW_A2 = `e2e-${run}-pass-A2-new`;
+const PW_A3 = `e2e-${run}-pass-A3-reset`;
 const PW_B = `e2e-${run}-pass-B1`;
+const unknownEmail = `e2e-${run}-nobody@example.test`;
 const mfaUsers: { id: string; email: string }[] = [];
 const LOOPBACK = [null, "::1", "127.0.0.1", "::ffff:127.0.0.1"];
 const step = (s: string) => console.log(`  ✓ ${s}`);
+// The app under test must run with the same MAIL_OUTBOX (JSON lines) and no RESEND_API_KEY.
+const OUTBOX = process.env.MAIL_OUTBOX ?? join(process.cwd(), ".mail-outbox.jsonl");
+const names = async (c: { cookies(): Promise<{ name: string }[]> }) => (await c.cookies()).map((k) => k.name);
+const nonces: string[] = []; // e-mail challenges this run sent codes to (emailcode:nonce buckets)
+
+/** Latest outbox message to `to` matching `re` (polled: the reset mail is sent after the response). */
+async function mailMatch(to: string, re: RegExp) {
+  for (let i = 0; i < 50; i++) {
+    const lines = existsSync(OUTBOX) ? readFileSync(OUTBOX, "utf8").trim().split("\n").filter(Boolean) : [];
+    const m = lines.map((l) => JSON.parse(l) as { to: string; text: string }).filter((x) => x.to === to).at(-1)?.text.match(re);
+    if (m) return m[1];
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  assert.fail(`no mail to ${to} matching ${re} in ${OUTBOX}`);
+}
+const mailsTo = (to: string) => (existsSync(OUTBOX) ? readFileSync(OUTBOX, "utf8").split("\n").filter((l) => l.includes(`"to":${JSON.stringify(to)}`)).length : 0);
+
+/** On /mfa/email: types the code just mailed to `to`, leaves « remember » as the page sets it unless told otherwise, waits for the answer. */
+async function emailCode(page: Page, to: string, remember = true) {
+  assert.equal(new URL(page.url()).pathname, "/mfa/email", `${to} is asked for the e-mail code`);
+  const challenge = decodeChallenge((await page.context().cookies()).find((c) => c.name === MFA_COOKIE)?.value);
+  assert.equal(challenge?.purpose, "email", "e-mail challenge cookie");
+  nonces.push(challenge.nonce);
+  await page.getByLabel("Code à 6 chiffres").fill(await mailMatch(to, /code de connexion\s*:\s*(\d{6})/));
+  if (!remember) await page.getByLabel("Se souvenir de cet appareil pendant 30 jours").uncheck();
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await page.waitForURL((u) => u.pathname !== "/mfa/email" || u.search.includes("error"), { timeout: 15_000 });
+  await page.waitForLoadState("networkidle");
+}
 
 async function submit(page: Page, fields: Record<string, string>, button: string) {
   // Bypass the browser's own checks (type=email, minLength) so the server-side validation is what's tested.
@@ -130,14 +162,27 @@ async function main() {
     await a.goto(`${BASE}/login?mode=signup`);
     await submit(a, { email: emailA, password: "short" }, "Créer mon compte");
     assert.match(a.url(), /error=length/, "weak password refused server-side");
-    step("signup rejects invalid email and weak password");
+    const profileA = { firstName: "Alice", lastName: "Test", restaurantName: `e2e-${run} resto` };
+    await a.goto(`${BASE}/login?mode=signup`);
+    await submit(a, { email: emailA, password: PW_A, confirm: `${PW_A}x`, ...profileA }, "Créer mon compte");
+    assert.match(a.url(), /error=confirm/, "mismatched confirmation refused server-side");
+    assert.equal(await prisma.user.count({ where: { email: emailA } }), 0, "no account created");
+    step("signup rejects invalid email, weak password and a mismatched confirmation");
 
     await a.goto(`${BASE}/login?mode=signup&next=//example.com`);
     assert.equal(await a.locator('input[name="next"]').count(), 0, "page drops a protocol-relative next");
     await forgeNext(a, "//example.com");
-    await submit(a, { email: emailA, password: PW_A }, "Créer mon compte");
+    await submit(a, { email: emailA, password: PW_A, confirm: PW_A, ...profileA }, "Créer mon compte");
+    assert.equal(new URL(a.url()).pathname, "/mfa/email", "signup asks for the e-mail code");
+    assert.ok(!(await names(ctxA)).includes(SESSION_COOKIE), "no session before the code");
+    assert.equal((await prisma.user.findUniqueOrThrow({ where: { email: emailA } })).emailVerifiedAt, null, "address not verified yet");
+    await emailCode(a, emailA);
     assert.equal(new URL(a.url()).origin, BASE, "forged next=//example.com stays on the app");
     assert.equal(new URL(a.url()).pathname, "/dashboard");
+    assert.ok((await prisma.user.findUniqueOrThrow({ where: { email: emailA } })).emailVerifiedAt, "the code verifies the address");
+    const device = (await ctxA.cookies()).find((c) => c.name === DEVICE_COOKIE);
+    assert.ok(device && device.httpOnly && device.sameSite === "Lax" && device.expires > Date.now() / 1000 + 29 * 86400, "device cookie HttpOnly + SameSite=Lax, 30 days");
+    step("full signup leads to /mfa/email with no session; the mailed code opens it and sets the device cookie");
     const cookie = (await ctxA.cookies()).find((c) => c.name === "session");
     assert.ok(cookie, "session cookie set");
     assert.equal(cookie.httpOnly, true, "HttpOnly");
@@ -163,6 +208,8 @@ async function main() {
       await submit(b, { email: emailB, password: PW_B }, "Se connecter");
       assert.equal(new URL(b.url()).origin, BASE, `login next=${JSON.stringify(evil)} stays on the app`);
     }
+    await emailCode(b, emailB); // the challenge carries the last forged next
+    assert.equal(new URL(b.url()).origin, BASE, "after the code, still on the app");
     step("login ignores forged external next values");
     assert.match((await prisma.user.findUniqueOrThrow({ where: { id: userB.id } })).passwordHash, /^scrypt\$14\$8\$5\$/, "legacy hash upgraded at login");
     step("a pre-upgrade scrypt hash (p=1) still logs in and is rehashed with the current parameters");
@@ -297,9 +344,11 @@ async function main() {
         form.insertAdjacentHTML("afterbegin", `<input type="hidden" name="userId" value="${target}">`);
       }, userA.id);
       await b.locator('[name="firstName"]').fill("Bruno");
+      await b.locator('[name="lastName"]').fill("Test");
+      await b.locator('[name="restaurantName"]').fill(`e2e-${run} B`);
       await b.getByRole("button", { name: "Enregistrer" }).click();
       await b.getByText("Profil mis à jour.").waitFor();
-      assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: userA.id } })).firstName, "", "A's name untouched");
+      assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: userA.id } })).firstName, profileA.firstName, "A's name untouched");
       assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: userB.id } })).firstName, "Bruno");
       step("admin saves on a client site become proposals (Page untouched, hostile payloads refused); B gets 404 on A's proposal and its retargeted decisions change nothing; profile writes only its own row");
     }
@@ -433,8 +482,49 @@ async function main() {
     await submit(a, { email: emailA, password: PW_A }, "Se connecter");
     assert.match(a.url(), /error=1/, "old password refused");
     await submit(a, { email: emailA, password: PW_A2 }, "Se connecter");
+    await emailCode(a, emailA);
     assert.equal(new URL(a.url()).pathname, "/dashboard", "new password works");
     step("password change kills the old cookie (pages and saves); old password refused; new one logs in");
+
+    // ---- 5b. Trusted device, then forgot password ----
+    await ctxA.clearCookies({ name: SESSION_COOKIE }); // logged out, device still remembered
+    await a.goto(`${BASE}/login`);
+    await submit(a, { email: emailA, password: PW_A2 }, "Se connecter");
+    assert.equal(new URL(a.url()).pathname, "/dashboard", "trusted device: no code asked");
+    assert.ok(!(await names(ctxA)).includes(MFA_COOKIE), "no challenge on a trusted device");
+    const fresh5 = await browser.newContext();
+    const n5 = await fresh5.newPage();
+    await n5.goto(`${BASE}/login`);
+    await submit(n5, { email: emailA, password: PW_A2 }, "Se connecter");
+    assert.equal(new URL(n5.url()).pathname, "/mfa/email", "another browser is asked for the code");
+    assert.ok(!(await names(fresh5)).includes(SESSION_COOKIE));
+    step("a trusted device logs in without a code; a browser without the device cookie gets /mfa/email");
+
+    const forgot = async (email: string) => {
+      await n5.goto(`${BASE}/forgot-password`);
+      await submit(n5, { email }, "Envoyer le lien");
+      return { url: n5.url(), text: await n5.locator("body").innerText() };
+    };
+    const [nobody, known] = [await forgot(unknownEmail), await forgot(emailA)];
+    assert.deepEqual(nobody, known, "same page for an unknown and a known address");
+    assert.match(known.text, /Si un compte existe pour cette adresse/);
+    const resetToken = await mailMatch(emailA, /\/reset-password\?token=([\w-]+)/);
+    assert.equal(mailsTo(unknownEmail), 0, "nothing sent to an unknown address");
+    const resetWith = async (pw: string) => {
+      await n5.goto(`${BASE}/reset-password?token=${resetToken}`);
+      await submit(n5, { password: pw, confirm: pw }, "Enregistrer le mot de passe");
+      return n5.url();
+    };
+    assert.match(await resetWith(PW_A3), /\/login\?reset=1$/, "reset link works");
+    assert.match(await resetWith(`${PW_A3}-again`), /\/reset-password\?error=invalid$/, "second use refused");
+    await fresh5.close();
+    await a.goto(`${BASE}/dashboard`);
+    await a.waitForURL(/\/login/, { timeout: 15_000 }); // sessionVersion bumped by the reset
+    await submit(a, { email: emailA, password: PW_A3 }, "Se connecter");
+    assert.equal(new URL(a.url()).pathname, "/mfa/email", "the old device cookie no longer skips the code");
+    await emailCode(a, emailA);
+    assert.equal(new URL(a.url()).pathname, "/dashboard");
+    step("forgot password: same page for an unknown address; the link works once (then error=invalid); the old session goes to /login and the device cookie no longer skips the code");
 
     // ---- 6. Response headers ----
     const res = await a.request.get(`${BASE}/login`);
@@ -477,7 +567,6 @@ async function main() {
       await pg.waitForURL((u) => u.pathname === path, { timeout: 15_000 }).catch(() => {});
       assert.equal(new URL(pg.url()).pathname, path, msg);
     };
-    const names = async (c: { cookies(): Promise<{ name: string }[]> }) => (await c.cookies()).map((k) => k.name);
     /** Submit a code on /mfa/verify and wait for the answer (a refusal stays on /mfa/verify?error=code). */
     const sendCode = async (pg: Page, code: string) => {
       if (!pg.url().includes("/mfa/verify") || pg.url().includes("error=")) await pg.goto(`${BASE}/mfa/verify`);
@@ -639,14 +728,27 @@ async function main() {
     await onPath(f2.pg, "/login", "a challenge token is not a session");
     step("forged session for an unenrolled admin and a challenge token used as session both end on /login");
 
-    // 7. Clients never see MFA.
+    // 7. Clients never see TOTP: the e-mail code, then the session.
     const C = track(await prisma.user.create({ data: { email: mfaMail("client"), passwordHash: await hashPassword(PW_M), role: "CLIENT", mustChangePassword: false } }));
     const c1 = await mfaCtx();
     await mfaLogin(c1.pg, C.email, PW_M);
+    await emailCode(c1.pg, C.email, false);
     assert.equal(new URL(c1.pg.url()).pathname, "/dashboard");
     const ck7 = await names(c1.c);
-    assert.ok(ck7.includes(SESSION_COOKIE) && !ck7.includes(MFA_COOKIE));
-    step("client login: session, no mfa_challenge, lands on /dashboard");
+    assert.ok(ck7.includes(SESSION_COOKIE) && !ck7.includes(MFA_COOKIE) && !ck7.includes(DEVICE_COOKIE), "session, challenge cleared, no device cookie when unticked");
+    step("client login: e-mail code (never TOTP), then session on /dashboard; « remember » unticked sets no device cookie");
+
+    // 7b. An admin's password reset still ends on the TOTP step.
+    const r7 = await mfaCtx();
+    await r7.pg.goto(`${BASE}/forgot-password`);
+    await submit(r7.pg, { email: E.email }, "Envoyer le lien");
+    await r7.pg.goto(`${BASE}/reset-password?token=${await mailMatch(E.email, /\/reset-password\?token=([\w-]+)/)}`);
+    await submit(r7.pg, { password: PW_M2, confirm: PW_M2 }, "Enregistrer le mot de passe");
+    assert.match(r7.pg.url(), /\/login\?reset=1$/);
+    await mfaLogin(r7.pg, E.email, PW_M2);
+    assert.equal(new URL(r7.pg.url()).pathname, "/mfa/verify", "admin goes to TOTP after a reset");
+    assert.ok(!(await names(r7.c)).includes(SESSION_COOKIE), "no session from the reset");
+    step("an admin who reset the password lands on /mfa/verify, no session");
 
     // 8. Nothing sensitive in any visited URL (the HTML / RSC checks ran above).
     const secrets = [E_SECRET, key, ...backups, ...shown, ...hashes, ...tokens];
@@ -668,14 +770,17 @@ async function main() {
     await prisma.site.deleteMany({ where: { name: { startsWith: `e2e-${run}-` } } }); // pages/domains/messages cascade
     await prisma.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } });
     const ips = ["-", "::1", "127.0.0.1", "::ffff:127.0.0.1"];
-    const keys = [emailA, emailB, badEmail].flatMap((e) => [rateKey("signup:email", e), rateKey("login:email", e), ...ips.map((ip) => rateKey("login:email-ip", `${e}|${ip}`))]);
+    const keys = [emailA, emailB, badEmail, unknownEmail].flatMap((e) => [rateKey("signup:email", e), rateKey("login:email", e), rateKey("reset:email", e), ...ips.map((ip) => rateKey("login:email-ip", `${e}|${ip}`))]);
     // The local signup:ip (5/h) and login:ip (30/15 min) buckets would otherwise block the next run; only loopback addresses are reset.
-    keys.push(...users.map((u) => rateKey("pwchange:uid", u.id)), ...ips.slice(1).flatMap((ip) => [rateKey("signup:ip", ip), rateKey("login:ip", ip)]));
+    keys.push(...users.map((u) => rateKey("pwchange:uid", u.id)), ...ips.slice(1).flatMap((ip) => [rateKey("signup:ip", ip), rateKey("login:ip", ip), rateKey("reset:ip", ip), rateKey("resetsubmit:ip", ip)]));
+    // Clients now pass the e-mail code: its attempt buckets (mfaChecks), resend and per-challenge buckets.
+    keys.push(...users.flatMap((u) => [...LOOPBACK.flatMap((ip) => mfaChecks(u.id, ip).map(([k]) => k)), ...emailSendChecks(u.id).map(([k]) => k)]), ...nonces.map(emailCodeKey));
     keys.push(
       ...mfaUsers.flatMap((u) => [
         ...LOOPBACK.flatMap((ip) => mfaChecks(u.id, ip).map(([k]) => k)),
         rateKey("pwchange:uid", u.id),
         rateKey("login:email", u.email),
+        rateKey("reset:email", u.email),
         ...LOOPBACK.map((ip) => rateKey("login:email-ip", `${u.email}|${ip ?? "-"}`)),
       ]),
     );

@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/lib/{auth,authorization,totp,mfa,rate-limit,accounts,people}*"
+  - "src/lib/{auth,authorization,totp,mfa,rate-limit,accounts,people,mail,password-reset}*"
   - "src/proxy.ts"
-  - "src/app/{login,mfa,change-password,admin/clients,dashboard/profil}/**"
+  - "src/app/{login,mfa,change-password,forgot-password,reset-password,admin/clients,dashboard/profil}/**"
   - "prisma/seed*.ts"
 ---
 
@@ -27,13 +27,13 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 - DB-backed guards in `src/lib/authorization.ts`: `getCurrentSession()` (cookie + `User.sessionVersion` match, `role` / `mustChangePassword` re-read from the DB, deduped per request with React `cache`), `requireUser()` (redirects to `/login`, or `/change-password` while `mustChangePassword`), `requireAdmin()` (CLIENT -> `/dashboard`), `requireSiteAccess()` (see `architecture.md`). Pages, server actions and `/api` routes must use these, never `getSession()` directly.
 
 ## Server/Client Boundary
-- `src/lib/{auth,authorization,prisma,rate-limit,contact-messages,site-admin,media-store}.ts` and `src/app/editor/[siteId]/pages.ts` start with `import "server-only"`: `next build` fails if a client component imports them. Scripts that import them run with `tsx --conditions=react-server` (the `server-only` package throws under the default condition): `auth.test.ts`, `rate-limit.test.ts`, `contact-messages.test.ts`, `site-admin.test.ts`, `media-store.test.ts`, `pages.test.ts`, `prisma/seed.ts` (via `prisma.config.ts`).
+- `src/lib/{auth,authorization,prisma,rate-limit,contact-messages,site-admin,media-store,mail,password-reset}.ts` and `src/app/editor/[siteId]/pages.ts` start with `import "server-only"`: `next build` fails if a client component imports them. Scripts that import them run with `tsx --conditions=react-server` (the `server-only` package throws under the default condition): `auth.test.ts`, `rate-limit.test.ts`, `contact-messages.test.ts`, `site-admin.test.ts`, `media-store.test.ts`, `pages.test.ts`, `prisma/seed.ts` (via `prisma.config.ts`).
 - `src/lib/boundaries.test.ts` walks the import graph from every `"use client"` file (stops at `"use server"` action modules) and fails on a server-only module, `@prisma/*` / generated client, `next/headers`, `node:*`, or any `process.env` other than `NEXT_PUBLIC_*` / `NODE_ENV`. It also checks the `.gitignore` secret patterns and that no secret file is tracked.
-- Only `NEXT_PUBLIC_APP_DOMAIN` is public; `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `DNS_A_RECORD_IP` are server-only.
+- Only `NEXT_PUBLIC_APP_DOMAIN` is public; `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `DNS_A_RECORD_IP`, `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_OUTBOX` are server-only.
 
 ## Security Headers & E2E Suite
 - `next.config.ts` sends CSP (no `'unsafe-eval'` / `ws:` in production), HSTS (`max-age=63072000`, no `includeSubDomains`: client domains' other subdomains may lack TLS), `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`. Asserted by `npx tsx src/lib/security-headers.test.ts`.
-- Live security lifecycle (app running on :3100): `npx tsx --conditions=react-server --env-file=.env e2e/security.e2e.ts` (Chromium via the `playwright` dep). Covers signup validation, cookie flags, forged `next`, client 404s on other tenants/templates/missing sites (owner and admin 200), tampered server-action requests (retargeted siteId, reorder/insert/delete, `javascript:`/`data:`), an inline canvas edit with a `<script>` payload (stored and rendered as inert text), preview 404s, password-change revocation (a stale editor tab's save is redirected to `/login`, nothing written), headers. Deletes its `e2e-<run>` users, sites and rate-limit rows (plus the loopback `signup:ip` / `login:ip` buckets, so back-to-back runs aren't throttled). After an auth, proxy or routing change, also run it on a production build, where HTTP statuses differ from dev: `npm run build`, `npx next start -p 3199`, then the same command with `E2E_BASE=http://localhost:3199`.
+- Live security lifecycle (app running on :3100 with `MAIL_OUTBOX` set and no `RESEND_API_KEY`; the e2e reads the same file, env `MAIL_OUTBOX`, default `.mail-outbox.jsonl`): `npx tsx --conditions=react-server --env-file=.env e2e/security.e2e.ts` (Chromium via the `playwright` dep). Covers signup validation (mismatched confirmation), signup → `/mfa/email` without session → mailed code → session + `device` cookie flags, trusted-device login without code (another browser gets one), forgot password (same page for an unknown address, link single use, old session and `device` cookie revoked, admin back on `/mfa/verify`), cookie flags, forged `next`, client 404s on other tenants/templates/missing sites (owner and admin 200), tampered server-action requests (retargeted siteId, reorder/insert/delete, `javascript:`/`data:`), an inline canvas edit with a `<script>` payload (stored and rendered as inert text), preview 404s, password-change revocation (a stale editor tab's save is redirected to `/login`, nothing written), headers. Deletes its `e2e-<run>` users, sites and rate-limit rows (including `reset:*`, `emailsend:*` and its challenges' `emailcode:*`, plus the loopback `signup:ip` / `login:ip` / `reset:ip` / `resetsubmit:ip` buckets, so back-to-back runs aren't throttled). After an auth, proxy or routing change, also run it on a production build, where HTTP statuses differ from dev: `npm run build`, `npx next start -p 3199`, then the same command with `E2E_BASE=http://localhost:3199`.
 - `npm run seed:restaurants` refuses `NODE_ENV=production` (it overwrites every demo page) unless run with `-- --confirm-production` (`prisma/seed-guard.ts`, tested in `restaurants.test.ts`).
 - `catalog.test.ts` statically checks the first line of every action: `await requireAdmin();` (admin/scraper; clients may bind it to `const session =`), `await requireSiteAccess(siteId);` (editor/domains/proposition; editor and proposition may bind it to `const access =`), `const session = await requireUser();` (profile). Binding with a plain identifier keeps semgrep's `server-action-guard-first` matching (`const $S = await …`).
 
@@ -46,9 +46,24 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 - Recovery (lost device and codes, or a 2nd factor locked by `mfa:uid-day`): `npm run mfa:reset -- <email>` with DB access (admins only) clears the MFA columns and the `mfa:uid` / `mfa:uid-day` buckets and bumps `sessionVersion`; the next login re-enrolls. After a lockout, also change the password: it is compromised.
 - Deploy order: `npx prisma db push`, set `MFA_ENCRYPTION_KEY` (`openssl rand -base64 32`), then deploy: without the key no admin signs in. Existing admin cookies die at deploy; each admin enrolls at the next login.
 
+## Client E-mail Code (`/mfa/email`) and Trusted Device
+- Clients (never admins: TOTP above) prove the address with a 6-digit code (`crypto.randomInt`), stored as SHA-256 of `nonce:code` in `User.emailCodeHash`; challenge `purpose: "email"`, TTL 600 s (`startEmailChallenge` / `acceptEmailCode` in `src/lib/mfa.ts`). Signup and every client login without a valid `device` cookie get it; no session before the code.
+- `/mfa/email` (`verifyEmailCodeAction`, `resendEmailCodeAction`): success spends code and challenge in one update, sets `emailVerifiedAt` if empty, issues the session and, if « Se souvenir de cet appareil » (checked by default) is on, the `device` cookie. « Renvoyer un code » issues a new challenge (`emailsend:uid`).
+- `device` cookie (`DEVICE_COOKIE`, `src/lib/auth.ts`): `{ uid, sv, exp }` signed over `"device." + body` with the session key, 30 days, `HttpOnly`, `SameSite=Lax`, `Secure` in production. `loginAction` skips the code only when its `uid` and `sv` match the user: any `sessionVersion` bump (password change or reset, e-mail or role change) voids it. `logoutAction` leaves it (remembered ≠ signed in).
+
+## Forgot Password (`/forgot-password`, `/reset-password`)
+- Public; the proxy redirects a live session away from both. Login form links to it.
+- `forgotPasswordAction`: `resetChecks` first, then always `redirect("/forgot-password?sent=1")` (« Si un compte existe… »); lookup, token write and mail run in `after()`, so neither answer nor delay reveals an account. Unknown address: nothing written, nothing sent.
+- Token: 32 random bytes base64url in `/reset-password?token=…` (base URL from `NEXT_PUBLIC_APP_DOMAIN`, never `Host`), stored as SHA-256 in `resetTokenHash`, `resetExpiresAt` +30 min; a new request overwrites the previous link (`src/lib/password-reset.ts`).
+- `resetPasswordAction` (`ResetForm` keeps the token in a hidden field, never in a redirect URL): `resetSubmitChecks`, password ×2 (min 10), then one `updateMany` on `resetTokenHash = h AND resetExpiresAt > now` that clears the token, sets the hash, `mustChangePassword: false`, bumps `sessionVersion`, sets `emailVerifiedAt`. `count === 0` → `/reset-password?error=invalid`; success → `/login?reset=1`, no session (the e-mail code or the admin TOTP still follows). Every password change also clears a pending token (`passwordChange`).
+
+## Mail (`src/lib/mail.ts`)
+- `sendMail` posts to Resend with `fetch` (`RESEND_API_KEY`, sender `MAIL_FROM`, 8 s timeout); logs never carry the address (domain only). Outside production without a key it appends JSON lines `{ to, subject, text }` to `MAIL_OUTBOX`, else logs to the console. In production a missing key or sender is a config error (`mailProblem`): nothing is sent.
+- Deploy order: `npx prisma db push`, `db-lockdown.ts` + `--check`, verify the sending domain in Resend (SPF/DKIM at the registrar), set `RESEND_API_KEY` and `MAIL_FROM`, then deploy. Existing clients get a code at their next login.
+
 ## Session Revocation
 - The cookie payload carries `sv` = `User.sessionVersion` at issue time. `getCurrentSession()` rejects any cookie whose `sv` differs (also rejects deleted users and legacy cookies without `sv`).
-- `changePasswordAction` increments `sessionVersion` and re-issues the current tab's cookie: every other session for that user dies immediately. To revoke a user's access, increment their `sessionVersion`.
+- `changePasswordAction` increments `sessionVersion` and re-issues the current tab's cookie: every other session for that user dies immediately. A password reset increments it too (no cookie issued). To revoke a user's access, increment their `sessionVersion`; it also voids their `device` cookies.
 - `logoutAction` only clears the local cookie (it does not sign out other devices).
 
 ## Redirect & Enumeration Hardening
@@ -64,7 +79,11 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 | `loginAction` (`loginChecks`) | `login:email-ip` 10 / 15 min, `login:email` 100 / 15 min, `login:ip` 30 / 15 min |
 | `signupAction` (`signupChecks`) | `signup:email` 3 / 1 h, `signup:ip` 5 / 1 h |
 | `changePasswordAction` (`rateKey` inline) | `pwchange:uid` 5 / 15 min |
-| `/mfa` verify and enroll (`mfaChecks`) | `mfa:uid-ip` 5 / 15 min (key `uid\|ip` or `-`), `mfa:uid` 20 / 15 min, `mfa:uid-day` 50 / 24 h |
+| `/mfa` verify, enroll and e-mail code (`mfaChecks`) | `mfa:uid-ip` 5 / 15 min (key `uid\|ip` or `-`), `mfa:uid` 20 / 15 min, `mfa:uid-day` 50 / 24 h; per uid, so `mfa:uid-ip` also caps e-mail code tries across resends |
+| e-mail code, per challenge (`emailCodeKey` in `acceptEmailCode`) | `emailcode:nonce` 5 / 10 min |
+| « Renvoyer un code » (`emailSendChecks`) | `emailsend:uid` 5 / 1 h |
+| `forgotPasswordAction` (`resetChecks`, before any lookup) | `reset:email` 3 / 1 h, `reset:ip` 10 / 1 h (over the limit: same answer, nothing sent) |
+| `resetPasswordAction` (`resetSubmitChecks`) | `resetsubmit:ip` 10 / 15 min |
 | `POST /api/contact` (`contactChecks`) | see `demo-and-contact.md` |
 | `POST /api/media` (`mediaChecks`, `storeMedia` in `media-store.ts`, after the site check, before reading the file; a `mustChangePassword` session gets 401, 2026-12-16) | `media:uid` 30 / 1 h, `media:site-day` 200 / 24 h |
 | contact notification e-mails (`notifyChecks`) | `notify:site-day` 50 / 24 h (`demo-and-contact.md`) |
@@ -77,10 +96,10 @@ Landing page design rules: `.claude/rules/landing.md` (loads with `src/app/page.
 Self-signup and clones create `role: "CLIENT"`; an `ADMIN` comes from the seed or from an admin on `/admin/clients` (create or promote: no session until TOTP enrollment at the next login, `adminNeedsMfa`).
 | Path | Who | Password | `mustChangePassword` |
 |------|-----|----------|----------------------|
-| `/login?mode=signup` (`signupAction`) | Public visitor | Chosen by user, min 8 chars | `false`; session issued, redirect to `/dashboard` (or safe `next`) |
-| `/admin/clients` (`createUserAction` → `createUser`, role CLIENT or ADMIN, names) | Admin | Temporary, min 8 chars | `true`; forced change on first login (then TOTP enrollment for an admin) |
-| `/admin/sites` (`cloneSiteForClientAction`, owner « new ») | Admin | Temporary, min 8 chars | `true`; same transaction as the clone |
-- Account edits (`/admin/clients/[userId]`, `updateUser` in `src/lib/accounts.ts`): a role or e-mail change bumps `sessionVersion`; a demotion to CLIENT clears the MFA columns and is refused for oneself, for the last enrolled admin and for an owner of templates (`canDemote`). Clients edit only their own names (`/dashboard/profil`, `profileAction` writes `session.uid`).
+| `/login?mode=signup` (`signupAction`, profile via `parseProfile`: first/last name and restaurant required) | Public visitor | Chosen by user, typed twice (`error=confirm`), min 10 chars | `false`; `emailVerifiedAt: null`, no session: e-mail challenge → `/mfa/email`, then `/dashboard` (or safe `next`) |
+| `/admin/clients` (`createUserAction` → `createUser`, role CLIENT or ADMIN, names) | Admin | Temporary, min 10 chars | `true`; forced change on first login (a client passes the e-mail code first; an admin enrolls TOTP after) |
+| `/admin/sites` (`cloneSiteForClientAction`, owner « new ») | Admin | Temporary, min 10 chars | `true`; same transaction as the clone |
+- Account edits (`/admin/clients/[userId]`, `updateUser` in `src/lib/accounts.ts`): a role or e-mail change bumps `sessionVersion`; an admin e-mail change resets `emailVerifiedAt`; a demotion to CLIENT clears the MFA columns and is refused for oneself, for the last enrolled admin and for an owner of templates (`canDemote`). Clients edit only their own profile, never the e-mail (`/dashboard/profil`, `profileAction` writes `session.uid`).
 - Email is trimmed, lowercased and regex-checked. Duplicates (unique constraint `P2002`) return a generic message on public signup; the admin forms say « Un compte existe déjà avec cette adresse ».
 - `/change-password` requires the current password and a new one of min 10 chars, different from the current one.
-- Signup and login are rate limited (see Rate Limiting). No email verification yet.
+- Signup, login, the e-mail code and password reset are rate limited (see Rate Limiting). Minimum password length is `MIN_PASSWORD = 10` everywhere (`credentialsError`, `passwordError` in `auth.ts`).
