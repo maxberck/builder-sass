@@ -7,7 +7,7 @@ import { issueChallenge, readChallenge } from "@/lib/mfa";
 import { prisma } from "@/lib/prisma";
 import { mfaKeyProblem } from "@/lib/totp";
 import { allow, clientIp, hit, loginChecks, rateKey, signupChecks } from "@/lib/rate-limit";
-import { clearChallengeCookie, clearSession, credentialsError, dummyHash, hashPassword, homePath, needsRehash, safeNext, setSession, verifyPassword } from "@/lib/auth";
+import { clearChallengeCookie, clearSession, credentialsError, dummyHash, hashPassword, homePath, needsRehash, passwordError, safeNext, setSession, verifyPassword } from "@/lib/auth";
 
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -78,8 +78,6 @@ export async function logoutAction() {
   redirect("/login");
 }
 
-const MIN_LENGTH = 10;
-
 export async function changePasswordAction(formData: FormData) {
   const session = await getCurrentSession();
   // Without a session, only an admin's first login (enroll challenge + temporary password) may get here.
@@ -99,8 +97,8 @@ export async function changePasswordAction(formData: FormData) {
     redirect("/login");
   }
   if (!(await verifyPassword(current, user.passwordHash))) redirect("/change-password?error=current");
-  if (next.length < MIN_LENGTH) redirect("/change-password?error=length");
-  if (next !== confirm) redirect("/change-password?error=match");
+  const bad = passwordError(next, confirm);
+  if (bad) redirect(`/change-password?error=${bad === "confirm" ? "match" : "length"}`);
   if (next === current) redirect("/change-password?error=same");
 
   // Bumping sessionVersion kills every other cookie (and challenge) for this user; this tab gets a fresh one.

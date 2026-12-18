@@ -32,7 +32,7 @@ export async function createUser(input: { email: string; password: string; first
   const email = input.email.trim().toLowerCase();
   const invalid = credentialsError(email, input.password);
   if (invalid === "invalid") return { error: "Adresse e-mail invalide." };
-  if (invalid === "length") return { error: "Le mot de passe temporaire doit faire au moins 8 caractères." };
+  if (invalid === "length") return { error: "Le mot de passe temporaire doit faire au moins 10 caractères." };
   if (!isRole(input.role)) return { error: "Rôle invalide." };
   const n = names(input);
   if ("error" in n) return n;

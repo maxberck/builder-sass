@@ -20,7 +20,7 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
     email = owner.email.trim().toLowerCase();
     const invalid = credentialsError(email, owner.password);
     if (invalid === "invalid") return { ok: false, error: "Adresse e-mail invalide." };
-    if (invalid === "length") return { ok: false, error: "Le mot de passe temporaire doit faire au moins 8 caractères." };
+    if (invalid === "length") return { ok: false, error: "Le mot de passe temporaire doit faire au moins 10 caractères." };
   }
   // Hashed before the transaction: scrypt must not hold a pooled connection open.
   const passwordHash = owner.kind === "new" ? await hashPassword(owner.password) : null;

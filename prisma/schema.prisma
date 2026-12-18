@@ -89,6 +89,15 @@ model User {
   mfaChallengeExpiresAt DateTime? // challenge expiry
   firstName             String         @default("") // cleanName (src/lib/people.ts); "" = not given
   lastName              String         @default("")
+  restaurantName        String         @default("") // client profile (parseProfile, src/lib/people.ts)
+  companyName           String         @default("")
+  legalForm             String         @default("") // "" or one of LEGAL_FORMS
+  vatNumber             String         @default("") // "" or BE + 10 digits
+  phone                 String         @default("")
+  emailVerifiedAt       DateTime? // non-null = e-mail confirmed
+  resetTokenHash        String?        @unique // SHA-256 hex of the password-reset token
+  resetExpiresAt        DateTime?
+  emailCodeHash         String? // SHA-256 hex of the pending e-mail login code
   createdAt             DateTime       @default(now())
   updatedAt             DateTime       @updatedAt
   sites                 Site[]

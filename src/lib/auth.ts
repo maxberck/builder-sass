@@ -185,13 +185,19 @@ export function homePath(role: Session["role"]) {
   return role === "ADMIN" ? "/admin/sites" : "/dashboard";
 }
 
-export const MIN_PASSWORD = 8;
+export const MIN_PASSWORD = 10;
 
 /** Validation for new accounts (signup + admin provisioning). Expects an already lowercased/trimmed email. */
 export function credentialsError(email: string, password: string): "invalid" | "length" | null {
   if (!EMAIL_RE.test(email)) return "invalid";
   if (password.length < MIN_PASSWORD) return "length";
   return null;
+}
+
+/** New password + its confirmation (signup, reset, password change). */
+export function passwordError(password: string, confirm: string): "length" | "confirm" | null {
+  if (password.length < MIN_PASSWORD) return "length";
+  return password === confirm ? null : "confirm";
 }
 
 /** Only allow same-origin relative paths after login (blocks open redirects like //evil.com). */

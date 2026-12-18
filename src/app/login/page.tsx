@@ -20,7 +20,7 @@ const LOGIN_ERRORS: Record<string, string> = {
 const SIGNUP_ERRORS: Record<string, string> = {
   rate: RATE_LIMITED,
   invalid: "Adresse e-mail invalide.",
-  length: "Le mot de passe doit faire au moins 8 caractères.",
+  length: "Le mot de passe doit faire au moins 10 caractères.",
   exists: "Impossible de créer un compte avec cette adresse. Essayez de vous connecter.",
 };
 
@@ -58,8 +58,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <FormError message={err ? (SIGNUP_ERRORS[err] ?? SIGNUP_ERRORS.invalid) : undefined} />
           {nextPath && <input type="hidden" name="next" value={nextPath} />}
           <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />
-          <Field label="Mot de passe" name="password" type="password" autoComplete="new-password" minLength={8} required aria-describedby="pw-hint" />
-          <p id="pw-hint" className="-mt-3 text-sm text-muted-foreground">8 caractères minimum.</p>
+          <Field label="Mot de passe" name="password" type="password" autoComplete="new-password" minLength={10} required aria-describedby="pw-hint" />
+          <p id="pw-hint" className="-mt-3 text-sm text-muted-foreground">10 caractères minimum.</p>
           <button type="submit" className={submitClass}>Créer mon compte</button>
         </form>
       ) : (

@@ -51,8 +51,8 @@ export function CreateUserForm() {
           <Input name="email" type="email" required autoComplete="off" />
         </label>
         <label className="grid gap-1.5 text-sm font-medium">
-          <span>Mot de passe temporaire (8 caractères min.)</span>
-          <Input name="password" type="text" required minLength={8} autoComplete="off" />
+          <span>Mot de passe temporaire (10 caractères min.)</span>
+          <Input name="password" type="text" required minLength={10} autoComplete="off" />
         </label>
         <RoleSelect />
       </div>

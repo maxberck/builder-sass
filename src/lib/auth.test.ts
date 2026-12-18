@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { proxy } from "../proxy";
 import { scryptSync } from "node:crypto";
-import { adminNeedsMfa, decodeChallenge, encodeChallenge, MFA_COOKIE, authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
+import { adminNeedsMfa, decodeChallenge, encodeChallenge, MFA_COOKIE, authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, passwordError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
 
 async function passwords() {
   const h = await hashPassword("password");
@@ -54,11 +54,14 @@ assert.ok(canAccessSite(client, "c1"), "owner reaches own site");
 assert.ok(!canAccessSite(client, "c2"), "client blocked from another client's site");
 assert.ok(!canAccessSite(client, null), "client blocked from unowned site");
 
-assert.equal(credentialsError("a@b.co", "12345678"), null, "8 chars is enough");
-assert.equal(credentialsError("a@b.co", "1234567"), "length");
-assert.equal(credentialsError("not-an-email", "12345678"), "invalid");
-assert.equal(credentialsError("a b@c.co", "12345678"), "invalid", "no spaces");
+assert.equal(credentialsError("a@b.co", "1234567890"), null, "10 chars is enough");
+assert.equal(credentialsError("a@b.co", "123456789"), "length");
+assert.equal(credentialsError("not-an-email", "1234567890"), "invalid");
+assert.equal(credentialsError("a b@c.co", "1234567890"), "invalid", "no spaces");
 assert.equal(credentialsError("", ""), "invalid", "email checked first");
+assert.equal(passwordError("x".repeat(9), "x".repeat(9)), "length");
+assert.equal(passwordError("a".repeat(10), "b".repeat(10)), "confirm");
+assert.equal(passwordError("a".repeat(10), "a".repeat(10)), null);
 const s0 = decodeSession(token)!;
 assert.ok(isSessionCurrent(s0, { sessionVersion: 3 }), "matching version");
 assert.ok(!isSessionCurrent(s0, { sessionVersion: 4 }), "bumped version revokes the cookie");
