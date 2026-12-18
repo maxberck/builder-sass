@@ -107,14 +107,27 @@ async function main() {
   assert.ok("error" in (await updateSiteMeta(s.id, { name: "", createdAt: "2021-03-04T05:06" })));
   assert.equal((await prisma.site.findUniqueOrThrow({ where: { id: s.id } })).name, "Chez Léa");
 
-  // updateProfile touches the names only
-  const others = (u: Record<string, unknown>) => Object.fromEntries(Object.entries(u).filter(([k]) => !["updatedAt", "firstName", "lastName"].includes(k)));
+  // updateProfile saves the 7 profile fields and nothing else
+  const others = (u: Record<string, unknown>) => Object.fromEntries(Object.entries(u).filter(([k]) => !["updatedAt", "firstName", "lastName", "restaurantName", "companyName", "legalForm", "vatNumber", "phone"].includes(k)));
   const rest = others(await byEmail("max"));
-  assert.deepEqual(await updateProfile(max.id, { firstName: " Max ", lastName: "Berck" }), { ok: true });
+  const profile = { firstName: " Max ", lastName: "Berck", restaurantName: "Chez Max", companyName: "Max SRL", legalForm: "SRL", vatNumber: "be 0123.456.789", phone: "+32 470 12 34 56" };
+  assert.deepEqual(await updateProfile(max.id, profile), { ok: true });
   const maxAfter = await byEmail("max");
-  assert.deepEqual([maxAfter.firstName, maxAfter.lastName], ["Max", "Berck"]);
+  assert.deepEqual(
+    [maxAfter.firstName, maxAfter.lastName, maxAfter.restaurantName, maxAfter.companyName, maxAfter.legalForm, maxAfter.vatNumber, maxAfter.phone],
+    ["Max", "Berck", "Chez Max", "Max SRL", "SRL", "BE0123456789", "+32 470 12 34 56"],
+  );
   assert.deepEqual(others(maxAfter), rest);
-  assert.ok("error" in (await updateProfile(max.id, { firstName: "<x>", lastName: "" })));
+  assert.ok("error" in (await updateProfile(max.id, { ...profile, firstName: "<x>" })));
+  assert.ok("error" in (await updateProfile(max.id, { ...profile, vatNumber: "BE2123456789" })), "invalid BCE");
+  assert.equal((await byEmail("max")).vatNumber, "BE0123456789", "refused update changes nothing");
+
+  // an e-mail change makes the new address unverified again
+  await prisma.user.update({ where: { id: max.id }, data: { emailVerifiedAt: new Date() } });
+  await updateUser(admin.id, max.id, { email: mail("max"), firstName: "Max", lastName: "Berck", role: "CLIENT" });
+  assert.ok((await byEmail("max")).emailVerifiedAt, "same e-mail keeps the verification");
+  await updateUser(admin.id, max.id, { email: mail("max2"), firstName: "Max", lastName: "Berck", role: "CLIENT" });
+  assert.equal((await byEmail("max2")).emailVerifiedAt, null);
   console.log("accounts: ok");
 }
 

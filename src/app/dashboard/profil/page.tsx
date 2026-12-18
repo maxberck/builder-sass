@@ -11,10 +11,13 @@ export const instant = false;
 
 export default async function ProfilePage() {
   const session = await requireUser();
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: session.uid }, select: { firstName: true, lastName: true, email: true } });
+  const { email, ...profile } = await prisma.user.findUniqueOrThrow({
+    where: { id: session.uid },
+    select: { email: true, firstName: true, lastName: true, restaurantName: true, companyName: true, legalForm: true, vatNumber: true, phone: true },
+  });
   return (
-    <AppShell role={session.role} current="/dashboard/profil" heading="Profil" tail="Votre nom, tel qu’il s’affiche dans votre espace.">
-      <ProfileForm {...user} />
+    <AppShell role={session.role} current="/dashboard/profil" heading="Profil" tail="Vos coordonnées et celles de votre restaurant.">
+      <ProfileForm profile={profile} email={email} />
     </AppShell>
   );
 }

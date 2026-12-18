@@ -4,6 +4,7 @@ import { segments, segmentState } from "@/components/ui/pills";
 import { safeNext } from "@/lib/auth";
 import { loginAction, signupAction } from "./actions";
 import { AuthShell, Field, FormError, submitClass } from "./AuthShell";
+import { PasswordFields, ProfileFields } from "./ProfileFields";
 
 export const metadata: Metadata = { title: "Connexion" };
 
@@ -21,6 +22,8 @@ const SIGNUP_ERRORS: Record<string, string> = {
   rate: RATE_LIMITED,
   invalid: "Adresse e-mail invalide.",
   length: "Le mot de passe doit faire au moins 10 caractères.",
+  confirm: "Les mots de passe ne correspondent pas.",
+  profile: "Vérifiez les champs du profil.",
   exists: "Impossible de créer un compte avec cette adresse. Essayez de vous connecter.",
 };
 
@@ -58,8 +61,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <FormError message={err ? (SIGNUP_ERRORS[err] ?? SIGNUP_ERRORS.invalid) : undefined} />
           {nextPath && <input type="hidden" name="next" value={nextPath} />}
           <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />
-          <Field label="Mot de passe" name="password" type="password" autoComplete="new-password" minLength={10} required aria-describedby="pw-hint" />
-          <p id="pw-hint" className="-mt-3 text-sm text-muted-foreground">10 caractères minimum.</p>
+          <ProfileFields />
+          <PasswordFields />
           <button type="submit" className={submitClass}>Créer mon compte</button>
         </form>
       ) : (
@@ -69,6 +72,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />
           <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" required />
           <button type="submit" className={submitClass}>Se connecter</button>
+          <p className="text-center text-sm"><Link href="/forgot-password" className="underline underline-offset-4">Mot de passe oublié ?</Link></p>
         </form>
       )}
     </AuthShell>

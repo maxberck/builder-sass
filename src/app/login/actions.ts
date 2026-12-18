@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/authorization";
-import { issueChallenge, readChallenge, startEmailChallenge } from "@/lib/mfa";
+import { issueChallenge, readChallenge, startEmailChallenge, type MfaUser } from "@/lib/mfa";
+import { parseProfile } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import { mfaKeyProblem } from "@/lib/totp";
 import { allow, clientIp, hit, loginChecks, rateKey, signupChecks } from "@/lib/rate-limit";
@@ -62,12 +63,16 @@ export async function signupAction(formData: FormData) {
 
   const invalid = credentialsError(email, password);
   if (invalid) back(invalid);
+  const profile = parseProfile(formData);
+  if ("error" in profile) return back("profile");
+  const bad = passwordError(password, String(formData.get("confirm") ?? ""));
+  if (bad) return back(bad);
 
-  let created: { id: string; sessionVersion: number };
+  let created: MfaUser;
   try {
     created = await prisma.user.create({
-      data: { email, passwordHash: await hashPassword(password), role: "CLIENT", mustChangePassword: false },
-      select: { id: true, sessionVersion: true },
+      data: { email, ...profile.value, passwordHash: await hashPassword(password), role: "CLIENT", mustChangePassword: false, emailVerifiedAt: null },
+      select: { id: true, email: true, role: true, sessionVersion: true, mustChangePassword: true, totpEnabledAt: true, totpSecretEnc: true, totpPendingEnc: true },
     });
   } catch (e) {
     // Unique email violation (also covers two concurrent signups with the same address).
@@ -75,8 +80,10 @@ export async function signupAction(formData: FormData) {
     throw e;
   }
 
-  await setSession({ uid: created.id, role: "CLIENT", mcp: false, sv: created.sessionVersion });
-  redirect(next ?? "/dashboard");
+  // No session before the e-mail code proves the address.
+  await clearSession();
+  await startEmailChallenge(created, next);
+  redirect("/mfa/email");
 }
 
 export async function logoutAction() {

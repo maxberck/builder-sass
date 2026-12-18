@@ -33,6 +33,7 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
     where: { id: userId },
     select: {
       id: true, email: true, firstName: true, lastName: true, role: true, mustChangePassword: true, totpEnabledAt: true, createdAt: true, updatedAt: true,
+      restaurantName: true, companyName: true, legalForm: true, vatNumber: true, phone: true, emailVerifiedAt: true,
       sites: {
         orderBy: { createdAt: "desc" },
         select: { id: true, name: true, createdAt: true, domains: { select: { domain: true } }, pages: { select: { published: true } } },
@@ -61,6 +62,10 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
           <div><dt className="text-muted-foreground">Compte créé le</dt><dd>{dateFmt.format(user.createdAt)}</dd></div>
           <div><dt className="text-muted-foreground">Modifié le</dt><dd>{dateFmt.format(user.updatedAt)}</dd></div>
           <div><dt className="text-muted-foreground">Statut</dt><dd>{user.mustChangePassword ? "Mot de passe temporaire" : "Actif"}</dd></div>
+          <div><dt className="text-muted-foreground">E-mail</dt><dd>{user.emailVerifiedAt ? `E-mail vérifié le ${dateFmt.format(user.emailVerifiedAt)}` : "E-mail non vérifié"}</dd></div>
+          {([["Restaurant", user.restaurantName], ["Société", user.companyName], ["Forme juridique", user.legalForm], ["BCE / TVA", user.vatNumber], ["Téléphone", user.phone]] as const).map(([label, value]) => (
+            <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="break-words">{value || "Non renseigné"}</dd></div>
+          ))}
           {user.role === "ADMIN" && (
             <div><dt className="text-muted-foreground">Double authentification</dt><dd>{user.totpEnabledAt ? `Activée le ${dateFmt.format(user.totpEnabledAt)}` : "Non enrôlée"}</dd></div>
           )}
