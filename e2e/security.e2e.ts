@@ -37,11 +37,12 @@ const OUTBOX = process.env.MAIL_OUTBOX ?? join(process.cwd(), ".mail-outbox.json
 const names = async (c: { cookies(): Promise<{ name: string }[]> }) => (await c.cookies()).map((k) => k.name);
 const nonces: string[] = []; // e-mail challenges this run sent codes to (emailcode:nonce buckets)
 
-/** Latest outbox message to `to` matching `re` (polled: the reset mail is sent after the response). */
-async function mailMatch(to: string, re: RegExp) {
+/** Latest outbox message to `to` matching `re`, once more than `before` messages went to `to` (polled: the reset mail is sent after the response). */
+async function mailMatch(to: string, re: RegExp, before = 0) {
   for (let i = 0; i < 50; i++) {
     const lines = existsSync(OUTBOX) ? readFileSync(OUTBOX, "utf8").trim().split("\n").filter(Boolean) : [];
-    const m = lines.map((l) => JSON.parse(l) as { to: string; text: string }).filter((x) => x.to === to).at(-1)?.text.match(re);
+    const mine = lines.map((l) => JSON.parse(l) as { to: string; text: string }).filter((x) => x.to === to);
+    const m = mine.length > before ? mine.at(-1)?.text.match(re) : null;
     if (m) return m[1];
     await new Promise((r) => setTimeout(r, 200));
   }
@@ -55,6 +56,7 @@ async function emailCode(page: Page, to: string, remember = true) {
   const challenge = decodeChallenge((await page.context().cookies()).find((c) => c.name === MFA_COOKIE)?.value);
   assert.equal(challenge?.purpose, "email", "e-mail challenge cookie");
   nonces.push(challenge.nonce);
+  // The code mail is written before the redirect to /mfa/email, so the latest one is this challenge's.
   await page.getByLabel("Code à 6 chiffres").fill(await mailMatch(to, /code de connexion\s*:\s*(\d{6})/));
   if (!remember) await page.getByLabel("Se souvenir de cet appareil pendant 30 jours").uncheck();
   await page.getByRole("button", { name: "Vérifier" }).click();
@@ -152,6 +154,7 @@ async function main() {
   const template = await prisma.site.findFirstOrThrow({ where: { isTemplate: true }, select: { id: true } });
   const templateBefore = await pageJson(template.id);
   const browser = await chromium.launch();
+  let completed = false;
   try {
     // ---- 1. Registration, validation, cookie flags, open redirects ----
     const ctxA = await browser.newContext();
@@ -505,10 +508,12 @@ async function main() {
       await submit(n5, { email }, "Envoyer le lien");
       return { url: n5.url(), text: await n5.locator("body").innerText() };
     };
+    const mailsA = mailsTo(emailA);
     const [nobody, known] = [await forgot(unknownEmail), await forgot(emailA)];
     assert.deepEqual(nobody, known, "same page for an unknown and a known address");
     assert.match(known.text, /Si un compte existe pour cette adresse/);
-    const resetToken = await mailMatch(emailA, /\/reset-password\?token=([\w-]+)/);
+    const resetToken = await mailMatch(emailA, /\/reset-password\?token=([\w-]+)/, mailsA); // waits for the after() send
+    assert.ok(mailsTo(emailA) > mailsA, "the known address got the reset mail");
     assert.equal(mailsTo(unknownEmail), 0, "nothing sent to an unknown address");
     const resetWith = async (pw: string) => {
       await n5.goto(`${BASE}/reset-password?token=${resetToken}`);
@@ -740,9 +745,10 @@ async function main() {
 
     // 7b. An admin's password reset still ends on the TOTP step.
     const r7 = await mfaCtx();
+    const mailsE = mailsTo(E.email);
     await r7.pg.goto(`${BASE}/forgot-password`);
     await submit(r7.pg, { email: E.email }, "Envoyer le lien");
-    await r7.pg.goto(`${BASE}/reset-password?token=${await mailMatch(E.email, /\/reset-password\?token=([\w-]+)/)}`);
+    await r7.pg.goto(`${BASE}/reset-password?token=${await mailMatch(E.email, /\/reset-password\?token=([\w-]+)/, mailsE)}`);
     await submit(r7.pg, { password: PW_M2, confirm: PW_M2 }, "Enregistrer le mot de passe");
     assert.match(r7.pg.url(), /\/login\?reset=1$/);
     await mfaLogin(r7.pg, E.email, PW_M2);
@@ -764,6 +770,7 @@ async function main() {
 
     assert.equal(await pageJson(template.id), templateBefore, "template pages untouched by the whole run");
     step("template untouched");
+    completed = true;
   } finally {
     await browser.close();
     const users = await prisma.user.findMany({ where: { OR: [{ email: { in: [emailA, emailB, emailAdmin] } }, { email: { startsWith: `e2e-${run}-mfa-` } }] }, select: { id: true } });
@@ -784,9 +791,14 @@ async function main() {
         ...LOOPBACK.map((ip) => rateKey("login:email-ip", `${u.email}|${ip ?? "-"}`)),
       ]),
     );
+    // This run's reset, resend and per-challenge buckets: a full run must have written some (else "gone" proves nothing).
+    const flowKeys = keys.filter((k) => /^(reset|resetsubmit|emailsend|emailcode):/.test(k));
+    const flowRows = await prisma.rateLimit.count({ where: { key: { in: flowKeys } } });
     await prisma.rateLimit.deleteMany({ where: { key: { in: keys } } });
     assert.equal(await prisma.user.count({ where: { email: { startsWith: `e2e-${run}-` } } }), 0, "cleanup: users");
     assert.equal(await prisma.site.count({ where: { name: { startsWith: `e2e-${run}-` } } }), 0, "cleanup: sites");
+    if (completed) assert.ok(flowRows > 0, "cleanup: reset/emailsend/emailcode buckets existed before deletion");
+    assert.equal(await prisma.rateLimit.count({ where: { key: { in: keys } } }), 0, "cleanup: rate-limit rows (incl. reset:*, resetsubmit:*, emailsend:*, emailcode:*)");
     console.log("  ✓ cleanup: synthetic users, sites and their rate-limit rows deleted");
   }
 }
