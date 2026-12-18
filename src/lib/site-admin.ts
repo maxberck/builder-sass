@@ -98,6 +98,13 @@ export async function hidesSite(s: Session, siteId: string) {
   return !site || !canAccessSite({ uid: s.uid, role: user.role === "ADMIN" ? "ADMIN" : "CLIENT" }, site.ownerId);
 }
 
+/** Role of a session getCurrentSession() would accept (current sessionVersion, admin enrolled), else null: a revoked cookie must still reach the reset pages. */
+export async function liveSessionRole(s: Session) {
+  const user = await prisma.user.findUnique({ where: { id: s.uid }, select: { role: true, sessionVersion: true, totpEnabledAt: true } });
+  if (!isSessionCurrent(s, user) || adminNeedsMfa(user)) return null;
+  return user.role === "ADMIN" ? "ADMIN" : "CLIENT";
+}
+
 /** A template must stay admin-owned: a client owner could edit (and so mutate) the demo everyone clones. */
 export async function assignableOwner(siteId: string, ownerId: string | null) {
   const site = await prisma.site.findUnique({ where: { id: siteId }, select: { isTemplate: true } });

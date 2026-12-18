@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decodeChallenge, decodeSession, homePath, MFA_COOKIE, SESSION_COOKIE } from "@/lib/auth";
 import { cleanHost, isValidHost } from "@/lib/hosts";
-import { findPreviewPage, hidesSite } from "@/lib/site-admin";
+import { findPreviewPage, hidesSite, liveSessionRole } from "@/lib/site-admin";
 
 const PROTECTED = /^\/(admin|dashboard|editor)(\/|$)/;
 const PREVIEW = /^\/preview\/([^/]+)(\/.*)?$/;
@@ -47,9 +47,10 @@ async function gate(req: NextRequest) {
   const isProtected = PROTECTED.test(pathname);
   const isMfa = MFA.test(pathname);
   if (RESET.test(pathname)) {
-    // Public, but a signed-in user has nothing to recover here.
+    // Public, but a live session has nothing to recover here; a revoked cookie stays (else the e-mailed token is lost).
     const session = decodeSession(req.cookies.get(SESSION_COOKIE)?.value);
-    return session ? NextResponse.redirect(new URL(homePath(session.role), req.url)) : NextResponse.next();
+    const role = session && (await liveSessionRole(session));
+    return role ? NextResponse.redirect(new URL(homePath(role), req.url)) : NextResponse.next();
   }
   if (!isProtected && !isMfa && pathname !== "/change-password") return NextResponse.next();
 

@@ -132,8 +132,7 @@ async function mfa() {
   assert.equal(await entry("/admin/sites", { mfa: enNow }), "/login?next=%2Fadmin%2Fsites", "a challenge opens nothing else");
   assert.equal(await entry("/forgot-password"), null, "public without a session");
   assert.equal(await entry("/reset-password?token=t"), null);
-  assert.equal(await entry("/forgot-password", { session: encodeSession({ uid: "u1", role: "CLIENT", mcp: false, sv: 0 }) }), "/dashboard");
-  assert.equal(await entry("/reset-password?token=t", { session: encodeSession({ uid: "u1", role: "ADMIN", mcp: false, sv: 0 }) }), "/admin/sites");
+  // With a session cookie the proxy reads the DB: those cases live in site-admin.test.ts.
   assert.equal(await entry("/forgot-password", { session: "forged.sig" }), null, "an invalid cookie is no session");
 }
 async function main() {
