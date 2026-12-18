@@ -24,6 +24,7 @@ const BASE = process.env.E2E_BASE ?? "http://localhost:3100";
 const run = randomUUID().slice(0, 8);
 const emailA = `e2e-${run}-a@example.test`;
 const emailB = `e2e-${run}-b@example.test`;
+const emailC = `e2e-${run}-c@example.test`;
 const emailAdmin = `e2e-${run}-admin@example.test`;
 const badEmail = `e2e-${run}-not-an-email`;
 const PW_A = `e2e-${run}-pass-A1`;
@@ -38,6 +39,7 @@ const step = (s: string) => console.log(`  ✓ ${s}`);
 const OUTBOX = process.env.MAIL_OUTBOX ?? join(process.cwd(), ".mail-outbox.jsonl");
 const names = async (c: { cookies(): Promise<{ name: string }[]> }) => (await c.cookies()).map((k) => k.name);
 const nonces: string[] = []; // e-mail challenges this run sent codes to (emailcode:nonce buckets)
+const decoyUids: string[] = []; // decoy challenges of signups with a taken address (mfa:* and emailsend:* buckets)
 
 /** Latest outbox message to `to` matching `re`, once more than `before` messages went to `to` (polled: the reset mail is sent after the response). */
 async function mailMatch(to: string, re: RegExp, before = 0) {
@@ -50,6 +52,7 @@ async function mailMatch(to: string, re: RegExp, before = 0) {
   }
   assert.fail(`no mail to ${to} matching ${re} in ${OUTBOX}`);
 }
+const codesRead = new Map<string, number>(); // mails to each address when its last code was read
 const mailsTo = (to: string) => (existsSync(OUTBOX) ? readFileSync(OUTBOX, "utf8").split("\n").filter((l) => l.includes(`"to":${JSON.stringify(to)}`)).length : 0);
 
 /** On /mfa/email: types the code just mailed to `to`, leaves « remember » as the page sets it unless told otherwise, waits for the answer. */
@@ -58,8 +61,9 @@ async function emailCode(page: Page, to: string, remember = true) {
   const challenge = decodeChallenge((await page.context().cookies()).find((c) => c.name === MFA_COOKIE)?.value);
   assert.equal(challenge?.purpose, "email", "e-mail challenge cookie");
   nonces.push(challenge.nonce);
-  // The code mail is written before the redirect to /mfa/email, so the latest one is this challenge's.
-  await page.getByLabel("Code à 6 chiffres").fill(await mailMatch(to, /code de connexion\s*:\s*(\d{6})/));
+  // The code mail is sent in after(): wait for one newer than the last code read for `to`.
+  await page.getByLabel("Code à 6 chiffres").fill(await mailMatch(to, /code de connexion\s*:\s*(\d{6})/, codesRead.get(to) ?? 0));
+  codesRead.set(to, mailsTo(to));
   if (!remember) await page.getByLabel("Se souvenir de cet appareil pendant 30 jours").uncheck();
   await page.getByRole("button", { name: "Vérifier" }).click();
   await page.waitForURL((u) => u.pathname !== "/mfa/email" || u.search.includes("error"), { timeout: 15_000 });
@@ -216,6 +220,56 @@ async function main() {
     const siteA = await cloneSite(template.id, `e2e-${run}-A`, { kind: "existing", userId: userA.id });
     const siteB = await cloneSite(template.id, `e2e-${run}-B`, { kind: "existing", userId: userB.id });
     assert.ok(siteA.ok && siteB.ok);
+
+    // Taken address: same answer as a new one (decoy challenge), the owner is warned, their account unchanged.
+    // Earlier signups used up signup:ip (5 / h) and signup:email for A (3 / h).
+    await prisma.rateLimit.deleteMany({ where: { key: { in: [rateKey("signup:email", emailA), ...LOOPBACK.flatMap((ip) => (ip ? [rateKey("signup:ip", ip)] : []))] } } });
+    const signupProbe = async (email: string) => {
+      const ctx = await browser.newContext();
+      const pg = await ctx.newPage();
+      await pg.goto(`${BASE}/login?mode=signup`);
+      const answer = pg.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/login");
+      await submit(pg, { email, password: PW_B, confirm: PW_B, ...profileA }, "Créer mon compte");
+      const r = await answer;
+      const setCookies = (await r.headersArray()).filter((h) => h.name.toLowerCase() === "set-cookie").map((h) => h.value.split("=")[0]).sort();
+      const shape = { status: r.status(), redirect: r.headers()["x-action-redirect"], setCookies, url: pg.url(), cookies: (await names(ctx)).sort(), html: await pg.locator("main:visible").innerHTML() /* Next keeps the previous page hidden */ };
+      return { ctx, pg, shape };
+    };
+    const ownerBefore = await prisma.user.findUniqueOrThrow({ where: { id: userA.id } });
+    const mailsBefore = mailsTo(emailA);
+    const newAddr = await signupProbe(emailC);
+    const takenAddr = await signupProbe(emailA);
+    assert.equal(new URL(takenAddr.pg.url()).pathname, "/mfa/email", "a taken address also lands on /mfa/email");
+    assert.ok(takenAddr.shape.cookies.includes(MFA_COOKIE) && !takenAddr.shape.cookies.includes(SESSION_COOKIE), "challenge cookie, no session");
+    assert.deepEqual(takenAddr.shape, newAddr.shape, "same response, cookies and /mfa/email HTML for a new and a taken address");
+    assert.ok(!takenAddr.shape.html.includes(emailA) && !newAddr.shape.html.includes(emailC), "the page names no address");
+    await newAddr.ctx.close();
+    const decoy = decodeChallenge((await takenAddr.ctx.cookies()).find((c) => c.name === MFA_COOKIE)?.value);
+    assert.ok(decoy && decoy.purpose === "email" && decoy.uid !== userA.id, "decoy challenge for another uid");
+    decoyUids.push(decoy.uid);
+    nonces.push(decoy.nonce);
+    await takenAddr.pg.getByLabel("Code à 6 chiffres").fill("123456");
+    await takenAddr.pg.getByRole("button", { name: "Vérifier" }).click();
+    await takenAddr.pg.waitForURL((u) => u.search.includes("error"), { timeout: 15_000 });
+    assert.equal(new URL(takenAddr.pg.url()).search, "?error=code", "any code refused");
+    await takenAddr.pg.getByRole("button", { name: "Renvoyer un code" }).click();
+    await takenAddr.pg.waitForURL((u) => u.search.includes("sent=1"), { timeout: 15_000 });
+    assert.ok(!(await names(takenAddr.ctx)).includes(SESSION_COOKIE), "still no session");
+    await mailMatch(emailA, /(Quelqu’un a tenté de créer un compte avec votre adresse)/, mailsBefore);
+    await new Promise((r) => setTimeout(r, 500)); // a stray after() send would land by now
+    assert.equal(mailsTo(emailA), mailsBefore + 1, "the owner gets the warning only (no code, nothing on resend)");
+    const ownerAfter = await prisma.user.findUniqueOrThrow({ where: { id: userA.id } });
+    const snap = (u: typeof ownerAfter) => JSON.stringify([u.passwordHash, u.sessionVersion, u.mfaChallengeHash, u.emailCodeHash, u.emailVerifiedAt, u.firstName, u.lastName]);
+    assert.equal(snap(ownerAfter), snap(ownerBefore), "owner's account unchanged");
+    await takenAddr.ctx.close();
+    const ctxO = await browser.newContext();
+    const o = await ctxO.newPage();
+    await o.goto(`${BASE}/login`);
+    await submit(o, { email: emailA, password: PW_A }, "Se connecter");
+    await emailCode(o, emailA);
+    assert.equal(new URL(o.url()).pathname, "/dashboard", "the owner still logs in normally");
+    await ctxO.close();
+    step("signup with a taken address answers like a new one (same redirect, cookies and /mfa/email HTML), refuses every code, warns the owner, changes nothing");
 
     const ctxB = await browser.newContext();
     const b = await ctxB.newPage();
@@ -791,15 +845,19 @@ async function main() {
     completed = true;
   } finally {
     await browser.close();
-    const users = await prisma.user.findMany({ where: { OR: [{ email: { in: [emailA, emailB, emailAdmin] } }, { email: { startsWith: `e2e-${run}-mfa-` } }] }, select: { id: true } });
+    const users = await prisma.user.findMany({ where: { OR: [{ email: { in: [emailA, emailB, emailC, emailAdmin] } }, { email: { startsWith: `e2e-${run}-mfa-` } }] }, select: { id: true } });
     await prisma.site.deleteMany({ where: { name: { startsWith: `e2e-${run}-` } } }); // pages/domains/messages cascade
     await prisma.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } });
     const ips = ["-", "::1", "127.0.0.1", "::ffff:127.0.0.1"];
-    const keys = [emailA, emailB, badEmail, unknownEmail].flatMap((e) => [rateKey("signup:email", e), rateKey("login:email", e), rateKey("reset:email", e), ...ips.map((ip) => rateKey("login:email-ip", `${e}|${ip}`))]);
+    const keys = [emailA, emailB, emailC, badEmail, unknownEmail].flatMap((e) => [rateKey("signup:email", e), rateKey("login:email", e), rateKey("reset:email", e), ...ips.map((ip) => rateKey("login:email-ip", `${e}|${ip}`))]);
     // The local signup:ip (5/h) and login:ip (30/15 min) buckets would otherwise block the next run; only loopback addresses are reset.
     keys.push(...users.map((u) => rateKey("pwchange:uid", u.id)), ...ips.slice(1).flatMap((ip) => [rateKey("signup:ip", ip), rateKey("login:ip", ip), rateKey("reset:ip", ip), rateKey("resetsubmit:ip", ip)]));
     // Clients now pass the e-mail code: its attempt buckets (mfaChecks), resend and per-challenge buckets.
     keys.push(...users.flatMap((u) => [...LOOPBACK.flatMap((ip) => mfaChecks(u.id, ip).map(([k]) => k)), ...emailSendChecks(u.id).map(([k]) => k)]), ...nonces.map(emailCodeKey));
+    // Decoy challenges (taken-address signup): their uid matches no user, so their buckets are listed from the cookie.
+    const decoyKeys = decoyUids.flatMap((uid) => [...LOOPBACK.flatMap((ip) => mfaChecks(uid, ip).map(([k]) => k)), ...emailSendChecks(uid).map(([k]) => k)]);
+    keys.push(...decoyKeys);
+    const decoyRows = await prisma.rateLimit.count({ where: { key: { in: decoyKeys } } });
     keys.push(
       ...mfaUsers.flatMap((u) => [
         ...LOOPBACK.flatMap((ip) => mfaChecks(u.id, ip).map(([k]) => k)),
@@ -816,6 +874,7 @@ async function main() {
     assert.equal(await prisma.user.count({ where: { email: { startsWith: `e2e-${run}-` } } }), 0, "cleanup: users");
     assert.equal(await prisma.site.count({ where: { name: { startsWith: `e2e-${run}-` } } }), 0, "cleanup: sites");
     if (completed) assert.ok(flowRows > 0, "cleanup: reset/emailsend/emailcode buckets existed before deletion");
+    if (completed) assert.ok(decoyRows > 0, "cleanup: decoy mfa/emailsend buckets existed before deletion");
     assert.equal(await prisma.rateLimit.count({ where: { key: { in: keys } } }), 0, "cleanup: rate-limit rows (incl. reset:*, resetsubmit:*, emailsend:*, emailcode:*)");
     console.log("  ✓ cleanup: synthetic users, sites and their rate-limit rows deleted");
   }

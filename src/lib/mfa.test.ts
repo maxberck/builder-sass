@@ -5,17 +5,19 @@ import { readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { enrolledAdmin } from "../../e2e/mfa-fixture";
+import { appUrl } from "./mail";
 import { prisma } from "./prisma";
 import { allow, emailCodeKey, mfaChecks, rateKey } from "./rate-limit";
-import { acceptEmailCode, acceptTotp, checkChallenge, completeEnrollment, consumeBackupCode, consumeChallenge, issueChallengeRow, issueEmailCode, pendingSecret, resetMfa, type MfaUser } from "./mfa";
+import { acceptEmailCode, acceptTotp, checkChallenge, completeEnrollment, consumeBackupCode, consumeChallenge, issueChallengeRow, issueDecoyChallenge, issueEmailCode, pendingSecret, resetMfa, warnSignupAttempt, type MfaUser } from "./mfa";
 import { base32Decode, decryptSecret, hashBackupCode, hotp, mfaKey, newBackupCodes, totpStep } from "./totp";
 
 // Mails go to a temp outbox, never to Resend.
 const outbox = join(tmpdir(), `mfa-test-${randomUUID()}.jsonl`);
 process.env.MAIL_OUTBOX = outbox;
 delete process.env.RESEND_API_KEY;
+const lastMail = (to: string) => readFileSync(outbox, "utf8").trim().split("\n").map((l) => JSON.parse(l) as { to: string; subject: string; text: string }).filter((x) => x.to === to).at(-1)!;
 const lastCode = (to: string) => {
-  const m = readFileSync(outbox, "utf8").trim().split("\n").map((l) => JSON.parse(l) as { to: string; subject: string; text: string }).filter((x) => x.to === to).at(-1)!;
+  const m = lastMail(to);
   assert.equal(m.subject, "Votre code de connexion");
   return /\b(\d{6})\b/.exec(m.text)![1];
 };
@@ -189,6 +191,36 @@ async function main() {
   assert.equal(await checkChallenge({ uid: ea.u.id, sv: ea.u.sessionVersion, nonce: an, purpose: "email", next: null, exp: 0 }, "email"), null, "admin refused on email");
   const cv = await issueChallengeRow(asMfaUser(await row(ec.id)), "verify");
   assert.equal(await checkChallenge({ uid: ec.id, sv: ec.sessionVersion, nonce: cv, purpose: "verify", next: null, exp: 0 }, "verify"), null, "client refused on verify");
+
+  // Signup with a taken address: a decoy challenge for a uid that matches no user; the owner's row and buckets stay untouched.
+  const ow = await prisma.user.create({ data: { email: email(), passwordHash: "x", role: "CLIENT" } });
+  ids.push(ow.id);
+  const on = await issueEmailCode(asMfaUser(ow));
+  rateKeys.push(emailCodeKey(on));
+  const ownerCode = lastCode(ow.email);
+  const before = await row(ow.id);
+  const ownerKeys = [...mfaChecks(ow.id, null), ...mfaChecks(ow.id, "203.0.113.9")].map(([k]) => k);
+  const decoy = await issueDecoyChallenge();
+  rateKeys.push(emailCodeKey(decoy.nonce));
+  assert.notEqual(decoy.uid, ow.id);
+  assert.equal(await prisma.user.count({ where: { OR: [{ id: decoy.uid }, { mfaChallengeHash: sha(decoy.nonce) }] } }), 0, "decoy matches no user, writes no challenge");
+  const dc = { uid: decoy.uid, sv: 0, nonce: decoy.nonce, purpose: "email" as const, next: null, exp: 0 };
+  assert.equal(await checkChallenge(dc, "email"), null, "decoy is a dead challenge");
+  assert.equal(await allow(checks(decoy.uid, "203.0.113.9")), true, "decoy buckets are its own");
+  assert.equal(await acceptEmailCode(decoy.uid, decoy.nonce, "123456"), false, "decoy code refused");
+  assert.equal(await acceptEmailCode(decoy.uid, decoy.nonce, ownerCode), false, "even with the owner's live code");
+  const later = await row(ow.id);
+  const snap = (u: typeof before) => [u.mfaChallengeHash, u.emailCodeHash, u.mfaChallengeExpiresAt?.getTime(), u.sessionVersion, u.emailVerifiedAt];
+  assert.deepEqual(snap(later), snap(before), "owner row untouched");
+  assert.equal(await prisma.rateLimit.count({ where: { key: { in: ownerKeys } } }), 0, "owner mfa buckets untouched");
+  assert.equal(await acceptEmailCode(ow.id, on, ownerCode), true, "owner's own code still works");
+  // The owner is warned, with no code and only the login link.
+  assert.equal(await warnSignupAttempt(ow.email), true);
+  const w = lastMail(ow.email);
+  assert.match(w.text, /Quelqu’un a tenté de créer un compte avec votre adresse/);
+  assert.match(w.text, /« Mot de passe oublié »/);
+  assert.doesNotMatch(w.text, /\b\d{6}\b/, "no code in the warning");
+  assert.deepEqual(w.text.match(/https?:\/\/\S+/g), [appUrl("/login")], "only the login link");
   console.log("mfa ok");
 }
 

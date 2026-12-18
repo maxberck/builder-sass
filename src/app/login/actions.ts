@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/authorization";
-import { issueChallenge, readChallenge, startEmailChallenge, type MfaUser } from "@/lib/mfa";
+import { issueChallenge, readChallenge, startDecoyChallenge, startEmailChallenge, warnSignupAttemptLater, type MfaUser } from "@/lib/mfa";
 import { passwordChange } from "@/lib/password-reset";
 import { parseProfile } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
@@ -60,7 +60,6 @@ const SIGNUP_ERRORS = {
   invalid: "Adresse e-mail invalide.",
   length: "Le mot de passe doit faire au moins 10 caractères.",
   confirm: "Les mots de passe ne correspondent pas.",
-  exists: "Impossible de créer un compte avec cette adresse. Essayez de vous connecter.",
 };
 const KEPT = ["email", "firstName", "lastName", "restaurantName", "companyName", "legalForm", "vatNumber", "phone"] as const;
 
@@ -83,7 +82,7 @@ export async function signupAction(_prev: SignupState, formData: FormData): Prom
   const bad = passwordError(password, String(formData.get("confirm") ?? ""));
   if (bad) return fail(SIGNUP_ERRORS[bad]);
 
-  let created: MfaUser;
+  let created: MfaUser | null = null;
   try {
     created = await prisma.user.create({
       data: { email, ...profile.value, passwordHash: await hashPassword(password), role: "CLIENT", mustChangePassword: false, emailVerifiedAt: null },
@@ -91,13 +90,17 @@ export async function signupAction(_prev: SignupState, formData: FormData): Prom
     });
   } catch (e) {
     // Unique email violation (also covers two concurrent signups with the same address).
-    if ((e as { code?: string }).code === "P2002") return fail(SIGNUP_ERRORS.exists);
-    throw e;
+    if ((e as { code?: string }).code !== "P2002") throw e;
   }
 
-  // No session before the e-mail code proves the address.
+  // No session before the e-mail code proves the address. A taken address gets the same answer (decoy challenge, user row
+  // untouched) and its owner a warning after the response, so signup doesn't reveal which addresses have an account.
   await clearSession();
-  await startEmailChallenge(created, next);
+  if (created) await startEmailChallenge(created, next);
+  else {
+    await startDecoyChallenge(next);
+    warnSignupAttemptLater(email);
+  }
   redirect("/mfa/email");
 }
 

@@ -3,7 +3,8 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import type { Prisma } from "@/generated/prisma/client";
 import { challengeTtl, clearChallengeCookie, getChallenge, safeNext, setChallengeCookie, type Challenge } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { sendMail } from "@/lib/mail";
+import { after } from "next/server";
+import { appUrl, sendMail } from "@/lib/mail";
 import { emailCodeKey, hit, rateKey } from "@/lib/rate-limit";
 import { decryptSecret, encryptSecret, hashBackupCode, matchTotp, mfaKey, newBackupCodes, newTotpSecret } from "@/lib/totp";
 
@@ -106,25 +107,65 @@ export async function completeEnrollment(user: MfaUser, nonce: string, step: num
   return sessionVersion === null ? null : { codes, sessionVersion };
 }
 
-/** DB half of startEmailChallenge: new challenge, new 6-digit code (hashed with the nonce), mail sent. Returns the nonce. */
-export async function issueEmailCode(user: MfaUser) {
+/** Runs `job` and logs a failure without the address. */
+const logged = (what: string, job: () => Promise<boolean>) => () =>
+  job().then(
+    (sent) => void (sent || console.error(`[mfa] ${what} e-mail not sent`)),
+    (e) => console.error(`[mfa] ${what} e-mail failed: ${e instanceof Error ? e.name : "unknown"}`),
+  );
+
+/** DB half of startEmailChallenge: new challenge, new 6-digit code (hashed with the nonce), mail sent through `later` (awaited by default). Returns the nonce. */
+export async function issueEmailCode(user: MfaUser, later: (job: () => Promise<void>) => unknown = (job) => job()) {
   const code = String(randomInt(0, 1e6)).padStart(6, "0");
   // One update: a concurrent resend can't pair this challenge with another request's code.
   const nonce = await issueChallengeRow(user, "email", (n) => ({ emailCodeHash: sha(`${n}:${code}`) }));
-  const sent = await sendMail({
+  await later(logged("login code", () => sendMail({
     to: user.email,
     subject: "Votre code de connexion",
     text: `Bonjour,\n\nVotre code de connexion : ${code}\n\nIl est valable 10 minutes. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message et changez votre mot de passe.\n`,
     html: `<p>Bonjour,</p><p>Votre code de connexion :</p><p style="font-size:24px;font-weight:bold;letter-spacing:4px">${code}</p><p>Il est valable 10 minutes. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message et changez votre mot de passe.</p>`,
-  });
-  if (!sent) console.error("[mfa] login code e-mail not sent");
+  })));
   return nonce;
 }
 
-/** Server actions only (sets a cookie). */
+/** Server actions only (sets a cookie). The mail goes out after the response, so no answer waits on Resend. */
 export async function startEmailChallenge(user: MfaUser, next: string | null) {
-  const nonce = await issueEmailCode(user);
+  const nonce = await issueEmailCode(user, after);
   await setChallengeCookie({ uid: user.id, sv: user.sessionVersion, nonce, purpose: "email", next: safeNext(next) });
+}
+
+/**
+ * Signup with a taken address: a challenge for a random uid that matches no user, so it can never pass (dead challenge).
+ * Same update shape as a real challenge, matching no row, to keep both signup answers close in time. Returns the cookie's uid and nonce.
+ */
+export async function issueDecoyChallenge() {
+  const uid = randomBytes(16).toString("base64url");
+  const nonce = randomBytes(32).toString("base64url");
+  await prisma.user.updateMany({ where: { id: uid }, data: { emailCodeHash: sha(`${nonce}:000000`), mfaChallengeHash: sha(nonce), mfaChallengeExpiresAt: new Date(Date.now() + challengeTtl("email") * 1000) } });
+  return { uid, nonce };
+}
+
+/** Server actions only (sets a cookie): the same `email` challenge cookie a new account gets. */
+export async function startDecoyChallenge(next: string | null) {
+  const { uid, nonce } = await issueDecoyChallenge();
+  await setChallengeCookie({ uid, sv: 0, nonce, purpose: "email", next: safeNext(next) });
+}
+
+/** Mail to the owner of an address someone tried to sign up with (no link but the login page). */
+export function warnSignupAttempt(to: string) {
+  const login = appUrl("/login");
+  const body = "Quelqu’un a tenté de créer un compte avec votre adresse. Si c’est vous, connectez-vous ; si vous avez oublié votre mot de passe, utilisez « Mot de passe oublié ». Sinon, ignorez ce message.";
+  return sendMail({
+    to,
+    subject: "Tentative de création de compte",
+    text: `Bonjour,\n\n${body}\n\nSe connecter :\n${login}\n`,
+    html: `<p>Bonjour,</p><p>${body}</p><p><a href="${login}">Se connecter</a></p>`,
+  });
+}
+
+/** Server actions only: the warning goes out after the response, like the code mail of a new account. */
+export function warnSignupAttemptLater(to: string) {
+  after(logged("signup warning", () => warnSignupAttempt(to)));
 }
 
 /** 5 tries per challenge; success spends code and challenge in one update and marks the address verified. */

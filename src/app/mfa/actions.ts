@@ -29,11 +29,14 @@ export async function verifyMfaAction(formData: FormData) {
 
 export async function verifyEmailCodeAction(formData: FormData) {
   const { user, challenge } = await requireMfaChallenge("email");
-  if (!(await allow(mfaChecks(user.id, clientIp(await headers()))))) {
-    await dropChallenge(user.id);
+  // Keyed on the cookie's uid: a dead challenge (user null) counts against its own buckets, at the same pace as a live one.
+  if (!(await allow(mfaChecks(challenge.uid, clientIp(await headers()))))) {
+    if (user) await dropChallenge(user.id);
+    else await clearChallengeCookie();
     redirect("/login?error=rate");
   }
-  if (!(await acceptEmailCode(user.id, challenge.nonce, String(formData.get("code") ?? "")))) redirect("/mfa/email?error=code");
+  // A dead challenge runs the same check (no row holds a code for its nonce) and always fails.
+  if (!(await acceptEmailCode(challenge.uid, challenge.nonce, String(formData.get("code") ?? ""))) || !user) redirect("/mfa/email?error=code");
 
   await setSession({ uid: user.id, role: "CLIENT", mcp: user.mustChangePassword, sv: user.sessionVersion });
   if (formData.get("remember") === "on") await setDeviceCookie({ uid: user.id, sv: user.sessionVersion });
@@ -43,7 +46,8 @@ export async function verifyEmailCodeAction(formData: FormData) {
 
 export async function resendEmailCodeAction() {
   const { user, challenge } = await requireMfaChallenge("email");
-  if (!(await allow(emailSendChecks(user.id)))) redirect("/mfa/email?error=rate");
-  await startEmailChallenge(user, challenge.next);
+  if (!(await allow(emailSendChecks(challenge.uid)))) redirect("/mfa/email?error=rate");
+  // A dead challenge sends nothing and writes nothing, under the same answer.
+  if (user) await startEmailChallenge(user, challenge.next);
   redirect("/mfa/email?sent=1");
 }

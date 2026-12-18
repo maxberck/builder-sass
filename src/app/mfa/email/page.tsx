@@ -17,14 +17,13 @@ const errors: Record<string, string> = {
 };
 
 export default async function MfaEmailPage({ searchParams }: PageProps<"/mfa/email">) {
-  const { user } = await requireMfaChallenge("email");
+  // A dead challenge (taken-address signup) renders the same page: nothing here may depend on the user.
+  await requireMfaChallenge("email");
   const { error, sent } = await searchParams;
 
   return (
     <AuthShell eyebrow="Sécurité" title="Code de connexion">
-      <p className="mt-3 text-sm text-muted-foreground">
-        Nous avons envoyé un code à 6 chiffres à <strong className="text-foreground">{user.email}</strong>. Il est valable 10 minutes.
-      </p>
+      <p className="mt-3 text-sm text-muted-foreground">Nous avons envoyé un code à 6 chiffres à votre adresse e-mail. Il est valable 10 minutes.</p>
       <form action={verifyEmailCodeAction} className="mt-8 space-y-5">
         <FormError message={typeof error === "string" ? errors[error] : undefined} />
         {sent && !error && <p role="status" className="text-sm text-muted-foreground">Un nouveau code vient d’être envoyé.</p>}

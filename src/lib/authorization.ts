@@ -1,8 +1,8 @@
 import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import { adminNeedsMfa, canAccessSite, getSession, isSessionCurrent, type Challenge, type Session } from "@/lib/auth";
-import { readChallenge, type MfaUser } from "@/lib/mfa";
+import { adminNeedsMfa, canAccessSite, getChallenge, getSession, isSessionCurrent, type Challenge, type Session } from "@/lib/auth";
+import { checkChallenge, readChallenge, type MfaUser } from "@/lib/mfa";
 import { prisma } from "@/lib/prisma";
 
 // DB-backed guards. Kept out of auth.ts, which src/proxy.ts uses for its cookie-only gate (its DB calls, findPreviewPage and hidesSite, are in site-admin.ts).
@@ -36,8 +36,19 @@ export async function requireAdmin() {
   return s;
 }
 
-/** Pending MFA step (verify or enroll) from the signed challenge cookie, else /login. Guard for the MFA server actions. */
-export async function requireMfaChallenge(purpose: "verify" | "enroll" | "email"): Promise<{ user: MfaUser; challenge: Challenge }> {
+/**
+ * Pending MFA step from the signed challenge cookie, else /login. Guard for the MFA server actions.
+ * `email`: any signed, unexpired e-mail challenge passes; `user` is null for a dead one (a taken-address signup's decoy, or one
+ * superseded by a newer login), so /mfa/email answers exactly as for a live one and no code can pass.
+ */
+export async function requireMfaChallenge(purpose: "email"): Promise<{ user: MfaUser | null; challenge: Challenge }>;
+export async function requireMfaChallenge(purpose: "verify" | "enroll"): Promise<{ user: MfaUser; challenge: Challenge }>;
+export async function requireMfaChallenge(purpose: Challenge["purpose"]): Promise<{ user: MfaUser | null; challenge: Challenge }> {
+  if (purpose === "email") {
+    const challenge = await getChallenge();
+    if (challenge?.purpose !== "email") redirect("/login");
+    return { user: (await checkChallenge(challenge, "email"))?.user ?? null, challenge };
+  }
   const c = await readChallenge(purpose);
   if (!c) redirect("/login");
   if (purpose === "enroll" && c.user.mustChangePassword) redirect("/change-password");

@@ -59,7 +59,7 @@ Les champs du profil passent par une seule fonction (p. ex. `parseProfile` dans 
 ### Inscription (`/login?mode=signup`, `signupAction`)
 - Champs ci-dessus + `password` + `confirm`. Contrôle navigateur (message immédiat si les deux diffèrent) **et** contrôle serveur (`error=confirm`).
 - Crée un `CLIENT` (`emailVerifiedAt: null`), n'ouvre **pas** de session : émet un défi `purpose: "email"`, envoie le code, redirige vers `/mfa/email`.
-- Doublon d'adresse : réponse générique inchangée.
+- Doublon d'adresse : même réponse qu’une adresse neuve (redirection vers `/mfa/email` avec un défi leurre signé pour un `uid` aléatoire qui ne passe jamais, aucune écriture sur le compte existant) et, après la réponse, un e-mail d’avertissement au titulaire (décidé 2026-12-19).
 
 ### Code par e-mail (connexion client et inscription)
 - `Challenge.purpose` gagne `"email"` ; TTL 600 s. Le code (6 chiffres, `crypto.randomInt`) est stocké haché (SHA-256 avec l'id du défi) dans `emailCodeHash`.
