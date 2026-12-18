@@ -28,14 +28,20 @@ export async function sendMail(m: Mail, env = process.env): Promise<boolean> {
   if (!key) {
     // Outside production without a key: the message goes to the outbox file, else the console.
     const line = JSON.stringify({ to: m.to, subject: m.subject, text: m.text });
-    if (env.MAIL_OUTBOX) appendFileSync(env.MAIL_OUTBOX, `${line}\n`);
-    else console.log(`[mail] ${line}`);
-    return true;
+    try {
+      if (env.MAIL_OUTBOX) appendFileSync(env.MAIL_OUTBOX, `${line}\n`);
+      else console.log(`[mail] ${line}`);
+      return true;
+    } catch {
+      console.error("[mail] outbox is not writable");
+      return false;
+    }
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify({ from: env.MAIL_FROM, to: [m.to], subject: m.subject, text: m.text, html: m.html }),
     });
     if (!res.ok) console.error(`[mail] Resend answered ${res.status} for a message to ${domainOf(m.to)}`);

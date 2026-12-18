@@ -39,9 +39,15 @@ globalThis.fetch = (async () => {
 }) as typeof fetch;
 assert.equal(await sendMail(mail, env), false);
 assert.equal(await sendMail(mail, { NODE_ENV: "production" }), false);
+globalThis.fetch = (async (_u: string, init: RequestInit) => {
+  assert.ok(init.signal, "fetch gets a timeout signal");
+  throw new DOMException("timed out", "TimeoutError");
+}) as typeof fetch;
+assert.equal(await sendMail(mail, env), false);
+assert.equal(await sendMail(mail, { NODE_ENV: "development", MAIL_OUTBOX: "/nonexistent-dir/x.jsonl" }), false);
 console.error = realError;
 globalThis.fetch = realFetch;
-assert.ok(logged.length === 3 && logged.every((l) => !l.includes(mail.to)), "address never logged in clear");
+assert.ok(logged.length === 5 && logged.every((l) => !l.includes(mail.to)), "address never logged in clear");
 
 assert.equal(appUrl("/reset-password?token=x", { NEXT_PUBLIC_APP_DOMAIN: "exemple.be" }), "https://exemple.be/reset-password?token=x");
 assert.equal(appUrl("/a", { NEXT_PUBLIC_APP_DOMAIN: "localhost:3100" }), "http://localhost:3100/a");
