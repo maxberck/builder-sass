@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { proxy } from "../proxy";
 import { scryptSync } from "node:crypto";
-import { adminNeedsMfa, decodeChallenge, encodeChallenge, MFA_COOKIE, authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, passwordError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
+import { adminNeedsMfa, decodeChallenge, decodeDevice, encodeDevice, challengeTtl, encodeChallenge, MFA_COOKIE, authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, passwordError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
 
 async function passwords() {
   const h = await hashPassword("password");
@@ -105,6 +105,21 @@ async function mfa() {
   assert.equal(decodeSession(ch), null, "a challenge is never a session");
   assert.equal(decodeChallenge(encodeSession({ uid: "u1", role: "ADMIN", mcp: false, sv: 0 })), null, "a session is never a challenge");
   assert.equal(decodeChallenge(undefined), null);
+  const em = encodeChallenge({ uid: "u1", sv: 2, nonce: "n", purpose: "email", next: null }, 0);
+  assert.equal(challengeTtl("email"), 600);
+  assert.equal(decodeChallenge(em, 599_000)?.purpose, "email");
+  assert.equal(decodeChallenge(em, 601_000), null, "email TTL 600 s");
+  const dv = encodeDevice({ uid: "u1", sv: 2 }, 0);
+  assert.deepEqual(decodeDevice(dv, 1000), { uid: "u1", sv: 2, exp: 30 * 86400 });
+  assert.ok(decodeDevice(dv, 30 * 86400 * 1000 - 1000));
+  assert.equal(decodeDevice(dv, (30 * 86400 + 1) * 1000), null, "device TTL 30 days");
+  const [db, ds] = dv.split(".");
+  assert.equal(decodeDevice(`${db}.${ds.slice(0, -1)}${ds.endsWith("A") ? "B" : "A"}`, 1000), null, "tampered signature");
+  assert.equal(decodeDevice(ch, 1000), null, "a challenge is never a device");
+  assert.equal(decodeDevice(encodeSession({ uid: "u1", role: "CLIENT", mcp: false, sv: 0 })), null, "a session is never a device");
+  assert.equal(decodeSession(dv, 1000), null, "a device is never a session");
+  assert.equal(decodeChallenge(dv, 1000), null, "a device is never a challenge");
+  assert.equal(decodeDevice(undefined), null);
   assert.ok(adminNeedsMfa({ role: "ADMIN", totpEnabledAt: null }));
   assert.ok(!adminNeedsMfa({ role: "ADMIN", totpEnabledAt: new Date() }) && !adminNeedsMfa({ role: "CLIENT", totpEnabledAt: null }));
   assert.equal(await entry("/mfa/verify"), "/login");

@@ -103,8 +103,8 @@ export function decodeSession(token: string | undefined, now = Date.now()): Sess
 // ---- MFA challenge: short-lived proof that the password step passed ----
 
 export const MFA_COOKIE = "mfa_challenge";
-export type Challenge = { uid: string; sv: number; nonce: string; purpose: "verify" | "enroll"; next: string | null; exp: number };
-export const challengeTtl = (purpose: Challenge["purpose"]) => (purpose === "verify" ? 300 : 900);
+export type Challenge = { uid: string; sv: number; nonce: string; purpose: "verify" | "enroll" | "email"; next: string | null; exp: number };
+export const challengeTtl = (purpose: Challenge["purpose"]) => ({ verify: 300, enroll: 900, email: 600 })[purpose];
 
 // Signed over "mfa." + body so a session signature can never validate a challenge, and vice versa.
 export function encodeChallenge(c: Omit<Challenge, "exp">, now = Date.now()) {
@@ -121,7 +121,34 @@ export function decodeChallenge(token: string | undefined, now = Date.now()): Ch
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const c = JSON.parse(Buffer.from(body, "base64url").toString()) as Challenge;
-    return (c.purpose === "verify" || c.purpose === "enroll") && c.exp * 1000 > now ? c : null;
+    return (c.purpose === "verify" || c.purpose === "enroll" || c.purpose === "email") && c.exp * 1000 > now ? c : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---- Trusted device: stateless 30-day proof that this browser passed the e-mail code (clients only; callers exclude admins) ----
+
+export const DEVICE_COOKIE = "device";
+export const DEVICE_TTL_S = 30 * 86400;
+export type Device = { uid: string; sv: number; exp: number };
+
+// Signed over "device." + body, like the challenge's "mfa." prefix.
+export function encodeDevice(d: Omit<Device, "exp">, now = Date.now()) {
+  const body = Buffer.from(JSON.stringify({ ...d, exp: Math.floor(now / 1000) + DEVICE_TTL_S })).toString("base64url");
+  return `${body}.${sign(`device.${body}`)}`;
+}
+
+export function decodeDevice(token: string | undefined, now = Date.now()): Device | null {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const a = Buffer.from(sig);
+  const b = Buffer.from(sign(`device.${body}`));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const d = JSON.parse(Buffer.from(body, "base64url").toString()) as Device;
+    return typeof d.uid === "string" && typeof d.sv === "number" && d.exp * 1000 > now ? d : null;
   } catch {
     return null;
   }
@@ -165,6 +192,21 @@ export async function clearChallengeCookie() {
 export async function getChallenge() {
   await connection(); // expiry check uses Date.now(): request-time only, never prerendered
   return decodeChallenge((await cookies()).get(MFA_COOKIE)?.value);
+}
+
+export async function setDeviceCookie(d: Omit<Device, "exp">) {
+  (await cookies()).set(DEVICE_COOKIE, encodeDevice(d), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: DEVICE_TTL_S,
+  });
+}
+
+export async function getDevice() {
+  await connection(); // expiry check uses Date.now(): request-time only, never prerendered
+  return decodeDevice((await cookies()).get(DEVICE_COOKIE)?.value);
 }
 
 /** Admins must hold a TOTP factor; one without it is sent to enrolment after the password step. */
