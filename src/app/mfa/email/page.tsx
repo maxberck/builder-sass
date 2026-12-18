@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pillSecondary } from "@/components/ui/pills";
+import { pillDanger, pillSecondary } from "@/components/ui/pills";
 import { requireMfaChallenge } from "@/lib/authorization";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "../../login/actions";
@@ -39,7 +39,7 @@ export default async function MfaEmailPage({ searchParams }: PageProps<"/mfa/ema
         <button type="submit" className={cn(pillSecondary, "w-full")}>Renvoyer un code</button>
       </form>
       <form action={logoutAction} className="mt-4">
-        <button type="submit" className={cn(pillSecondary, "w-full")}>Se déconnecter</button>
+        <button type="submit" className={cn(pillDanger, "w-full")}>Se déconnecter</button>
       </form>
     </AuthShell>
   );

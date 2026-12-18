@@ -17,6 +17,8 @@ export type DockItem = {
   disabled?: boolean;
   /** Label beside the icon (hidden on a phone) instead of a tooltip. */
   wide?: boolean;
+  /** Red outline and text (logout). */
+  danger?: boolean;
 } & (
   /** `hard`: a document navigation (the editor's links). */
   | { href: string; hard?: boolean; current?: boolean }
@@ -40,7 +42,7 @@ function Item({ item, x, y, bar }: { item: DockItem; x: MotionValue<number>; y: 
     <>
       <motion.span
         style={item.wide ? { height: size, minWidth: size } : { width: size, height: size }}
-        className={cn(bar && "max-sm:max-w-9", item.wide ? "sm:gap-2 sm:px-3 [&_svg]:size-5" : "[&_svg]:size-1/2", "flex shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors group-hover:text-foreground group-disabled:opacity-40 group-aria-pressed:bg-foreground group-aria-pressed:text-background group-aria-[current=page]:bg-cobalt group-aria-[current=page]:text-white")}
+        className={cn(bar && "max-sm:max-w-9", item.wide ? "sm:gap-2 sm:px-3 [&_svg]:size-5" : "[&_svg]:size-1/2", "flex shrink-0 items-center justify-center rounded-xl transition-colors ", item.danger ? "border border-destructive bg-background text-destructive group-hover:bg-destructive/[0.02]" : "bg-muted text-muted-foreground group-hover:text-foreground", "group-disabled:opacity-40 group-aria-pressed:bg-foreground group-aria-pressed:text-background group-aria-[current=page]:bg-cobalt group-aria-[current=page]:text-white")}
       >
         {item.icon}
         {item.wide && <span aria-hidden className="text-xs font-medium first-letter:uppercase max-sm:hidden">{item.label}</span>}
