@@ -2,29 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { segments, segmentState } from "@/components/ui/pills";
 import { safeNext } from "@/lib/auth";
-import { loginAction, signupAction } from "./actions";
+import { loginAction } from "./actions";
 import { AuthShell, Field, FormError, submitClass } from "./AuthShell";
-import { PasswordFields, ProfileFields } from "./ProfileFields";
+import { SignupForm } from "./SignupForm";
 
 export const metadata: Metadata = { title: "Connexion" };
 
 // Reads searchParams/cookies per request: render on demand instead of prerendering.
 export const instant = false;
 
-const RATE_LIMITED = "Trop de tentatives. Réessayez dans quelques minutes.";
-
 const LOGIN_ERRORS: Record<string, string> = {
-  rate: RATE_LIMITED,
+  rate: "Trop de tentatives. Réessayez dans quelques minutes.",
   config: "Connexion administrateur indisponible : configuration du serveur incomplète.",
-};
-
-const SIGNUP_ERRORS: Record<string, string> = {
-  rate: RATE_LIMITED,
-  invalid: "Adresse e-mail invalide.",
-  length: "Le mot de passe doit faire au moins 10 caractères.",
-  confirm: "Les mots de passe ne correspondent pas.",
-  profile: "Vérifiez les champs du profil.",
-  exists: "Impossible de créer un compte avec cette adresse. Essayez de vous connecter.",
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -57,14 +46,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </nav>
 
       {signup ? (
-        <form action={signupAction} className="mt-8 space-y-5">
-          <FormError message={err ? (SIGNUP_ERRORS[err] ?? SIGNUP_ERRORS.invalid) : undefined} />
-          {nextPath && <input type="hidden" name="next" value={nextPath} />}
-          <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />
-          <ProfileFields />
-          <PasswordFields />
-          <button type="submit" className={submitClass}>Créer mon compte</button>
-        </form>
+        <SignupForm next={nextPath} />
       ) : (
         <form action={loginAction} className="mt-8 space-y-5">
           {reset && !err && <p role="status" className="rounded-xl bg-muted px-3.5 py-2.5 text-sm">Mot de passe modifié. Connectez-vous avec le nouveau.</p>}

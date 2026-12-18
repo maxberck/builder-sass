@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { hashPassword } from "@/lib/auth";
 import { appUrl, sendMail } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
+import { mfaChecks } from "@/lib/rate-limit";
 
 export const RESET_TTL_S = 1800;
 
@@ -41,12 +42,15 @@ export async function requestPasswordReset(email: string): Promise<void> {
 export async function consumePasswordReset(token: string, password: string): Promise<boolean> {
   if (!token) return false;
   const h = sha(token);
-  const row = await prisma.user.findUnique({ where: { resetTokenHash: h }, select: { emailVerifiedAt: true } });
+  const row = await prisma.user.findUnique({ where: { resetTokenHash: h }, select: { id: true, role: true, emailVerifiedAt: true } });
   if (!row) return false;
   const { count } = await prisma.user.updateMany({
     where: { resetTokenHash: h, resetExpiresAt: { gt: new Date() } },
     // Receiving the link proves the address.
     data: { ...(await passwordChange(password)), emailVerifiedAt: row.emailVerifiedAt ?? new Date() },
   });
-  return count === 1;
+  if (count !== 1) return false;
+  // A password holder may have burnt a client's code-step buckets; never an admin's (it would raise the TOTP brute-force ceiling).
+  if (row.role === "CLIENT") await prisma.rateLimit.deleteMany({ where: { key: { in: mfaChecks(row.id, null).map(([k]) => k) } } });
+  return true;
 }

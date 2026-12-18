@@ -8,7 +8,7 @@ import { passwordChange } from "@/lib/password-reset";
 import { parseProfile } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import { mfaKeyProblem } from "@/lib/totp";
-import { allow, clientIp, hit, loginChecks, rateKey, signupChecks } from "@/lib/rate-limit";
+import { allow, clientIp, emailSendChecks, hit, loginChecks, rateKey, signupChecks } from "@/lib/rate-limit";
 import { clearChallengeCookie, clearSession, credentialsError, dummyHash, getDevice, hashPassword, homePath, needsRehash, passwordError, safeNext, setSession, verifyPassword } from "@/lib/auth";
 
 export async function loginAction(formData: FormData) {
@@ -45,6 +45,8 @@ export async function loginAction(formData: FormData) {
   // Clients: a trusted device (same uid and sessionVersion) skips the e-mail code; admins never reach this.
   const device = await getDevice();
   if (device?.uid !== user.id || device.sv !== user.sessionVersion) {
+    // Same per-account send limit as « Renvoyer »; reached only with the right password, so it reveals no account.
+    if (!(await allow(emailSendChecks(user.id)))) redirect(`/login?error=rate${nextQs}`);
     await clearSession();
     await startEmailChallenge(user, next);
     redirect("/mfa/email");
@@ -53,21 +55,33 @@ export async function loginAction(formData: FormData) {
   redirect(user.mustChangePassword ? "/change-password" : (next ?? homePath("CLIENT")));
 }
 
+const RATE_LIMITED = "Trop de tentatives. Réessayez dans quelques minutes.";
+const SIGNUP_ERRORS = {
+  invalid: "Adresse e-mail invalide.",
+  length: "Le mot de passe doit faire au moins 10 caractères.",
+  confirm: "Les mots de passe ne correspondent pas.",
+  exists: "Impossible de créer un compte avec cette adresse. Essayez de vous connecter.",
+};
+const KEPT = ["email", "firstName", "lastName", "restaurantName", "companyName", "legalForm", "vatNumber", "phone"] as const;
+
+/** `values`: what was typed, sent back so a refusal doesn't empty the form (never the passwords). */
+export type SignupState = { error: string | null; values?: Partial<Record<(typeof KEPT)[number], string>> };
+
 /** Public self-service signup: always a CLIENT, never ADMIN, password chosen by the user so no forced change. */
-export async function signupAction(formData: FormData) {
+export async function signupAction(_prev: SignupState, formData: FormData): Promise<SignupState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!(await allow(signupChecks(email, clientIp(await headers()))))) return { error: RATE_LIMITED };
   const password = String(formData.get("password") ?? "");
   const next = safeNext(formData.get("next"));
-  const back = (error: string) => redirect(`/login?mode=signup&error=${error}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
-
-  if (!(await allow(signupChecks(email, clientIp(await headers()))))) back("rate");
+  const values = Object.fromEntries(KEPT.map((k) => [k, String(formData.get(k) ?? "")]));
+  const fail = (error: string): SignupState => ({ error, values });
 
   const invalid = credentialsError(email, password);
-  if (invalid) back(invalid);
+  if (invalid) return fail(SIGNUP_ERRORS[invalid]);
   const profile = parseProfile(formData);
-  if ("error" in profile) return back("profile");
+  if ("error" in profile) return fail(profile.error);
   const bad = passwordError(password, String(formData.get("confirm") ?? ""));
-  if (bad) return back(bad);
+  if (bad) return fail(SIGNUP_ERRORS[bad]);
 
   let created: MfaUser;
   try {
@@ -77,7 +91,7 @@ export async function signupAction(formData: FormData) {
     });
   } catch (e) {
     // Unique email violation (also covers two concurrent signups with the same address).
-    if ((e as { code?: string }).code === "P2002") back("exists");
+    if ((e as { code?: string }).code === "P2002") return fail(SIGNUP_ERRORS.exists);
     throw e;
   }
 

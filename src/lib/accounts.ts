@@ -70,7 +70,7 @@ export async function updateUser(actorId: string, userId: string, input: { email
     await prisma.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: userId },
-        data: { email, ...n, role: input.role, ...(user.email !== email && { emailVerifiedAt: null }), ...(revoke && { sessionVersion: { increment: 1 } }), ...(demoted && mfaReset) },
+        data: { email, ...n, role: input.role, ...(user.email !== email && { emailVerifiedAt: null, resetTokenHash: null, resetExpiresAt: null }), ...(revoke && { sessionVersion: { increment: 1 } }), ...(demoted && mfaReset) },
       });
       // A promoted client's sites become admin-owned: their pending proposals would have no one left to decide them.
       if (user.role === "CLIENT" && input.role === "ADMIN") await tx.siteProposal.deleteMany({ where: { status: "PENDING", site: { ownerId: userId } } });

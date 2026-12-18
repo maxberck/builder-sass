@@ -1,6 +1,8 @@
 // Run (app on :3100 first, e.g. `npm run dev`): npx tsx --conditions=react-server --env-file=.env e2e/security.e2e.ts
-// Also run it on a production build (dev serves no prerendered shell, so HTTP statuses differ): `npx next build && npx next start -p 3199`, then E2E_BASE=http://localhost:3199.
-// The app must write mail to the same MAIL_OUTBOX file (default .mail-outbox.jsonl, no RESEND_API_KEY): codes and reset links are read from it.
+// Also run it on a production build (dev serves no prerendered shell, so HTTP statuses differ). `next start` sets NODE_ENV=production, where mail.ts refuses the outbox
+// (mailProblem), so start it with NODE_ENV=test: `npx next build`, then `NODE_ENV=test MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx next start -p 3199`, then
+// `E2E_BASE=http://localhost:3199 MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx tsx --conditions=react-server --env-file=.env e2e/security.e2e.ts`.
+// The app must write mail to the same MAIL_OUTBOX file (default .mail-outbox.jsonl, no RESEND_API_KEY needed): codes and reset links are read from it.
 // Live security lifecycle in a real browser: signup + e-mail code, trusted device, forgot password, login, cookie flags, open redirects, password change + session revocation,
 // tenant isolation (pages + tampered server-action requests), editor lock, hostile URLs, preview tokens, headers.
 // Synthetic users/sites are named e2e-<run> and always deleted at the end (finally).
@@ -10,7 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { get } from "node:http";
 import { chromium, type Page, type Route } from "playwright";
-import { decodeChallenge, DEVICE_COOKIE, encodeChallenge, encodeSession, hashPassword, MFA_COOKIE, SESSION_COOKIE } from "../src/lib/auth";
+import { decodeChallenge, DEVICE_COOKIE, encodeChallenge, encodeDevice, encodeSession, hashPassword, MFA_COOKIE, SESSION_COOKIE } from "../src/lib/auth";
 import { prisma } from "../src/lib/prisma";
 import { enrolledAdmin } from "./mfa-fixture";
 import { emailCodeKey, emailSendChecks, mediaChecks, mfaChecks, rateKey } from "../src/lib/rate-limit";
@@ -74,6 +76,15 @@ async function submit(page: Page, fields: Record<string, string>, button: string
   await page.waitForLoadState("networkidle");
 }
 
+/** Signup refused in the page (no redirect): returns the alert's text. */
+async function signupRefused(page: Page, fields: Record<string, string>) {
+  await page.evaluate(() => document.querySelectorAll("form").forEach((f) => (f.noValidate = true)));
+  for (const [name, value] of Object.entries(fields)) await page.locator(`[name="${name}"]`).first().fill(value);
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  const alert = page.locator("form [role=alert]"); // not Next's route announcer, also role=alert
+  await alert.waitFor({ timeout: 15_000 });
+  return (await alert.textContent()) ?? "";
+}
 /** Forge a hidden `next` field, as an attacker-crafted form would (the page itself already drops a bad one). */
 const forgeNext = (page: Page, next: string) =>
   page.evaluate((n) => {
@@ -160,17 +171,21 @@ async function main() {
     const ctxA = await browser.newContext();
     const a = await ctxA.newPage();
     await a.goto(`${BASE}/login?mode=signup`);
-    await submit(a, { email: badEmail, password: PW_A }, "Créer mon compte");
-    assert.match(a.url(), /error=invalid/, "invalid email refused server-side");
+    assert.equal(await signupRefused(a, { email: badEmail, password: PW_A }), "Adresse e-mail invalide.", "invalid email refused server-side");
     await a.goto(`${BASE}/login?mode=signup`);
-    await submit(a, { email: emailA, password: "short" }, "Créer mon compte");
-    assert.match(a.url(), /error=length/, "weak password refused server-side");
+    assert.match(await signupRefused(a, { email: emailA, password: "short" }), /au moins 10 caractères/, "weak password refused server-side");
     const profileA = { firstName: "Alice", lastName: "Test", restaurantName: `e2e-${run} resto` };
     await a.goto(`${BASE}/login?mode=signup`);
-    await submit(a, { email: emailA, password: PW_A, confirm: `${PW_A}x`, ...profileA }, "Créer mon compte");
-    assert.match(a.url(), /error=confirm/, "mismatched confirmation refused server-side");
-    assert.equal(await prisma.user.count({ where: { email: emailA } }), 0, "no account created");
-    step("signup rejects invalid email, weak password and a mismatched confirmation");
+    assert.equal(await signupRefused(a, { email: emailA, password: PW_A, confirm: `${PW_A}x`, ...profileA }), "Les mots de passe ne correspondent pas.", "mismatched confirmation refused server-side");
+    assert.equal(new URL(a.url()).pathname, "/login", "refusal stays on the form");
+    assert.equal(await a.locator('[name="firstName"]').inputValue(), "Alice", "typed profile kept");
+    assert.equal(await a.locator('[name="email"]').inputValue(), emailA, "typed e-mail kept");
+    assert.equal(await a.locator('[name="password"]').inputValue(), "", "password never sent back");
+    await a.goto(`${BASE}/login?mode=signup`);
+    assert.equal(await signupRefused(a, { email: emailB, password: PW_A, confirm: PW_A, ...profileA, vatNumber: "BE2123456789" }), "Numéro BCE invalide (BE suivi de 10 chiffres).", "the profile message names the field");
+    assert.equal(await a.locator('[name="vatNumber"]').inputValue(), "BE2123456789", "typed BCE kept");
+    assert.equal(await prisma.user.count({ where: { email: { in: [emailA, emailB] } } }), 0, "no account created");
+    step("signup rejects invalid email, weak password, a mismatched confirmation and a bad BCE in the page, naming the field and keeping the typed values (never the passwords)");
 
     await a.goto(`${BASE}/login?mode=signup&next=//example.com`);
     assert.equal(await a.locator('input[name="next"]').count(), 0, "page drops a protocol-relative next");
@@ -751,10 +766,13 @@ async function main() {
     await r7.pg.goto(`${BASE}/reset-password?token=${await mailMatch(E.email, /\/reset-password\?token=([\w-]+)/, mailsE)}`);
     await submit(r7.pg, { password: PW_M2, confirm: PW_M2 }, "Enregistrer le mot de passe");
     assert.match(r7.pg.url(), /\/login\?reset=1$/);
+    // A valid device cookie for this admin (current sv, the app's attributes) must not skip TOTP.
+    const svE = (await prisma.user.findUniqueOrThrow({ where: { id: E.id } })).sessionVersion;
+    await r7.c.addCookies([{ name: DEVICE_COOKIE, value: encodeDevice({ uid: E.id, sv: svE }), url: BASE, httpOnly: true, sameSite: "Lax", expires: Math.floor(Date.now() / 1000) + 30 * 86400 }]);
     await mfaLogin(r7.pg, E.email, PW_M2);
-    assert.equal(new URL(r7.pg.url()).pathname, "/mfa/verify", "admin goes to TOTP after a reset");
-    assert.ok(!(await names(r7.c)).includes(SESSION_COOKIE), "no session from the reset");
-    step("an admin who reset the password lands on /mfa/verify, no session");
+    assert.equal(new URL(r7.pg.url()).pathname, "/mfa/verify", "admin goes to TOTP after a reset, even with a valid device cookie");
+    assert.ok(!(await names(r7.c)).includes(SESSION_COOKIE), "no session from the reset nor the device cookie");
+    step("an admin who reset the password, holding a valid device cookie, lands on /mfa/verify, no session");
 
     // 8. Nothing sensitive in any visited URL (the HTML / RSC checks ran above).
     const secrets = [E_SECRET, key, ...backups, ...shown, ...hashes, ...tokens];

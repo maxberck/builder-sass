@@ -44,9 +44,11 @@ async function main() {
   assert.equal(u.lastName, "Martin");
   assert.equal(u.sessionVersion, lea.sessionVersion);
   // role or email change revokes them
+  await prisma.user.update({ where: { id: lea.id }, data: { resetTokenHash: `pending-${lea.id}`, resetExpiresAt: new Date(Date.now() + 60_000) } });
   await updateUser(admin.id, lea.id, { email: mail("lea2"), firstName: "Léa", lastName: "Martin", role: "CLIENT" });
   u = await byEmail("lea2");
   assert.equal(u.sessionVersion, lea.sessionVersion + 1);
+  assert.ok(u.resetTokenHash === null && u.resetExpiresAt === null, "an e-mail change kills a pending reset link");
   await updateUser(admin.id, lea.id, { email: mail("lea2"), firstName: "Léa", lastName: "Martin", role: "ADMIN" });
   u = await byEmail("lea2");
   assert.equal(u.role, "ADMIN");

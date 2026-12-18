@@ -23,12 +23,12 @@ type Purpose = Challenge["purpose"];
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const select = { id: true, email: true, role: true, sessionVersion: true, mustChangePassword: true, totpEnabledAt: true, totpSecretEnc: true, totpPendingEnc: true } as const;
 
-/** DB half of issueChallenge: stores the nonce hash and, for enrollment, a fresh pending secret. Returns the nonce. */
-export async function issueChallengeRow(user: MfaUser, purpose: Purpose) {
+/** DB half of issueChallenge: stores the nonce hash and, for enrollment, a fresh pending secret (plus `extra(nonce)` in the same update). Returns the nonce. */
+export async function issueChallengeRow(user: MfaUser, purpose: Purpose, extra: (nonce: string) => Prisma.UserUpdateInput = () => ({})) {
   const nonce = randomBytes(32).toString("base64url");
   // Fresh secret on every enroll challenge: a password holder who opened /mfa/setup can't keep the secret the admin later scans.
   const pending = purpose === "enroll" ? { totpPendingEnc: encryptSecret(newTotpSecret(), user.id, mfaKey(process.env)) } : {};
-  await prisma.user.update({ where: { id: user.id }, data: { ...pending, mfaChallengeHash: sha(nonce), mfaChallengeExpiresAt: new Date(Date.now() + challengeTtl(purpose) * 1000) } });
+  await prisma.user.update({ where: { id: user.id }, data: { ...extra(nonce), ...pending, mfaChallengeHash: sha(nonce), mfaChallengeExpiresAt: new Date(Date.now() + challengeTtl(purpose) * 1000) } });
   return nonce;
 }
 
@@ -108,9 +108,9 @@ export async function completeEnrollment(user: MfaUser, nonce: string, step: num
 
 /** DB half of startEmailChallenge: new challenge, new 6-digit code (hashed with the nonce), mail sent. Returns the nonce. */
 export async function issueEmailCode(user: MfaUser) {
-  const nonce = await issueChallengeRow(user, "email");
   const code = String(randomInt(0, 1e6)).padStart(6, "0");
-  await prisma.user.update({ where: { id: user.id }, data: { emailCodeHash: sha(`${nonce}:${code}`) } });
+  // One update: a concurrent resend can't pair this challenge with another request's code.
+  const nonce = await issueChallengeRow(user, "email", (n) => ({ emailCodeHash: sha(`${n}:${code}`) }));
   const sent = await sendMail({
     to: user.email,
     subject: "Votre code de connexion",

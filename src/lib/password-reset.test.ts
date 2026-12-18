@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { hashPassword, verifyPassword } from "./auth";
 import { consumePasswordReset, passwordChange, requestPasswordReset, RESET_TTL_S } from "./password-reset";
 import { prisma } from "./prisma";
-import { allow, resetChecks, resetSubmitChecks } from "./rate-limit";
+import { allow, hit, mfaChecks, resetChecks, resetSubmitChecks } from "./rate-limit";
 
 // Mails go to a temp outbox, never to Resend.
 const outbox = join(tmpdir(), `reset-test-${randomUUID()}.jsonl`);
@@ -104,6 +104,22 @@ async function main() {
   assert.equal(await consumePasswordReset(lastToken(h.email), NEW), true);
   const ha = await row(h.id);
   assert.ok(ha.totpEnabledAt && ha.totpSecretEnc === "v1.x.y.z");
+
+  // A client's code-step buckets (burnt by a password holder) are cleared by the reset; an admin's TOTP ceiling is not.
+  const mfaRows = (id: string) => prisma.rateLimit.count({ where: { key: { in: mfaChecks(id, null).map(([k]) => k) } } });
+  const burn = async (id: string) => {
+    rateKeys.push(...mfaChecks(id, null).map(([k]) => k));
+    for (const [k, l, w] of mfaChecks(id, null)) await hit(k, l, w);
+  };
+  const lc = await client();
+  const la = await client({ role: "ADMIN", totpEnabledAt: new Date() });
+  await burn(lc.id);
+  await burn(la.id);
+  for (const u of [lc, la]) await requestPasswordReset(u.email);
+  assert.equal(await consumePasswordReset(lastToken(lc.email), NEW), true);
+  assert.equal(await consumePasswordReset(lastToken(la.email), NEW), true);
+  assert.equal(await mfaRows(lc.id), 0, "client: mfa buckets cleared");
+  assert.equal(await mfaRows(la.id), 3, "admin: mfa buckets untouched");
 
   // Rate limits: reset:email 3 / 1 h, resetsubmit:ip 10 / 15 min.
   const rc = resetChecks(`rate-${randomUUID()}@example.test`, `203.0.113.${Math.floor(Math.random() * 250)}`);
