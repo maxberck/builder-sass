@@ -130,6 +130,11 @@ async function mfa() {
   assert.equal(await entry("/change-password"), "/login");
   assert.equal(await entry("/change-password", { session: encodeSession({ uid: "u1", role: "ADMIN", mcp: true, sv: 0 }) }), null);
   assert.equal(await entry("/admin/sites", { mfa: enNow }), "/login?next=%2Fadmin%2Fsites", "a challenge opens nothing else");
+  assert.equal(await entry("/forgot-password"), null, "public without a session");
+  assert.equal(await entry("/reset-password?token=t"), null);
+  assert.equal(await entry("/forgot-password", { session: encodeSession({ uid: "u1", role: "CLIENT", mcp: false, sv: 0 }) }), "/dashboard");
+  assert.equal(await entry("/reset-password?token=t", { session: encodeSession({ uid: "u1", role: "ADMIN", mcp: false, sv: 0 }) }), "/admin/sites");
+  assert.equal(await entry("/forgot-password", { session: "forged.sig" }), null, "an invalid cookie is no session");
 }
 async function main() {
   await mfa();

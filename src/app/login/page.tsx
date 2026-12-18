@@ -28,7 +28,7 @@ const SIGNUP_ERRORS: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { error, next, mode } = await searchParams;
+  const { error, next, mode, reset } = await searchParams;
   const nextPath = safeNext(next);
   const signup = mode === "signup";
   const err = typeof error === "string" ? error : undefined;
@@ -67,6 +67,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </form>
       ) : (
         <form action={loginAction} className="mt-8 space-y-5">
+          {reset && !err && <p role="status" className="rounded-xl bg-muted px-3.5 py-2.5 text-sm">Mot de passe modifié. Connectez-vous avec le nouveau.</p>}
           <FormError message={err ? (LOGIN_ERRORS[err] ?? "E-mail ou mot de passe incorrect.") : undefined} />
           {nextPath && <input type="hidden" name="next" value={nextPath} />}
           <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />

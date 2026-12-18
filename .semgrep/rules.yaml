@@ -22,7 +22,7 @@ rules:
     severity: ERROR
     message: "Every exported server action is a public endpoint: its first statement must be await requireAdmin() / requireSiteAccess(siteId) / requireUser() / getCurrentSession() / requireMfaChallenge(purpose)."
     paths:
-      exclude: ["src/app/login/actions.ts"] # login, signup, logout: public by design
+      exclude: ["src/app/login/actions.ts", "src/app/forgot-password/actions.ts", "src/app/reset-password/actions.ts"] # login, signup, logout, password reset: public by design (rate limit first)
     patterns:
       - pattern-inside: |
           "use server";

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/authorization";
 import { issueChallenge, readChallenge, startEmailChallenge, type MfaUser } from "@/lib/mfa";
+import { passwordChange } from "@/lib/password-reset";
 import { parseProfile } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import { mfaKeyProblem } from "@/lib/totp";
@@ -118,7 +119,7 @@ export async function changePasswordAction(formData: FormData) {
   // Bumping sessionVersion kills every other cookie (and challenge) for this user; this tab gets a fresh one.
   const { sessionVersion } = await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash: await hashPassword(next), mustChangePassword: false, sessionVersion: { increment: 1 } },
+    data: await passwordChange(next),
     select: { sessionVersion: true },
   });
   if (pending) {

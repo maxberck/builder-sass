@@ -54,6 +54,13 @@ export const signupChecks = (email: string, ip: string | null): Check[] => [
   ...ipCheck("signup:ip", ip, 5, 60 * 60),
 ];
 
+/** Forgot-password requests (counted before any lookup) and reset-form submissions. */
+export const resetChecks = (email: string, ip: string | null): Check[] => [
+  [rateKey("reset:email", email), 3, 60 * 60],
+  ...ipCheck("reset:ip", ip, 10, 60 * 60),
+];
+export const resetSubmitChecks = (ip: string | null): Check[] => ipCheck("resetsubmit:ip", ip, 10, 15 * 60);
+
 /**
  * Public contact form. Per (site, email) stops one sender spamming an inbox; per site caps floods from rotating IPs
  * (a determined attacker can fill it and block one site's form for an hour, accepted to protect the DB).

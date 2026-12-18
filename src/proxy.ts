@@ -6,6 +6,7 @@ import { findPreviewPage, hidesSite } from "@/lib/site-admin";
 const PROTECTED = /^\/(admin|dashboard|editor)(\/|$)/;
 const PREVIEW = /^\/preview\/([^/]+)(\/.*)?$/;
 const MFA = /^\/mfa(\/|$)/;
+const RESET = /^\/(forgot|reset)-password\/?$/;
 const SITE = /^\/(?:editor|dashboard\/sites)\/([^/]+)/;
 
 // Multi-tenancy via independent custom domains only (no subdomains).
@@ -45,6 +46,11 @@ async function gate(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const isProtected = PROTECTED.test(pathname);
   const isMfa = MFA.test(pathname);
+  if (RESET.test(pathname)) {
+    // Public, but a signed-in user has nothing to recover here.
+    const session = decodeSession(req.cookies.get(SESSION_COOKIE)?.value);
+    return session ? NextResponse.redirect(new URL(homePath(session.role), req.url)) : NextResponse.next();
+  }
   if (!isProtected && !isMfa && pathname !== "/change-password") return NextResponse.next();
 
   const to = (path: string) => NextResponse.redirect(new URL(path, req.url));
