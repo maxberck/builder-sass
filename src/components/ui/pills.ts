@@ -8,7 +8,7 @@ const action = cn(pill, "h-10 px-3 sm:px-3.5 text-[13px]");
 export const pillPrimary = cn(action, "bg-foreground text-background hover:bg-foreground/85");
 export const pillOutline = cn(action, "border border-foreground/20 bg-background hover:border-foreground/40 hover:bg-foreground/[0.04]");
 /** Logout: red text and outline, no fill. */
-export const pillDanger = cn(action, "border border-destructive bg-background text-destructive hover:bg-destructive/[0.02]");
+export const pillDanger = cn(action, "border border-destructive bg-background text-destructive hover:border-destructive/70 hover:underline");
 export const pillSecondary = cn(action, "bg-foreground/[0.07] hover:bg-foreground/[0.12]");
 /** The editor's one main action. */
 export const pillAccent = cn(action, "bg-cobalt px-4.5 text-white shadow-[0_1px_2px_rgb(0_0_0/0.12),0_6px_16px_-6px_var(--accent-cobalt)] hover:bg-cobalt/85 aria-disabled:pointer-events-none aria-disabled:opacity-70");
