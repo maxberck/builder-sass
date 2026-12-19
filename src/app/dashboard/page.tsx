@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { card, cardTitle, microPill, pillOutline, pillPrimary, pillSecondary } from "@/components/ui/pills";
 import { homePath } from "@/lib/auth";
 import { requireUser } from "@/lib/authorization";
-import { modelName } from "@/lib/demo";
+import { modelName, orderHref } from "@/lib/demo";
 import { openOrder } from "@/lib/order-store";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
@@ -34,13 +34,13 @@ export default async function DashboardPage() {
   const linked = sites.reduce((n, s) => n + s.domains.length, 0);
 
   return (
-    <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro={`${hello}${sites.length === 0 ? "Suivez votre commande ici." : "Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus."}`}>
+    <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro={`${hello}${sites.length === 0 ? (order ? "Suivez votre commande ici." : "Choisissez un modèle pour commander votre site.") : "Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus."}`}>
       {sites.length === 0 ? (
         order ? (
           <div className={cn(card, "space-y-3 p-6 sm:p-8")}>
             <h2 className={cn(cardTitle, "text-xl sm:text-2xl")}>{order.status === "IN_PROGRESS" ? "Votre site est en préparation" : "Commande reçue"}</h2>
             <p className="text-muted-foreground">{modelName(order.demoId)}, commandé le {dateFmt.format(order.createdAt)}.</p>
-            <Link href="/commander" className={pillSecondary}>Voir ma commande</Link>
+            <Link href={orderHref()} className={pillSecondary}>Voir ma commande</Link>
           </div>
         ) : (
           <div className={cn(card, "space-y-4 p-6 leading-relaxed sm:p-8")}>
