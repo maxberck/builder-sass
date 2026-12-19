@@ -21,6 +21,8 @@ type PageJson = { root: { props: Record<string, unknown> }; content: { type: str
 async function main() {
   const template = await prisma.site.findFirstOrThrow({ where: { isTemplate: true }, orderBy: { name: "asc" }, select: { id: true } });
   const user = await prisma.user.create({ data: { email: `e2e-${run}@example.test`, passwordHash: "x", role: "CLIENT", mustChangePassword: false } });
+  // A client's carousel only offers featured styles: the « dock » preview below needs this one unlocked (deleted with the user).
+  await prisma.styleGrant.create({ data: { userId: user.id, key: "Navbar.variant.dock" } });
   const browser = await chromium.launch();
   try {
     const clone = await cloneSite(template.id, `e2e-${run}`, { kind: "existing", userId: user.id });

@@ -198,8 +198,9 @@ async function main() {
     const start = await current();
     assert.match(start!, /\(actuel\)/);
     assert.ok(await apply.isDisabled());
-    // Not `rail`: its wrapper has no height, so `select` cannot click it again.
-    const pick = () => bar.locator('li button[aria-pressed="false"]:not([aria-label="Colonne fixe"])').nth(2);
+    // Not `rail` or `overlay`: their wrapper has no height (the click lands on the Hero under it), so `select` cannot click it again.
+    // A client's list is filtered to the featured styles, so the third card is not the one it was on the full list.
+    const pick = () => bar.locator('li button[aria-pressed="false"]:not([aria-label="Colonne fixe"]):not([aria-label="Superposé"])').nth(2);
     const preview = async (type = "Navbar") => {
       const old = await html(type);
       await pick().click();
@@ -498,7 +499,7 @@ async function main() {
       await p.setViewportSize({ width: w, height: 800 });
       await p.goto(`${BASE}/dashboard/sites/${clone.siteId}/domains`);
       const nav = p.getByRole("navigation", { name: "Navigation principale" });
-      assert.deepEqual(await nav.getByRole("listitem").allInnerTexts().then((t) => t.length), 3);
+      assert.deepEqual(await nav.getByRole("listitem").allInnerTexts().then((t) => t.length), 4); // mes sites, profil, mot de passe, se déconnecter
       const box = (await nav.boundingBox())!, main = (await p.getByRole("heading", { level: 1 }).boundingBox())!;
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}px: no sideways scroll`);
       await shot(`dash${w}`);
