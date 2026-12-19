@@ -30,7 +30,7 @@ export type Box = { top: number; left: number; bottom: number; right: number };
 const GAP = 12;
 const overlaps = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-/** Where the bubble goes: under, over, then beside the target, never over it or `avoid` (the dock); else centred above the dock, else at the top. */
+/** Where the bubble goes: under, over, then beside the target, never over it or `avoid` (the dock); else centred, away from the target, above the dock. */
 export function placeBubble(size: { w: number; h: number }, view: { w: number; h: number }, target: Box | null, avoid: Box[]): { top: number; left: number } {
   const clampX = (x: number) => Math.min(Math.max(x, GAP), Math.max(GAP, view.w - size.w - GAP));
   const blocked = [...avoid, ...(target ? [target] : [])];
@@ -48,8 +48,10 @@ export function placeBubble(size: { w: number; h: number }, view: { w: number; h
     ].find(fits);
     if (spot) return spot;
   }
+  // No free side (no target, or a tall one on a phone): centred, in the half of the screen away from the target's centre.
   const left = clampX((view.w - size.w) / 2);
+  if (target && target.top + target.bottom >= view.h) return { top: GAP, left };
   let top = view.h - size.h - GAP;
   for (const b of avoid) if (overlaps({ top, left, bottom: top + size.h, right: left + size.w }, b)) top = b.top - GAP - size.h;
-  return fits({ top, left }) ? { top, left } : { top: GAP, left };
+  return { top: Math.max(GAP, top), left };
 }

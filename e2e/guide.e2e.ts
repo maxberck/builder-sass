@@ -100,6 +100,14 @@ async function main() {
       await pick(p);
       await at(p, 3);
       await pick(p);
+      // Escape on a previewed style cancels the preview, not the guide.
+      const styles = canvas(p).getByRole("group", { name: "Styles de la section" });
+      await styles.getByRole("button", { name: (await styles.getByRole("button", { name: "Suivant" }).isEnabled()) ? "Suivant" : "Précédent" }).click();
+      for (let i = 0; i < 30 && !(await styles.getByRole("button", { name: "Appliquer" }).isEnabled()); i++) await p.waitForTimeout(100);
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(300);
+      assert.equal(await bubble(p).count(), 1, "Escape in the carousel keeps the guide");
+      assert.ok(await styles.getByRole("button", { name: "Appliquer" }).isDisabled(), "…and drops the preview");
       await applyOther(p);
       await at(p, 4);
       await p.getByRole("button", { name: "annuler", exact: true }).click();
@@ -122,11 +130,11 @@ async function main() {
       await p.waitForURL(/slug=/);
       await savedAs(7);
       await canvas(p).locator("[data-puck-component]").first().waitFor({ timeout: 120_000 });
-      await bubble(p).getByText(/^(8|9)\/10$/).waitFor({ timeout: 60_000 });
-      if (await bubble(p).getByText("8/10", { exact: true }).count()) {
-        await at(p, 8);
-        await p.getByTitle("Switch to Small viewport").click();
-      }
+      // Step 8 counts a change of screen: the phone, or the large screen when the canvas already shows the phone.
+      await at(p, 8);
+      const onPhone = (await bubble(p).innerText()).includes("déjà le téléphone");
+      if (w === 390) assert.ok(onPhone, "390 px: the canvas starts on the phone, the bubble says so");
+      await p.getByTitle(`Switch to ${onPhone ? "Large" : "Small"} viewport`).click();
       await at(p, 9);
       await p.getByRole("button", { name: "Publier" }).click();
       await p.getByRole("status").filter({ hasText: "Page publiée" }).waitFor();
@@ -144,23 +152,40 @@ async function main() {
     };
 
     const p = await journey(1440, 900);
-    // « Guide » in the editor bar restarts; « Quitter » then Escape end it.
+    // « Guide » in the editor bar restarts at the first editor step (2/10); a section already picked does not count.
+    await pick(p);
     await p.getByRole("button", { name: "Guide", exact: true }).click();
-    await at(p, 1);
+    await at(p, 2);
     await savedAs(0);
+    await p.waitForTimeout(800);
+    await at(p, 2);
+    // « Quitter », then Escape from the bubble, the canvas and the dock end it.
     await bubble(p).getByRole("button", { name: "Quitter" }).click();
     assert.equal(await bubble(p).count(), 0);
     await savedAs(10);
-    await p.getByRole("button", { name: "Guide", exact: true }).click();
-    await at(p, 1);
-    await p.keyboard.press("Escape");
-    assert.equal(await bubble(p).count(), 0, "Escape quits");
-    await savedAs(10);
+    for (const from of ["bubble", "canvas", "dock"] as const) {
+      await p.getByRole("button", { name: "Guide", exact: true }).click();
+      await at(p, 2);
+      await savedAs(0);
+      if (from === "canvas") await canvas(p).locator("body").click({ force: true, position: { x: 5, y: 5 } });
+      if (from === "dock") await p.getByRole("button", { name: "réglages", exact: true }).focus();
+      await p.keyboard.press("Escape");
+      await bubble(p).waitFor({ state: "detached" }).catch(() => assert.fail(`Escape from the ${from} quits`));
+      await savedAs(10);
+    }
+    // Opened with no progress (null or 0), the editor starts at its own first step, never the dashboard's.
+    for (const guideStep of [null, 0]) {
+      await prisma.user.update({ where: { id: user.id }, data: { guideStep } });
+      await p.reload();
+      await canvas(p).locator("[data-puck-component]").first().waitFor({ timeout: 120_000 });
+      await at(p, 2);
+    }
+    await prisma.user.update({ where: { id: user.id }, data: { guideStep: 10 } });
     await p.goto(`${BASE}/dashboard`);
     assert.equal(await bubble(p).count(), 0, "quit: no bubble on the dashboard");
     await p.getByRole("button", { name: "Guide", exact: true }).click();
     await at(p, 1);
-    step("« Quitter » and Escape end the guide (10); « Guide » restarts it at 1/10, in the editor and on the dashboard");
+    step("« Guide » restarts (editor 2/10, dashboard 1/10), a held pick does not count; « Quitter » and Escape from anywhere end it (10); no progress opens the editor at 2/10");
     await p.context().close();
 
     const phone = await journey(390, 844);

@@ -19,12 +19,23 @@ for (const target of [
   { top: 60, bottom: 100, left: 1300, right: 1420 }, // Publier, top right
   { top: 850, bottom: 890, left: 700, right: 760 }, // a dock button
   { top: 400, bottom: 800, left: 300, right: 1140 }, // the carousel
-  { top: 0, bottom: 900, left: 0, right: 1440 }, // covers everything: no free spot
 ]) {
   const p = at(placeBubble(size, view, target, [dock]));
   assert.ok(p.left >= 0 && p.right <= view.w && p.top >= 0 && p.bottom <= view.h, `inside the window ${JSON.stringify(p)}`);
   assert.ok(!hit(p, dock), `off the dock ${JSON.stringify(p)}`);
-  if (target.bottom - target.top < 900) assert.ok(!hit(p, target), `off the target ${JSON.stringify(p)}`);
+  assert.ok(!hit(p, target), `off the target ${JSON.stringify(p)}`);
+}
+// A target too tall for any side (whole screen; a phone section): centred, in the other half of the screen, off the dock.
+const phone = { w: 390, h: 844 }, phoneDock: Box = { top: 780, bottom: 840, left: 10, right: 380 };
+for (const [v, target, d] of [
+  [view, { top: 0, bottom: 900, left: 0, right: 1440 }, dock],
+  [phone, { top: 100, bottom: 700, left: 0, right: 390 }, phoneDock], // centre in the top half
+  [phone, { top: 300, bottom: 770, left: 0, right: 390 }, phoneDock], // centre in the bottom half
+] as const) {
+  const p = at(placeBubble(size, v, target, [d]));
+  assert.equal(p.left, (v.w - size.w) / 2, "centred");
+  assert.ok(p.top >= 0 && p.bottom <= v.h && !hit(p, d), `inside, off the dock ${JSON.stringify(p)}`);
+  assert.notEqual((p.top + p.bottom) / 2 < v.h / 2, (target.top + target.bottom) / 2 < v.h / 2, `the other half ${JSON.stringify(p)}`);
 }
 const lost = placeBubble(size, { w: 390, h: 844 }, null, [{ top: 780, bottom: 840, left: 10, right: 380 }]);
 assert.equal(lost.left, (390 - 320) / 2, "no target: centred");

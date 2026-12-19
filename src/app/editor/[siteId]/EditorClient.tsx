@@ -204,12 +204,15 @@ function EditorDock() {
   );
 }
 
-/** The bubble of the editor's steps (2-10, or 1 when restarted here), then its end: « Essayer un autre modèle » or « Commander ce modèle ». */
+/** The bubble of the editor's steps (2-10), then its end: « Essayer un autre modèle » or « Commander ce modèle ». */
 function EditorGuide() {
   const guide = useGuideState();
   const { phase, guideEnd } = useContext(Editor);
   const [ended, setEnded] = useState(false);
   const step = guide?.step ?? GUIDE_DONE;
+  // Step « phone » on a canvas already on the phone: the gesture is the other way.
+  const onPhone = usePuck((s) => s.appState.ui.viewports.current.width) === PHONE;
+  const phone = GUIDE_STEPS[step]?.id === "phone" && onPhone;
   useGuide(guide && step < GUIDE_DONE ? GUIDE_STEPS[step].id : null, phase, (href) => {
     if (!guide) return;
     if (!href) return guide.go(step + 1);
@@ -222,11 +225,13 @@ function EditorGuide() {
       onSkip={() => { if (step === GUIDE_DONE - 1) setEnded(true); guide.go(step + 1); }}
       onQuit={() => { setEnded(false); if (step < GUIDE_DONE) guide.go(GUIDE_DONE); }}
       end={guideEnd}
+      anchor={GUIDE_STEPS[step]?.id === "phone" ? `button[title="Switch to ${phone ? "Large" : "Small"} viewport"]` : undefined}
+      text={phone ? "Le canevas montre déjà le téléphone : passez au grand écran pour comparer." : undefined}
     />
   );
 }
 
-/** « Guide » in the bar of a trial: restarts at step 1. */
+/** « Guide » in the bar of a trial: restarts at the first editor step. */
 function GuideButton() {
   const guide = useGuideState();
   return guide && <button type="button" className={pillLink} onClick={guide.restart}>Guide</button>;
@@ -250,8 +255,9 @@ function keptDraft(key: string, saved: string): Data | null {
 }
 
 // Phone, phone on its side, tablet, desktop. A fixed height is the fold: the canvas scrolls inside it (useCanvasHeight). Puck words the buttons « Switch to <label> viewport » (the e2e suites read it).
+const PHONE = 390;
 const viewports: Viewports = [
-  { width: 390, height: 844, icon: "Smartphone", label: "Small" },
+  { width: PHONE, height: 844, icon: "Smartphone", label: "Small" },
   { width: 844, height: 390, icon: <Smartphone aria-hidden className="size-4 rotate-90" />, label: "paysage" },
   { width: 768, height: "auto", icon: "Tablet", label: "Medium" },
   { width: 1440, height: 900, icon: "Monitor", label: "Large" },

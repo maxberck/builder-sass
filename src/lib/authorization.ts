@@ -58,7 +58,7 @@ export async function requireMfaChallenge(purpose: Challenge["purpose"]): Promis
 /** Logged-in user allowed on this site, else 404 (doesn't reveal whether the site exists). */
 export async function requireSiteAccess(siteId: string) {
   const session = await requireUser();
-  const site = await prisma.site.findUnique({ where: { id: siteId }, select: { id: true, ownerId: true, isTrial: true } });
+  const site = await prisma.site.findUnique({ where: { id: siteId }, select: { id: true, ownerId: true, isTrial: true, sourceSiteId: true } });
   if (!site || !canAccessSite(session, site.ownerId)) notFound();
   return { session, site };
 }

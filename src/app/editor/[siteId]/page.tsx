@@ -29,12 +29,9 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
   const pending = proposal?.status === "PENDING" ? proposal : null;
   const proposed = asProposal ? (pending?.pages[slug]?.data as Partial<Data> | undefined) : undefined;
   const stored = safeUrls(proposed ?? page.stored);
-  // Guide d'accueil: a client on their trial only (null = never started, shown from its first step).
+  // Guide d'accueil: a client on their trial only (null = never started; the editor shows its own first step).
   const guide = role === "CLIENT" && site.isTrial
-    ? await Promise.all([
-      prisma.user.findUnique({ where: { id: uid }, select: { guideStep: true } }),
-      prisma.site.findUnique({ where: { id: siteId }, select: { sourceSiteId: true } }),
-    ]).then(([u, s]) => ({ step: u?.guideStep ?? 0, order: orderHref(featuredDemos.find((r) => r.id === s?.sourceSiteId)) }))
+    ? { step: (await prisma.user.findUnique({ where: { id: uid }, select: { guideStep: true } }))?.guideStep ?? 0, order: orderHref(featuredDemos.find((r) => r.id === site.sourceSiteId)) }
     : null;
   const owner = asProposal
     ? (await prisma.site.findUnique({ where: { id: siteId }, select: { owner: { select: { firstName: true, lastName: true, email: true } } } }))?.owner
