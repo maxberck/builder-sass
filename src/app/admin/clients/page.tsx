@@ -15,7 +15,7 @@ export default async function ClientsPage() {
   const session = await requireAdmin();
   const users = await prisma.user.findMany({
     orderBy: [{ role: "asc" }, { email: "asc" }],
-    select: { id: true, email: true, firstName: true, lastName: true, role: true, mustChangePassword: true, totpEnabledAt: true, _count: { select: { sites: true } }, orders: { where: { status: { in: [...OPEN_STATUSES] } }, take: 1, select: { status: true } } },
+    select: { id: true, email: true, firstName: true, lastName: true, role: true, mustChangePassword: true, totpEnabledAt: true, _count: { select: { sites: { where: { isTrial: false } } } }, orders: { where: { status: { in: [...OPEN_STATUSES] } }, take: 1, select: { status: true } } },
   });
   const clients = users.filter((u) => u.role === "CLIENT").length;
 

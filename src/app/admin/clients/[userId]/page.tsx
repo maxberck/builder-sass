@@ -42,6 +42,7 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
       restaurantName: true, companyName: true, legalForm: true, vatNumber: true, phone: true, emailVerifiedAt: true,
       orders: { orderBy: { createdAt: "desc" }, select: { id: true, demoId: true, cuisine: true, clientele: true, ambiance: true, styleWish: true, notes: true, files: true, status: true, filesPurgedAt: true, createdAt: true } },
       sites: {
+        where: { isTrial: false },
         orderBy: { createdAt: "desc" },
         select: { id: true, name: true, createdAt: true, domains: { select: { domain: true } }, pages: { select: { published: true } } },
       },
@@ -52,7 +53,7 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
     prisma.styleGrant.findMany({ where: { OR: [{ userId: null }, { userId: user.id }] }, select: { userId: true, key: true } }),
     // A template only takes an admin owner (assignableOwner): clients are not offered one.
     prisma.site.findMany({
-      where: { OR: [{ ownerId: null }, { ownerId: { not: user.id } }], ...(user.role === "CLIENT" && { isTemplate: false }) },
+      where: { isTrial: false, OR: [{ ownerId: null }, { ownerId: { not: user.id } }], ...(user.role === "CLIENT" && { isTemplate: false }) },
       orderBy: { name: "asc" },
       select: { id: true, name: true, owner: { select: { email: true } } },
     }),

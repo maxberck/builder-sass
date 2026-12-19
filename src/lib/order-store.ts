@@ -104,9 +104,19 @@ export async function setOrderStatus(orderId: string, from: OrderStatus, to: Ord
   if (to === "DELIVERED") {
     const order = await prisma.order.findUnique({ where: { id: orderId }, select: { userId: true } });
     if (!order) return { error: "Commande introuvable." };
-    if ((await prisma.site.count({ where: { ownerId: order.userId } })) === 0) return { error: "Attribuez d'abord un site à ce client." };
+    if ((await prisma.site.count({ where: { ownerId: order.userId, isTrial: false } })) === 0) return { error: "Attribuez d'abord un site à ce client." };
   }
-  const { count } = await prisma.order.updateMany({ where: { id: orderId, status: from }, data: { status: to, statusAt: new Date() } });
+  const data = { status: to, statusAt: new Date() };
+  let count: number;
+  if (to === "DELIVERED") {
+    // Delivery replaces the trial: delete it only when this call really moved the order.
+    const order = await prisma.order.findUnique({ where: { id: orderId }, select: { userId: true } });
+    count = await prisma.$transaction(async (tx) => {
+      const r = await tx.order.updateMany({ where: { id: orderId, status: from }, data });
+      if (r.count === 1) await tx.site.deleteMany({ where: { ownerId: order!.userId, isTrial: true } });
+      return r.count;
+    });
+  } else count = (await prisma.order.updateMany({ where: { id: orderId, status: from }, data })).count;
   return count === 1 ? { value: null } : { error: "La commande a changé entre-temps : rechargez la page." };
 }
 

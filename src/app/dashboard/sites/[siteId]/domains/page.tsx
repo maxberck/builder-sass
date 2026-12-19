@@ -24,7 +24,7 @@ export default async function DomainsPage({ params }: PageProps<"/dashboard/site
   const { siteId } = await params;
   const { session } = await requireSiteAccess(siteId);
   const site = await prisma.site.findUnique({ where: { id: siteId }, include: { domains: true } });
-  if (!site) notFound();
+  if (!site || site.isTrial) notFound();
   const cnameTarget = process.env.NEXT_PUBLIC_APP_DOMAIN ?? "your-app-domain.com";
 
   return (
