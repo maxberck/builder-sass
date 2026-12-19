@@ -1,6 +1,8 @@
-// Run: start the app with the fake Storage and the outbox (never the real Storage, never a real e-mail):
-//   SUPABASE_URL=http://localhost:54399 SUPABASE_SECRET_KEY=fake MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx next dev -p 3100   (no RESEND_API_KEY)
-// then: npx tsx --conditions=react-server --env-file=.env e2e/order.e2e.ts   (this test starts the fake Storage on :54399 itself)
+// Run: start the app with the fake Storage and the outbox (never the real Storage, never a real e-mail; values set in the shell, empty
+// included, beat the env file, an unset one is filled from it):
+//   RESEND_API_KEY= SUPABASE_URL=http://localhost:54399 SUPABASE_SECRET_KEY=fake MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx next dev -p 3100
+// then: RESEND_API_KEY= SUPABASE_URL=http://localhost:54399 SUPABASE_SECRET_KEY=fake MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx tsx --conditions=react-server --env-file=.env e2e/order.e2e.ts
+// (this test starts the fake Storage on :54399 itself and refuses to run with a Resend key or another SUPABASE_URL)
 // Order journey (project B): landing « commander » → login → signup + e-mail code → form with the model; field error keeps the typed
 // values; 2 uploads survive a reload; « Retirer » aborts an upload in flight; send → confirmation, admin mail, dashboard; another
 // client sees nothing and can't submit the first one's file; admin sees the order, downloads a file, « Marquer livrée » disabled
@@ -117,6 +119,19 @@ async function entryPoints(browser: Browser) {
       });
       assert.deepEqual(covered, [], `${w}×${h} ${y}: the floating button covers no site control`);
     }
+    if (w >= 640) {
+      // Keyboard focus shows on the dark Kuro page: outline and ring change from the resting state (WCAG 2.4.7).
+      await page.evaluate(() => scrollTo(0, 0));
+      const btn = page.locator("[data-order-dock] a");
+      const look = () => btn.evaluate((b) => { const c = getComputedStyle(b); return `${c.outlineStyle} ${c.outlineColor} ${c.outlineWidth} | ${c.boxShadow}`; });
+      const rest = await look();
+      await btn.focus();
+      await page.waitForTimeout(400); // the pill's 200 ms transition
+      assert.ok(await btn.evaluate((b) => b.matches(":focus-visible")), "focus-visible on the floating button");
+      const focused = await look();
+      assert.notEqual(focused, rest, `${w}×${h}: focused button looks different (${rest} → ${focused})`);
+      assert.match(focused, /^solid rgb\(255, 255, 255\)/, "white outline on focus");
+    }
     await page.goto(`${BASE}/demo/${key(other)}`);
     await page.waitForLoadState("networkidle");
     assert.equal(await page.getByRole("link", { name: "Commander ce modèle" }).count(), 0, "no button on a non-featured demo");
@@ -127,6 +142,9 @@ async function entryPoints(browser: Browser) {
 }
 
 async function main() {
+  // Never a real e-mail nor the real Storage: the test loads the same env file as the app (an empty RESEND_API_KEY beats it).
+  assert.ok(!process.env.RESEND_API_KEY?.trim(), "RESEND_API_KEY must be empty: run with RESEND_API_KEY= (mail goes to the outbox)");
+  assert.equal(process.env.SUPABASE_URL && new URL(process.env.SUPABASE_URL).origin, FAKE, `SUPABASE_URL must be the fake Storage (${FAKE})`);
   const fake = await startFakeStorage(FAKE_PORT);
   const browser = await chromium.launch();
   const admin = await prisma.user.create({ data: enrolledAdmin(emailAdmin).data });
