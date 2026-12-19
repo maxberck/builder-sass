@@ -68,7 +68,7 @@ function BentoCard({ r, i }: { r: RestaurantSeed; i: number }) {
   );
 }
 
-/** One demo card. `detailed` (on /demos) adds city, concept and the four style layers; `bento` is the landing grid card. */
+/** One demo card. `detailed` adds city, concept and the four style layers; `bento` is the landing grid card. */
 export function DemoCard({ r, i, n, detailed, bento }: { r: RestaurantSeed; i: number; n: number; detailed?: boolean; bento?: boolean }) {
   if (bento) return <BentoCard r={r} i={i} />;
   const t = THEMES[r.theme] as Record<string, string>;

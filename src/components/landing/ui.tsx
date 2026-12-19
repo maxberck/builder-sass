@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-// Shared by the landing (src/app/page.tsx) and /demos; the dashboards (own look: ui/pills.ts) take BRAND, focus and textLink. Business copy stays in LANDING_CONTENT; only the
+// Shared by the landing (src/app/page.tsx); the dashboards (own look: ui/pills.ts) take BRAND, focus and textLink. Business copy stays in LANDING_CONTENT; only the
 // brand is here because all of them need it. Client components import this file: keep it free of seed data and themes
 // (the demo cards live in DemoCard.tsx).
 export const BRAND = { name: "Socle", tagline: "Studio de sites B2B" }; // PLACEHOLDER brand name
