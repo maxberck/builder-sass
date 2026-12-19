@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { Data } from "@measured/puck";
 import { prisma } from "@/lib/prisma";
+import { allowedStyles } from "@/lib/style-access";
 import { loadEditorPage, restoreDelivered, savePage } from "./pages";
 import { BLANK_PAGE } from "./slug";
 
@@ -96,6 +97,29 @@ async function main() {
     assert.deepEqual(await restoreDelivered(site.id, "/carte"), [domain], "returns the domains to refresh");
     assert.deepEqual((await loadEditorPage(site.id, "/carte"))?.stored?.content, edited.content, "back to the delivered version");
     assert.equal(JSON.stringify((await rows(site.id)).filter((p) => p.slug !== "/carte")), untouched, "other pages untouched");
+    // Client styles: the delivered page passes as is; a style no demo or page carries is refused until granted (to all, not to another client).
+    const mk = (tag: string) => prisma.user.create({ data: { email: `tmp-${tag}-${randomUUID()}@test.local`, passwordHash: "x" } });
+    const [me, you] = [await mk("a"), await mk("b")];
+    try {
+      const allowed = () => allowedStyles(site.id, me.id);
+      const live = JSON.parse(JSON.stringify(data("/carte")));
+      await prisma.page.update({ where: { siteId_slug: { siteId: site.id, slug: "/carte" } }, data: { puckData: live, delivered: live } });
+      await savePage(site.id, "/carte", data("/carte"), false, await allowed());
+      const styled = (v: string) => {
+        const d = data("/carte");
+        (d.content[0].props as Record<string, unknown>).variant = v;
+        return d;
+      };
+      await assert.rejects(savePage(site.id, "/carte", styled("zz-new"), false, await allowed()), /Ce style n'est pas disponible/);
+      await prisma.styleGrant.create({ data: { userId: you.id, key: "Navbar.variant.zz-new" } });
+      await assert.rejects(savePage(site.id, "/carte", styled("zz-new"), false, await allowed()), /Ce style/, "another client's grant does not count");
+      await prisma.styleGrant.create({ data: { userId: null, key: "Navbar.variant.zz-new" } });
+      await savePage(site.id, "/carte", styled("zz-new"), false, await allowed());
+      await savePage(site.id, "/carte", styled("zz-admin")); // no `allowed` (admin): no gate
+    } finally {
+      await prisma.styleGrant.deleteMany({ where: { key: "Navbar.variant.zz-new" } });
+      await prisma.user.deleteMany({ where: { id: { in: [me.id, you.id] } } });
+    }
     console.log("editor pages ok");
   } finally {
     await prisma.site.deleteMany({ where: { id: { in: [site.id, other.id] } } });
