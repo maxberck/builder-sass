@@ -19,6 +19,7 @@ model Site {
   owner            User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   tags             String[]         @default([]) // admin catalog filters (cuisine / style), see src/lib/catalog.ts
   isTemplate       Boolean          @default(false) // seeded demo: cloned for clients, never assigned to one
+  isTrial          Boolean          @default(false) // site d'essai du client (projet C) : pas de photo, domaine, aperçu ni proposition
   sourceSiteId     String? // site this one was cloned from (lineage only, the source is never written)
   source           Site?            @relation("SiteClones", fields: [sourceSiteId], references: [id], onDelete: SetNull)
   clones           Site[]           @relation("SiteClones")
@@ -103,6 +104,19 @@ model User {
   sites                 Site[]
   proposals             SiteProposal[] @relation("ProposalAuthor")
   orders                Order[]
+  guideStep             Int? // null jamais commencé, 0..9 en cours, 10 terminé/quitté
+  styleGrants           StyleGrant[]
+}
+
+// Styles débloqués par l'admin (projet C). userId null = pour tous les clients. key = "type.prop.value".
+model StyleGrant {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 // Fixed-window counters for login/signup/password-change/contact throttling. `key` = "<scope>:<sha256(value)>", never raw emails/IPs.
