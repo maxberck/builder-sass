@@ -14,8 +14,9 @@ import { cn } from "@/lib/utils";
 import { discardProposalAction, restoreDeliveredAction, savePageAction } from "./actions";
 import { ImageEditProvider, ImagePanel } from "./ImagePanel";
 import { BlockOverlay, CanvasFrame, Outline, showSidebars, useEditText, useToolGate } from "./SelectionFrame";
+import { restrictStyles } from "./styles";
 import { editorHref, pageLabel, puckPermissions, type EditorPermissions } from "./slug";
-import { AllowedStyles, StylePreview, previewable, restrictStyles, previewableRoot, usePuck, useStylePreview } from "./StyleCarousel";
+import { AllowedStyles, StylePreview, previewable, previewableRoot, usePuck, useStylePreview } from "./StyleCarousel";
 
 const noop = () => () => {};
 

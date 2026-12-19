@@ -131,7 +131,7 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
         </section>
       )}
 
-      <section aria-labelledby="lier"className={cn(card, "space-y-4 p-5 sm:p-7")}>
+      <section aria-labelledby="lier" className={cn(card, "space-y-4 p-5 sm:p-7")}>
         <h2 id="lier" className={cardTitle}>Lier un site</h2>
         <LinkSiteForm userId={user.id} sites={others.map((o) => ({ id: o.id, name: o.name, owner: o.owner?.email ?? null }))} />
       </section>

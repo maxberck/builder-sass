@@ -12,7 +12,7 @@ import { TONES } from "../../../components/puck-blocks/tokens/tones";
 import { BAND_PREVIEW_CHILDREN } from "../../../components/puck-blocks/layout/Band";
 import { BandPreviewContent } from "./bandPreview";
 import { STYLE_NAMES } from "./styleNames";
-import { PAGE_FIELDS, pageFields, styleCatalog, styleFields } from "./styles";
+import { PAGE_FIELDS, pageFields, restrictStyles, styleCatalog, styleFields } from "./styles";
 import { MOTIONS } from "../../../components/puck-blocks/tokens/motion";
 import { themeField, THEMES } from "../../../components/puck-blocks/tokens/themes";
 import { updateRoot } from "../../../components/puck-blocks/editing";
@@ -145,11 +145,25 @@ console.log("preview isolation ok");
 {
   const values = styleFields("Navbar")[0].options.map((o) => o.value);
   assert.deepEqual(styleFields("Navbar", new Set([`Navbar.variant.${values[0]}`]))[0].options.map((o) => o.value), [values[0]]);
-  assert.deepEqual(styleFields("Navbar", new Set()), [], "no allowed option: the field disappears");
+  assert.deepEqual(styleFields("Navbar", new Set())[0].options.map((o) => o.value), [values[0]], "the block's default survives an empty set");
+  assert.ok(styleFields("Navbar", new Set([`Navbar.variant.${values[1]}`]))[0].options.map((o) => o.value).includes(values[0]), "default kept next to an allowed style");
   assert.deepEqual(styleFields("Navbar", null), styleFields("Navbar"));
   const motion = PAGE_FIELDS[1].options[0].value;
   assert.deepEqual(pageFields(new Set([`root.motion.${motion}`])).map((f) => [f.prop, f.options.map((o) => o.value)]), [["motion", [motion]]]);
   assert.deepEqual(pageFields(null), PAGE_FIELDS);
+  assert.deepEqual(pageFields(new Set()), [], "page fields have no implicit default");
+  // restrictStyles: the sidebar's config, same rules.
+  const raw = puckConfig.components as unknown as Record<string, { fields: Record<string, { options?: { value: string }[] }> }>;
+  const r = restrictStyles(raw, puckConfig.root as unknown as { fields?: Record<string, unknown> }, new Set([`Navbar.variant.${values[1]}`, `root.motion.${motion}`]));
+  const vs = (f: unknown) => (f as { options: { value: string }[] }).options.map((o) => o.value);
+  assert.deepEqual(vs(r.components.Navbar.fields.variant), [values[0], values[1]]);
+  assert.deepEqual(vs(r.root.fields!.motion), [motion]);
+  assert.deepEqual(vs(r.root.fields!.theme), [], "root theme: nothing allowed, no default");
+  const sh = r.components.ShowcaseHero.fields;
+  assert.equal(vs(sh.layout).length, 1);
+  assert.equal(vs(sh.tone).length, 1);
+  for (const [t, c] of Object.entries(raw)) for (const [prop, f] of Object.entries(c.fields))
+    if (!["variant", "layout", "tone"].includes(prop)) assert.equal(r.components[t].fields[prop], f, `${t}.${prop} untouched`);
   const catalog = styleCatalog();
   assert.ok(catalog[0].type === "root" && catalog.every((g) => g.styles.every((s) => s.key.startsWith(`${g.type}.`) && s.name)));
   console.log("allowed styles ok");
