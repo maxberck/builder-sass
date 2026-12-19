@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { supabaseStorage } from "./order-storage";
 
-const env = { SUPABASE_URL: "https://x.supabase.co/rest/v1/", SUPABASE_SECRET_KEY: "sb_secret_test" } as NodeJS.ProcessEnv;
+const env = { SUPABASE_URL: "https://x.supabase.co/rest/v1/", SUPABASE_SECRET_KEY: "sb_secret_test" } as unknown as NodeJS.ProcessEnv;
 const calls: string[] = [];
 let listRows: unknown[] = [];
 globalThis.fetch = (async (url: string | URL) => {
