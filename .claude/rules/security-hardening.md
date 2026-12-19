@@ -13,7 +13,7 @@ paths:
 # Security Hardening & Scanners (2026-12-02 audit)
 
 ## Before calling a change done
-- Server action (`"use server"` file): first statement `await requireAdmin()` / `requireSiteAccess(siteId)` / `requireUser()` / `getCurrentSession()` / `requireMfaChallenge(...)` (`/mfa` actions). Semgrep `server-action-guard-first` and `catalog.test.ts` fail otherwise; only `src/app/login/actions.ts` is public.
+- Server action (`"use server"` file): first statement `await requireAdmin()` / `requireSiteAccess(siteId)` / `requireUser()` / `getCurrentSession()` / `requireMfaChallenge(...)` (`/mfa` actions). Semgrep `server-action-guard-first` and `catalog.test.ts` fail otherwise; only `src/app/login/actions.ts`, `src/app/forgot-password/actions.ts` and `src/app/reset-password/actions.ts` are public (rate limit first).
 - Route handler (`/api`, skipped by the proxy matcher): checks the session and role itself (`getCurrentSession()`), never the proxy.
 - Proxy rewrite: only `isValidHost()` hosts reach `/_sites/<host>` (`architecture.md`). Anything the proxy decides is a status fix, never the guard.
 - `"use cache"`: no cookie, session or secret inside, nor in a `cacheTag`. Every write that changes what a cached key serves calls `updateTag` (publish: `savePageAction`; domains: `refreshDomain`).

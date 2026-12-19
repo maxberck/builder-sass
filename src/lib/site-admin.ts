@@ -20,7 +20,7 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
     email = owner.email.trim().toLowerCase();
     const invalid = credentialsError(email, owner.password);
     if (invalid === "invalid") return { ok: false, error: "Adresse e-mail invalide." };
-    if (invalid === "length") return { ok: false, error: "Le mot de passe temporaire doit faire au moins 8 caractères." };
+    if (invalid === "length") return { ok: false, error: "Le mot de passe temporaire doit faire au moins 10 caractères." };
   }
   // Hashed before the transaction: scrypt must not hold a pooled connection open.
   const passwordHash = owner.kind === "new" ? await hashPassword(owner.password) : null;
@@ -96,6 +96,13 @@ export async function hidesSite(s: Session, siteId: string) {
   ]);
   if (!isSessionCurrent(s, user) || user.mustChangePassword || adminNeedsMfa(user)) return false;
   return !site || !canAccessSite({ uid: s.uid, role: user.role === "ADMIN" ? "ADMIN" : "CLIENT" }, site.ownerId);
+}
+
+/** Role of a session getCurrentSession() would accept (current sessionVersion, admin enrolled), else null: a revoked cookie must still reach the reset pages. */
+export async function liveSessionRole(s: Session) {
+  const user = await prisma.user.findUnique({ where: { id: s.uid }, select: { role: true, sessionVersion: true, totpEnabledAt: true } });
+  if (!isSessionCurrent(s, user) || adminNeedsMfa(user)) return null;
+  return user.role === "ADMIN" ? "ADMIN" : "CLIENT";
 }
 
 /** A template must stay admin-owned: a client owner could edit (and so mutate) the demo everyone clones. */

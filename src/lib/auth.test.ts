@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { proxy } from "../proxy";
 import { scryptSync } from "node:crypto";
-import { adminNeedsMfa, decodeChallenge, encodeChallenge, MFA_COOKIE, authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
+import { adminNeedsMfa, decodeChallenge, decodeDevice, encodeDevice, challengeTtl, encodeChallenge, MFA_COOKIE, authSecretProblem, canAccessSite, isSessionCurrent, credentialsError, passwordError, decodeSession, dummyHash, encodeSession, hashPassword, homePath, needsRehash, safeNext, SESSION_COOKIE, verifyPassword } from "./auth";
 
 async function passwords() {
   const h = await hashPassword("password");
@@ -54,11 +54,14 @@ assert.ok(canAccessSite(client, "c1"), "owner reaches own site");
 assert.ok(!canAccessSite(client, "c2"), "client blocked from another client's site");
 assert.ok(!canAccessSite(client, null), "client blocked from unowned site");
 
-assert.equal(credentialsError("a@b.co", "12345678"), null, "8 chars is enough");
-assert.equal(credentialsError("a@b.co", "1234567"), "length");
-assert.equal(credentialsError("not-an-email", "12345678"), "invalid");
-assert.equal(credentialsError("a b@c.co", "12345678"), "invalid", "no spaces");
+assert.equal(credentialsError("a@b.co", "1234567890"), null, "10 chars is enough");
+assert.equal(credentialsError("a@b.co", "123456789"), "length");
+assert.equal(credentialsError("not-an-email", "1234567890"), "invalid");
+assert.equal(credentialsError("a b@c.co", "1234567890"), "invalid", "no spaces");
 assert.equal(credentialsError("", ""), "invalid", "email checked first");
+assert.equal(passwordError("x".repeat(9), "x".repeat(9)), "length");
+assert.equal(passwordError("a".repeat(10), "b".repeat(10)), "confirm");
+assert.equal(passwordError("a".repeat(10), "a".repeat(10)), null);
 const s0 = decodeSession(token)!;
 assert.ok(isSessionCurrent(s0, { sessionVersion: 3 }), "matching version");
 assert.ok(!isSessionCurrent(s0, { sessionVersion: 4 }), "bumped version revokes the cookie");
@@ -102,6 +105,21 @@ async function mfa() {
   assert.equal(decodeSession(ch), null, "a challenge is never a session");
   assert.equal(decodeChallenge(encodeSession({ uid: "u1", role: "ADMIN", mcp: false, sv: 0 })), null, "a session is never a challenge");
   assert.equal(decodeChallenge(undefined), null);
+  const em = encodeChallenge({ uid: "u1", sv: 2, nonce: "n", purpose: "email", next: null }, 0);
+  assert.equal(challengeTtl("email"), 600);
+  assert.equal(decodeChallenge(em, 599_000)?.purpose, "email");
+  assert.equal(decodeChallenge(em, 601_000), null, "email TTL 600 s");
+  const dv = encodeDevice({ uid: "u1", sv: 2 }, 0);
+  assert.deepEqual(decodeDevice(dv, 1000), { uid: "u1", sv: 2, exp: 30 * 86400 });
+  assert.ok(decodeDevice(dv, 30 * 86400 * 1000 - 1000));
+  assert.equal(decodeDevice(dv, (30 * 86400 + 1) * 1000), null, "device TTL 30 days");
+  const [db, ds] = dv.split(".");
+  assert.equal(decodeDevice(`${db}.${ds.slice(0, -1)}${ds.endsWith("A") ? "B" : "A"}`, 1000), null, "tampered signature");
+  assert.equal(decodeDevice(ch, 1000), null, "a challenge is never a device");
+  assert.equal(decodeDevice(encodeSession({ uid: "u1", role: "CLIENT", mcp: false, sv: 0 })), null, "a session is never a device");
+  assert.equal(decodeSession(dv, 1000), null, "a device is never a session");
+  assert.equal(decodeChallenge(dv, 1000), null, "a device is never a challenge");
+  assert.equal(decodeDevice(undefined), null);
   assert.ok(adminNeedsMfa({ role: "ADMIN", totpEnabledAt: null }));
   assert.ok(!adminNeedsMfa({ role: "ADMIN", totpEnabledAt: new Date() }) && !adminNeedsMfa({ role: "CLIENT", totpEnabledAt: null }));
   assert.equal(await entry("/mfa/verify"), "/login");
@@ -112,6 +130,10 @@ async function mfa() {
   assert.equal(await entry("/change-password"), "/login");
   assert.equal(await entry("/change-password", { session: encodeSession({ uid: "u1", role: "ADMIN", mcp: true, sv: 0 }) }), null);
   assert.equal(await entry("/admin/sites", { mfa: enNow }), "/login?next=%2Fadmin%2Fsites", "a challenge opens nothing else");
+  assert.equal(await entry("/forgot-password"), null, "public without a session");
+  assert.equal(await entry("/reset-password?token=t"), null);
+  // With a session cookie the proxy reads the DB: those cases live in site-admin.test.ts.
+  assert.equal(await entry("/forgot-password", { session: "forged.sig" }), null, "an invalid cookie is no session");
 }
 async function main() {
   await mfa();

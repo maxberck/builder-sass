@@ -2,7 +2,7 @@ import "server-only"; // callers: admin actions (requireAdmin first) and the pro
 import { Prisma } from "@/generated/prisma/client";
 import { credentialsError, hashPassword } from "@/lib/auth";
 import { EMAIL_RE } from "@/lib/contact";
-import { cleanName, cleanSiteName, parseCreatedAt } from "@/lib/people";
+import { cleanName, cleanSiteName, parseCreatedAt, parseProfile, type Profile } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import { assignableOwner } from "@/lib/site-admin";
 
@@ -32,7 +32,7 @@ export async function createUser(input: { email: string; password: string; first
   const email = input.email.trim().toLowerCase();
   const invalid = credentialsError(email, input.password);
   if (invalid === "invalid") return { error: "Adresse e-mail invalide." };
-  if (invalid === "length") return { error: "Le mot de passe temporaire doit faire au moins 8 caractères." };
+  if (invalid === "length") return { error: "Le mot de passe temporaire doit faire au moins 10 caractères." };
   if (!isRole(input.role)) return { error: "Rôle invalide." };
   const n = names(input);
   if ("error" in n) return n;
@@ -70,7 +70,7 @@ export async function updateUser(actorId: string, userId: string, input: { email
     await prisma.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: userId },
-        data: { email, ...n, role: input.role, ...(revoke && { sessionVersion: { increment: 1 } }), ...(demoted && mfaReset) },
+        data: { email, ...n, role: input.role, ...(user.email !== email && { emailVerifiedAt: null, resetTokenHash: null, resetExpiresAt: null }), ...(revoke && { sessionVersion: { increment: 1 } }), ...(demoted && mfaReset) },
       });
       // A promoted client's sites become admin-owned: their pending proposals would have no one left to decide them.
       if (user.role === "CLIENT" && input.role === "ADMIN") await tx.siteProposal.deleteMany({ where: { status: "PENDING", site: { ownerId: userId } } });
@@ -103,10 +103,10 @@ export async function updateSiteMeta(siteId: string, input: { name: string; crea
   return count ? { ok: true } : { error: "Site introuvable." };
 }
 
-/** The signed-in user's own names (the caller passes session.uid, never an id from the form). */
-export async function updateProfile(userId: string, input: { firstName: string; lastName: string }): Promise<Result> {
-  const n = names(input);
-  if ("error" in n) return n;
-  await prisma.user.update({ where: { id: userId }, data: n });
+/** The signed-in user's own profile (the caller passes session.uid, never an id from the form). */
+export async function updateProfile(userId: string, profile: Profile): Promise<Result> {
+  const p = parseProfile(profile);
+  if ("error" in p) return p;
+  await prisma.user.update({ where: { id: userId }, data: p.value });
   return { ok: true };
 }

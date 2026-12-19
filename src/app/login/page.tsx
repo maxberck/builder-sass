@@ -2,30 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { segments, segmentState } from "@/components/ui/pills";
 import { safeNext } from "@/lib/auth";
-import { loginAction, signupAction } from "./actions";
+import { loginAction } from "./actions";
 import { AuthShell, Field, FormError, submitClass } from "./AuthShell";
+import { SignupForm } from "./SignupForm";
 
 export const metadata: Metadata = { title: "Connexion" };
 
 // Reads searchParams/cookies per request: render on demand instead of prerendering.
 export const instant = false;
 
-const RATE_LIMITED = "Trop de tentatives. Réessayez dans quelques minutes.";
-
 const LOGIN_ERRORS: Record<string, string> = {
-  rate: RATE_LIMITED,
+  rate: "Trop de tentatives. Réessayez dans quelques minutes.",
   config: "Connexion administrateur indisponible : configuration du serveur incomplète.",
 };
 
-const SIGNUP_ERRORS: Record<string, string> = {
-  rate: RATE_LIMITED,
-  invalid: "Adresse e-mail invalide.",
-  length: "Le mot de passe doit faire au moins 8 caractères.",
-  exists: "Impossible de créer un compte avec cette adresse. Essayez de vous connecter.",
-};
-
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { error, next, mode } = await searchParams;
+  const { error, next, mode, reset } = await searchParams;
   const nextPath = safeNext(next);
   const signup = mode === "signup";
   const err = typeof error === "string" ? error : undefined;
@@ -54,21 +46,16 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </nav>
 
       {signup ? (
-        <form action={signupAction} className="mt-8 space-y-5">
-          <FormError message={err ? (SIGNUP_ERRORS[err] ?? SIGNUP_ERRORS.invalid) : undefined} />
-          {nextPath && <input type="hidden" name="next" value={nextPath} />}
-          <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />
-          <Field label="Mot de passe" name="password" type="password" autoComplete="new-password" minLength={8} required aria-describedby="pw-hint" />
-          <p id="pw-hint" className="-mt-3 text-sm text-muted-foreground">8 caractères minimum.</p>
-          <button type="submit" className={submitClass}>Créer mon compte</button>
-        </form>
+        <SignupForm next={nextPath} />
       ) : (
         <form action={loginAction} className="mt-8 space-y-5">
+          {reset && !err && <p role="status" className="rounded-xl bg-muted px-3.5 py-2.5 text-sm">Mot de passe modifié. Connectez-vous avec le nouveau.</p>}
           <FormError message={err ? (LOGIN_ERRORS[err] ?? "E-mail ou mot de passe incorrect.") : undefined} />
           {nextPath && <input type="hidden" name="next" value={nextPath} />}
           <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" required autoFocus />
           <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" required />
           <button type="submit" className={submitClass}>Se connecter</button>
+          <p className="text-center text-sm"><Link href="/forgot-password" className="underline underline-offset-4">Mot de passe oublié ?</Link></p>
         </form>
       )}
     </AuthShell>

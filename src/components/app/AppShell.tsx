@@ -63,7 +63,7 @@ export function AppShell({ role, current, heading, tail, intro, site, children }
         items={[
           ...NAV[role].map((n) => ({ ...n, current: n.href === current })),
           { href: "/change-password", label: "mot de passe", icon: <KeyRound />, current: current === "/change-password" },
-          { label: "se déconnecter", icon: <LogOut />, action: logoutAction },
+          { label: "se déconnecter", icon: <LogOut />, action: logoutAction, danger: true },
         ]}
       />
 

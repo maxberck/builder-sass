@@ -17,6 +17,8 @@ export type DockItem = {
   disabled?: boolean;
   /** Label beside the icon (hidden on a phone) instead of a tooltip. */
   wide?: boolean;
+  /** Red outline and text (logout). */
+  danger?: boolean;
 } & (
   /** `hard`: a document navigation (the editor's links). */
   | { href: string; hard?: boolean; current?: boolean }
@@ -40,7 +42,7 @@ function Item({ item, x, y, bar }: { item: DockItem; x: MotionValue<number>; y: 
     <>
       <motion.span
         style={item.wide ? { height: size, minWidth: size } : { width: size, height: size }}
-        className={cn(bar && "max-sm:max-w-9", item.wide ? "sm:gap-2 sm:px-3 [&_svg]:size-5" : "[&_svg]:size-1/2", "flex shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors group-hover:text-foreground group-disabled:opacity-40 group-aria-pressed:bg-foreground group-aria-pressed:text-background group-aria-[current=page]:bg-cobalt group-aria-[current=page]:text-white")}
+        className={cn(bar && "max-sm:max-w-9", item.wide ? "sm:gap-2 sm:px-3 [&_svg]:size-5" : "[&_svg]:size-1/2", "flex shrink-0 items-center justify-center rounded-xl transition-colors", item.danger ? "border border-destructive bg-background text-destructive group-hover:border-destructive/70" : "bg-muted text-muted-foreground group-hover:text-foreground", "group-disabled:opacity-40 group-aria-pressed:bg-foreground group-aria-pressed:text-background group-aria-[current=page]:bg-cobalt group-aria-[current=page]:text-white")}
       >
         {item.icon}
         {item.wide && <span aria-hidden className="text-xs font-medium first-letter:uppercase max-sm:hidden">{item.label}</span>}
@@ -50,6 +52,8 @@ function Item({ item, x, y, bar }: { item: DockItem; x: MotionValue<number>; y: 
         className={cn(
           "pointer-events-none leading-tight font-medium first-letter:uppercase",
           item.wide && "sm:hidden!",
+          // Not in the bottom bar: its tooltip is a bg-foreground pill.
+          !bar && item.danger && "text-destructive md:text-background",
           bar
             ? "absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 text-[11px] whitespace-nowrap rounded-full bg-foreground px-2.5 py-1 text-background group-hover:block group-focus-visible:block"
             : "mt-1 max-w-full text-center text-[10px] group-aria-[current=page]:text-cobalt md:absolute md:left-full md:z-10 md:mt-0 md:ml-3 md:hidden md:max-w-none md:text-[11px] md:whitespace-nowrap md:rounded-full md:bg-foreground md:px-2.5 md:py-1 md:text-background md:group-hover:block md:group-focus-visible:block md:group-aria-[current=page]:text-background",

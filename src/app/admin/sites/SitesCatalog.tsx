@@ -303,8 +303,8 @@ function CloneForm({ source, clients, onShare }: { source: CatalogRow; clients: 
             <Input name="email" type="email" required autoComplete="off" />
           </label>
           <label className="grid gap-1.5 font-medium">
-            <span>Mot de passe temporaire (8 caractères min.)</span>
-            <Input name="password" type="text" required minLength={8} autoComplete="off" />
+            <span>Mot de passe temporaire (10 caractères min.)</span>
+            <Input name="password" type="text" required minLength={10} autoComplete="off" />
           </label>
           <p className="text-xs text-muted-foreground sm:col-span-2">Le client devra le changer à sa première connexion.</p>
         </div>

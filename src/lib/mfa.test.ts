@@ -1,11 +1,26 @@
 // Run: MFA_ENCRYPTION_KEY=<base64 32 bytes> npx tsx --conditions=react-server --env-file=.env src/lib/mfa.test.ts  (real database, temporary users)
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
+import { readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { enrolledAdmin } from "../../e2e/mfa-fixture";
+import { appUrl } from "./mail";
 import { prisma } from "./prisma";
-import { allow, mfaChecks, rateKey } from "./rate-limit";
-import { acceptTotp, completeEnrollment, consumeBackupCode, consumeChallenge, issueChallengeRow, pendingSecret, resetMfa, type MfaUser } from "./mfa";
+import { allow, emailCodeKey, mfaChecks, rateKey } from "./rate-limit";
+import { acceptEmailCode, acceptTotp, checkChallenge, completeEnrollment, consumeBackupCode, consumeChallenge, issueChallengeRow, issueDecoyChallenge, issueEmailCode, pendingSecret, resetMfa, warnSignupAttempt, type MfaUser } from "./mfa";
 import { base32Decode, decryptSecret, hashBackupCode, hotp, mfaKey, newBackupCodes, totpStep } from "./totp";
+
+// Mails go to a temp outbox, never to Resend.
+const outbox = join(tmpdir(), `mfa-test-${randomUUID()}.jsonl`);
+process.env.MAIL_OUTBOX = outbox;
+delete process.env.RESEND_API_KEY;
+const lastMail = (to: string) => readFileSync(outbox, "utf8").trim().split("\n").map((l) => JSON.parse(l) as { to: string; subject: string; text: string }).filter((x) => x.to === to).at(-1)!;
+const lastCode = (to: string) => {
+  const m = lastMail(to);
+  assert.equal(m.subject, "Votre code de connexion");
+  return /\b(\d{6})\b/.exec(m.text)![1];
+};
 
 const ids: string[] = [];
 const rateKeys: string[] = [];
@@ -136,6 +151,89 @@ async function main() {
   ids.push(cl.id);
   assert.equal(await resetMfa(cl.email), false, "client refused");
   assert.equal((await row(cl.id)).sessionVersion, cl.sessionVersion, "client sv untouched");
+
+  // E-mail code (clients)
+  const ec = await prisma.user.create({ data: { email: email(), passwordHash: "x", role: "CLIENT" } });
+  ids.push(ec.id);
+  const en = await issueEmailCode(asMfaUser(ec));
+  rateKeys.push(emailCodeKey(en));
+  const good = lastCode(ec.email);
+  assert.ok((await checkChallenge({ uid: ec.id, sv: ec.sessionVersion, nonce: en, purpose: "email", next: null, exp: 0 }, "email")), "client email challenge readable");
+  assert.equal(await acceptEmailCode(ec.id, en, good === "000000" ? "111111" : "000000"), false, "wrong code");
+  assert.equal(await acceptEmailCode(ec.id, en, good), true, "good code");
+  const ecr = await row(ec.id);
+  assert.ok(ecr.emailVerifiedAt, "emailVerifiedAt set");
+  assert.deepEqual([ecr.emailCodeHash, ecr.mfaChallengeHash], [null, null], "code and challenge spent");
+  assert.equal(await acceptEmailCode(ec.id, en, good), false, "single use");
+  // Spaces stripped
+  const es = await issueEmailCode(asMfaUser(ecr));
+  rateKeys.push(emailCodeKey(es));
+  const sp = lastCode(ec.email);
+  assert.equal(await acceptEmailCode(ec.id, es, ` ${sp.slice(0, 3)} ${sp.slice(3)} `), true, "code with spaces");
+  assert.equal((await row(ec.id)).emailVerifiedAt!.getTime(), ecr.emailVerifiedAt!.getTime(), "emailVerifiedAt kept");
+  // 5 wrong tries, then the good one is refused
+  const e5 = await issueEmailCode(asMfaUser(await row(ec.id)));
+  rateKeys.push(emailCodeKey(e5));
+  const c5 = lastCode(ec.email);
+  const wrong = c5 === "999999" ? "999998" : "999999";
+  for (let i = 0; i < 5; i++) assert.equal(await acceptEmailCode(ec.id, e5, wrong), false);
+  assert.equal(await acceptEmailCode(ec.id, e5, c5), false, "6th try refused even with the good code");
+  // A new challenge kills the old code
+  const o1 = await issueEmailCode(asMfaUser(await row(ec.id)));
+  const old = lastCode(ec.email);
+  const o2 = await issueEmailCode(asMfaUser(await row(ec.id)));
+  rateKeys.push(emailCodeKey(o1), emailCodeKey(o2));
+  assert.equal(await acceptEmailCode(ec.id, o2, old), lastCode(ec.email) === old, "old code refused after a new challenge");
+  assert.equal(await acceptEmailCode(ec.id, o1, old), false, "old nonce refused");
+  // An admin never passes an email challenge, a client never a TOTP one
+  const ea = await admin();
+  const an = await issueChallengeRow(asMfaUser(await row(ea.u.id)), "email");
+  assert.equal(await checkChallenge({ uid: ea.u.id, sv: ea.u.sessionVersion, nonce: an, purpose: "email", next: null, exp: 0 }, "email"), null, "admin refused on email");
+  const cv = await issueChallengeRow(asMfaUser(await row(ec.id)), "verify");
+  assert.equal(await checkChallenge({ uid: ec.id, sv: ec.sessionVersion, nonce: cv, purpose: "verify", next: null, exp: 0 }, "verify"), null, "client refused on verify");
+
+  // Signup with a taken address: a decoy challenge for a uid that matches no user; the owner's row and buckets stay untouched.
+  const ow = await prisma.user.create({ data: { email: email(), passwordHash: "x", role: "CLIENT" } });
+  ids.push(ow.id);
+  const on = await issueEmailCode(asMfaUser(ow));
+  rateKeys.push(emailCodeKey(on));
+  const ownerCode = lastCode(ow.email);
+  const before = await row(ow.id);
+  const ownerKeys = [...mfaChecks(ow.id, null), ...mfaChecks(ow.id, "203.0.113.9")].map(([k]) => k);
+  const decoy = await issueDecoyChallenge();
+  rateKeys.push(emailCodeKey(decoy.nonce));
+  assert.notEqual(decoy.uid, ow.id);
+  assert.equal(await prisma.user.count({ where: { OR: [{ id: decoy.uid }, { mfaChallengeHash: sha(decoy.nonce) }] } }), 0, "decoy matches no user, writes no challenge");
+  const dc = { uid: decoy.uid, sv: 0, nonce: decoy.nonce, purpose: "email" as const, next: null, exp: 0 };
+  assert.equal(await checkChallenge(dc, "email"), null, "decoy is a dead challenge");
+  assert.equal(await allow(checks(decoy.uid, "203.0.113.9")), true, "decoy buckets are its own");
+  assert.equal(await acceptEmailCode(decoy.uid, decoy.nonce, "123456"), false, "decoy code refused");
+  assert.equal(await acceptEmailCode(decoy.uid, decoy.nonce, ownerCode), false, "even with the owner's live code");
+  const later = await row(ow.id);
+  const snap = (u: typeof before) => [u.mfaChallengeHash, u.emailCodeHash, u.mfaChallengeExpiresAt?.getTime(), u.sessionVersion, u.emailVerifiedAt];
+  assert.deepEqual(snap(later), snap(before), "owner row untouched");
+  assert.equal(await prisma.rateLimit.count({ where: { key: { in: ownerKeys } } }), 0, "owner mfa buckets untouched");
+  assert.equal(await acceptEmailCode(ow.id, on, ownerCode), true, "owner's own code still works");
+  // A dead resend renews the decoy on the cookie's uid; for a superseded challenge that is the real owner's: their row stays untouched.
+  const on2 = await issueEmailCode(asMfaUser(await row(ow.id)));
+  rateKeys.push(emailCodeKey(on2));
+  const ownerCode2 = lastCode(ow.email);
+  const before2 = await row(ow.id);
+  const renewed = await issueDecoyChallenge(ow.id);
+  rateKeys.push(emailCodeKey(renewed.nonce));
+  assert.equal(renewed.uid, ow.id, "renewed decoy keeps the cookie's uid");
+  assert.notEqual(renewed.nonce, on2);
+  assert.deepEqual(snap(await row(ow.id)), snap(before2), "dead resend on a real uid leaves the owner's row untouched");
+  assert.equal(await checkChallenge({ uid: ow.id, sv: ow.sessionVersion, nonce: renewed.nonce, purpose: "email", next: null, exp: 0 }, "email"), null, "renewed decoy stays dead");
+  assert.equal(await prisma.rateLimit.count({ where: { key: { in: ownerKeys } } }), 0, "owner mfa buckets untouched");
+  assert.equal(await acceptEmailCode(ow.id, on2, ownerCode2), true, "owner's live code still works");
+  // The owner is warned, with no code and only the login link.
+  assert.equal(await warnSignupAttempt(ow.email), true);
+  const w = lastMail(ow.email);
+  assert.match(w.text, /Quelqu’un a tenté de créer un compte avec votre adresse/);
+  assert.match(w.text, /« Mot de passe oublié »/);
+  assert.doesNotMatch(w.text, /\b\d{6}\b/, "no code in the warning");
+  assert.deepEqual(w.text.match(/https?:\/\/\S+/g), [appUrl("/login")], "only the login link");
   console.log("mfa ok");
 }
 
@@ -144,6 +242,7 @@ main()
     await prisma.user.deleteMany({ where: { id: { in: ids } } });
     await prisma.rateLimit.deleteMany({ where: { key: { in: rateKeys } } });
     await prisma.$disconnect();
+    rmSync(outbox, { force: true });
   })
   .catch((err) => {
     console.error(err);

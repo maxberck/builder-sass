@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pillSecondary } from "@/components/ui/pills";
+import { pillDanger } from "@/components/ui/pills";
 import { getCurrentSession, requireMfaChallenge } from "@/lib/authorization";
 import { pendingSecret } from "@/lib/mfa";
 import { otpauthUri } from "@/lib/totp";
@@ -45,7 +45,7 @@ export default async function MfaSetupPage() {
       <EnrollForm />
       {pending && (
         <form action={logoutAction} className="mt-4">
-          <button type="submit" className={cn(pillSecondary, "w-full")}>Se déconnecter</button>
+          <button type="submit" className={cn(pillDanger, "w-full")}>Se déconnecter</button>
         </form>
       )}
     </AuthShell>

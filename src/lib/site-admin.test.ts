@@ -154,6 +154,13 @@ async function main() {
     for (const path of ["/dashboard", "/change-password"]) assert.equal(await hit(path, client), "page", `${path} untouched`);
     assert.equal(await hit("/admin/sites", admin), "page");
 
+    // Reset pages: a live session goes home (role from the DB), a revoked one keeps the recovery flow.
+    assert.equal(await hit("/forgot-password", client), "http://localhost/dashboard");
+    assert.equal(await hit("/reset-password?token=t", admin), "http://localhost/admin/sites");
+    assert.equal(await hit("/reset-password?token=t", client, { role: "ADMIN" }), "http://localhost/dashboard", "role from the DB");
+    assert.equal(await hit("/forgot-password", client, { sv: 99 }), "page", "revoked cookie: stays on the reset page");
+    assert.equal(await hit("/reset-password?token=t", client, { sv: 99 }), "page");
+
     // An admin without TOTP has no session: the page redirects, so the proxy must not answer a 404 for it (a missing site would).
     const bare = await prisma.user.create({ data: { email: tmpEmail(), passwordHash: "x", role: "ADMIN", mustChangePassword: false } });
     const promoted = await prisma.user.create({ data: { email: tmpEmail(), passwordHash: "x", role: "ADMIN", mustChangePassword: false } });
