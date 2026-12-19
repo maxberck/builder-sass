@@ -1,6 +1,6 @@
 // Run: npx tsx src/lib/hosts.test.ts
 import assert from "node:assert/strict";
-import { cleanHost, isReservedDomain, isValidHost } from "./hosts";
+import { cleanHost, isReservedDomain, isValidHost, servesDomain } from "./hosts";
 
 // Hosts the proxy may rewrite into /_sites/<host>: a "/" or ".." would escape that folder (URL normalisation).
 {
@@ -10,7 +10,11 @@ import { cleanHost, isReservedDomain, isValidHost } from "./hosts";
   env.NODE_ENV = "production";
   assert.ok(!isValidHost("kuro.localhost"), "*.localhost refused in production");
   assert.ok(isValidHost("exemple.be"), "real domains unaffected in production");
-  env.NODE_ENV = prev;
+  assert.ok(!servesDomain("kuro.localhost", "kuro.localhost"), "/_sites/*.localhost refused in production");
+  assert.ok(servesDomain("exemple.be", "Exemple.BE"), "host must equal the domain param");
+  assert.ok(!servesDomain("exemple.be", "autre.be"), "other host refused");
+  if (prev === undefined) delete env.NODE_ENV; else env.NODE_ENV = prev;
+  assert.ok(servesDomain("kuro.localhost", "kuro.localhost") === (env.NODE_ENV !== "production"));
 }
 for (const h of ["exemple.be", "www.chez-marie.fr", "a.b.c.restaurant"]) assert.ok(isValidHost(h), h);
 for (const h of ["x/../../editor/abc", "x/../admin", "a.com/b", "a.com?b", "a.com#b", "..", "localhost", "1.2.3.4", "-a.com", "a..com", "", `${"a".repeat(64)}.com`]) {

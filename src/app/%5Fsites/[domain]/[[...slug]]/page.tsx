@@ -7,7 +7,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { puckConfig, type PuckData } from "@/config/puck.config";
 import { sitePageTag } from "@/lib/cache-tags";
-import { cleanHost } from "@/lib/hosts";
+import { cleanHost, servesDomain } from "@/lib/hosts";
 import { safeUrls } from "@/app/editor/[siteId]/slug";
 
 type Props = PageProps<"/_sites/[domain]/[[...slug]]">;
@@ -28,7 +28,7 @@ async function resolve(params: Props["params"]) {
   const { domain, slug } = await params;
   // Only serve through the client's own host. Paths with a dot (all of /%5Fsites/x.com/...) skip the proxy matcher,
   // so without this the app domain (where the admin cookie lives) would render client-controlled pages.
-  if (cleanHost((await headers()).get("host")) !== decodeURIComponent(domain).toLowerCase()) return null;
+  if (!servesDomain(cleanHost((await headers()).get("host")), domain)) return null;
   return getPage(domain, "/" + (slug ?? []).join("/"));
 }
 
