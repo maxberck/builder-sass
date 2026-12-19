@@ -55,7 +55,7 @@ export function wideCard(i: number, n: number): { md: boolean; lg: boolean } {
 }
 
 /**
- * Landing #modeles shows 5 curated demos, one per motion preset, distinct styles, light and dark fields.
+ * Landing #exemples shows 5 curated demos, one per motion preset, distinct styles, light and dark fields.
  * Only these 5 are public (`isFeaturedDemo`); the other 60 stay admin-only at /demo/<key> (closed base).
  */
 export const FEATURED_DEMO_IDS = [

@@ -3,6 +3,15 @@ import assert from "node:assert/strict";
 import { cleanHost, isReservedDomain, isValidHost } from "./hosts";
 
 // Hosts the proxy may rewrite into /_sites/<host>: a "/" or ".." would escape that folder (URL normalisation).
+{
+  const env = process.env as Record<string, string | undefined>, prev = env.NODE_ENV;
+  env.NODE_ENV = "development";
+  assert.ok(isValidHost("kuro.localhost"), "*.localhost routed in dev");
+  env.NODE_ENV = "production";
+  assert.ok(!isValidHost("kuro.localhost"), "*.localhost refused in production");
+  assert.ok(isValidHost("exemple.be"), "real domains unaffected in production");
+  env.NODE_ENV = prev;
+}
 for (const h of ["exemple.be", "www.chez-marie.fr", "a.b.c.restaurant"]) assert.ok(isValidHost(h), h);
 for (const h of ["x/../../editor/abc", "x/../admin", "a.com/b", "a.com?b", "a.com#b", "..", "localhost", "1.2.3.4", "-a.com", "a..com", "", `${"a".repeat(64)}.com`]) {
   assert.ok(!isValidHost(h), JSON.stringify(h));
