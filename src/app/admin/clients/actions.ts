@@ -3,9 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { createUser, setSiteOwner, updateSiteMeta, updateUser } from "@/lib/accounts";
 import { requireAdmin } from "@/lib/authorization";
+import { orderDownloadUrl, setOrderStatus } from "@/lib/order-store";
+import { ORDER_STATUSES, type OrderStatus } from "@/lib/orders";
 
 export type FormState = { error: string | null; ok?: string };
+export type DownloadResult = { url: string } | { error: string };
 const field = (form: FormData, name: string) => String(form.get(name) ?? "");
+const isStatus = (s: string): s is OrderStatus => (ORDER_STATUSES as readonly string[]).includes(s);
 const refresh = () => {
   revalidatePath("/admin/clients", "layout");
   revalidatePath("/admin/sites");
@@ -39,6 +43,28 @@ export async function assignSiteOwnerAction(siteId: string, ownerId: string) {
   if ("error" in r) return { error: r.error };
   refresh();
   return { error: null };
+}
+
+/** `from` is the status the page rendered: setOrderStatus refuses a stale tab. */
+export async function setOrderStatusAction(orderId: string, from: string, to: string): Promise<FormState> {
+  await requireAdmin();
+  if (!isStatus(from) || !isStatus(to)) return { error: "Changement de statut impossible." };
+  const r = await setOrderStatus(orderId, from, to);
+  if ("error" in r) return { error: r.error };
+  refresh();
+  return { error: null };
+}
+
+export async function orderDownloadAction(orderId: string, path: string): Promise<DownloadResult> {
+  await requireAdmin();
+  let url: string | null;
+  try {
+    url = await orderDownloadUrl(orderId, path);
+  } catch (e) {
+    console.error("[order] download failed:", e instanceof Error ? e.message : "unknown error");
+    return { error: "Service de fichiers indisponible, réessayez." };
+  }
+  return url ? { url } : { error: "Fichier indisponible (supprimé ou introuvable)." };
 }
 
 export async function updateSiteMetaAction(siteId: string, _: FormState, form: FormData) {

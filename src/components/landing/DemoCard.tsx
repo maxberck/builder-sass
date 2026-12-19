@@ -2,11 +2,11 @@ import Link from "next/link";
 import { RevealItem } from "@/components/landing/motion";
 import { chip, Fill, focus } from "@/components/landing/ui";
 import { THEMES } from "@/components/puck-blocks/tokens/themes";
-import { demoHref, wideCard } from "@/lib/demo";
+import { demoHref, orderHref, wideCard } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import type { RestaurantSeed } from "../../../prisma/restaurants/kit";
 
-export const DEMO_COPY = { cta: "voir la démo", pages: "accueil · carte · maison · réserver" };
+export const DEMO_COPY = { cta: "voir la démo", order: "commander", pages: "accueil · carte · maison · réserver" };
 
 // Landing bento (type-grid-card ref): 5 compact cards on 4 columns (one 2×2, four 1×1: two full rows), one tone each;
 // text colours keep AA on every field.
@@ -52,9 +52,15 @@ function BentoCard({ r, i }: { r: RestaurantSeed; i: number }) {
         <p className={cn("line-clamp-2 max-w-prose text-sm leading-snug", b.sub)}>{r.showcase.character}</p>
         <p className={cn("mt-1 flex flex-wrap items-center justify-between gap-2 font-mono text-xs", b.sub)}>
           <span>{r.showcase.style}</span>
-          <span aria-hidden className="inline-flex items-center gap-1.5">
-            <span className="size-2 bg-current" />
-            {DEMO_COPY.cta}
+          <span className="inline-flex items-center gap-3">
+            {/* ::after widens the hit area to 44 px without moving the card layout. */}
+            <Link href={orderHref(r)} aria-label={`Commander le modèle ${r.name}`} className={cn("relative z-10 underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3.5", focus)}>
+              {DEMO_COPY.order}
+            </Link>
+            <span aria-hidden className="inline-flex items-center gap-1.5">
+              <span className="size-2 bg-current" />
+              {DEMO_COPY.cta}
+            </span>
           </span>
         </p>
       </div>

@@ -130,6 +130,8 @@ async function mfa() {
   assert.equal(await entry("/change-password"), "/login");
   assert.equal(await entry("/change-password", { session: encodeSession({ uid: "u1", role: "ADMIN", mcp: true, sv: 0 }) }), null);
   assert.equal(await entry("/admin/sites", { mfa: enNow }), "/login?next=%2Fadmin%2Fsites", "a challenge opens nothing else");
+  assert.equal(await entry("/commander?modele=kuro"), "/login?mode=signup&next=%2Fcommander%3Fmodele%3Dkuro", "the order form needs an account (sign-up tab first), then comes back");
+  assert.equal(await entry("/commander"), "/login?mode=signup&next=%2Fcommander");
   assert.equal(await entry("/forgot-password"), null, "public without a session");
   assert.equal(await entry("/reset-password?token=t"), null);
   // With a session cookie the proxy reads the DB: those cases live in site-admin.test.ts.

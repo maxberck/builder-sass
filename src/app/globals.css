@@ -505,6 +505,15 @@
 }
 /* Navbar `dock`: the bottom bar is fixed, the page ends above it (4.5rem: its 44px controls and padding, and air). */
 .site-theme:has(.site-dock-bar) { padding-bottom: 4.5rem; }
+/* Demo « Commander ce modèle » (OrderButton, fixed bottom): the page ends above it; on a phone it shows once the hero's
+   buttons, at the bottom of the first screen, have scrolled up (without scroll timelines it is simply always there). */
+body:has([data-order-dock]) .site-theme { padding-bottom: 5rem; }
+@keyframes order-dock-in { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+@media (max-width: 39.99rem) {
+  @supports (animation-timeline: scroll()) {
+    [data-order-dock] > a { animation: order-dock-in linear both; animation-timeline: scroll(root); animation-range: 40vh 60vh; }
+  }
+}
 /* Navbar `overlay` above a page header without a photo: it becomes a solid bar (the header carries data-header="plain").
    Either block may be wrapped in a per-block font's [data-font] (withFonts, puck.config.tsx): four cases. */
 .site-overlay:has(+ [data-header="plain"], + [data-font] > [data-header="plain"]),

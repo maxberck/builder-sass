@@ -63,7 +63,7 @@ export function CreateUserForm() {
   );
 }
 
-export type UserRow = { id: string; name: string; email: string; role: string; status: string; sites: number };
+export type UserRow = { id: string; name: string; email: string; role: string; status: string; sites: number; order: string | null };
 const ROLES = [["all", "Tous"], ["CLIENT", "Clients"], ["ADMIN", "Admins"]] as const;
 
 /** Search (name or e-mail, accents ignored) and role filter, client-side: the list is every account. */
@@ -101,7 +101,7 @@ export function UsersList({ users }: { users: UserRow[] }) {
                 <TableCell className="font-medium"><Link href={`/admin/clients/${u.id}`} className="underline-offset-4 hover:underline">{u.name}</Link></TableCell>
                 <TableCell className="break-all text-muted-foreground">{u.email}</TableCell>
                 <TableCell>{u.role === "ADMIN" ? "Administrateur" : "Client"}</TableCell>
-                <TableCell><Badge variant="outline">{u.status}</Badge></TableCell>
+                <TableCell className="space-x-1"><Badge variant="outline">{u.status}</Badge>{u.order && <Badge variant="outline">{u.order}</Badge>}</TableCell>
                 <TableCell className="text-muted-foreground">{u.sites}</TableCell>
               </TableRow>
             ))}

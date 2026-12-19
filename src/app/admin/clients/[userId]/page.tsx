@@ -6,10 +6,13 @@ import { SitePreview } from "@/components/app/SitePreview";
 import { Badge } from "@/components/ui/badge";
 import { card, cardTitle, microPill, pillLink, pillSecondary } from "@/components/ui/pills";
 import { requireAdmin } from "@/lib/authorization";
+import { demoHref, featuredDemos, modelName } from "@/lib/demo";
+import type { OrderFile } from "@/lib/orders";
 import { displayName, toDateTimeLocal } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import { loadProposal } from "@/lib/proposals";
 import { cn } from "@/lib/utils";
+import { OrderSection } from "./OrderSection";
 import { LinkSiteForm, SiteMetaForm, UnlinkButton, UserForm } from "./UserForms";
 
 export const metadata: Metadata = { title: "Fiche compte" };
@@ -34,6 +37,7 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
     select: {
       id: true, email: true, firstName: true, lastName: true, role: true, mustChangePassword: true, totpEnabledAt: true, createdAt: true, updatedAt: true,
       restaurantName: true, companyName: true, legalForm: true, vatNumber: true, phone: true, emailVerifiedAt: true,
+      orders: { orderBy: { createdAt: "desc" }, select: { id: true, demoId: true, cuisine: true, clientele: true, ambiance: true, styleWish: true, notes: true, files: true, status: true, filesPurgedAt: true, createdAt: true } },
       sites: {
         orderBy: { createdAt: "desc" },
         select: { id: true, name: true, createdAt: true, domains: { select: { domain: true } }, pages: { select: { published: true } } },
@@ -51,6 +55,14 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
     Promise.all(user.sites.map((s) => proposalLabel(s.id))),
   ]);
   const name = displayName(user);
+  const orders = user.orders.map((o) => {
+    const demo = featuredDemos.find((r) => r.id === o.demoId);
+    return {
+      id: o.id, status: o.status, cuisine: o.cuisine, clientele: o.clientele, ambiance: o.ambiance, styleWish: o.styleWish, notes: o.notes,
+      model: modelName(o.demoId), modelHref: demo ? demoHref(demo) : null, files: o.files as OrderFile[],
+      createdAt: dateFmt.format(o.createdAt), purgedAt: o.filesPurgedAt ? dateFmt.format(o.filesPurgedAt) : null,
+    };
+  });
 
   return (
     <AppShell role={session.role} current="/admin/clients" heading={name} tail={user.role === "ADMIN" ? "Administrateur." : "Client."}>
@@ -72,6 +84,8 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
         </dl>
         <UserForm user={user} />
       </section>
+
+      <OrderSection orders={orders} hasSite={user.sites.length > 0} />
 
       <section aria-labelledby="sites" className="space-y-5">
         <h2 id="sites" className={cardTitle}>Sites liés ({user.sites.length})</h2>

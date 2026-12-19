@@ -2,6 +2,15 @@ import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV !== "production";
 
+// Same rule as storageOrigin() in src/lib/order-storage.ts, which can't be imported here: it is "server-only" and Node loads this file.
+const storageOrigin = () => {
+  try {
+    return process.env.SUPABASE_URL?.trim() ? new URL(process.env.SUPABASE_URL.trim()).origin : null;
+  } catch {
+    return null;
+  }
+};
+
 // shortcut: 'unsafe-inline' scripts because Next inlines its RSC payload and nonces would force every page (cacheComponents/PPR) to render dynamically; move to nonces via proxy.ts if dynamic rendering becomes acceptable.
 const csp = [
   "default-src 'self'",
@@ -10,7 +19,8 @@ const csp = [
   // Clients paste any https image URL in the editor (demos use images.unsplash.com).
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self'${dev ? " ws: wss:" : ""}`,
+  // The browser PUTs order files straight to Supabase Storage (signed URLs).
+  `connect-src 'self'${storageOrigin() ? ` ${storageOrigin()}` : ""}${dev ? " ws: wss:" : ""}`,
   "frame-src 'self'", // Puck's editor canvas iframe
   "frame-ancestors 'self'",
   "object-src 'none'",

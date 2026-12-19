@@ -94,3 +94,10 @@ export const mediaChecks = (uid: string, siteId: string): Check[] => [
   [rateKey("media:uid", uid), 30, 60 * 60],
   [rateKey("media:site-day", siteId), 200, 24 * 60 * 60],
 ];
+
+/** Orders: signed upload URLs per user per hour, order submissions per user per day (counted by the actions). */
+export const orderUploadChecks = (uid: string): Check[] => [
+  [rateKey("orderupload:uid", uid), 30, 60 * 60],
+  [rateKey("orderupload:uid-day", uid), 40, 24 * 60 * 60],
+];
+export const orderSubmitChecks = (uid: string): Check[] => [[rateKey("ordersubmit:uid", uid), 3, 24 * 60 * 60]];

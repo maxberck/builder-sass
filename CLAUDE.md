@@ -22,6 +22,9 @@
 ## Auth & Site Ownership
 - Details in `.claude/rules/auth-and-landing.md` and `.claude/rules/architecture.md`. Every site-scoped page/action calls `requireSiteAccess(siteId)` from `src/lib/authorization.ts` (404 when not allowed).
 
+## Orders (project B)
+- Follow `.claude/rules/orders.md` (journey, Supabase Storage, purge cron, limits, deploy checklist). Order e2e: app on the fake Storage (`RESEND_API_KEY= SUPABASE_URL=http://localhost:54399 SUPABASE_SECRET_KEY=fake MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx next dev -p 3100`; the empty `RESEND_API_KEY=` beats the env file, unset would not), then `RESEND_API_KEY= SUPABASE_URL=http://localhost:54399 SUPABASE_SECRET_KEY=fake MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx tsx --conditions=react-server --env-file=.env e2e/order.e2e.ts`.
+
 ## Security Scanners & Hardening
 - Follow `.claude/rules/security-hardening.md`: per-change checklist, `npm run security` (gitleaks, semgrep with `.semgrep/rules.yaml`, trivy), false-positive triage and exception rules (no bare `nosemgrep`, trivy exceptions expire), Claude Code `.env` / git guardrails.
 

@@ -1,7 +1,7 @@
 // Run: npx tsx src/lib/demo.test.ts
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FEATURED_DEMO_IDS, demoData, demoSiteKey, featuredDemos, findDemoPage, prefixDemoLinks, wideCard } from "./demo";
+import { FEATURED_DEMO_IDS, demoData, demoSiteKey, featuredDemos, findDemoPage, modelFromKey, orderHref, prefixDemoLinks, wideCard } from "./demo";
 import { RESTAURANTS } from "../../prisma/restaurants";
 
 const base = "/demo/kuro-izakaya";
@@ -70,3 +70,11 @@ for (const r of RESTAURANTS) {
   assert.equal(r.showcase.layers.filter(Boolean).length, 3, `${r.name}: layers 2-4 named`);
 }
 console.log("landing grid ok");
+
+// Order entry points: /commander?modele=<key> round-trips to the featured demo id; no model = "Autre style".
+assert.equal(orderHref(), "/commander");
+for (const r of featuredDemos) {
+  assert.equal(orderHref(r), `/commander?modele=${demoSiteKey(r)}`);
+  assert.equal(modelFromKey(demoSiteKey(r))?.id, r.id, `${r.id}: key -> id`);
+}
+console.log("order links ok");

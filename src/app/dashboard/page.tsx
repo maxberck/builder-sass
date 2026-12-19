@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { card, cardTitle, microPill, pillOutline, pillPrimary, pillSecondary } from "@/components/ui/pills";
 import { homePath } from "@/lib/auth";
 import { requireUser } from "@/lib/authorization";
+import { modelName, orderHref } from "@/lib/demo";
+import { openOrder } from "@/lib/order-store";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 
@@ -16,25 +18,36 @@ export const metadata: Metadata = { title: "Mes sites" };
 // Per-request user data: render on demand instead of prerendering.
 export const instant = false;
 
+const dateFmt = new Intl.DateTimeFormat("fr-BE", { dateStyle: "long", timeZone: "Europe/Brussels" });
+
 export default async function DashboardPage() {
   const session = await requireUser();
   // Here and not in the proxy: the cookie's role can be stale, and requireAdmin() sends a demoted admin back here (loop).
   if (session.role === "ADMIN") redirect(homePath("ADMIN"));
-  const [me, sites] = await Promise.all([prisma.user.findUnique({ where: { id: session.uid }, select: { firstName: true } }), prisma.site.findMany({
+  const [me, sites, order] = await Promise.all([prisma.user.findUnique({ where: { id: session.uid }, select: { firstName: true } }), prisma.site.findMany({
     where: { ownerId: session.uid },
     orderBy: { createdAt: "desc" },
     select: { id: true, name: true, domains: { select: { domain: true } }, pages: { select: { slug: true }, orderBy: { slug: "asc" } }, proposal: { select: { status: true } } },
-  })]);
+  }), openOrder(session.uid)]);
   const hello = me?.firstName ? `Bonjour ${me.firstName}. ` : "";
 
   const linked = sites.reduce((n, s) => n + s.domains.length, 0);
 
   return (
-    <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro={`${hello}Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus.`}>
+    <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro={`${hello}${sites.length === 0 ? (order ? "Suivez votre commande ici." : "Choisissez un modèle pour commander votre site.") : "Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus."}`}>
       {sites.length === 0 ? (
-        <p className={cn(card, "p-6 leading-relaxed sm:p-8")}>
-          Aucun site ne vous est encore attribué. <span className="text-muted-foreground">Votre agence doit l’associer à votre compte ; il apparaîtra ensuite ici.</span>
-        </p>
+        order ? (
+          <div className={cn(card, "space-y-3 p-6 sm:p-8")}>
+            <h2 className={cn(cardTitle, "text-xl sm:text-2xl")}>{order.status === "IN_PROGRESS" ? "Votre site est en préparation" : "Commande reçue"}</h2>
+            <p className="text-muted-foreground">{modelName(order.demoId)}, commandé le {dateFmt.format(order.createdAt)}.</p>
+            <Link href={orderHref()} className={pillSecondary}>Voir ma commande</Link>
+          </div>
+        ) : (
+          <div className={cn(card, "space-y-4 p-6 leading-relaxed sm:p-8")}>
+            <p>Vous n’avez pas encore de site.</p>
+            <Link href="/#exemples" className={pillPrimary}>Choisir un modèle</Link>
+          </div>
+        )
       ) : (
         <ul className="grid gap-5 md:grid-cols-2 lg:gap-6">
           {sites.map((s, i) => (

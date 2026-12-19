@@ -102,6 +102,7 @@ model User {
   updatedAt             DateTime       @updatedAt
   sites                 Site[]
   proposals             SiteProposal[] @relation("ProposalAuthor")
+  orders                Order[]
 }
 
 // Fixed-window counters for login/signup/password-change/contact throttling. `key` = "<scope>:<sha256(value)>", never raw emails/IPs.
@@ -154,4 +155,26 @@ model SiteProposal {
   decidedAt DateTime?
 
   @@index([authorId])
+}
+
+// A client's request for a site (project B). Payment fields come with the billing project.
+model Order {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  demoId        String?   // one of FEATURED_DEMO_IDS; null = « Autre style »
+  cuisine       String
+  clientele     String
+  ambiance      String    @default("")
+  styleWish     String    @default("") // « Autre style » only
+  notes         String    @default("")
+  files         Json      @default("[]") // [{ path, name, size, mime }] read back from Storage at submit
+  status        String    @default("RECEIVED") // RECEIVED | IN_PROGRESS | DELIVERED | CANCELLED
+  statusAt      DateTime  @default(now()) // last status change (purge counts from DELIVERED / CANCELLED)
+  filesPurgedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status])
 }
