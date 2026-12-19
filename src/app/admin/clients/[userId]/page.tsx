@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app/AppShell";
 import { SitePreview } from "@/components/app/SitePreview";
+import { StyleGrants } from "@/components/admin/StyleGrants";
 import { Badge } from "@/components/ui/badge";
+import { FEATURED_STYLE_KEYS } from "@/lib/featured-styles";
+import { styleCatalog } from "../../../editor/[siteId]/styles";
 import { card, cardTitle, microPill, pillLink, pillSecondary } from "@/components/ui/pills";
 import { requireAdmin } from "@/lib/authorization";
 import { demoHref, featuredDemos, modelName } from "@/lib/demo";
@@ -45,7 +48,8 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
     },
   });
   if (!user) notFound();
-  const [others, proposals] = await Promise.all([
+  const [grants, others, proposals] = await Promise.all([
+    prisma.styleGrant.findMany({ where: { OR: [{ userId: null }, { userId: user.id }] }, select: { userId: true, key: true } }),
     // A template only takes an admin owner (assignableOwner): clients are not offered one.
     prisma.site.findMany({
       where: { OR: [{ ownerId: null }, { ownerId: { not: user.id } }], ...(user.role === "CLIENT" && { isTemplate: false }) },
@@ -117,7 +121,17 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
         </ul>
       </section>
 
-      <section aria-labelledby="lier" className={cn(card, "space-y-4 p-5 sm:p-7")}>
+      {user.role === "CLIENT" && (
+        <section aria-labelledby="styles" className="space-y-4">
+          <h2 id="styles" className={cardTitle}>Styles débloqués</h2>
+          <StyleGrants
+            catalog={styleCatalog()} featured={[...FEATURED_STYLE_KEYS]} userId={user.id}
+            granted={grants.filter((g) => g.userId === user.id).map((g) => g.key)} global={grants.filter((g) => g.userId === null).map((g) => g.key)}
+          />
+        </section>
+      )}
+
+      <section aria-labelledby="lier"className={cn(card, "space-y-4 p-5 sm:p-7")}>
         <h2 id="lier" className={cardTitle}>Lier un site</h2>
         <LinkSiteForm userId={user.id} sites={others.map((o) => ({ id: o.id, name: o.name, owner: o.owner?.email ?? null }))} />
       </section>

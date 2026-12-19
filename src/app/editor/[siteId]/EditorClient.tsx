@@ -15,7 +15,7 @@ import { discardProposalAction, restoreDeliveredAction, savePageAction } from ".
 import { ImageEditProvider, ImagePanel } from "./ImagePanel";
 import { BlockOverlay, CanvasFrame, Outline, showSidebars, useEditText, useToolGate } from "./SelectionFrame";
 import { editorHref, pageLabel, puckPermissions, type EditorPermissions } from "./slug";
-import { StylePreview, previewable, previewableRoot, usePuck, useStylePreview } from "./StyleCarousel";
+import { AllowedStyles, StylePreview, previewable, restrictStyles, previewableRoot, usePuck, useStylePreview } from "./StyleCarousel";
 
 const noop = () => () => {};
 
@@ -35,6 +35,8 @@ type Props = {
   clientNotice?: boolean;
   /** The page differs from the version the client received. */
   restorable?: boolean;
+  /** Style keys the client may pick (`null`: admin, all). */
+  allowedStyles: string[] | null;
 };
 type Proposal = { clientName: string; stale: boolean; pending: boolean };
 
@@ -290,7 +292,7 @@ function RestoreDelivered({ siteId, slug, onDone }: { siteId: string; slug: stri
   );
 }
 
-export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, clientNotice = false, restorable = false }: Props) {
+export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, clientNotice = false, restorable = false, allowedStyles }: Props) {
   const draftKey = `draft:${siteId}:${slug}`;
   const [draft] = useState(() => keptDraft(draftKey, content(initialData)));
   const [phase, setPhase] = useState<Phase>("idle");
@@ -320,11 +322,11 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
     };
   }, [draftKey]);
 
+  const styled = useMemo(() => (allowedStyles ? restrictStyles(components, root, new Set(allowedStyles)) : { components, root }), [allowedStyles]);
   // Hide every drawer category the role isn't allowed to insert from (incl. uncategorized "other").
   const config = {
     ...puckConfig,
-    components,
-    root,
+    ...styled,
     categories: {
       ...Object.fromEntries(
         Object.entries(puckConfig.categories ?? {}).map(([k, c]) => [
@@ -386,6 +388,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
 
   return (
     <Editor value={{ bar, siteId, back, phase, published, restored: !!draft, publish, proposal }}>
+      <AllowedStyles value={allowedStyles}>
       <StylePreview>
         <ImageEditProvider>
         <Puck
@@ -400,6 +403,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
         />
         </ImageEditProvider>
       </StylePreview>
+      </AllowedStyles>
     </Editor>
   );
 }

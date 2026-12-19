@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { loadProposal, proposalMode } from "@/lib/proposals";
 import { CLIENT_CATEGORIES, puckConfig, type PuckCategory } from "@/config/puck.config";
 import { EditorClient } from "./EditorClient";
+import { allowedStyles } from "@/lib/style-access";
 import { loadEditorPage } from "./pages";
 import { BLANK_PAGE, LOCKED_LAYOUT, editorSlug, newPageRoot, safeUrls, type EditorPermissions } from "./slug";
 
@@ -16,7 +17,7 @@ export const instant = false;
 export default async function EditorPage({ params, searchParams }: PageProps<"/editor/[siteId]">) {
   const { siteId } = await params;
   const slug = editorSlug((await searchParams).slug);
-  const { role } = (await requireSiteAccess(siteId)).session;
+  const { role, uid } = (await requireSiteAccess(siteId)).session;
 
   const page = await loadEditorPage(siteId, slug);
   if (!page) notFound();
@@ -59,6 +60,7 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
       proposal={owner ? { clientName: displayName(owner), stale: !!pending?.stale.includes(slug), pending: !!pending } : null}
       clientNotice={role === "CLIENT" && !!pending}
       restorable={!asProposal && page.restorable}
+      allowedStyles={role === "ADMIN" ? null : [...(await allowedStyles(siteId, uid))]}
     />
   );
 }

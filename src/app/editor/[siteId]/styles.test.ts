@@ -12,7 +12,7 @@ import { TONES } from "../../../components/puck-blocks/tokens/tones";
 import { BAND_PREVIEW_CHILDREN } from "../../../components/puck-blocks/layout/Band";
 import { BandPreviewContent } from "./bandPreview";
 import { STYLE_NAMES } from "./styleNames";
-import { PAGE_FIELDS, styleFields } from "./styles";
+import { PAGE_FIELDS, pageFields, styleCatalog, styleFields } from "./styles";
 import { MOTIONS } from "../../../components/puck-blocks/tokens/motion";
 import { themeField, THEMES } from "../../../components/puck-blocks/tokens/themes";
 import { updateRoot } from "../../../components/puck-blocks/editing";
@@ -140,3 +140,17 @@ assert.match(src, /const apply = \(\) => \{\s*if [^\n]*updateProps\([^\n]*\n\s*i
 assert.match(readFileSync("src/app/editor/[siteId]/EditorClient.tsx", "utf8"), /setPending\(null\); void publish\(/, "publishing drops the preview");
 assert.deepEqual(readFileSync("src/app/editor/[siteId]/SelectionFrame.tsx", "utf8").match(/dispatch\(\{\s*type: "\w+"|update(Props|Root)\(/g)?.map((m) => m.replace(/\s+/g, " ")), Array(2).fill('dispatch({ type: "setUi"'), "the frame, the dock and the tools only move Puck's selection and sidebars");
 console.log("preview isolation ok");
+
+// Allowed styles: the carousel and the sidebar offer only the allowed keys; null = everything.
+{
+  const values = styleFields("Navbar")[0].options.map((o) => o.value);
+  assert.deepEqual(styleFields("Navbar", new Set([`Navbar.variant.${values[0]}`]))[0].options.map((o) => o.value), [values[0]]);
+  assert.deepEqual(styleFields("Navbar", new Set()), [], "no allowed option: the field disappears");
+  assert.deepEqual(styleFields("Navbar", null), styleFields("Navbar"));
+  const motion = PAGE_FIELDS[1].options[0].value;
+  assert.deepEqual(pageFields(new Set([`root.motion.${motion}`])).map((f) => [f.prop, f.options.map((o) => o.value)]), [["motion", [motion]]]);
+  assert.deepEqual(pageFields(null), PAGE_FIELDS);
+  const catalog = styleCatalog();
+  assert.ok(catalog[0].type === "root" && catalog.every((g) => g.styles.every((s) => s.key.startsWith(`${g.type}.`) && s.name)));
+  console.log("allowed styles ok");
+}

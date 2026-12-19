@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KeyRound, LayoutGrid, LogOut, Radar, UserRound, Users } from "lucide-react";
+import { KeyRound, LayoutGrid, LogOut, Palette, Radar, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { logoutAction } from "@/app/login/actions";
 import { Dock } from "@/components/app/Dock";
@@ -14,6 +14,7 @@ const NAV: Record<Session["role"], (Item & { icon: ReactNode })[]> = {
     { href: "/admin/sites", label: "catalogue", icon: <LayoutGrid /> },
     { href: "/admin/clients", label: "clients", icon: <Users /> },
     { href: "/admin/scraper", label: "prospection", icon: <Radar /> },
+    { href: "/admin/styles", label: "styles", icon: <Palette /> },
   ],
   CLIENT: [
     { href: "/dashboard", label: "mes sites", icon: <LayoutGrid /> },

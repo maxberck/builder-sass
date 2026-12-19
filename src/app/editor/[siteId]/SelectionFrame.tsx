@@ -3,13 +3,13 @@
 // The canvas tools: « Sélection » (frame and carousel of the picked block) and « Texte » (inline editing, no frame, no panel). Nothing without one.
 import { useGetPuck, type Overrides, type PuckApi } from "@measured/puck";
 import { TextCursorInput } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
-import { Carousel, GAP, moveTo, Panel, seenCanvas, tile, tool, usePuck, useStylePreview } from "./StyleCarousel";
+import { AllowedStyles, Carousel, GAP, moveTo, Panel, seenCanvas, tile, tool, usePuck, useStylePreview } from "./StyleCarousel";
 import { findImageProp, getPath } from "@/components/puck-blocks/image-props";
 import { useImageEdit } from "./ImagePanel";
-import { PAGE_FIELDS, styleFields } from "./styles";
+import { pageFields, styleFields } from "./styles";
 
 const canvas = () => document.querySelector<HTMLIFrameElement>("#preview-frame")?.contentDocument;
 /** The Navbar's opened phone sheet (top layer: above the frame and the carousel). */
@@ -183,7 +183,11 @@ function Choice({ id }: { id: string }) {
 function Selected({ id, type }: { id: string; type: string }) {
   const { tool, closed, setClosed } = useStylePreview();
   const ref = useRef<HTMLSpanElement>(null);
-  const fields = useMemo(() => [...styleFields(type), ...PAGE_FIELDS], [type]);
+  const list = useContext(AllowedStyles);
+  const fields = useMemo(() => {
+    const allowed = list && new Set(list);
+    return [...styleFields(type, allowed), ...pageFields(allowed)];
+  }, [type, list]);
 
   useLayoutEffect(() => {
     const overlay = ref.current!.closest<HTMLElement>("[data-puck-overlay]");

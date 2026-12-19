@@ -16,6 +16,7 @@ import { siteOrnaments } from "@/components/puck-blocks/tokens/motion";
 import { themeStyle } from "@/components/puck-blocks/tokens/themes";
 import { puckConfig, type RootProps } from "@/config/puck.config";
 import { cn } from "@/lib/utils";
+import { ROOT_STYLE_PROPS, STYLE_PROPS } from "@/lib/style-keys";
 import { styleFields, type StyleField } from "./styles";
 
 type Props = Record<string, unknown>;
@@ -75,6 +76,23 @@ export const previewableRoot = <R extends RootConfig>(root: R): R => {
   const PreviewedPage = (props: Props) => <Page {...props} {...useStylePreview().pending?.page} />;
   return { ...root, render: (props: Props) => <PreviewedPage {...props} /> };
 };
+
+/** Style keys the signed-in user may pick (`null`: admin, everything). Provided by EditorClient from the server's allowedStyles(). */
+export const AllowedStyles = createContext<string[] | null>(null);
+
+/** The sidebar's selects offer the same styles as the carousel. A block's current style is in the set (it comes from the site). */
+export function restrictStyles<C extends Config["components"], R extends RootConfig>(components: C, root: R, allowed: ReadonlySet<string>): { components: C; root: R } {
+  const cut = (type: string, fields: Record<string, unknown> | undefined) =>
+    fields && Object.fromEntries(Object.entries(fields).map(([prop, f]) => {
+      const options = (f as { options?: { value: unknown }[] }).options;
+      const styled = options && ([...STYLE_PROPS, ...ROOT_STYLE_PROPS] as string[]).includes(prop);
+      return [prop, styled ? { ...(f as object), options: options.filter((o) => allowed.has(`${type}.${prop}.${String(o.value)}`)) } : f];
+    }));
+  return {
+    components: Object.fromEntries(Object.entries(components).map(([t, c]) => [t, { ...c, fields: cut(t, c.fields) }])) as C,
+    root: { ...root, fields: cut("root", root.fields) } as R,
+  };
+}
 
 export const usePuck = createUsePuck();
 /** The preview slides in its frame against the travel and the pointer (CARD and Stage set the variables). */
