@@ -1,5 +1,5 @@
 import "server-only"; // order DB + Storage logic; callers run requireUser() (client) or requireAdmin() first
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { modelName } from "@/lib/demo";
 import { appUrl, sendMail } from "@/lib/mail";
 import { supabaseStorage, type OrderStorage, type StoredObject } from "@/lib/order-storage";
@@ -16,6 +16,13 @@ const H = 3_600_000;
 const SUBMIT_MAX_MS = (ORPHAN_HOURS - 1) * H;
 const fresh = (o: StoredObject, now = Date.now()) => now - +o.createdAt < SUBMIT_MAX_MS;
 const DOWNLOAD_S = 5 * 60;
+
+/** Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`; a missing or short secret refuses everything. SHA-256 first so the lengths match. */
+export function cronAuthorized(header: string | null, secret: string | undefined): boolean {
+  if (!header || !secret || secret.length < 32) return false;
+  const h = (v: string) => createHash("sha256").update(v).digest();
+  return timingSafeEqual(h(header), h(`Bearer ${secret}`));
+}
 
 export const newUploadId = () => randomBytes(16).toString("base64url");
 

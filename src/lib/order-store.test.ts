@@ -9,7 +9,7 @@ import type { OrderStorage, StoredObject } from "@/lib/order-storage";
 import { orderSubmitChecks, orderUploadChecks } from "@/lib/rate-limit";
 import { MAX_UPLOAD_OBJECTS, ownsPath, type OrderFields } from "./orders";
 import {
-  newUploadId, notifyAdmins, openOrder, orderDownloadUrl, prepareUpload, purgeOrders, setOrderStatus, submitOrder, uploadedFiles,
+  cronAuthorized, newUploadId, notifyAdmins, openOrder, orderDownloadUrl, prepareUpload, purgeOrders, setOrderStatus, submitOrder, uploadedFiles,
 } from "./order-store";
 
 const run = randomUUID().slice(0, 8);
@@ -211,6 +211,12 @@ async function main() {
   // rate-limit checks (counted by the actions)
   assert.deepEqual(orderUploadChecks("u").map(([k, l, w]) => [k.split(":")[0], l, w]), [["orderupload", 30, 3600]]);
   assert.deepEqual(orderSubmitChecks("u").map(([k, l, w]) => [k.split(":")[0], l, w]), [["ordersubmit", 3, 86400]]);
+
+  // cron auth
+  const sec = "s".repeat(40);
+  assert.equal(cronAuthorized(`Bearer ${sec}`, sec), true);
+  for (const [h, k] of [[null, sec], [`Bearer ${"x".repeat(40)}`, sec], ["Bearer ", ""], ["Bearer", sec], [sec, sec], ["Bearer short", "short"], [`Bearer ${sec}`, undefined]] as const)
+    assert.equal(cronAuthorized(h, k), false, String(h));
 
   console.log("order-store: ok");
 }
