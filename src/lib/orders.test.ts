@@ -19,6 +19,11 @@ assert.equal((parseOrderForm({ ...ok, clientele: "x".repeat(501) }, no) as Field
 assert.equal((parseOrderForm(ok, { otherStyle: true, needsName: false }) as FieldError).field, "styleWish");
 assert.equal((parseOrderForm(ok, { otherStyle: false, needsName: true }) as FieldError).field, "restaurantName");
 assert.ok("error" in parseOrderForm({ ...ok, notes: "a\u0000b" }, no)); // control chars
+// ZWJ / ZWNJ emoji (👨‍🍳, ❤️‍🔥) are text, not control characters
+assert.ok("value" in parseOrderForm({ ...ok, cuisine: "Chef \u{1F468}\u200D\u{1F373}", notes: "\u2764\uFE0F\u200D\u{1F525}\nok" }, no));
+assert.ok("value" in parseOrderForm({ ...ok, ambiance: "a\u200Cb" }, no));
+assert.ok("error" in parseOrderForm({ ...ok, cuisine: "a\u0007b" }, no)); // still refused in a single-line field
+assert.ok("error" in parseOrderForm({ ...ok, notes: "a\u200Eb" }, no)); // other format chars still refused
 assert.ok("error" in parseOrderForm({ ...ok, cuisine: "a\nb" }, no)); // newline only in long fields
 assert.deepEqual(parseOrderForm({ ...ok, notes: "a\nb" }, no), { value: { ...ok, cuisine: "Ramen", notes: "a\nb" } });
 // fichiers

@@ -61,7 +61,9 @@ async function gate(req: NextRequest) {
   const session = decodeSession(req.cookies.get(SESSION_COOKIE)?.value);
   if (!session && !isProtected && challenge) return NextResponse.next(); // /change-password during an MFA login
 
-  if (!session) return to(isProtected ? `/login?next=${encodeURIComponent(pathname + search)}` : "/login");
+  // /commander comes from a « commander » button: a new restaurateur, so the sign-up tab first.
+  const mode = pathname === "/commander" ? "mode=signup&" : "";
+  if (!session) return to(isProtected ? `/login?${mode}next=${encodeURIComponent(pathname + search)}` : "/login");
   if (!isProtected) return NextResponse.next();
   if (session.mcp) return to("/change-password");
   if (pathname.startsWith("/admin") && session.role !== "ADMIN") return to("/dashboard");

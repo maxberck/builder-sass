@@ -8,6 +8,7 @@ import { homePath } from "@/lib/auth";
 import { requireUser } from "@/lib/authorization";
 import { featuredDemos, modelFromKey, modelName } from "@/lib/demo";
 import { newUploadId, openOrder } from "@/lib/order-store";
+import { ORDER_LABELS } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { ClearDraft, OrderForm } from "./OrderForm";
@@ -18,7 +19,6 @@ export const metadata: Metadata = { title: "Commander" };
 export const instant = false;
 
 const dateFmt = new Intl.DateTimeFormat("fr-BE", { dateStyle: "long", timeZone: "Europe/Brussels" });
-const STATUS = { RECEIVED: "Reçue", IN_PROGRESS: "En préparation", DELIVERED: "Livrée", CANCELLED: "Annulée" } as const;
 
 const STEPS = [
   "Vous nous parlez de votre restaurant et envoyez vos photos et votre carte.",
@@ -71,7 +71,7 @@ export default async function OrderPage({ searchParams }: PageProps<"/commander"
               <dt className="text-muted-foreground">Envoyée le</dt>
               <dd>{dateFmt.format(open.createdAt)}</dd>
               <dt className="text-muted-foreground">Statut</dt>
-              <dd><Badge>{STATUS[open.status]}</Badge></dd>
+              <dd><Badge>{ORDER_LABELS[open.status]}</Badge></dd>
             </dl>
             <p className="leading-relaxed text-muted-foreground">Votre site apparaîtra dans votre espace dès qu’il sera prêt.</p>
             <Link href={homePath("CLIENT")} className={cn(pillPrimary, "h-11 px-5")}>Aller à mon espace</Link>

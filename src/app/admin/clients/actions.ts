@@ -57,7 +57,13 @@ export async function setOrderStatusAction(orderId: string, from: string, to: st
 
 export async function orderDownloadAction(orderId: string, path: string): Promise<DownloadResult> {
   await requireAdmin();
-  const url = await orderDownloadUrl(orderId, path);
+  let url: string | null;
+  try {
+    url = await orderDownloadUrl(orderId, path);
+  } catch (e) {
+    console.error("[order] download failed:", e instanceof Error ? e.message : "unknown error");
+    return { error: "Service de fichiers indisponible, réessayez." };
+  }
   return url ? { url } : { error: "Fichier indisponible (supprimé ou introuvable)." };
 }
 

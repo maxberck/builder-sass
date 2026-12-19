@@ -169,9 +169,7 @@ async function main() {
     await first.click();
     await a.waitForURL((u) => u.pathname === "/login");
     assert.equal(new URL(a.url()).searchParams.get("next"), href, "login keeps next=/commander?modele=…");
-    await a.getByRole("link", { name: "Créer un compte" }).click();
-    await a.waitForURL((u) => u.searchParams.get("mode") === "signup");
-    assert.equal(new URL(a.url()).searchParams.get("next"), href, "signup tab keeps next");
+    assert.equal(new URL(a.url()).searchParams.get("mode"), "signup", "a new restaurateur lands on the sign-up tab");
     for (const [n, v] of Object.entries({ email: emailA, password: PW_A, confirm: PW_A, firstName: "Alice", lastName: "Test", restaurantName: RESTO }))
       await a.locator(`[name="${n}"]`).first().fill(v);
     await a.getByRole("button", { name: "Créer mon compte" }).click();
@@ -186,7 +184,7 @@ async function main() {
     assert.equal(new URL(a.url()).searchParams.get("modele"), modelKey, "back on the form of the chosen model");
     uidA = (await prisma.user.findUniqueOrThrow({ where: { email: emailA } })).id;
     assert.equal(await a.getByRole("region", { name: "Modèle choisi" }).getByText(model.name, { exact: true }).count(), 1, "model name shown");
-    step(`landing « commander » (${model.name}) → /login?next → signup + e-mail code → /commander?modele=${modelKey}`);
+    step(`landing « commander » (${model.name}) → /login?mode=signup&next → signup + e-mail code → /commander?modele=${modelKey}`);
 
     // ---- 2. Send without cuisine: error at the field, typed values kept ----
     await a.locator('[name="clientele"]').fill("Familles le week-end");
@@ -320,8 +318,9 @@ async function main() {
     assert.equal((await fakeList(`${uidA}/${stored[0]}/`)).length, 2, "the order's files are still in Storage");
     step("cron: 401 without / with a wrong Bearer, 200 { ok: true, orders: 0, orphans: 0 } twice with CRON_SECRET (not cached)");
   } finally {
-    await browser.close();
-    await fake.close();
+    // A close that throws must not skip the cleanup (an enrolled e2e ADMIN left behind would get real order mails).
+    await browser.close().catch(() => {});
+    await fake.close().catch(() => {});
     const users = [uidA, uidB, admin.id].filter(Boolean);
     await prisma.user.deleteMany({ where: { id: { in: users } } }); // orders cascade
     const keys = [

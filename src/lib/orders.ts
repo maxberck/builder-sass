@@ -3,6 +3,7 @@ import { cleanSiteName, type Checked } from "./people";
 
 export const ORDER_STATUSES = ["RECEIVED", "IN_PROGRESS", "DELIVERED", "CANCELLED"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export const ORDER_LABELS: Record<OrderStatus, string> = { RECEIVED: "Reçue", IN_PROGRESS: "En préparation", DELIVERED: "Livrée", CANCELLED: "Annulée" };
 export const OPEN_STATUSES: readonly OrderStatus[] = ["RECEIVED", "IN_PROGRESS"];
 export const ORDER_MIME: Record<string, string> = {
   "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf",
@@ -34,7 +35,7 @@ export function parseOrderForm(form: FormData | Record<string, unknown>, opts: {
     if (multi) v = v.replace(/\r\n?/g, "\n").replace(/ *\n */g, "\n");
     v = v.replace(/ +/g, " ").trim();
     const label = LABELS[k];
-    if (multi ? /[^\P{C}\n]/u.test(v) : /\p{C}/u.test(v)) return { error: `${label} : caractères non autorisés.`, field: k };
+    if (multi ? /[^\P{C}\n\u200C\u200D]/u.test(v) : /[^\P{C}\u200C\u200D]/u.test(v)) return { error: `${label} : caractères non autorisés.`, field: k };
     if (v.length > FIELD_LIMITS[k]) return { error: `${label} : ${FIELD_LIMITS[k]} caractères maximum.`, field: k };
     if (v === "" && (REQUIRED.has(k) || (k === "styleWish" && opts.otherStyle))) return { error: `${label} : champ requis.`, field: k };
     value[k] = v;

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { prisma } from "@/lib/prisma";
 import type { OrderStorage, StoredObject } from "@/lib/order-storage";
 import { orderSubmitChecks, orderUploadChecks } from "@/lib/rate-limit";
-import { MAX_UPLOAD_OBJECTS, ownsPath, type OrderFields } from "./orders";
+import { MAX_UPLOAD_OBJECTS, ownsPath, PURGE_DAYS, type OrderFields } from "./orders";
 import {
   cronAuthorized, newUploadId, notifyAdmins, openOrder, orderDownloadUrl, prepareUpload, purgeOrders, setOrderStatus, submitOrder, uploadedFiles,
 } from "./order-store";
@@ -183,6 +183,9 @@ async function main() {
 
   // purgeOrders
   const now = new Date();
+  // Shared dev DB with a fake Storage: purgeOrders must not mark a real closed order purged (its files live in the real Storage).
+  const due = await prisma.order.count({ where: { status: { in: ["DELIVERED", "CANCELLED"] }, filesPurgedAt: null, statusAt: { lt: new Date(+now - PURGE_DAYS * 86_400_000) } } });
+  assert.equal(due, 0, "no real order is due for purge (purgeOrders would mark it purged)");
   const old = { path: `${client.id}/${newUploadId()}/old.png`, name: "o", size: 1, mime: "image/png" };
   const recent = { path: `${client.id}/${newUploadId()}/new.png`, name: "n", size: 1, mime: "image/png" };
   const openFile = { path: `${other.id}/${newUploadId()}/open.png`, name: "p", size: 1, mime: "image/png" };
@@ -209,7 +212,7 @@ async function main() {
   assert.equal((await purgeOrders(now, s.storage)).orders, 0, "purged once");
 
   // rate-limit checks (counted by the actions)
-  assert.deepEqual(orderUploadChecks("u").map(([k, l, w]) => [k.split(":")[0], l, w]), [["orderupload", 30, 3600]]);
+  assert.deepEqual(orderUploadChecks("u").map(([k, l, w]) => [k.split(":")[0], l, w]), [["orderupload", 30, 3600], ["orderupload", 40, 86400]]);
   assert.deepEqual(orderSubmitChecks("u").map(([k, l, w]) => [k.split(":")[0], l, w]), [["ordersubmit", 3, 86400]]);
 
   // cron auth

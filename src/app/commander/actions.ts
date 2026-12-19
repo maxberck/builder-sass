@@ -20,7 +20,7 @@ type Resumed = { path: string; size: number; mime: string }[];
 export async function prepareOrderUploadAction(uploadId: string, f: FileInfo): Promise<Prepared> {
   const session = await requireUser();
   if (session.role !== "CLIENT") return { error: NOT_CLIENT };
-  if (!(await allow(orderUploadChecks(session.uid)))) return { error: "Trop de fichiers envoyés : réessayez dans une heure." };
+  if (!(await allow(orderUploadChecks(session.uid)))) return { error: "Trop de fichiers envoyés : réessayez plus tard." };
   const r = await prepareUpload(session.uid, String(uploadId), { name: f?.name, size: f?.size, type: f?.type });
   return "error" in r ? { error: r.error } : r.value;
 }
@@ -35,6 +35,8 @@ export async function resumeUploadsAction(uploadId: string): Promise<Resumed> {
 /** `values`: what was typed, sent back so a refusal doesn't empty the form. */
 export type OrderState = { error: string | null; field?: string; values?: Record<string, string> };
 const KEPT = ["cuisine", "clientele", "ambiance", "styleWish", "notes", "restaurantName"] as const;
+
+const STORAGE_DOWN = "Service de fichiers indisponible, réessayez.";
 
 /** Records the order of the signed-in client; model, name requirement and files are re-derived here, never trusted. */
 export async function submitOrderAction(_: OrderState, form: FormData): Promise<OrderState> {
@@ -55,7 +57,13 @@ export async function submitOrderAction(_: OrderState, form: FormData): Promise<
   }
   if (!Array.isArray(files)) return fail("Fichier invalide.", "files");
   if (!(await allow(orderSubmitChecks(session.uid)))) return fail("Trop d'envois aujourd'hui : réessayez demain.");
-  const r = await submitOrder(session.uid, { uploadId: String(form.get("uploadId") ?? ""), demoId: model?.id ?? null, fields: fields.value, files });
+  let r: Awaited<ReturnType<typeof submitOrder>>;
+  try {
+    r = await submitOrder(session.uid, { uploadId: String(form.get("uploadId") ?? ""), demoId: model?.id ?? null, fields: fields.value, files });
+  } catch (e) {
+    console.error("[order] submit failed:", e instanceof Error ? e.message : "unknown error");
+    return fail(STORAGE_DOWN);
+  }
   if ("error" in r) return fail(r.error, r.field);
   after(() => notifyAdmins(r.value.id));
   revalidatePath("/dashboard");

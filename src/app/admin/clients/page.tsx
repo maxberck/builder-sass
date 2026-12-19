@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app/AppShell";
 import { requireAdmin } from "@/lib/authorization";
-import { OPEN_STATUSES } from "@/lib/orders";
+import { OPEN_STATUSES, ORDER_LABELS } from "@/lib/orders";
 import { displayName } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import { CreateUserForm, UsersList } from "./ClientsForms";
@@ -36,7 +36,7 @@ export default async function ClientsPage() {
           role: u.role,
           status: u.mustChangePassword ? "Mot de passe temporaire" : u.role === "ADMIN" && !u.totpEnabledAt ? "MFA à activer" : "Actif",
           sites: u._count.sites,
-          order: u.orders[0] ? (u.orders[0].status === "RECEIVED" ? "Commande reçue" : "En préparation") : null,
+          order: u.orders[0] ? (u.orders[0].status === "RECEIVED" ? "Commande reçue" : ORDER_LABELS.IN_PROGRESS) : null,
         }))}
       />
     </AppShell>

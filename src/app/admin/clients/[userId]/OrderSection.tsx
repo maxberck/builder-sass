@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { FormError } from "@/app/login/AuthShell";
 import { Badge } from "@/components/ui/badge";
 import { card, cardTitle, pillDanger, pillLink, pillOutline, pillPrimary } from "@/components/ui/pills";
-import { canMoveTo, type OrderFile } from "@/lib/orders";
+import { canMoveTo, ORDER_LABELS, type OrderFile, type OrderStatus } from "@/lib/orders";
 import { cn } from "@/lib/utils";
 import { orderDownloadAction, setOrderStatusAction } from "../actions";
 
@@ -13,7 +13,6 @@ export type OrderView = {
   model: string; modelHref: string | null; files: OrderFile[]; createdAt: string; purgedAt: string | null;
 };
 
-const LABEL: Record<string, string> = { RECEIVED: "Reçue", IN_PROGRESS: "En préparation", DELIVERED: "Livrée", CANCELLED: "Annulée" };
 const size = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
 const kind = (mime: string) => (mime === "application/pdf" ? "PDF" : "Image");
 
@@ -66,7 +65,7 @@ function Order({ order, hasSite }: { order: OrderView; hasSite: boolean }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Badge variant="outline">{LABEL[order.status] ?? order.status}</Badge>
+        <Badge variant="outline">{ORDER_LABELS[order.status as OrderStatus] ?? order.status}</Badge>
         <span className="text-muted-foreground">Passée le {order.createdAt}</span>
       </div>
       <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
