@@ -10,7 +10,7 @@ import { Stage } from "@/components/landing/Scenes";
 import { Sc } from "@/components/landing/ScrambleText";
 import { BRAND, btnDark, chipInverse, chipOnDark, Fill, focus, link, SectionTitle, textLink } from "@/components/landing/ui";
 import { cn } from "@/lib/utils";
-import { featuredDemos } from "@/lib/demo";
+import { featuredDemos, orderHref } from "@/lib/demo";
 
 /* ------------------------------------------------------------------------------------------------
  * LANDING_CONTENT: every piece of temporary business info lives here.
@@ -28,7 +28,7 @@ type LandingContent = {
   slogan: string;
   product: { heading: string; tail: string; cards: { title: string; list: string; items: string[]; body: string }[] };
   // Cards come from the seed files (featuredDemos), so they always match the live demos.
-  examples: { heading: string; body: string; all: Cta };
+  examples: { heading: string; body: string; all: Cta; other: string };
   steps: { heading: string; tail: string; items: { title: string; body: string }[] };
   faq: { heading: string; items: { q: string; a: string }[] };
   contact: { heading: string; tail: string; body: string; email: string; phone: string; address: string; primary: Cta };
@@ -90,6 +90,7 @@ const LANDING_CONTENT: LandingContent = {
     heading: "Cinq sites, cinq maisons",
     body: "Même outil, même éditeur, et pourtant rien ne se ressemble : l’en-tête, l’ouverture, le rythme des pages et le pied de page changent avec chaque établissement.",
     all: { label: "Voir les 65 sites exemples", href: "/demos" },
+    other: "Aucun ne vous ressemble ? Décrivez-nous ce que vous aimez →",
   },
   steps: {
     heading: "La méthode",
@@ -301,6 +302,7 @@ export default function Home() {
               <ul data-cards className="mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
                 {featuredDemos.map((r, i) => <DemoCard key={r.id} r={r} i={i} n={featuredDemos.length} bento />)}
               </ul>
+              <p className="relative z-10 mt-6"><Link href={orderHref()} className={cn("font-mono text-sm", textLink)}>{C.examples.other}</Link></p>
             </div>
           </section>
 

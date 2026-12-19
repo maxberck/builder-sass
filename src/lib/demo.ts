@@ -7,6 +7,7 @@ import type { DemoPage, RestaurantSeed } from "../../prisma/restaurants/kit";
 
 export const demoSiteKey = (r: RestaurantSeed) => r.domain.replace(/\.localhost$/, "");
 export const demoHref = (r: RestaurantSeed) => `/demo/${demoSiteKey(r)}`;
+export const orderHref = (r?: RestaurantSeed) => (r ? `/commander?modele=${demoSiteKey(r)}` : "/commander");
 
 export function findDemoPage(site: string, slug: string[] | undefined): { restaurant: RestaurantSeed; page: DemoPage } | null {
   const restaurant = RESTAURANTS.find((r) => demoSiteKey(r) === site);
