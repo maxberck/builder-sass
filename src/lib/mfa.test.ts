@@ -214,6 +214,19 @@ async function main() {
   assert.deepEqual(snap(later), snap(before), "owner row untouched");
   assert.equal(await prisma.rateLimit.count({ where: { key: { in: ownerKeys } } }), 0, "owner mfa buckets untouched");
   assert.equal(await acceptEmailCode(ow.id, on, ownerCode), true, "owner's own code still works");
+  // A dead resend renews the decoy on the cookie's uid; for a superseded challenge that is the real owner's: their row stays untouched.
+  const on2 = await issueEmailCode(asMfaUser(await row(ow.id)));
+  rateKeys.push(emailCodeKey(on2));
+  const ownerCode2 = lastCode(ow.email);
+  const before2 = await row(ow.id);
+  const renewed = await issueDecoyChallenge(ow.id);
+  rateKeys.push(emailCodeKey(renewed.nonce));
+  assert.equal(renewed.uid, ow.id, "renewed decoy keeps the cookie's uid");
+  assert.notEqual(renewed.nonce, on2);
+  assert.deepEqual(snap(await row(ow.id)), snap(before2), "dead resend on a real uid leaves the owner's row untouched");
+  assert.equal(await checkChallenge({ uid: ow.id, sv: ow.sessionVersion, nonce: renewed.nonce, purpose: "email", next: null, exp: 0 }, "email"), null, "renewed decoy stays dead");
+  assert.equal(await prisma.rateLimit.count({ where: { key: { in: ownerKeys } } }), 0, "owner mfa buckets untouched");
+  assert.equal(await acceptEmailCode(ow.id, on2, ownerCode2), true, "owner's live code still works");
   // The owner is warned, with no code and only the login link.
   assert.equal(await warnSignupAttempt(ow.email), true);
   const w = lastMail(ow.email);

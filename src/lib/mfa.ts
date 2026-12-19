@@ -135,20 +135,20 @@ export async function startEmailChallenge(user: MfaUser, next: string | null) {
 }
 
 /**
- * Signup with a taken address: a challenge for a random uid that matches no user, so it can never pass (dead challenge).
- * Same update shape as a real challenge, matching no row, to keep both signup answers close in time. Returns the cookie's uid and nonce.
+ * Dead challenge: a fresh nonce for `uid` (default: random, matching no user, for a taken-address signup; on a dead resend, the
+ * cookie's uid, which may be a real user's when a newer login superseded the challenge). Same update shape as a real challenge, but
+ * `mfaChallengeHash: "-"` (never a SHA-256 hex) matches no row, so even a real user's row is never written; it only evens out the timing.
  */
-export async function issueDecoyChallenge() {
-  const uid = randomBytes(16).toString("base64url");
+export async function issueDecoyChallenge(uid = randomBytes(16).toString("base64url")) {
   const nonce = randomBytes(32).toString("base64url");
-  await prisma.user.updateMany({ where: { id: uid }, data: { emailCodeHash: sha(`${nonce}:000000`), mfaChallengeHash: sha(nonce), mfaChallengeExpiresAt: new Date(Date.now() + challengeTtl("email") * 1000) } });
+  await prisma.user.updateMany({ where: { id: uid, mfaChallengeHash: "-" }, data: { emailCodeHash: sha(`${nonce}:000000`), mfaChallengeHash: sha(nonce), mfaChallengeExpiresAt: new Date(Date.now() + challengeTtl("email") * 1000) } });
   return { uid, nonce };
 }
 
-/** Server actions only (sets a cookie): the same `email` challenge cookie a new account gets. */
-export async function startDecoyChallenge(next: string | null) {
-  const { uid, nonce } = await issueDecoyChallenge();
-  await setChallengeCookie({ uid, sv: 0, nonce, purpose: "email", next: safeNext(next) });
+/** Server actions only (sets a cookie): the same `email` challenge cookie a new account or a resend gets; a renewal keeps uid and sv, so the rate buckets stay on one key. */
+export async function startDecoyChallenge(next: string | null, renew?: { uid: string; sv: number }) {
+  const { uid, nonce } = await issueDecoyChallenge(renew?.uid);
+  await setChallengeCookie({ uid, sv: renew?.sv ?? 0, nonce, purpose: "email", next: safeNext(next) });
 }
 
 /** Mail to the owner of an address someone tried to sign up with (no link but the login page). */

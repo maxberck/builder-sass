@@ -243,9 +243,23 @@ async function main() {
     assert.ok(takenAddr.shape.cookies.includes(MFA_COOKIE) && !takenAddr.shape.cookies.includes(SESSION_COOKIE), "challenge cookie, no session");
     assert.deepEqual(takenAddr.shape, newAddr.shape, "same response, cookies and /mfa/email HTML for a new and a taken address");
     assert.ok(!takenAddr.shape.html.includes(emailA) && !newAddr.shape.html.includes(emailC), "the page names no address");
+    /** « Renvoyer un code »: the action's answer (status, redirect, set-cookie names). */
+    const resendProbe = async (pg: Page) => {
+      const answer = pg.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/mfa/email");
+      await pg.getByRole("button", { name: "Renvoyer un code" }).click();
+      const r = await answer;
+      await pg.waitForURL((u) => u.search.includes("sent=1"), { timeout: 15_000 });
+      const setCookies = (await r.headersArray()).filter((h) => h.name.toLowerCase() === "set-cookie").map((h) => h.value.split(";")[0].split("=")[0]).sort();
+      return { status: r.status(), redirect: r.headers()["x-action-redirect"], setCookies };
+    };
+    const decoyFirst = decodeChallenge((await takenAddr.ctx.cookies()).find((c) => c.name === MFA_COOKIE)?.value);
+    assert.ok(decoyFirst);
+    nonces.push(decoyFirst.nonce);
+    assert.deepEqual(await resendProbe(takenAddr.pg), await resendProbe(newAddr.pg), "same resend answer (incl. a fresh challenge cookie) for a new and a taken address");
     await newAddr.ctx.close();
     const decoy = decodeChallenge((await takenAddr.ctx.cookies()).find((c) => c.name === MFA_COOKIE)?.value);
     assert.ok(decoy && decoy.purpose === "email" && decoy.uid !== userA.id, "decoy challenge for another uid");
+    assert.ok(decoy.uid === decoyFirst.uid && decoy.nonce !== decoyFirst.nonce, "resend renews the decoy: same uid, new nonce");
     decoyUids.push(decoy.uid);
     nonces.push(decoy.nonce);
     await takenAddr.pg.getByLabel("Code à 6 chiffres").fill("123456");
@@ -269,7 +283,7 @@ async function main() {
     await emailCode(o, emailA);
     assert.equal(new URL(o.url()).pathname, "/dashboard", "the owner still logs in normally");
     await ctxO.close();
-    step("signup with a taken address answers like a new one (same redirect, cookies and /mfa/email HTML), refuses every code, warns the owner, changes nothing");
+    step("signup with a taken address answers like a new one (same redirect, cookies, /mfa/email HTML and resend answer), refuses every code, warns the owner, changes nothing");
 
     const ctxB = await browser.newContext();
     const b = await ctxB.newPage();
