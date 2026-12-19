@@ -1,8 +1,7 @@
 // Run: npx tsx src/lib/style-keys.test.ts
 import assert from "node:assert/strict";
 import type { Data } from "@measured/puck";
-import { featuredDemos } from "./demo";
-import { FEATURED_STYLE_KEYS, firstForbidden, styleKeys } from "./style-keys";
+import { firstForbidden, styleKeys } from "./style-keys";
 
 const page = {
   root: { props: { theme: "t" } },
@@ -15,6 +14,8 @@ assert.deepEqual(styleKeys(page), new Set(["root.theme.t", "Hero.variant.v", "Me
 assert.equal(firstForbidden(page, new Set(["root.theme.t", "Hero.variant.v"])), "Media.layout.l");
 assert.equal(firstForbidden(page, styleKeys(page)), null);
 assert.deepEqual(styleKeys(undefined), new Set());
-assert.ok(FEATURED_STYLE_KEYS.size > 0);
-for (const r of featuredDemos) assert.ok(FEATURED_STYLE_KEYS.has(`root.motion.${r.motion}`), r.id);
+// Non-string values are never skipped.
+const odd = { root: { props: {} }, content: [{ type: "Hero", props: { id: "a", variant: 3 } }, { type: "Hero", props: { id: "b", layout: { x: 1 } } }] } as unknown as Data;
+assert.deepEqual(styleKeys(odd), new Set(["Hero.variant.3", 'Hero.layout.{"x":1}']));
+assert.equal(firstForbidden(odd, new Set(["root.theme.t"])), "Hero.variant.3");
 console.log("style-keys OK");

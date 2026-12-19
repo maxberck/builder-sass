@@ -1,7 +1,8 @@
 import "server-only";
 import type { Data } from "@measured/puck";
 import { prisma } from "@/lib/prisma";
-import { FEATURED_STYLE_KEYS, styleKeys } from "@/lib/style-keys";
+import { FEATURED_STYLE_KEYS } from "@/lib/featured-styles";
+import { styleKeys } from "@/lib/style-keys";
 
 /** Styles a client may save on this site: the public demos', the ones the site already carries (stored or delivered), and admin grants. */
 export async function allowedStyles(siteId: string, userId: string): Promise<Set<string>> {

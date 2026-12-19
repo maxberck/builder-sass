@@ -4,6 +4,16 @@ import { randomUUID } from "node:crypto";
 import type { Data } from "@measured/puck";
 import { prisma } from "@/lib/prisma";
 import { allowedStyles } from "@/lib/style-access";
+import { FEATURED_STYLE_KEYS } from "@/lib/featured-styles";
+import { styleKeys } from "@/lib/style-keys";
+import { cloneSite } from "@/lib/site-admin";
+import { isFeaturedDemo } from "@/lib/demo";
+import { RESTAURANTS } from "../../../../prisma/restaurants";
+import type { DemoPage, RestaurantSeed } from "../../../../prisma/restaurants/kit";
+
+// A seed page as prisma/seed-restaurants.ts stores it.
+const seedPage = (r: RestaurantSeed, p: DemoPage) =>
+  ({ root: { props: { title: p.title, description: p.description, theme: r.theme, motion: r.motion, ornaments: "none" } }, content: p.content }) as unknown as Data;
 import { loadEditorPage, restoreDelivered, savePage } from "./pages";
 import { BLANK_PAGE } from "./slug";
 
@@ -116,6 +126,34 @@ async function main() {
       await prisma.styleGrant.create({ data: { userId: null, key: "Navbar.variant.zz-new" } });
       await savePage(site.id, "/carte", styled("zz-new"), false, await allowed());
       await savePage(site.id, "/carte", styled("zz-admin")); // no `allowed` (admin): no gate
+
+      // A forbidden style inside a slot (Band > Grid > Prose) is refused too.
+      const slotted = (variant?: string) => {
+        const d = data("/histoire");
+        d.content.splice(1, 0, { type: "Band", props: { id: "s-band", content: [{ type: "Grid", props: { id: "s-grid", items: [{ type: "Prose", props: { id: "s-prose", ...(variant && { variant }) } }] } }] } } as never);
+        return d;
+      };
+      await prisma.page.update({ where: { siteId_slug: { siteId: site.id, slug: "/histoire" } }, data: { puckData: JSON.parse(JSON.stringify(slotted())) } });
+      await savePage(site.id, "/histoire", slotted(), false, await allowed());
+      await assert.rejects(savePage(site.id, "/histoire", slotted("zz-slot"), false, await allowed()), /Ce style n'est pas disponible/, "style inside a slot");
+
+      // A real clone of a demo outside the 5 featured ones is saved as delivered.
+      const demo = RESTAURANTS.find((r) => !isFeaturedDemo(r.id) && r.pages.some((p) => [...styleKeys(seedPage(r, p))].some((k) => !FEATURED_STYLE_KEYS.has(k))))!;
+      assert.ok(demo, "a non-featured demo with styles outside the featured set");
+      const source = await prisma.site.create({
+        data: { name: "tmp demo source", pages: { create: demo.pages.map((p) => ({ slug: p.slug, title: p.title, published: true, puckData: JSON.parse(JSON.stringify(seedPage(demo, p))) })) } },
+      });
+      const cloned = await cloneSite(source.id, "tmp demo clone", { kind: "existing", userId: me.id });
+      assert.ok(cloned.ok);
+      try {
+        const ok = cloned.ok ? cloned.siteId : "";
+        const allowedClone = await allowedStyles(ok, me.id);
+        for (const p of await prisma.page.findMany({ where: { siteId: ok } })) await savePage(ok, p.slug, p.puckData as unknown as Data, false, allowedClone);
+        const foreign = (await prisma.page.findMany({ where: { siteId: ok } })).flatMap((p) => [...styleKeys(p.puckData as unknown as Data)]);
+        assert.ok(foreign.some((k) => !FEATURED_STYLE_KEYS.has(k)), "the clone really carries non-featured styles");
+      } finally {
+        await prisma.site.deleteMany({ where: { id: { in: [source.id, cloned.ok ? cloned.siteId : ""] } } });
+      }
     } finally {
       await prisma.styleGrant.deleteMany({ where: { key: "Navbar.variant.zz-new" } });
       await prisma.user.deleteMany({ where: { id: { in: [me.id, you.id] } } });
