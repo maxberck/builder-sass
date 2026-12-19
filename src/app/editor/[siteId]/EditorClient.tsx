@@ -12,8 +12,7 @@ import { microPill, pillAccent, pillLink, pillOutline, segment, segments } from 
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
 import { cn } from "@/lib/utils";
 import { discardProposalAction, restoreDeliveredAction, savePageAction } from "./actions";
-import { TrialPicker } from "@/components/app/TrialPicker";
-import { trialModels } from "@/lib/demo";
+import { TrialPicker, type TrialModel } from "@/components/app/TrialPicker";
 import { ImageEditProvider, ImagePanel } from "./ImagePanel";
 import { BlockOverlay, CanvasFrame, Outline, showSidebars, useEditText, useToolGate } from "./SelectionFrame";
 import { restrictStyles } from "./styles";
@@ -36,6 +35,8 @@ type Props = {
   proposal?: Proposal | null;
   /** The client's trial site: nothing goes online, no domain or messages, photos are not replaced. */
   trial?: boolean;
+  /** The five models the trial picker offers (computed by the page: the demos' content never reaches this bundle). */
+  trialModels?: TrialModel[];
   /** Client whose site has a pending proposal. */
   clientNotice?: boolean;
   /** The page differs from the version the client received. */
@@ -299,7 +300,7 @@ function RestoreDelivered({ siteId, slug, onDone }: { siteId: string; slug: stri
   );
 }
 
-export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, trial = false, clientNotice = false, restorable = false, allowedStyles }: Props) {
+export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, trial = false, trialModels = [], clientNotice = false, restorable = false, allowedStyles }: Props) {
   const draftKey = `draft:${siteId}:${slug}`;
   const [draft] = useState(() => keptDraft(draftKey, content(initialData)));
   const [phase, setPhase] = useState<Phase>("idle");
@@ -379,8 +380,8 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
       <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
         {trial && (
           <>
-            <p className={microPill}>Essai : rien n’est mis en ligne</p>
-            <TrialPicker models={trialModels} className={pillLink} />
+            <p className={microPill}>Site d’essai — rien n’est mis en ligne</p>
+            <TrialPicker models={trialModels} className={pillLink} onLeave={() => { saved.current = content(edited.current); }} />
           </>
         )}
         {proposal && <ProposalBar siteId={siteId} proposal={proposal} />}

@@ -49,6 +49,8 @@ while (stack.length) {
   }
   for (const spec of importsOf(src)) {
     assert.ok(!/(^|\/)generated\/prisma|^@prisma\/|^next\/headers$|^server-only$|^node:/.test(spec), `client-reachable import "${spec}": ${chain}`);
+    // The editor and dashboard bundles never carry the demos' content (all 65 seeds): the page passes plain props.
+    assert.ok(!(/^src\/(app\/(editor|dashboard)|components\/app)\//.test(chain) && /(^|\/)lib\/demo$|prisma\/restaurants/.test(spec)), `editor/dashboard client reaches the demo seeds: ${chain}`);
     const next = resolveImport(file, spec);
     if (next) stack.push([next, `${chain} -> ${relative(ROOT, next)}`]);
   }

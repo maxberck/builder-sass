@@ -2,6 +2,7 @@ import type { Data } from "@measured/puck";
 import { notFound } from "next/navigation";
 import { requireSiteAccess } from "@/lib/authorization";
 import { homePath } from "@/lib/auth";
+import { trialModels } from "@/lib/demo";
 import { displayName } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import { loadProposal, proposalMode } from "@/lib/proposals";
@@ -59,6 +60,7 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
       allowedCategories={allowedCategories}
       proposal={owner ? { clientName: displayName(owner), stale: !!pending?.stale.includes(slug), pending: !!pending } : null}
       trial={site.isTrial}
+      trialModels={site.isTrial ? trialModels : []}
       clientNotice={role === "CLIENT" && !!pending}
       restorable={!asProposal && page.restorable}
       allowedStyles={role === "ADMIN" ? null : [...(await allowedStyles(siteId, uid))]}

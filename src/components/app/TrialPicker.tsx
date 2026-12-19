@@ -8,7 +8,8 @@ import { pillPrimary, pillSecondary } from "@/components/ui/pills";
 export type TrialModel = { id: string; name: string; style: string; image: string };
 
 /** « Essayer un autre modèle »: pick one of the five, confirm, the trial is replaced and the dashboard opens. */
-export function TrialPicker({ models, className }: { models: TrialModel[]; className?: string }) {
+/** `onLeave`: runs just before the page is left (the editor drops its unsaved-changes prompt: the confirmation already said they are lost). */
+export function TrialPicker({ models, className, onLeave }: { models: TrialModel[]; className?: string; onLeave?: () => void }) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<TrialModel | null>(null);
   const [error, setError] = useState("");
@@ -17,8 +18,11 @@ export function TrialPicker({ models, className }: { models: TrialModel[]; class
   const confirm = () => start(async () => {
     const r = await replaceTrialAction(chosen!.id);
     if ("error" in r) setError(r.error);
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- document navigation on purpose (editor rules)
-    else window.location.href = "/dashboard"; // the old trial site is gone: a document navigation, not an editor soft one
+    else {
+      onLeave?.();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- document navigation on purpose (editor rules)
+      window.location.href = "/dashboard"; // the old trial site is gone: a document navigation, not an editor soft one
+    }
   });
   return (
     <>
