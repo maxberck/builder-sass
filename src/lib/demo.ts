@@ -66,3 +66,16 @@ export const FEATURED_DEMO_IDS = [
 ] as const;
 const featured = new Set<string>(FEATURED_DEMO_IDS);
 export const featuredDemos = RESTAURANTS.filter((r) => featured.has(r.id));
+
+/** Featured demo from its route key (`demoSiteKey`, e.g. "kuro-izakaya"); anything else is null. Used by /commander?modele=. */
+export function modelFromKey(key: unknown): { id: string; key: string; name: string } | null {
+  if (typeof key !== "string") return null;
+  const r = featuredDemos.find((d) => demoSiteKey(d) === key);
+  return r ? { id: r.id, key, name: r.name } : null;
+}
+
+/** Name shown for a stored model id: null = "Autre style", an id gone from the seed shows raw. */
+export function modelName(demoId: string | null): string {
+  if (demoId === null) return "Autre style";
+  return RESTAURANTS.find((r) => r.id === demoId)?.name ?? demoId;
+}
