@@ -36,9 +36,10 @@ function readDraft(uid: string): Draft | null {
 }
 
 /** PUT straight to the signed Storage URL; XHR rather than fetch for upload progress. */
-function put(url: string, file: File, type: string, onProgress: (p: number) => void): Promise<boolean> {
+function put(url: string, file: File, type: string, onProgress: (p: number) => void, onStart: (x: XMLHttpRequest) => void): Promise<boolean> {
   return new Promise((resolve) => {
     const x = new XMLHttpRequest();
+    onStart(x);
     x.open("PUT", url);
     x.setRequestHeader("Content-Type", type);
     x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
@@ -94,6 +95,8 @@ function Form({ uid, uploadId: fresh, modelKey, restaurantName, draft }: Props &
   const [items, setItems] = useState<Item[]>(() => (initial?.files ?? []).map((f) => ({ ...f, key: f.path, progress: 1 })));
   const [dragging, setDragging] = useState(false);
   const seq = useRef(0);
+  // Uploads in flight (null while the URL is being signed): « Retirer » aborts them, so a removed file never lands.
+  const uploads = useRef(new Map<string, XMLHttpRequest | null>());
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const otherStyle = modelKey === null;
@@ -134,11 +137,22 @@ function Form({ uid, uploadId: fresh, modelKey, restaurantName, draft }: Props &
 
   async function send(key: string, file: File, type: string) {
     patch(key, { error: undefined, progress: 0 });
+    uploads.current.set(key, null);
     const prep = await prepareOrderUploadAction(uploadId, { name: file.name, size: file.size, type }).catch(() => null);
+    if (!uploads.current.has(key)) return; // removed meanwhile
+    if (!prep || "error" in prep) uploads.current.delete(key);
     if (!prep) return patch(key, { error: NETWORK });
     if ("error" in prep) return patch(key, { error: prep.error, file: undefined });
-    const ok = await put(prep.url, file, type, (progress) => patch(key, { progress }));
+    const ok = await put(prep.url, file, type, (progress) => patch(key, { progress }), (x) => uploads.current.set(key, x));
+    uploads.current.delete(key);
     patch(key, ok ? { path: prep.path, progress: 1, file: undefined } : { error: NETWORK });
+  }
+
+  function remove(key: string) {
+    const x = uploads.current.get(key);
+    uploads.current.delete(key);
+    x?.abort();
+    setItems((all) => all.filter((i) => i.key !== key));
   }
 
   function add(list: FileList | null) {
@@ -216,7 +230,7 @@ function Form({ uid, uploadId: fresh, modelKey, restaurantName, draft }: Props &
                         {sizeFr(i.size)} · {i.error ? "non envoyé" : i.path ? "envoyé" : `envoi… ${Math.round(i.progress * 100)} %`}
                       </p>
                     </div>
-                    <button type="button" onClick={() => setItems((all) => all.filter((x) => x.key !== i.key))} className={cn(pillSecondary, big)}>
+                    <button type="button" onClick={() => remove(i.key)} className={cn(pillSecondary, big)}>
                       Retirer<span className="sr-only"> {i.name}</span>
                     </button>
                   </div>

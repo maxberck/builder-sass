@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { prisma } from "@/lib/prisma";
 import type { OrderStorage, StoredObject } from "@/lib/order-storage";
 import { orderSubmitChecks, orderUploadChecks } from "@/lib/rate-limit";
-import { ownsPath, type OrderFields } from "./orders";
+import { MAX_UPLOAD_OBJECTS, ownsPath, type OrderFields } from "./orders";
 import {
   newUploadId, notifyAdmins, openOrder, orderDownloadUrl, prepareUpload, purgeOrders, setOrderStatus, submitOrder, uploadedFiles,
 } from "./order-store";
@@ -54,11 +54,15 @@ async function main() {
   for (const bad of ["", "short", "../../x/aaaaaaaaaaaaaaaa", "a".repeat(21) + "/", "a".repeat(23)])
     assert.ok("error" in (await prepareUpload(client.id, bad, png, s.storage)), `uploadId ${bad}`);
   assert.ok("error" in (await prepareUpload(client.id, up, { ...png, type: "text/html" }, s.storage)));
+  // 10 sent, 3 removed in the form (still in Storage until the purge), a new one is allowed; the abuse bound still refuses.
   const full = newUploadId();
   for (let i = 0; i < 10; i++) s.put(`${client.id}/${full}/f${i}.png`);
-  const eleventh = await prepareUpload(client.id, full, png, s.storage);
-  assert.ok("error" in eleventh && /10 fichiers/.test(eleventh.error));
-  assert.equal(s.signed.length, 1, "nothing signed on refusal");
+  assert.ok("value" in (await prepareUpload(client.id, full, png, s.storage)), "removed files don't take a slot");
+  for (let i = 10; i < MAX_UPLOAD_OBJECTS; i++) s.put(`${client.id}/${full}/f${i}.png`);
+  const signed = s.signed.length;
+  const over = await prepareUpload(client.id, full, png, s.storage);
+  assert.ok("error" in over && over.error.includes(`${MAX_UPLOAD_OBJECTS} fichiers`), JSON.stringify(over));
+  assert.equal(s.signed.length, signed, "nothing signed on refusal");
 
   // uploadedFiles: own folder only, invalid id → []
   s.put(prep.value.path, 1234, "image/png");
@@ -79,8 +83,8 @@ async function main() {
   s.put(foreign);
   r = await submit([{ path: foreign, name: "x.png" }]);
   assert.ok("error" in r, "another uid's path");
-  r = await submit(Array.from({ length: 11 }, (_, i) => ({ path: `${client.id}/${full}/f${i % 10}.png`, name: "x" })), client.id, full);
-  assert.ok("error" in r, "more than 10 files");
+  r = await submit(Array.from({ length: 11 }, (_, i) => ({ path: `${client.id}/${full}/f${i}.png`, name: "x" })), client.id, full);
+  assert.ok("error" in r && r.field === "files" && /10 fichiers/.test(r.error), "11 kept files, all in Storage: refused at submit");
   r = await submit([{ path: prep.value.path, name: "a" }, { path: prep.value.path, name: "b" }]);
   assert.ok("error" in r, "same path twice");
   r = await submit([], client.id, "bad");

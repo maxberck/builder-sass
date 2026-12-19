@@ -6,7 +6,7 @@ import { supabaseStorage, type OrderStorage, type StoredObject } from "@/lib/ord
 import type { Checked } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import {
-  canMoveTo, checkUpload, MAX_FILE_BYTES, MAX_FILES, OPEN_STATUSES, ORDER_MIME, ORPHAN_HOURS, ownsPath, purgeDue,
+  canMoveTo, checkUpload, MAX_FILE_BYTES, MAX_FILES, MAX_UPLOAD_OBJECTS, OPEN_STATUSES, ORDER_MIME, ORPHAN_HOURS, ownsPath, purgeDue,
   type OrderFields, type OrderFile, type OrderStatus,
 } from "./orders";
 
@@ -25,7 +25,9 @@ export async function prepareUpload(
 ): Promise<Checked<{ url: string; path: string }>> {
   if (!UPLOAD_ID.test(uploadId)) return { error: "Formulaire expiré : rechargez la page." };
   const already = (await storage.list(`${uid}/${uploadId}/`)).filter((o) => fresh(o)).length;
-  const ok = checkUpload(f, already);
+  // The form's own count (files kept) is checked in the browser and at submit; here only an abuse bound.
+  if (already >= MAX_UPLOAD_OBJECTS) return { error: `${MAX_UPLOAD_OBJECTS} fichiers envoyés au maximum pour une commande.` };
+  const ok = checkUpload(f, 0);
   if ("error" in ok) return ok;
   const path = `${uid}/${uploadId}/${randomBytes(16).toString("base64url")}.${ok.value.ext}`;
   return { value: { url: await storage.signUpload(path), path } };

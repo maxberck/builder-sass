@@ -9,6 +9,8 @@ export const ORDER_MIME: Record<string, string> = {
 };
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_FILES = 10;
+/** Objects one form may put in Storage: files removed before sending stay there until the orphan purge. Submit keeps MAX_FILES. */
+export const MAX_UPLOAD_OBJECTS = MAX_FILES * 3;
 export const PURGE_DAYS = 30;
 export const ORPHAN_HOURS = 24;
 export const FIELD_LIMITS = { cuisine: 200, clientele: 500, ambiance: 1000, styleWish: 1000, notes: 2000 } as const;
