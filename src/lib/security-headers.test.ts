@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 
 async function main() {
   (process.env as Record<string, string>).NODE_ENV = "production"; // before the import: the CSP is computed at load time
+  process.env.SUPABASE_URL = "https://x.supabase.co/rest/v1/";
   const config = (await import("../../next.config")).default;
   const rules = await config.headers!();
   const cspRule = rules.find((r) => r.source.startsWith("/(("));
@@ -22,6 +23,7 @@ async function main() {
   for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'", "connect-src 'self'"]) {
     assert.ok(csp.includes(d), `CSP has ${d}`);
   }
+  assert.ok(csp.includes("connect-src 'self' https://x.supabase.co;"), "connect-src opens to the Storage origin only (SUPABASE_URL path dropped)");
   assert.equal(h["x-content-type-options"], "nosniff");
   assert.equal(h["x-frame-options"], "SAMEORIGIN");
   assert.equal(h["referrer-policy"], "strict-origin-when-cross-origin");
