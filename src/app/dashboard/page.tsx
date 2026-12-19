@@ -28,7 +28,7 @@ export default async function DashboardPage() {
   if (session.role === "ADMIN") redirect(homePath("ADMIN"));
   // The trial is created here, on the first visit; a failed clone (missing seed) only costs the card.
   const trialFailed = await ensureTrial(session.uid).then(() => false, () => true);
-  const [me, all, order] = await Promise.all([prisma.user.findUnique({ where: { id: session.uid }, select: { firstName: true } }), prisma.site.findMany({
+  const [me, all, order] = await Promise.all([prisma.user.findUnique({ where: { id: session.uid }, select: { firstName: true, guideStep: true } }), prisma.site.findMany({
     where: { ownerId: session.uid },
     orderBy: { createdAt: "desc" },
     select: { id: true, name: true, isTrial: true, domains: { select: { domain: true } }, pages: { select: { slug: true }, orderBy: { slug: "asc" } }, proposal: { select: { status: true } } },
@@ -42,7 +42,7 @@ export default async function DashboardPage() {
   return (
     <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro={`${hello}${trial ? "Essayez un modèle ici : rien n’est mis en ligne." : sites.length === 0 ? (order ? "Suivez votre commande ici." : "Choisissez un modèle pour commander votre site.") : "Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus."}`}>
       {trialFailed && <p role="status" className={cn(card, "mb-5 p-5")}>Votre site d’essai n’a pas pu être préparé. Réessayez dans un instant.</p>}
-      {trial && <div className="mb-5"><TrialCard site={trial} /></div>}
+      {trial && <div className="mb-5"><TrialCard site={trial} guideStep={me?.guideStep ?? null} /></div>}
       {sites.length === 0 ? (
         order ? (
           <div className={cn(card, "space-y-3 p-6 sm:p-8")}>

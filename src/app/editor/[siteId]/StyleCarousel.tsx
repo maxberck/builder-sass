@@ -15,6 +15,7 @@ import { updateProps, updateRoot } from "@/components/puck-blocks/editing";
 import { siteOrnaments } from "@/components/puck-blocks/tokens/motion";
 import { themeStyle } from "@/components/puck-blocks/tokens/themes";
 import { puckConfig, type RootProps } from "@/config/puck.config";
+import { guideApplied } from "@/lib/guide";
 import { cn } from "@/lib/utils";
 import { styleFields, type StyleField } from "./styles";
 
@@ -317,6 +318,7 @@ export function Carousel({ id, type, fields }: { id: string; type: string; field
   const apply = () => {
     if (Object.keys(chosen.props).length) updateProps(getPuck(), id, () => chosen.props);
     if (Object.keys(chosen.page).length) updateRoot(getPuck(), chosen.page);
+    guideApplied();
   };
 
   const panel = useRef<HTMLDivElement>(null);
@@ -354,6 +356,7 @@ export function Carousel({ id, type, fields }: { id: string; type: string; field
       ref={panel}
       role="group"
       aria-label="Styles de la section"
+      data-guide="carousel"
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !dirty) return;
         e.stopPropagation();
@@ -377,6 +380,7 @@ export function Carousel({ id, type, fields }: { id: string; type: string; field
               <button
                 key={name}
                 type="button"
+                data-guide={name === "Thème" ? "theme" : undefined}
                 aria-pressed={i === tab}
                 disabled={i < 0}
                 title={i < 0 ? "Cette section suit les couleurs du thème" : fields[i].page ? "Pour toute la page" : "Pour cette section"}

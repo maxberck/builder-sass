@@ -1,6 +1,10 @@
 // Pure on purpose (no Prisma, no server-only): client components import GUIDE_STEPS.
 export type GuideStepId = "open" | "select" | "carousel" | "undo" | "text" | "theme" | "pages" | "phone" | "publish" | "restore";
 
+/** Fired on `window` by the carousel's « Appliquer » (its panel lives in the canvas frame, its code in the editor's window). */
+export const GUIDE_APPLIED = "guide:applied";
+export const guideApplied = () => window.dispatchEvent(new Event(GUIDE_APPLIED));
+
 /** `User.guideStep` once the guide is finished or quit. */
 export const GUIDE_DONE = 10;
 
@@ -20,4 +24,32 @@ export const GUIDE_STEPS: readonly { id: GuideStepId; where: "dashboard" | "edit
 /** Integers 0..GUIDE_DONE only; anything else (untrusted input) is null. */
 export function clampStep(n: unknown): number | null {
   return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= GUIDE_DONE ? n : null;
+}
+
+export type Box = { top: number; left: number; bottom: number; right: number };
+const GAP = 12;
+const overlaps = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** Where the bubble goes: under, over, then beside the target, never over it or `avoid` (the dock); else centred above the dock, else at the top. */
+export function placeBubble(size: { w: number; h: number }, view: { w: number; h: number }, target: Box | null, avoid: Box[]): { top: number; left: number } {
+  const clampX = (x: number) => Math.min(Math.max(x, GAP), Math.max(GAP, view.w - size.w - GAP));
+  const blocked = [...avoid, ...(target ? [target] : [])];
+  const fits = ({ top, left }: { top: number; left: number }) => {
+    const box = { top, left, bottom: top + size.h, right: left + size.w };
+    return top >= GAP && box.bottom <= view.h - GAP && left >= 0 && box.right <= view.w && !blocked.some((b) => overlaps(box, b));
+  };
+  if (target) {
+    const x = clampX((target.left + target.right - size.w) / 2), y = (target.top + target.bottom - size.h) / 2;
+    const spot = [
+      { top: target.bottom + GAP, left: x },
+      { top: target.top - GAP - size.h, left: x },
+      { top: y, left: target.right + GAP },
+      { top: y, left: target.left - GAP - size.w },
+    ].find(fits);
+    if (spot) return spot;
+  }
+  const left = clampX((view.w - size.w) / 2);
+  let top = view.h - size.h - GAP;
+  for (const b of avoid) if (overlaps({ top, left, bottom: top + size.h, right: left + size.w }, b)) top = b.top - GAP - size.h;
+  return fits({ top, left }) ? { top, left } : { top: GAP, left };
 }

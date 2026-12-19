@@ -19,6 +19,8 @@ export type DockItem = {
   wide?: boolean;
   /** Red outline and text (logout). */
   danger?: boolean;
+  /** Anchor of a guide step (`data-guide`). */
+  guide?: string;
 } & (
   /** `hard`: a document navigation (the editor's links). */
   | { href: string; hard?: boolean; current?: boolean }
@@ -76,7 +78,7 @@ function Item({ item, x, y, bar }: { item: DockItem; x: MotionValue<number>; y: 
       ) : "action" in item ? (
         <form action={item.action} className="max-md:w-full"><button type="submit" aria-label={item.label} className={button}>{face}</button></form>
       ) : (
-        <button type="button" aria-pressed={item.pressed} disabled={item.disabled} onClick={item.onClick} aria-label={item.label} className={button}>{face}</button>
+        <button type="button" aria-pressed={item.pressed} disabled={item.disabled} onClick={item.onClick} aria-label={item.label} data-guide={item.guide} className={button}>{face}</button>
       )}
     </li>
   );
@@ -90,6 +92,7 @@ export function Dock({ label, side, items }: { label: string; side: "left" | "bo
   return (
     <nav
       aria-label={label}
+      data-dock=""
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
         x.set(e.clientX);

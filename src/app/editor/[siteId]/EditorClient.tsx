@@ -7,17 +7,21 @@ import { motion, MotionConfig } from "framer-motion";
 import { Check, Globe, House, ListTree, LoaderCircle, Lock, Mail, MousePointerClick, Redo2, SlidersHorizontal, Smartphone, TextCursorInput, Undo2 } from "lucide-react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { Dock } from "@/components/app/Dock";
+import { GuideBubble, GuideEnd } from "@/components/app/GuideBubble";
+import { GUIDE_DONE, GUIDE_STEPS } from "@/lib/guide";
 import { Modal } from "@/components/app/Modal";
 import { microPill, pillAccent, pillLink, pillOutline, segment, segments } from "@/components/ui/pills";
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
 import { cn } from "@/lib/utils";
 import { discardProposalAction, restoreDeliveredAction, savePageAction } from "./actions";
+import { setGuideStepAction } from "@/app/dashboard/guide-actions";
 import { TrialPicker, type TrialModel } from "@/components/app/TrialPicker";
 import { ImageEditProvider, ImagePanel } from "./ImagePanel";
 import { BlockOverlay, CanvasFrame, Outline, showSidebars, useEditText, useToolGate } from "./SelectionFrame";
 import { restrictStyles } from "./styles";
 import { editorHref, pageLabel, puckPermissions, type EditorPermissions } from "./slug";
 import { AllowedStyles, StylePreview, previewable, previewableRoot, usePuck, useStylePreview } from "./StyleCarousel";
+import { GuideProvider, useGuide, useGuideState } from "./useGuide";
 
 const noop = () => () => {};
 
@@ -43,6 +47,10 @@ type Props = {
   restorable?: boolean;
   /** Style keys the client may pick (`null`: admin, all). */
   allowedStyles: string[] | null;
+  /** Guide d'accueil (client on their trial only): the stored step, 0..10; null = no guide here. */
+  guideStep?: number | null;
+  /** « Commander ce modèle » at the guide's end: `/commander?modele=<key of the trial's model>` (computed by the page). */
+  orderHref?: string;
 };
 type Proposal = { clientName: string; stale: boolean; pending: boolean };
 
@@ -50,8 +58,8 @@ type Proposal = { clientName: string; stale: boolean; pending: boolean };
 type Phase = "idle" | "publishing" | "done" | "failed";
 // Overrides must keep their identity across renders (Puck remounts a new component type), so they read what changes from here.
 // `published`: content() of what is stored; `restored`: the page opened on kept edits.
-type Frame = { bar: ReactNode; siteId: string; trial: boolean; back: Props["back"]; phase: Phase; published: string; restored: boolean; publish: (data: Data) => void; proposal: Proposal | null };
-const Editor = createContext<Frame>({ bar: null, siteId: "", trial: false, back: { href: "", label: "" }, phase: "idle", published: "", restored: false, publish: () => {}, proposal: null });
+type Frame = { bar: ReactNode; siteId: string; trial: boolean; back: Props["back"]; phase: Phase; published: string; restored: boolean; publish: (data: Data) => void; proposal: Proposal | null; guideEnd: ReactNode };
+const Editor = createContext<Frame>({ bar: null, siteId: "", trial: false, back: { href: "", label: "" }, phase: "idle", published: "", restored: false, publish: () => {}, proposal: null, guideEnd: null });
 
 // Replaces Puck's own header (title, sidebar toggles, undo): the page bar above, the dock below (its grid row: globals.css).
 const header: Overrides["header"] = function EditorHeader() {
@@ -92,6 +100,7 @@ function Publish() {
         aria-disabled={busy}
         // An unconfirmed style is not published: the canvas goes back to what is.
         onClick={() => { if (!busy) { setPending(null); void publish(getPuck().appState.data); } }}
+        data-guide="publish"
         className={pillAccent}
       >
         {busy ? <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" /> : phase === "done" && !dirty && <Check aria-hidden className="size-4" />}
@@ -111,7 +120,7 @@ function PageSwitch({ siteId, slug, slugs, onLeave }: { siteId: string; slug: st
   };
   return (
     <MotionConfig reducedMotion="user" transition={{ type: "spring", duration: 0.35, bounce: 0.15 }}>
-      <ul className={segments}>
+      <ul data-guide="pages" className={segments}>
         {slugs.map((s) => (
           <li key={s} className="relative min-w-0">
             {s === target && (
@@ -168,6 +177,7 @@ function EditorDock() {
   return (
     <>
     <ImagePanel siteId={siteId} trial={trial} />
+    <EditorGuide />
     <div className="pointer-events-none relative z-10 col-span-full row-start-3 flex justify-center border-t border-foreground/10 bg-muted py-1.5">
       <Dock
         label="Outils de l’éditeur"
@@ -179,11 +189,11 @@ function EditorDock() {
             { label: "messages", icon: <Mail />, href: `/dashboard/sites/${siteId}/messages`, hard: true },
           ]),
           null,
-          { label: "annuler", icon: <Undo2 />, disabled: !past, onClick: () => getPuck().history.back() },
+          { label: "annuler", guide: "undo", icon: <Undo2 />, disabled: !past, onClick: () => getPuck().history.back() },
           { label: "rétablir", icon: <Redo2 />, disabled: !future, onClick: () => getPuck().history.forward() },
           null,
-          { label: "sélection", icon: <MousePointerClick />, wide: true, pressed: tool === "select", onClick: () => setTool(tool === "select" ? "none" : "select") },
-          { label: "texte", icon: <TextCursorInput />, wide: true, pressed: tool === "text", onClick: () => (tool === "text" ? setTool("none") : editText(selected)) },
+          { label: "sélection", guide: "select", icon: <MousePointerClick />, wide: true, pressed: tool === "select", onClick: () => setTool(tool === "select" ? "none" : "select") },
+          { label: "texte", guide: "text", icon: <TextCursorInput />, wide: true, pressed: tool === "text", onClick: () => (tool === "text" ? setTool("none") : editText(selected)) },
           null,
           { label: "sections", icon: <ListTree />, pressed: left, onClick: () => toggle("left", !left) },
           { label: "réglages", icon: <SlidersHorizontal />, pressed: right, onClick: () => toggle("right", !right) },
@@ -192,6 +202,34 @@ function EditorDock() {
     </div>
     </>
   );
+}
+
+/** The bubble of the editor's steps (2-10, or 1 when restarted here), then its end: « Essayer un autre modèle » or « Commander ce modèle ». */
+function EditorGuide() {
+  const guide = useGuideState();
+  const { phase, guideEnd } = useContext(Editor);
+  const [ended, setEnded] = useState(false);
+  const step = guide?.step ?? GUIDE_DONE;
+  useGuide(guide && step < GUIDE_DONE ? GUIDE_STEPS[step].id : null, phase, (href) => {
+    if (!guide) return;
+    if (!href) return guide.go(step + 1);
+    void setGuideStepAction(step + 1).catch(() => {}).then(() => { location.href = href; });
+  });
+  if (!guide || (step >= GUIDE_DONE && !ended)) return null;
+  return (
+    <GuideBubble
+      step={step}
+      onSkip={() => { if (step === GUIDE_DONE - 1) setEnded(true); guide.go(step + 1); }}
+      onQuit={() => { setEnded(false); if (step < GUIDE_DONE) guide.go(GUIDE_DONE); }}
+      end={guideEnd}
+    />
+  );
+}
+
+/** « Guide » in the bar of a trial: restarts at step 1. */
+function GuideButton() {
+  const guide = useGuideState();
+  return guide && <button type="button" className={pillLink} onClick={guide.restart}>Guide</button>;
 }
 
 // Nothing can be inserted: an empty drawer, whose sidebar section globals.css hides. The page bar says the order is locked.
@@ -272,7 +310,7 @@ function RestoreDelivered({ siteId, slug, onDone }: { siteId: string; slug: stri
   const [phase, setPhase] = useState<"idle" | "busy" | "failed">("idle");
   return (
     <>
-      <button type="button" className={pillOutline} onClick={() => setOpen(true)}>Revenir au design d’origine</button>
+      <button type="button" data-guide="restore" className={pillOutline} onClick={() => setOpen(true)}>Revenir au design d’origine</button>
       {open && (
         <Modal title="Revenir au design d’origine ?" closeLabel="Annuler" onClose={() => setOpen(false)}>
           <p className="text-sm text-foreground/75">
@@ -300,11 +338,12 @@ function RestoreDelivered({ siteId, slug, onDone }: { siteId: string; slug: stri
   );
 }
 
-export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, trial = false, trialModels = [], clientNotice = false, restorable = false, allowedStyles }: Props) {
+export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, trial = false, trialModels = [], clientNotice = false, restorable = false, allowedStyles, guideStep = null, orderHref = "/commander" }: Props) {
   const draftKey = `draft:${siteId}:${slug}`;
   const [draft] = useState(() => keptDraft(draftKey, content(initialData)));
   const [phase, setPhase] = useState<Phase>("idle");
   const [published, setPublished] = useState(() => content(initialData));
+  const [opened] = useState(published);
   const [proposal, setProposal] = useState(initialProposal);
   // Refs: re-rendering on the first keystroke would disturb inline editing. `saved` is what leaving compares with:
   // `published`, or the edits a page switch has just kept.
@@ -371,6 +410,8 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
 
   if (!mounted) return null;
 
+  const leaveForTrial = () => { saved.current = content(edited.current); };
+
   const bar = (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-foreground/10 bg-muted px-3 py-2 text-foreground sm:px-4">
       <nav aria-label={`Pages de ${siteName}`} className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
@@ -381,12 +422,14 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
         {trial && (
           <>
             <p className={microPill}>Site d’essai — rien n’est mis en ligne</p>
-            <TrialPicker models={trialModels} className={pillLink} onLeave={() => { saved.current = content(edited.current); }} />
+            <TrialPicker models={trialModels} className={pillLink} onLeave={leaveForTrial} />
+            <GuideButton />
           </>
         )}
         {proposal && <ProposalBar siteId={siteId} proposal={proposal} />}
         {/* No beforeunload prompt on the reload: the edits it drops are the ones being thrown away. */}
-        {restorable && <RestoreDelivered siteId={siteId} slug={slug} onDone={() => { saved.current = content(edited.current); }} />}
+        {/* A trial's pages were all delivered by its clone: publishing a change makes the page restorable, before any reload. */}
+        {(restorable || (trial && published !== opened)) && <RestoreDelivered siteId={siteId} slug={slug} onDone={() => { saved.current = content(edited.current); }} />}
         {clientNotice && (
           <a href={`/dashboard/sites/${siteId}/proposition`} className={pillLink}>Une proposition de modification attend votre décision</a>
         )}
@@ -401,7 +444,8 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
   );
 
   return (
-    <Editor value={{ bar, siteId, trial, back, phase, published, restored: !!draft, publish, proposal }}>
+    <Editor value={{ bar, siteId, trial, back, phase, published, restored: !!draft, publish, proposal, guideEnd: <GuideEnd orderHref={orderHref} picker={<TrialPicker models={trialModels} onLeave={leaveForTrial} />} /> }}>
+      <GuideProvider initial={trial ? guideStep : null}>
       <AllowedStyles value={allowedStyles}>
       <StylePreview>
         <ImageEditProvider>
@@ -418,6 +462,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
         </ImageEditProvider>
       </StylePreview>
       </AllowedStyles>
+      </GuideProvider>
     </Editor>
   );
 }
