@@ -65,6 +65,7 @@ const guards: [string, string | RegExp][] = [
   ["src/app/dashboard/sites/[siteId]/proposition/actions.ts", "const access = await requireSiteAccess(siteId);"],
   ["src/app/dashboard/profil/actions.ts", "const session = await requireUser();"],
   ["src/app/dashboard/actions.ts", "const session = await requireUser();"],
+  ["src/app/dashboard/guide-actions.ts", "const session = await requireUser();"],
   ["src/app/commander/actions.ts", "const session = await requireUser();"],
   ["src/app/dashboard/sites/[siteId]/domains/actions.ts", "await requireSiteAccess(siteId);"],
   ["src/app/mfa/actions.ts", /^const \{ user, challenge \} = await requireMfaChallenge\("(verify|email)"\);$/],
