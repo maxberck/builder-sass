@@ -103,7 +103,7 @@ async function entryPoints(browser: Browser) {
         await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
         await page.waitForTimeout(400);
       }
-      const btn = page.locator("[data-order-dock] a");
+      const btn = page.locator('[data-order-dock] a[href^="/commander"]');
       assert.equal(await btn.getAttribute("href"), `/commander?modele=${key(featured)}`, "button points at the model");
       // On a phone it waits (hidden) until the hero's buttons scroll up; elsewhere, and at the page's end, it is shown.
       const shown = await btn.isVisible();
@@ -122,7 +122,7 @@ async function entryPoints(browser: Browser) {
     if (w >= 640) {
       // Keyboard focus shows on the dark Kuro page: outline and ring change from the resting state (WCAG 2.4.7).
       await page.evaluate(() => scrollTo(0, 0));
-      const btn = page.locator("[data-order-dock] a");
+      const btn = page.locator('[data-order-dock] a[href^="/commander"]');
       const look = () => btn.evaluate((b) => { const c = getComputedStyle(b); return `${c.outlineStyle} ${c.outlineColor} ${c.outlineWidth} | ${c.boxShadow}`; });
       const rest = await look();
       await btn.focus();

@@ -23,6 +23,7 @@ Design: `docs/superpowers/specs/2026-12-19-commande-design.md`. No payment yet (
 - URL key = `demoSiteKey` (`/commander?modele=kuro-izakaya`, `orderHref`); unknown key = « Autre style » (then « Le style souhaité » is required). DB stores the seed id (`demo-resto-kuro`), `modelName()` shows it.
 - Signed out → `/login?mode=signup&next=/commander?...` (sign-up tab first, set by `src/proxy.ts`) (kept through signup and the e-mail code). Admin → redirected home. Open order (`RECEIVED` / `IN_PROGRESS`) → `/commander` shows it instead of a form: one open order per client (User row locked `FOR UPDATE` in `submitOrder`).
 - Form (`OrderForm.tsx`): field errors at the field with typed values kept; draft (`uploadId`, texts, uploaded files) in `sessionStorage["commande:<uid>"]`, restored after a reload and re-checked against Storage (`resumeUploadsAction`); « Retirer » aborts an upload in flight; send disabled while uploading or with a failed file. Sent → `/commander?envoye=1`, admin e-mail « Nouvelle commande — <restaurant> » in `after()`, dashboard card « Commande reçue » / « Votre site est en préparation ».
+- Delivery (project C): `setOrderStatus` to `DELIVERED` deletes the client's trial sites in the same transaction (`guide-accueil.md`).
 - Admin (`/admin/clients/[userId]`, `OrderSection`): fields, files (5-min signed forced-download URL), `RECEIVED → IN_PROGRESS → DELIVERED`, `CANCELLED` from either; « Marquer livrée » disabled until the client owns a site.
 
 ## Storage (Supabase, `src/lib/order-storage.ts`, server-only REST, no SDK)
@@ -41,6 +42,6 @@ Design: `docs/superpowers/specs/2026-12-19-commande-design.md`. No payment yet (
 1. Supabase dashboard → API keys: create a secret key (`sb_secret_…`; the legacy `service_role` is deprecated).
 2. Vercel env (Production and Preview): `SUPABASE_URL` (the project origin is enough, a path is ignored), `SUPABASE_SECRET_KEY`, `CRON_SECRET` (`openssl rand -hex 32`). `SUPABASE_URL` must be present at **build** time, or the CSP blocks the browser uploads.
 3. Once: `npx tsx --env-file=.env scripts/storage-setup.ts` (then `npx tsx --conditions=react-server --env-file=.env scripts/storage-check.ts`: a real round trip on a throwaway prefix).
-4. `npx prisma db push`, then `npx tsx --env-file=.env scripts/db-lockdown.ts` and `... --check` (10 tables).
+4. `npx prisma db push`, then `npx tsx --env-file=.env scripts/db-lockdown.ts` and `... --check` (11 tables).
 5. Deploy; check the cron in Vercel → Cron Jobs.
 6. On the deployed domain: one real browser upload through `/commander` (proves the CSP `connect-src` and Supabase CORS accept the production origin), and one authenticated cron call against the production build, twice: `curl -H "Authorization: Bearer $CRON_SECRET" https://<domaine>/api/cron/purge-commandes` → 200 `{ "ok": true, … }` both times.
