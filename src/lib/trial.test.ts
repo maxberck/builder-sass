@@ -53,7 +53,7 @@ async function main() {
   assert.equal(await ensureTrial(real.id), null);
   assert.equal(await replaceTrial(real.id, FEATURED_DEMO_IDS[1]), null);
 
-  const media = await storeMedia({ session: { uid: u.id, role: "CLIENT" }, origin: "http://x", host: "x", siteId: t.id, file: null });
+  const media = await storeMedia({ session: { uid: u.id, role: "CLIENT", mcp: false }, origin: "http://x", host: "x", siteId: t.id, file: null });
   assert.deepEqual(media.body, { ok: false, error: "not-found" });
 
   // Delivery: only a trial -> refused; with a real site -> delivered and the trial deleted.
