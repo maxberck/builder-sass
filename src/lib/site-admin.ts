@@ -110,8 +110,8 @@ export async function liveSessionRole(s: Session) {
 
 /** A template must stay admin-owned: a client owner could edit (and so mutate) the demo everyone clones. */
 export async function assignableOwner(siteId: string, ownerId: string | null) {
-  const site = await prisma.site.findUnique({ where: { id: siteId }, select: { isTemplate: true } });
-  if (!site) return false;
+  const site = await prisma.site.findUnique({ where: { id: siteId }, select: { isTemplate: true, isTrial: true } });
+  if (!site || site.isTrial) return false; // a trial belongs to its client: moving it would give one user two
   if (!ownerId) return true;
   const user = await prisma.user.findUnique({ where: { id: ownerId }, select: { role: true } });
   return !!user && (!site.isTemplate || user.role === "ADMIN");

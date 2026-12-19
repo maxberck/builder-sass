@@ -94,6 +94,11 @@ async function main() {
     assert.equal(await assignableOwner(b.siteId, client.id), true);
     assert.equal(await assignableOwner(b.siteId, "missing"), false);
     assert.equal(await assignableOwner("missing", null), false);
+    const trial = await cloneSite(source.id, "Essai", { kind: "existing", userId: client.id }, { trial: true });
+    assert.ok(trial.ok);
+    assert.equal(await assignableOwner(trial.siteId, admin.id), false, "a trial is never reassigned");
+    assert.equal(await assignableOwner(trial.siteId, null), false, "nor unlinked");
+    await prisma.site.delete({ where: { id: trial.siteId } });
 
     // Preview tokens: any page of the site, 404 on junk, unknown slug, expiry, regeneration and revocation.
     const found = await findPreviewPage(sourceToken, "/");

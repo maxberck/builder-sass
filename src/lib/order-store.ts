@@ -102,21 +102,18 @@ export async function openOrder(uid: string): Promise<{ id: string; demoId: stri
 export async function setOrderStatus(orderId: string, from: OrderStatus, to: OrderStatus): Promise<Checked<null>> {
   if (!canMoveTo(from, to)) return { error: "Changement de statut impossible." };
   if (to === "DELIVERED") {
-    const order = await prisma.order.findUnique({ where: { id: orderId }, select: { userId: true } });
-    if (!order) return { error: "Commande introuvable." };
-    if ((await prisma.site.count({ where: { ownerId: order.userId, isTrial: false } })) === 0) return { error: "Attribuez d'abord un site à ce client." };
-  }
-  const data = { status: to, statusAt: new Date() };
-  let count: number;
-  if (to === "DELIVERED") {
-    // Delivery replaces the trial: delete it only when this call really moved the order.
-    const order = await prisma.order.findUnique({ where: { id: orderId }, select: { userId: true } });
-    count = await prisma.$transaction(async (tx) => {
-      const r = await tx.order.updateMany({ where: { id: orderId, status: from }, data });
-      if (r.count === 1) await tx.site.deleteMany({ where: { ownerId: order!.userId, isTrial: true } });
-      return r.count;
+    // Count, status change and trial deletion are one unit; the trial goes only when this call really moved the order.
+    return prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({ where: { id: orderId }, select: { userId: true } });
+      if (!order) return { error: "Commande introuvable." };
+      if ((await tx.site.count({ where: { ownerId: order.userId, isTrial: false } })) === 0) return { error: "Attribuez d'abord un site à ce client." };
+      const r = await tx.order.updateMany({ where: { id: orderId, status: from }, data: { status: to, statusAt: new Date() } });
+      if (r.count !== 1) return { error: "La commande a changé entre-temps : rechargez la page." };
+      await tx.site.deleteMany({ where: { ownerId: order.userId, isTrial: true } });
+      return { value: null };
     });
-  } else count = (await prisma.order.updateMany({ where: { id: orderId, status: from }, data })).count;
+  }
+  const { count } = await prisma.order.updateMany({ where: { id: orderId, status: from }, data: { status: to, statusAt: new Date() } });
   return count === 1 ? { value: null } : { error: "La commande a changé entre-temps : rechargez la page." };
 }
 

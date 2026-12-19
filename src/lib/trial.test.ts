@@ -5,7 +5,7 @@ import { FEATURED_DEMO_IDS } from "@/lib/demo";
 import { storeMedia } from "@/lib/media-store";
 import { setOrderStatus } from "@/lib/order-store";
 import { prisma } from "@/lib/prisma";
-import { ensureTrial, replaceTrial, trialOf } from "./trial";
+import { ensureTrial, replaceTrial, trialFor, trialOf } from "./trial";
 
 const run = randomUUID().slice(0, 8);
 const userIds: string[] = [];
@@ -47,6 +47,11 @@ async function main() {
   const [a, b] = await Promise.all([replaceTrial(c.id, "demo-resto-canal"), replaceTrial(c.id, "demo-resto-marais")]);
   assert.ok(a && b);
   assert.equal((await trials(c.id)).length, 1, "two concurrent replacements leave one trial");
+
+  // A failed clone (missing template) rolls back: the existing trial survives.
+  const before = (await trials(u.id))[0].id;
+  await assert.rejects(trialFor(u.id, `no-such-template-${run}`, true));
+  assert.deepEqual((await trials(u.id)).map((x) => x.id), [before]);
 
   const real = await client("Réel");
   await prisma.site.create({ data: { name: "Vrai", ownerId: real.id } });
