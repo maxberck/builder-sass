@@ -62,7 +62,7 @@ export default async function OrderPage({ searchParams }: PageProps<"/commander"
         tail={sent ? "Merci, nous nous en occupons." : "Une commande à la fois."}
       >
         <ClearDraft uid={session.uid} />
-        <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
           <section aria-labelledby="commande" className={cn(card, "space-y-4 p-5 sm:p-7")}>
             <h2 id="commande" className={cardTitle}>Votre commande</h2>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
@@ -91,7 +91,7 @@ export default async function OrderPage({ searchParams }: PageProps<"/commander"
       heading="Commander votre site."
       tail="Quelques mots sur votre restaurant suffisent."
     >
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
         <div className="space-y-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
           <section aria-label="Modèle choisi" className={cn(card, "flex items-center gap-4 p-3 pr-5")}>
             {image ? (

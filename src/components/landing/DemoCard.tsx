@@ -53,7 +53,8 @@ function BentoCard({ r, i }: { r: RestaurantSeed; i: number }) {
         <p className={cn("mt-1 flex flex-wrap items-center justify-between gap-2 font-mono text-xs", b.sub)}>
           <span>{r.showcase.style}</span>
           <span className="inline-flex items-center gap-3">
-            <Link href={orderHref(r)} aria-label={`Commander le modèle ${r.name}`} className={cn("relative z-10 underline underline-offset-4", focus)}>
+            {/* ::after widens the hit area to 44 px without moving the card layout. */}
+            <Link href={orderHref(r)} aria-label={`Commander le modèle ${r.name}`} className={cn("relative z-10 underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3.5", focus)}>
               {DEMO_COPY.order}
             </Link>
             <span aria-hidden className="inline-flex items-center gap-1.5">

@@ -199,7 +199,8 @@ function Form({ uid, uploadId: fresh, modelKey, restaurantName, draft }: Props &
       )}
       <TextField name="notes" label="Autre chose à savoir" help="Horaires particuliers, plats signatures, ce qui vous rend fier…" long value={values.notes} error={errorOn("notes")} />
 
-      <fieldset className="grid gap-1.5" aria-describedby={cn("files-aide", errorOn("files") && "files-erreur")}>
+      {/* min-w-0: a fieldset (and an auto grid column) is as wide as its content, a long file name would widen the page. */}
+      <fieldset className="grid min-w-0 grid-cols-1 gap-1.5" aria-describedby={cn("files-aide", errorOn("files") && "files-erreur")}>
         <legend className="text-sm font-medium">Vos fichiers <span className="font-normal text-muted-foreground">(facultatif)</span></legend>
         <p id="files-aide" className="text-sm text-muted-foreground">
           Votre carte, des photos de la salle et des plats, votre logo. Les photos de téléphone conviennent.

@@ -41,6 +41,7 @@ export function supabaseStorage(env: NodeJS.ProcessEnv = process.env): OrderStor
   async function call(op: string, method: string, path: string, body: unknown = {}): Promise<unknown> {
     let res: Response;
     try {
+      // nosemgrep: server-fetch-dynamic-url -- base = origin of the server env SUPABASE_URL, path built from server ids (enc() refuses dot segments)
       res = await fetch(`${api}${path}`, {
         method,
         headers: { apikey: key!, "Content-Type": "application/json" },

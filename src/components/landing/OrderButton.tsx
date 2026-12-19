@@ -4,11 +4,12 @@ import { orderHref } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import type { RestaurantSeed } from "../../../prisma/restaurants/kit";
 
-/** Floating « Commander ce modèle » on the featured demos: the app's own pill (not the restaurant theme), bottom right, bottom centre under 640 px. */
+/** Floating « Commander ce modèle » on the featured demos: the app's pill in cobalt with a white ring (reads on dark and light themes), bottom right,
+ *  bottom centre under 640 px; globals.css (`data-order-dock`) keeps the page's end clear of it and delays it on phones. */
 export function OrderButton({ restaurant }: { restaurant: RestaurantSeed }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:justify-end sm:px-6">
-      <Link href={orderHref(restaurant)} className={cn(pillPrimary, "pointer-events-auto h-11 px-5 text-sm shadow-lg")}>
+    <div data-order-dock className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:justify-end sm:px-6">
+      <Link href={orderHref(restaurant)} className={cn(pillPrimary, "pointer-events-auto h-11 bg-cobalt px-5 text-sm text-white shadow-lg ring-2 ring-white hover:bg-cobalt/90")}>
         Commander ce modèle
       </Link>
     </div>

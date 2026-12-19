@@ -11,6 +11,7 @@ const config = {
   allowed_mime_types: ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"],
 };
 const send = (method: string, path: string, body?: unknown) =>
+  // nosemgrep: server-fetch-dynamic-url -- operator script, base = origin of the operator's SUPABASE_URL, fixed bucket paths
   fetch(`${url}/storage/v1${path}`, {
     method,
     headers: { apikey: key!, "Content-Type": "application/json" },
