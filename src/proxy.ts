@@ -3,7 +3,7 @@ import { decodeChallenge, decodeSession, homePath, MFA_COOKIE, SESSION_COOKIE } 
 import { cleanHost, isValidHost } from "@/lib/hosts";
 import { findPreviewPage, hidesSite, liveSessionRole } from "@/lib/site-admin";
 
-const PROTECTED = /^\/(admin|dashboard|editor)(\/|$)/;
+const PROTECTED = /^\/(admin|dashboard|editor|commander)(\/|$)/;
 const PREVIEW = /^\/preview\/([^/]+)(\/.*)?$/;
 const MFA = /^\/mfa(\/|$)/;
 const RESET = /^\/(forgot|reset)-password\/?$/;
