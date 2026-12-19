@@ -19,7 +19,15 @@ export function storageOrigin(env: NodeJS.ProcessEnv = process.env): string | nu
   }
 }
 
-const enc = (p: string) => p.split("/").map(encodeURIComponent).join("/");
+// Dot segments would be normalised away by URL and reach another bucket/object with the secret key.
+const enc = (p: string) =>
+  p
+    .split("/")
+    .map((s) => {
+      if (s === "" || s === "." || s === "..") throw new Error("storage: invalid path");
+      return encodeURIComponent(s);
+    })
+    .join("/");
 const PAGE = 100;
 const REMOVE_BATCH = 100;
 
@@ -57,7 +65,7 @@ export function supabaseStorage(env: NodeJS.ProcessEnv = process.env): OrderStor
       for (const r of rows) {
         const path = dir ? `${dir.replace(/\/$/, "")}/${r.name}` : r.name;
         if (r.id === null) await listDir(path, out); // folder entry
-        else out.push({ path, size: r.metadata?.size ?? 0, mime: r.metadata?.mimetype ?? "", createdAt: new Date(r.created_at ?? 0) });
+        else out.push({ path, size: r.metadata?.size ?? 0, mime: r.metadata?.mimetype ?? "", createdAt: new Date(r.created_at ?? Date.now()) }); // missing date = now: an age-based purge keeps the file longer, never deletes it early
       }
       if (rows.length < PAGE) return;
     }
