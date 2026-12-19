@@ -3,7 +3,7 @@ import { decodeChallenge, decodeSession, homePath, MFA_COOKIE, SESSION_COOKIE } 
 import { cleanHost, isValidHost } from "@/lib/hosts";
 import { findPreviewPage, hidesSite, liveSessionRole } from "@/lib/site-admin";
 
-const PROTECTED = /^\/(admin|dashboard|editor|commander)(\/|$)/;
+const PROTECTED = /^\/(admin|dashboard|editor|commander|essai)(\/|$)/;
 const PREVIEW = /^\/preview\/([^/]+)(\/.*)?$/;
 const MFA = /^\/mfa(\/|$)/;
 const RESET = /^\/(forgot|reset)-password\/?$/;
@@ -61,8 +61,8 @@ async function gate(req: NextRequest) {
   const session = decodeSession(req.cookies.get(SESSION_COOKIE)?.value);
   if (!session && !isProtected && challenge) return NextResponse.next(); // /change-password during an MFA login
 
-  // /commander comes from a « commander » button: a new restaurateur, so the sign-up tab first.
-  const mode = pathname === "/commander" ? "mode=signup&" : "";
+  // /commander and /essai come from a demo button: a new restaurateur, so the sign-up tab first.
+  const mode = pathname === "/commander" || pathname === "/essai" ? "mode=signup&" : "";
   if (!session) return to(isProtected ? `/login?${mode}next=${encodeURIComponent(pathname + search)}` : "/login");
   if (!isProtected) return NextResponse.next();
   if (session.mcp) return to("/change-password");

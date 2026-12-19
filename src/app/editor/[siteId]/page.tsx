@@ -17,7 +17,7 @@ export const instant = false;
 export default async function EditorPage({ params, searchParams }: PageProps<"/editor/[siteId]">) {
   const { siteId } = await params;
   const slug = editorSlug((await searchParams).slug);
-  const { role, uid } = (await requireSiteAccess(siteId)).session;
+  const { session: { role, uid }, site } = await requireSiteAccess(siteId);
 
   const page = await loadEditorPage(siteId, slug);
   if (!page) notFound();
@@ -58,6 +58,7 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
       permissions={permissions}
       allowedCategories={allowedCategories}
       proposal={owner ? { clientName: displayName(owner), stale: !!pending?.stale.includes(slug), pending: !!pending } : null}
+      trial={site.isTrial}
       clientNotice={role === "CLIENT" && !!pending}
       restorable={!asProposal && page.restorable}
       allowedStyles={role === "ADMIN" ? null : [...(await allowedStyles(siteId, uid))]}

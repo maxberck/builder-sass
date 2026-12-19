@@ -11,6 +11,8 @@ import { requireUser } from "@/lib/authorization";
 import { modelName, orderHref } from "@/lib/demo";
 import { openOrder } from "@/lib/order-store";
 import { prisma } from "@/lib/prisma";
+import { ensureTrial } from "@/lib/trial";
+import { TrialCard } from "./TrialCard";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Mes sites" };
@@ -24,17 +26,23 @@ export default async function DashboardPage() {
   const session = await requireUser();
   // Here and not in the proxy: the cookie's role can be stale, and requireAdmin() sends a demoted admin back here (loop).
   if (session.role === "ADMIN") redirect(homePath("ADMIN"));
-  const [me, sites, order] = await Promise.all([prisma.user.findUnique({ where: { id: session.uid }, select: { firstName: true } }), prisma.site.findMany({
+  // The trial is created here, on the first visit; a failed clone (missing seed) only costs the card.
+  const trialFailed = await ensureTrial(session.uid).then(() => false, () => true);
+  const [me, all, order] = await Promise.all([prisma.user.findUnique({ where: { id: session.uid }, select: { firstName: true } }), prisma.site.findMany({
     where: { ownerId: session.uid },
     orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, domains: { select: { domain: true } }, pages: { select: { slug: true }, orderBy: { slug: "asc" } }, proposal: { select: { status: true } } },
+    select: { id: true, name: true, isTrial: true, domains: { select: { domain: true } }, pages: { select: { slug: true }, orderBy: { slug: "asc" } }, proposal: { select: { status: true } } },
   }), openOrder(session.uid)]);
+  const trial = all.find((s) => s.isTrial);
+  const sites = all.filter((s) => !s.isTrial);
   const hello = me?.firstName ? `Bonjour ${me.firstName}. ` : "";
 
   const linked = sites.reduce((n, s) => n + s.domains.length, 0);
 
   return (
-    <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro={`${hello}${sites.length === 0 ? (order ? "Suivez votre commande ici." : "Choisissez un modèle pour commander votre site.") : "Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus."}`}>
+    <AppShell role={session.role} current="/dashboard" heading="Mes sites" tail={linked ? `${linked} domaine${linked > 1 ? "s" : ""} relié${linked > 1 ? "s" : ""}.` : "Aucun domaine relié."} intro={`${hello}${trial ? "Essayez un modèle ici : rien n’est mis en ligne." : sites.length === 0 ? (order ? "Suivez votre commande ici." : "Choisissez un modèle pour commander votre site.") : "Modifiez vos textes et vos photos, reliez votre domaine, lisez les messages reçus."}`}>
+      {trialFailed && <p role="status" className={cn(card, "mb-5 p-5")}>Votre site d’essai n’a pas pu être préparé. Réessayez dans un instant.</p>}
+      {trial && <div className="mb-5"><TrialCard site={trial} /></div>}
       {sites.length === 0 ? (
         order ? (
           <div className={cn(card, "space-y-3 p-6 sm:p-8")}>
@@ -42,7 +50,7 @@ export default async function DashboardPage() {
             <p className="text-muted-foreground">{modelName(order.demoId)}, commandé le {dateFmt.format(order.createdAt)}.</p>
             <Link href={orderHref()} className={pillSecondary}>Voir ma commande</Link>
           </div>
-        ) : (
+        ) : trial ? null : (
           <div className={cn(card, "space-y-4 p-6 leading-relaxed sm:p-8")}>
             <p>Vous n’avez pas encore de site.</p>
             <Link href="/#exemples" className={pillPrimary}>Choisir un modèle</Link>

@@ -12,6 +12,8 @@ import { microPill, pillAccent, pillLink, pillOutline, segment, segments } from 
 import { puckConfig, type PuckCategory } from "@/config/puck.config";
 import { cn } from "@/lib/utils";
 import { discardProposalAction, restoreDeliveredAction, savePageAction } from "./actions";
+import { TrialPicker } from "@/components/app/TrialPicker";
+import { trialModels } from "@/lib/demo";
 import { ImageEditProvider, ImagePanel } from "./ImagePanel";
 import { BlockOverlay, CanvasFrame, Outline, showSidebars, useEditText, useToolGate } from "./SelectionFrame";
 import { restrictStyles } from "./styles";
@@ -32,6 +34,8 @@ type Props = {
   allowedCategories: PuckCategory[];
   /** Admin on a client-owned site: « Proposer » writes a proposal the client accepts or refuses, never the live page. */
   proposal?: Proposal | null;
+  /** The client's trial site: nothing goes online, no domain or messages, photos are not replaced. */
+  trial?: boolean;
   /** Client whose site has a pending proposal. */
   clientNotice?: boolean;
   /** The page differs from the version the client received. */
@@ -45,8 +49,8 @@ type Proposal = { clientName: string; stale: boolean; pending: boolean };
 type Phase = "idle" | "publishing" | "done" | "failed";
 // Overrides must keep their identity across renders (Puck remounts a new component type), so they read what changes from here.
 // `published`: content() of what is stored; `restored`: the page opened on kept edits.
-type Frame = { bar: ReactNode; siteId: string; back: Props["back"]; phase: Phase; published: string; restored: boolean; publish: (data: Data) => void; proposal: Proposal | null };
-const Editor = createContext<Frame>({ bar: null, siteId: "", back: { href: "", label: "" }, phase: "idle", published: "", restored: false, publish: () => {}, proposal: null });
+type Frame = { bar: ReactNode; siteId: string; trial: boolean; back: Props["back"]; phase: Phase; published: string; restored: boolean; publish: (data: Data) => void; proposal: Proposal | null };
+const Editor = createContext<Frame>({ bar: null, siteId: "", trial: false, back: { href: "", label: "" }, phase: "idle", published: "", restored: false, publish: () => {}, proposal: null });
 
 // Replaces Puck's own header (title, sidebar toggles, undo): the page bar above, the dock below (its grid row: globals.css).
 const header: Overrides["header"] = function EditorHeader() {
@@ -145,7 +149,7 @@ function useCanvasHeight() {
 }
 
 function EditorDock() {
-  const { siteId, back } = useContext(Editor);
+  const { siteId, back, trial } = useContext(Editor);
   const getPuck = useGetPuck();
   const editText = useEditText();
   const { tool, setTool } = useStylePreview();
@@ -162,15 +166,17 @@ function EditorDock() {
   // Links are plain <a> (hard): see PageLinks.
   return (
     <>
-    <ImagePanel siteId={siteId} />
+    <ImagePanel siteId={siteId} trial={trial} />
     <div className="pointer-events-none relative z-10 col-span-full row-start-3 flex justify-center border-t border-foreground/10 bg-muted py-1.5">
       <Dock
         label="Outils de l’éditeur"
         side="bottom"
         items={[
           { label: back.label, icon: <House />, href: back.href, hard: true },
-          { label: "domaines", icon: <Globe />, href: `/dashboard/sites/${siteId}/domains`, hard: true },
-          { label: "messages", icon: <Mail />, href: `/dashboard/sites/${siteId}/messages`, hard: true },
+          ...(trial ? [] : [
+            { label: "domaines", icon: <Globe />, href: `/dashboard/sites/${siteId}/domains`, hard: true },
+            { label: "messages", icon: <Mail />, href: `/dashboard/sites/${siteId}/messages`, hard: true },
+          ]),
           null,
           { label: "annuler", icon: <Undo2 />, disabled: !past, onClick: () => getPuck().history.back() },
           { label: "rétablir", icon: <Redo2 />, disabled: !future, onClick: () => getPuck().history.forward() },
@@ -293,7 +299,7 @@ function RestoreDelivered({ siteId, slug, onDone }: { siteId: string; slug: stri
   );
 }
 
-export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, clientNotice = false, restorable = false, allowedStyles }: Props) {
+export function EditorClient({ siteId, siteName, slug, slugs, back, initialData, permissions, allowedCategories, proposal: initialProposal = null, trial = false, clientNotice = false, restorable = false, allowedStyles }: Props) {
   const draftKey = `draft:${siteId}:${slug}`;
   const [draft] = useState(() => keptDraft(draftKey, content(initialData)));
   const [phase, setPhase] = useState<Phase>("idle");
@@ -371,6 +377,12 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
         <PageSwitch siteId={siteId} slug={slug} slugs={slugs} onLeave={keepEdits} />
       </nav>
       <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+        {trial && (
+          <>
+            <p className={microPill}>Essai : rien n’est mis en ligne</p>
+            <TrialPicker models={trialModels} className={pillLink} />
+          </>
+        )}
         {proposal && <ProposalBar siteId={siteId} proposal={proposal} />}
         {/* No beforeunload prompt on the reload: the edits it drops are the ones being thrown away. */}
         {restorable && <RestoreDelivered siteId={siteId} slug={slug} onDone={() => { saved.current = content(edited.current); }} />}
@@ -388,7 +400,7 @@ export function EditorClient({ siteId, siteName, slug, slugs, back, initialData,
   );
 
   return (
-    <Editor value={{ bar, siteId, back, phase, published, restored: !!draft, publish, proposal }}>
+    <Editor value={{ bar, siteId, trial, back, phase, published, restored: !!draft, publish, proposal }}>
       <AllowedStyles value={allowedStyles}>
       <StylePreview>
         <ImageEditProvider>
