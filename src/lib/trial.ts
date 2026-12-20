@@ -12,9 +12,9 @@ export async function trialOf(siteId: string): Promise<boolean> {
 
 /**
  * One transaction under a lock on the User row (two tabs can't both create or replace): null when the user owns a real site,
- * else the trial is deleted when `replace`, kept when not, and cloned from `demoId` when absent.
+ * else the trial is deleted when `replace`, kept when not, and cloned from `demo` when absent. `demo` is a template site id,
+ * already narrowed to the featured five by the callers (exported for the rollback test).
  */
-/** `demo` is a template site id, already narrowed to the featured five by the callers (exported for the rollback test). */
 export async function trialFor(userId: string, demo: string, replace: boolean): Promise<{ id: string } | null> {
   return prisma.$transaction(async (tx) => {
     const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;

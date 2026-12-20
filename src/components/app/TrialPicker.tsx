@@ -7,8 +7,7 @@ import { pillPrimary, pillSecondary } from "@/components/ui/pills";
 
 export type TrialModel = { id: string; name: string; style: string; image: string };
 
-/** « Essayer un autre modèle »: pick one of the five, confirm, the trial is replaced and the dashboard opens. */
-/** `onLeave`: runs just before the page is left (the editor drops its unsaved-changes prompt: the confirmation already said they are lost). */
+/** « Essayer un autre modèle »: pick one of the five, confirm, the trial is replaced and the dashboard opens. `onLeave`: runs just before the page is left (the editor drops its unsaved-changes prompt: the confirmation already said they are lost). */
 export function TrialPicker({ models, className, onLeave }: { models: TrialModel[]; className?: string; onLeave?: () => void }) {
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<TrialModel | null>(null);

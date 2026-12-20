@@ -13,7 +13,7 @@ export function OrderButton({ restaurant }: { restaurant: RestaurantSeed }) {
       <Link href={orderHref(restaurant)} className={cn(pillPrimary, "pointer-events-auto h-11 bg-cobalt px-5 text-sm text-white shadow-lg ring-2 ring-white hover:bg-cobalt/90 focus-visible:outline-white focus-visible:ring-black")}>
         Commander ce modèle
       </Link>
-      <Link href={trialHref(restaurant)} className={cn(pillPrimary, "pointer-events-auto h-11 bg-white px-5 text-sm text-black shadow-lg ring-2 ring-white hover:bg-white/90 focus-visible:outline-white focus-visible:ring-black")}>
+      <Link href={trialHref(restaurant)} prefetch={false} className={cn(pillPrimary, "pointer-events-auto h-11 bg-white px-5 text-sm text-black shadow-lg ring-2 ring-white hover:bg-white/90 focus-visible:outline-white focus-visible:ring-black")}>
         Essayer ce modèle
       </Link>
     </div>

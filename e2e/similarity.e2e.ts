@@ -61,7 +61,7 @@ await page.addInitScript("window.__name = (f) => f");
 for (const r of sites) {
   const key = demoSiteKey(r);
   for (const path of new Set(ZONES.map(([, p]) => p))) {
-    const res = await page.goto(`${BASE}/demo/${key}${path === "/" ? "" : path}`, { waitUntil: "networkidle" });
+    const res = await page.goto(`http://${key}.localhost:${new URL(BASE).port}${path === "/" ? "" : path}`, { waitUntil: "networkidle" });
     if (!res?.ok()) { missing.push(`${key}${path} HTTP ${res?.status()}`); continue; }
     for (const [zone, p, sel] of ZONES) if (p === path) {
       const g = await page.evaluate(paint, [sel, COLS, ROWS] as [string, number, number]);

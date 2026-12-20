@@ -5,6 +5,7 @@ import { FEATURED_DEMO_IDS } from "@/lib/demo";
 import { storeMedia } from "@/lib/media-store";
 import { setOrderStatus } from "@/lib/order-store";
 import { prisma } from "@/lib/prisma";
+import { proposalMode, saveProposalPage } from "./proposals";
 import { ensureTrial, replaceTrial, trialFor, trialOf } from "./trial";
 
 const run = randomUUID().slice(0, 8);
@@ -60,6 +61,17 @@ async function main() {
 
   const media = await storeMedia({ session: { uid: u.id, role: "CLIENT", mcp: false }, origin: "http://x", host: "x", siteId: t.id, file: null });
   assert.deepEqual(media.body, { ok: false, error: "not-found" });
+
+  // A trial is the client's sandbox: no proposal, no domain, no sharing. The domain and share actions call trialOf()
+  // (the shared helper, tested here: the actions need a Next request context) and notFound() on true.
+  const [{ id: tid }] = await trials(u.id); // the first trial was replaced above
+  const page = await prisma.page.findFirstOrThrow({ where: { siteId: tid } });
+  assert.equal(await proposalMode(tid, "ADMIN"), false, "an admin publishes straight on a trial");
+  await assert.rejects(saveProposalPage(tid, page.slug, page.puckData as never, u.id), /propriétaire/, "no proposal on a trial");
+  const realSite = await prisma.site.findFirstOrThrow({ where: { ownerId: real.id } });
+  assert.equal(await trialOf(realSite.id), false, "trialOf is false for a real site");
+  assert.equal(await proposalMode(realSite.id, "ADMIN"), true, "a real client site still gets proposals");
+  assert.equal(await trialOf(tid), true, "domains and sharing refuse a trial through trialOf");
 
   // Delivery: only a trial -> refused; with a real site -> delivered and the trial deleted.
   const d = await client("Livraison");

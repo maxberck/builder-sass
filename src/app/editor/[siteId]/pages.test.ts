@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { Data } from "@measured/puck";
 import { prisma } from "@/lib/prisma";
 import { allowedStyles } from "@/lib/style-access";
-import { FEATURED_STYLE_KEYS } from "@/lib/featured-styles";
+import { DEFAULT_STYLE_KEYS, FEATURED_STYLE_KEYS } from "@/lib/featured-styles";
 import { styleKeys } from "@/lib/style-keys";
 import { cloneSite } from "@/lib/site-admin";
 import { isFeaturedDemo } from "@/lib/demo";
@@ -136,6 +136,19 @@ async function main() {
       await prisma.page.update({ where: { siteId_slug: { siteId: site.id, slug: "/histoire" } }, data: { puckData: JSON.parse(JSON.stringify(slotted())) } });
       await savePage(site.id, "/histoire", slotted(), false, await allowed());
       await assert.rejects(savePage(site.id, "/histoire", slotted("zz-slot"), false, await allowed()), /Ce style n'est pas disponible/, "style inside a slot");
+
+      // A block's default written explicitly is accepted even when no featured demo uses it; a non-default value of that field is not.
+      const dflt = [...DEFAULT_STYLE_KEYS].find((k) => !FEATURED_STYLE_KEYS.has(k))!;
+      assert.ok(dflt, "a default no featured demo uses");
+      const [dType, dProp, dValue] = dflt.split(".");
+      const withBlock = (v: string) => {
+        const d = data("/carte");
+        d.content.push({ type: dType, props: { id: "s-default", ...(v && { [dProp]: v }) } } as never);
+        return d;
+      };
+      await prisma.page.update({ where: { siteId_slug: { siteId: site.id, slug: "/carte" } }, data: { puckData: JSON.parse(JSON.stringify(withBlock(""))) } }); // same structure stored, prop unset so the stored page does not allow it
+      await savePage(site.id, "/carte", withBlock(dValue), false, await allowed());
+      await assert.rejects(savePage(site.id, "/carte", withBlock("zz-not-default"), false, await allowed()), /Ce style n'est pas disponible/);
 
       // A real clone of a demo outside the 5 featured ones is saved as delivered.
       const demo = RESTAURANTS.find((r) => !isFeaturedDemo(r.id) && r.pages.some((p) => [...styleKeys(seedPage(r, p))].some((k) => !FEATURED_STYLE_KEYS.has(k))))!;

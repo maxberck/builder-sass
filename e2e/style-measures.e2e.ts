@@ -157,7 +157,7 @@ function assert(ok: boolean, msg: string): asserts ok {
 
 async function measure(page: Page, key: string, vw: number, path: string): Promise<Probe> {
   await page.setViewportSize({ width: vw, height: HEIGHT[vw] });
-  const res = await page.goto(`${BASE}/demo/${key}${path === "/" ? "" : path}`, { waitUntil: "networkidle" });
+  const res = await page.goto(`http://${key}.localhost:${new URL(BASE).port}${path === "/" ? "" : path}`, { waitUntil: "networkidle" });
   if (!res?.ok()) throw new Error(`HTTP ${res?.status() ?? "no response"}`);
   await page.evaluate(scrollAll);
   return page.evaluate(probe);

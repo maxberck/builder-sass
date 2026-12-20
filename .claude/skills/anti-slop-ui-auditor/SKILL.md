@@ -34,7 +34,7 @@ npx tsc --noEmit && npm run lint
 Plus `npm run verify` before concluding.
 
 ## 2. `rendered` — Playwright MCP, 390×844, 844×390, 768×1024, 1440×900
-Pages: `http://localhost:3100/demo/<slug>` + `/carte`, `/histoire`, `/contact` per site, and `/` (landing `#modeles`). Scroll to the bottom (lazy images), then:
+Pages: `http://<slug>.localhost:3100` (the seeded verified domain, dev only: only 5 demos are public at `/demo/<slug>`; any other `/demo/<slug>` is a 404) + `/carte`, `/histoire`, `/contact` per site, and `/` (landing `#modeles`). Scroll to the bottom (lazy images), then:
 Probe `rendered`.
 Screenshot each page/viewport and look at it. Scroll first or screenshot with `locator.screenshot()` after `scrollIntoViewIfNeeded()`: a full-page shot taken without scrolling shows unrevealed sections as blank. Home first screen at 390×844, measured:
 Probe `firstScreen`.

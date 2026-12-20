@@ -168,3 +168,12 @@ console.log("preview isolation ok");
   assert.ok(catalog[0].type === "root" && catalog.every((g) => g.styles.every((s) => s.key.startsWith(`${g.type}.`) && s.name)));
   console.log("allowed styles ok");
 }
+
+// Server copy of every block's default style (`src/lib/default-style-keys.json`: the server cannot load the block config under react-server).
+{
+  const file = "src/lib/default-style-keys.json";
+  const keys = types.flatMap((t) => styleFields(t).map((f) => `${t}.${f.prop}.${f.options[0].value}`)).sort();
+  if (process.env.UPDATE_DEFAULTS) writeFileSync(file, JSON.stringify(keys, null, 1) + "\n");
+  assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), keys, "default-style-keys.json is stale: UPDATE_DEFAULTS=1 npx tsx \"src/app/editor/[siteId]/styles.test.ts\"");
+  console.log(`default style keys ok (${keys.length})`);
+}

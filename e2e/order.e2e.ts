@@ -132,6 +132,8 @@ async function entryPoints(browser: Browser) {
       assert.notEqual(focused, rest, `${w}×${h}: focused button looks different (${rest} → ${focused})`);
       assert.match(focused, /^solid rgb\(255, 255, 255\)/, "white outline on focus");
     }
+    assert.equal((await page.goto(`${BASE}/demo/${key(other)}`))?.status(), 404, "anonymous: a non-featured demo is a 404");
+    assert.equal((await page.goto(`${BASE}/demo/${key(featured)}`))?.status(), 200, "anonymous: a featured demo is public");
     await page.goto(`${BASE}/demo/${key(other)}`);
     await page.waitForLoadState("networkidle");
     assert.equal(await page.getByRole("link", { name: "Commander ce modèle" }).count(), 0, "no button on a non-featured demo");
@@ -184,6 +186,12 @@ async function main() {
     assert.equal(new URL(a.url()).searchParams.get("modele"), modelKey, "back on the form of the chosen model");
     uidA = (await prisma.user.findUniqueOrThrow({ where: { email: emailA } })).id;
     assert.equal(await a.getByRole("region", { name: "Modèle choisi" }).getByText(model.name, { exact: true }).count(), 1, "model name shown");
+    {
+      const hidden = RESTAURANTS.find((r) => !(FEATURED_DEMO_IDS as readonly string[]).includes(r.id))!;
+      assert.equal((await a.goto(`${BASE}/demo/${hidden.domain.replace(/\.localhost$/, "")}`))?.status(), 404, "a CLIENT session: a non-featured demo is a 404");
+      await a.goBack();
+      await a.waitForLoadState("networkidle");
+    }
     step(`landing « commander » (${model.name}) → /login?mode=signup&next → signup + e-mail code → /commander?modele=${modelKey}`);
 
     // ---- 2. Send without cuisine: error at the field, typed values kept ----

@@ -5,8 +5,7 @@ import { card, cardTitle, pillPrimary } from "@/components/ui/pills";
 import { trialModels } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
-/** The client's trial site: nothing goes online, no domain, no messages. */
-/** `guideStep`: the client's stored step (null = never started: the guide starts here). */
+/** The client's trial site: nothing goes online, no domain, no messages. `guideStep`: the stored step (null = never started: the guide starts here). */
 export function TrialCard({ site, guideStep }: { site: { id: string; name: string }; guideStep: number | null }) {
   return (
     <section aria-labelledby="essai" className={cn(card, "flex min-w-0 flex-col gap-5 p-5 sm:p-7")}>
