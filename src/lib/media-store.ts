@@ -30,8 +30,8 @@ export async function storeMedia(input: {
   const { session, siteId, file } = input;
   if (!sameOrigin(input.origin, input.host)) return fail(403, "origin");
   if (!session || session.mcp) return fail(401, "auth"); // mcp: temporary password not replaced yet (requireUser refuses it too)
-  const site = typeof siteId === "string" ? await prisma.site.findUnique({ where: { id: siteId }, select: { id: true, ownerId: true } }) : null;
-  if (!site || !canAccessSite(session, site.ownerId)) return fail(404, "not-found");
+  const site = typeof siteId === "string" ? await prisma.site.findUnique({ where: { id: siteId }, select: { id: true, ownerId: true, isTrial: true } }) : null;
+  if (!site || site.isTrial || !canAccessSite(session, site.ownerId)) return fail(404, "not-found");
   if (!(await allow(mediaChecks(session.uid, site.id)))) return fail(429, "rate");
   if (!(file instanceof File) || file.size > MAX_BYTES) return fail(413, "too-big");
 

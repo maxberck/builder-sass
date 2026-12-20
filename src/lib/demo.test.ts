@@ -1,7 +1,7 @@
 // Run: npx tsx src/lib/demo.test.ts
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FEATURED_DEMO_IDS, demoData, demoSiteKey, featuredDemos, findDemoPage, modelFromKey, orderHref, prefixDemoLinks, wideCard } from "./demo";
+import { FEATURED_DEMO_IDS, demoData, isFeaturedDemo, demoSiteKey, featuredDemos, findDemoPage, modelFromKey, orderHref, prefixDemoLinks, wideCard } from "./demo";
 import { RESTAURANTS } from "../../prisma/restaurants";
 
 const base = "/demo/kuro-izakaya";
@@ -56,14 +56,14 @@ assert.equal(featuredDemos.length, 5, "exactly 5 featured demos");
 assert.equal(new Set(featuredDemos.map((r) => r.showcase.style)).size, featuredDemos.length, "featured: distinct styles");
 assert.deepEqual(featuredDemos.map((r) => r.motion).sort(), ["brutal", "calm", "deco", "dramatic", "warm"], "featured: each motion once");
 
-// Landing: cards only, no text-link dump; "modèles" and the CTA go to /demos, which renders every demo as a card.
+// Landing: cards only, no text-link dump; "Exemples" is an anchor.
 const landing = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 assert.doesNotMatch(landing, /RESTAURANTS\.map|otherDemos|import { RESTAURANTS/, "landing lists only featuredDemos");
 assert.match(landing, /featuredDemos\.map\(\(r, i\) => <DemoCard /, "featured demos render as cards");
-assert.match(landing, /\{ label: "Exemples", href: "\/demos" \}/, "navbar Exemples -> /demos");
-assert.match(landing, /all: \{ label: "[^"]+", href: "\/demos" \}/, "CTA -> /demos");
-const demos = readFileSync(new URL("../app/demos/page.tsx", import.meta.url), "utf8");
-assert.match(demos, /RESTAURANTS\.map\(\(r, i\) => <DemoCard [^>]*detailed/, "/demos renders all demos as detailed cards");
+assert.match(landing, /\{ label: "Exemples", href: "#exemples" \}/, "navbar Exemples -> #exemples");
+assert.doesNotMatch(landing, /\/demos/, "no /demos page: the base is closed");
+assert.equal(isFeaturedDemo("demo-resto-kuro"), true);
+assert.equal(isFeaturedDemo(RESTAURANTS.find((r) => !FEATURED_DEMO_IDS.includes(r.id as never))!.id), false);
 assert.equal(RESTAURANTS.length, 65);
 for (const r of RESTAURANTS) {
   assert.ok(r.showcase.city && r.showcase.concept, `${r.name}: city + concept`);

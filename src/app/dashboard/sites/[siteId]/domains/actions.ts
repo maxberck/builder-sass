@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { notFound } from "next/navigation";
 import { requireSiteAccess } from "@/lib/authorization";
 import { sitePageTag } from "@/lib/cache-tags";
 import { dnsProvesOwnership } from "@/lib/domain-verify";
 import { DOMAIN_RE, isReservedDomain } from "@/lib/hosts";
 import { prisma } from "@/lib/prisma";
+import { trialOf } from "@/lib/trial";
 
 // Public pages are cached per domain (cacheLife "max"): without this a removed domain keeps serving the site,
 // a domain moved to another site serves the previous one, and a page cached as missing before the claim stays a 404.
@@ -16,6 +18,7 @@ async function refreshDomain(siteId: string, domain: string) {
 
 export async function addDomainAction(siteId: string, formData: FormData) {
   await requireSiteAccess(siteId);
+  if (await trialOf(siteId)) notFound();
   const domain = String(formData.get("domain") ?? "")
     .trim()
     .toLowerCase()
@@ -42,6 +45,7 @@ export async function addDomainAction(siteId: string, formData: FormData) {
 
 export async function removeDomainAction(siteId: string, domainId: string) {
   await requireSiteAccess(siteId);
+  if (await trialOf(siteId)) notFound();
   // siteId in the where clause stops removing (or refreshing) another site's domain via a forged id.
   const found = await prisma.customDomain.findFirst({ where: { id: domainId, siteId }, select: { domain: true } });
   if (!found) return;
@@ -53,6 +57,7 @@ export async function removeDomainAction(siteId: string, domainId: string) {
 /** Marks the domain verified when its TXT record carries this site's token; only then does it serve the site. */
 export async function verifyDomainAction(siteId: string, domainId: string) {
   await requireSiteAccess(siteId);
+  if (await trialOf(siteId)) notFound();
   const found = await prisma.customDomain.findFirst({ where: { id: domainId, siteId }, select: { domain: true, verified: true } });
   if (!found) return { error: "Domaine introuvable." };
   if (!found.verified && !(await dnsProvesOwnership(siteId, found.domain)))

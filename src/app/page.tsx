@@ -8,7 +8,7 @@ import { ArrivingFooter, PixelDisplayText, Raster, ScrollRail, StickyHeader } fr
 import { noise } from "@/components/landing/pixel";
 import { Stage } from "@/components/landing/Scenes";
 import { Sc } from "@/components/landing/ScrambleText";
-import { BRAND, btnDark, chipInverse, chipOnDark, Fill, focus, link, SectionTitle, textLink } from "@/components/landing/ui";
+import { BRAND, btnDark, chipInverse, Fill, focus, link, SectionTitle, textLink } from "@/components/landing/ui";
 import { cn } from "@/lib/utils";
 import { featuredDemos, orderHref } from "@/lib/demo";
 
@@ -28,7 +28,7 @@ type LandingContent = {
   slogan: string;
   product: { heading: string; tail: string; cards: { title: string; list: string; items: string[]; body: string }[] };
   // Cards come from the seed files (featuredDemos), so they always match the live demos.
-  examples: { heading: string; body: string; all: Cta; other: string };
+  examples: { heading: string; body: string; other: string };
   steps: { heading: string; tail: string; items: { title: string; body: string }[] };
   faq: { heading: string; items: { q: string; a: string }[] };
   contact: { heading: string; tail: string; body: string; email: string; phone: string; address: string; primary: Cta };
@@ -37,10 +37,10 @@ type LandingContent = {
 };
 
 const LANDING_CONTENT: LandingContent = {
-  brand: BRAND, // PLACEHOLDER brand name, in src/components/landing/ui.tsx (shared with /demos)
+  brand: BRAND, // PLACEHOLDER brand name, in src/components/landing/ui.tsx (shared with the demo pages)
   nav: [
     { label: "Ce que nous faisons", href: "#produit" },
-    { label: "Exemples", href: "/demos" },
+    { label: "Exemples", href: "#exemples" },
     { label: "Méthode", href: "#methode" },
     { label: "Questions", href: "#questions" },
   ],
@@ -89,7 +89,6 @@ const LANDING_CONTENT: LandingContent = {
   examples: {
     heading: "Cinq sites, cinq maisons",
     body: "Même outil, même éditeur, et pourtant rien ne se ressemble : l’en-tête, l’ouverture, le rythme des pages et le pied de page changent avec chaque établissement.",
-    all: { label: "Voir les 65 sites exemples", href: "/demos" },
     other: "Aucun ne vous ressemble ? Décrivez-nous ce que vous aimez →",
   },
   steps: {
@@ -122,7 +121,7 @@ const LANDING_CONTENT: LandingContent = {
   footer: {
     columns: [
       { title: "Produit", links: [{ label: "Ce que nous faisons", href: "#produit" }, { label: "Méthode", href: "#methode" }, { label: "Questions", href: "#questions" }] },
-      { title: "Exemples", links: [{ label: "Cinq sites", href: "#exemples" }, { label: "Les 65 sites", href: "/demos" }] },
+      { title: "Exemples", links: [{ label: "Cinq sites", href: "#exemples" }] },
       { title: "Légal", links: [{ label: "Mentions légales", href: "#" }, { label: "Confidentialité", href: "#" }] }, // PLACEHOLDER pages
     ],
   },
@@ -366,9 +365,6 @@ export default function Home() {
                 <a href={C.contact.primary.href} className={cn(`wipe inline-flex h-12 items-center justify-center border border-background bg-background px-6 font-medium text-foreground ${focus}`, "focus-visible:outline-background")}>
                   <Fill><Sc inline text={C.contact.primary.label} /></Fill>
                 </a>
-                <Link href={C.examples.all.href} className={`wipe inline-flex h-12 items-center justify-center border border-background px-6 font-medium ${chipOnDark} ${focus}`}>
-                  <Fill><Sc inline text={C.examples.all.label} /></Fill>
-                </Link>
               </div>
               <address data-piece className="mt-16 grid justify-items-center gap-2 font-mono text-sm not-italic sm:grid-cols-3 sm:gap-10">
                 <a href={`mailto:${C.contact.email}`} className={link}><Sc text={C.contact.email} /></a>

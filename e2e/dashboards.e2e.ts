@@ -19,6 +19,7 @@ async function main() {
   const template = await prisma.site.findFirstOrThrow({ where: { isTemplate: true }, select: { id: true } });
   const create = (role: Role) => prisma.user.create({ data: role === "ADMIN" ? enrolledAdmin(`e2e-${run}-admin@example.test`).data : { email: `e2e-${run}-client@example.test`, passwordHash: "x", role, mustChangePassword: false } });
   const users = { ADMIN: await create("ADMIN"), CLIENT: await create("CLIENT") };
+  const trialUser = await prisma.user.create({ data: { email: `e2e-${run}-trial@example.test`, passwordHash: "x", role: "CLIENT", mustChangePassword: false } });
   const browser = await chromium.launch();
   try {
     const clone = await cloneSite(template.id, `e2e-${run}`, { kind: "existing", userId: users.CLIENT.id });
@@ -83,6 +84,28 @@ async function main() {
       }
       console.log(`  ✓ ${view}: every page clean, site images shown`);
     }
+    // A client with no site: the dashboard makes a trial site and shows its card (no domains, no messages), at three widths.
+    for (const [view, options] of VIEWS) {
+      const ctx = await browser.newContext(options);
+      await ctx.addCookies([{ name: SESSION_COOKIE, value: encodeSession({ uid: trialUser.id, role: "CLIENT", mcp: false, sv: trialUser.sessionVersion }), url: BASE }]);
+      const p = await ctx.newPage();
+      const errors: string[] = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(`${BASE}/dashboard`, { timeout: 120_000 });
+      await p.getByRole("heading", { name: /Site d.essai/ }).waitFor();
+      assert.equal(await p.getByRole("link", { name: /Domaines|Messages/ }).count(), 0, `${view} trial: no domains or messages link`);
+      await p.getByRole("button", { name: "Essayer un autre modèle" }).click();
+      await p.getByRole("button", { name: /braise/i }).click();
+      await p.getByText("Vos modifications d'essai seront perdues").waitFor();
+      await p.getByRole("button", { name: "Remplacer mon essai" }).click();
+      await p.waitForURL(/\/dashboard$/);
+      await p.getByRole("heading", { name: /Site d.essai/ }).waitFor();
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${view} trial: no horizontal scroll`);
+      assert.deepEqual(errors, [], `${view} trial: no page error`);
+      await ctx.close();
+    }
+    assert.equal(await prisma.site.count({ where: { ownerId: trialUser.id, isTrial: true } }), 1, "one trial site, replaced not added");
+    console.log("  ✓ trial card: picker replaces the trial");
     // A site's image is its owner's and the admins': another client's site, a visitor and an empty site give none.
     {
       const ctx = await browser.newContext();
@@ -100,7 +123,8 @@ async function main() {
   } finally {
     await browser.close();
     await prisma.site.deleteMany({ where: { name: `e2e-${run}` } }); // pages, domain and message cascade
-    await prisma.user.deleteMany({ where: { id: { in: [users.ADMIN.id, users.CLIENT.id] } } });
+    await prisma.site.deleteMany({ where: { ownerId: trialUser.id } });
+    await prisma.user.deleteMany({ where: { id: { in: [users.ADMIN.id, users.CLIENT.id, trialUser.id] } } });
     await prisma.$disconnect();
   }
   console.log("dashboards e2e ok");

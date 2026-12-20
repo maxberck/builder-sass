@@ -8,8 +8,7 @@ import { listContactMessages, submitContact } from "./contact-messages";
 const siteIds: string[] = [];
 const rateKeys: string[] = [];
 
-async function tmpSite(verified = true) {
-  const domain = `tmp-${randomUUID()}.test`;
+async function tmpSite(verified = true, domain = `tmp-${randomUUID()}.test`) {
   const site = await prisma.site.create({ data: { name: "tmp contact test", domains: { create: { domain, verified } } } });
   siteIds.push(site.id);
   return { siteId: site.id, domain };
@@ -45,6 +44,13 @@ async function main() {
   assert.deepEqual(await submitContact(bot, a.domain, ip()), { status: 200, body: { ok: true } });
   assert.equal(await prisma.contactMessage.count({ where: { siteId: a.siteId } }), 1);
   assert.equal(await prisma.rateLimit.count({ where: { key: contactChecks(a.siteId, bot.email, null)[0][0] } }), 0);
+
+  // Seeded *.localhost demo domains are dev-only: refused in production like an unknown host (isValidHost).
+  const loc = await tmpSite(true, `tmp-${randomUUID()}.localhost`);
+  const env = process.env as Record<string, string | undefined>, prevEnv = env.NODE_ENV;
+  env.NODE_ENV = "production";
+  assert.deepEqual(await submitContact(body(), loc.domain, ip()), { status: 404, body: { ok: false, error: "no-site" } });
+  if (prevEnv === undefined) delete env.NODE_ENV; else env.NODE_ENV = prevEnv;
 
   // Unknown / missing host (e.g. the app domain or editor preview).
   assert.deepEqual(await submitContact(body(), "unknown-host.test", ip()), { status: 404, body: { ok: false, error: "no-site" } });

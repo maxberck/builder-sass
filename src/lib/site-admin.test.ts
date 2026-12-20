@@ -94,6 +94,11 @@ async function main() {
     assert.equal(await assignableOwner(b.siteId, client.id), true);
     assert.equal(await assignableOwner(b.siteId, "missing"), false);
     assert.equal(await assignableOwner("missing", null), false);
+    const trial = await cloneSite(source.id, "Essai", { kind: "existing", userId: client.id }, { trial: true });
+    assert.ok(trial.ok);
+    assert.equal(await assignableOwner(trial.siteId, admin.id), false, "a trial is never reassigned");
+    assert.equal(await assignableOwner(trial.siteId, null), false, "nor unlinked");
+    await prisma.site.delete({ where: { id: trial.siteId } });
 
     // Preview tokens: any page of the site, 404 on junk, unknown slug, expiry, regeneration and revocation.
     const found = await findPreviewPage(sourceToken, "/");
@@ -119,7 +124,7 @@ async function main() {
     assert.equal(await passes(`/preview/${fresh}`), false, "expired token");
     await revokePreviewToken(source.id);
     assert.equal(await passes(`/preview/${fresh}`), false, "revoked token");
-    assert.ok(await passes("/demos"), "other routes untouched");
+    assert.ok(await passes("/login"), "other routes untouched");
     // A crafted Host must not escape /_sites/<host> (URL normalisation would turn "x/../../editor/id" into /editor/id, past gate()).
     const rewriteOf = async (host: string) => new URL((await proxy(new NextRequest("http://localhost/", { headers: { host } }))).headers.get("x-middleware-rewrite")!).pathname;
     assert.equal(await rewriteOf("client.example"), "/_sites/client.example");

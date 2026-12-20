@@ -1,7 +1,6 @@
 ---
 paths:
   - "src/app/page.tsx"
-  - "src/app/demos/page.tsx"
   - "src/components/landing/**"
 ---
 
@@ -17,7 +16,7 @@ paths:
 - Visual reference was kovalseo.com; don't re-inspect unless redesigning.
 - Reinterpret that aesthetic into a clean, distinctive SaaS homepage in `src/app/page.tsx` (do NOT copy KovalSEO trademarks, logos, or verbatim copy):
   - Adapt all copy, features, pricing/offerings, and social proof placeholders to our website-builder SaaS (independent custom domains without subdomains, locked-layout client editor, reusable block library, B2B prospecting).
-  - Mark any temporary business info (company name, metrics, testimonials, contact details) clearly in a single config object at the top of `src/app/page.tsx` (`LANDING_CONTENT`; only `BRAND` lives in `src/components/landing/ui.tsx`, shared with `/demos` and the dashboards; client components import that file, so seed data and themes stay in `DemoCard.tsx`) so the user can swap in real data later in 2 minutes.
+  - Mark any temporary business info (company name, metrics, testimonials, contact details) clearly in a single config object at the top of `src/app/page.tsx` (`LANDING_CONTENT`; only `BRAND` lives in `src/components/landing/ui.tsx`, shared with the dashboards; client components import that file, so seed data and themes stay in `DemoCard.tsx`) so the user can swap in real data later in 2 minutes.
 - Run the project-owned `saas-landing-director` workflow, then `anti-slop-ui-auditor`; use its APCA/WCAG and Playwright checks to eliminate generic patterns and verify contrast/responsiveness.
 
 ## Landing Motion (`src/components/landing/motion.tsx`)
@@ -35,5 +34,5 @@ paths:
 - Grain v7 (paper grain superseded by v8; `grain.py` / `public/grain-dense.png` kept, unused): `grain.py dense` and `ink` = isolated 2 px dots on the even grid (cells independent, touching dots dropped 35 %); autocorrelation measured per 2 px cell (≤ 0.03; per pixel it is ~0.5 by construction, deliberate departure from the ref's 0.17); paper 11.8 % specks vs ref 11.3, medians ≤ 4 per channel.
 - Grain: only on `#methode` (`.noise-field` = `grain.py dense`, 11 % dark specks since the global `.home::after` grain is gone; `.ink-grain` = `grain.py ink`); measured without other grain against the ref: specks −0.1 pt (paper) / +1.0 pt (ink), medians ≤ 4 per channel, autocorrelation ≤ 0.03.
 - Dev: Turbopack here does not hot-reload `globals.css`; after a CSS edit restart `npm run dev` with `rm -rf .next/dev`. A regenerated PNG tile needs a new browser context (the in-memory image cache survives `cache: "reload"` and a CDP cache clear). `CharRain.tsx`: scroll-driven character rain (`useScroll` from its top at the screen bottom to 30 %, ~70 svh; back up lifts the characters), `h-72 sm:h-96`, glued under the released black contact band, above the paper footer columns inside `ArrivingFooter` (no tide transform any more: it would open a gap under the stage). Pure helpers (dither, stair order, intro timeline, text morph, typing, side wave, flights) in `pixel.ts`, tested by `pixel.test.ts` (`verify:unit`).
-- `DemoCard bento`: the 5 featured demos as a compact bento (4 columns: one 2×2, four 1×1, ~255 px cards; whole card is the link); `/demos` keeps the classic card.
+- `DemoCard bento`: the 5 featured demos as a compact bento (4 columns: one 2×2, four 1×1, ~255 px cards; whole card is the link).
 - v2 (2026-12-13): `#produit`, `#methode` and the contact band are back to the pre-intro design (pillars + `Diagram`, dark contact band (centred and inside the stage since v6); `#methode` since v5: dither × ASCII cartouches, see above). `ScrambleText.tsx` (v5): `Sc` texts scrambled by scroll (`morphText`), real text stays in the DOM under an aria-hidden copy. Hero visual (v4) = `FakePage.tsx` in `Journey`; it shows how *we* compose a page, the client's section order stays locked.

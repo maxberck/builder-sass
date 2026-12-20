@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { BLOCK_TYPES } from "@/config/slots";
 import { validateSlotTree } from "@/lib/slot-tree";
+import { firstForbidden } from "@/lib/style-keys";
 import { BLANK_PAGE, editorPages, editorSlug, sameStructure, unsafeUrl } from "./slug";
 
 /** One page's Puck data plus every page slug of the site, or null when the site is gone. */
@@ -25,10 +26,11 @@ export async function loadEditorPage(siteId: string, slug: string) {
 }
 
 /** Every check a page save must pass (slug, URLs, locked structure). Returns the site's domains and the stored page. */
-export async function checkPage(siteId: string, slug: string, data: Data) {
+export async function checkPage(siteId: string, slug: string, data: Data, allowed?: ReadonlySet<string>) {
   if (editorSlug(slug) !== slug || !Array.isArray(data?.content)) throw new Error("Invalid page payload");
   validateSlotTree(data, BLOCK_TYPES);
   if (unsafeUrl(data) !== null) throw new Error("Lien non autorisé (javascript:, data:…)");
+  if (allowed && firstForbidden(data, allowed) !== null) throw new Error("Ce style n'est pas disponible.");
 
   const site = await prisma.site.findUnique({
     where: { id: siteId },
@@ -46,8 +48,8 @@ export async function checkPage(siteId: string, slug: string, data: Data) {
 
 /** Writes exactly one (siteId, slug) row; returns the site's domains, whose cached page must be refreshed.
  *  `delivered`: an admin's publish, which becomes the version « Revenir au design d'origine » brings back. */
-export async function savePage(siteId: string, slug: string, data: Data, delivered = false) {
-  const { domains } = await checkPage(siteId, slug, data);
+export async function savePage(siteId: string, slug: string, data: Data, delivered = false, allowed?: ReadonlySet<string>) {
+  const { domains } = await checkPage(siteId, slug, data, allowed);
   await prisma.page.upsert(pageUpsert(siteId, slug, data, delivered));
   return domains;
 }

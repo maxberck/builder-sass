@@ -7,6 +7,7 @@ import type { DemoPage, RestaurantSeed } from "../../prisma/restaurants/kit";
 
 export const demoSiteKey = (r: RestaurantSeed) => r.domain.replace(/\.localhost$/, "");
 export const demoHref = (r: RestaurantSeed) => `/demo/${demoSiteKey(r)}`;
+export const trialHref = (r: RestaurantSeed) => `/essai?modele=${demoSiteKey(r)}`;
 export const orderHref = (r?: RestaurantSeed) => (r ? `/commander?modele=${demoSiteKey(r)}` : "/commander");
 
 export function findDemoPage(site: string, slug: string[] | undefined): { restaurant: RestaurantSeed; page: DemoPage } | null {
@@ -55,8 +56,8 @@ export function wideCard(i: number, n: number): { md: boolean; lg: boolean } {
 }
 
 /**
- * Landing #modeles shows 5 curated demos, one per motion preset, distinct styles, light and dark fields.
- * All 65 are on /demos (src/app/demos/page.tsx).
+ * Landing #exemples shows 5 curated demos, one per motion preset, distinct styles, light and dark fields.
+ * Only these 5 are public (`isFeaturedDemo`); the other 60 stay admin-only at /demo/<key> (closed base).
  */
 export const FEATURED_DEMO_IDS = [
   "demo-resto-nordique", // Japandi, bone paper, calm
@@ -67,6 +68,9 @@ export const FEATURED_DEMO_IDS = [
 ] as const;
 const featured = new Set<string>(FEATURED_DEMO_IDS);
 export const featuredDemos = RESTAURANTS.filter((r) => featured.has(r.id));
+/** The five models as the trial picker shows them (plain data: it crosses to a client component). */
+export const trialModels = featuredDemos.map((r) => ({ id: r.id, name: r.name, style: r.showcase.style, image: r.showcase.heroImage }));
+export const isFeaturedDemo = (restaurantId: string) => featured.has(restaurantId);
 
 /** Featured demo from its route key (`demoSiteKey`, e.g. "kuro-izakaya"); anything else is null. Used by /commander?modele=. */
 export function modelFromKey(key: unknown): { id: string; key: string; name: string } | null {

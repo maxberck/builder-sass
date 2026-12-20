@@ -1,6 +1,6 @@
 import "server-only"; // build fails if a client component imports this module (boundaries.test.ts)
 import { isBot, parseContact, type ContactInput } from "@/lib/contact";
-import { cleanHost } from "@/lib/hosts";
+import { cleanHost, isValidHost } from "@/lib/hosts";
 import { prisma } from "@/lib/prisma";
 import { allow, contactChecks, notifyChecks } from "@/lib/rate-limit";
 
@@ -17,8 +17,8 @@ export async function submitContact(body: unknown, host: string | null, ip: stri
   try {
     if (isBot(body)) return { status: 200, body: { ok: true } };
     const domain = cleanHost(host);
-    // Like site pages, only a verified domain (DNS TXT, routing-and-domains.md) reaches its site.
-    const site = domain ? await prisma.customDomain.findFirst({ where: { domain, verified: true }, select: { siteId: true } }) : null;
+    // Like site pages, only a valid host and a verified domain (DNS TXT, routing-and-domains.md) reaches its site.
+    const site = domain && isValidHost(domain) ? await prisma.customDomain.findFirst({ where: { domain, verified: true }, select: { siteId: true } }) : null;
     if (!site) return fail(404, "no-site");
     const input = parseContact(body);
     if (!input) return fail(400, "invalid");

@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/authorization";
+import { trialOf } from "@/lib/trial";
 import { cloneSite, issuePreviewToken, revokePreviewToken, setSiteTags, type CloneOwner, type CloneResult } from "@/lib/site-admin";
 
 // Every export here is a public endpoint: each one starts with requireAdmin() (catalog.test.ts checks it).
@@ -33,6 +35,7 @@ export async function cloneSiteForClientAction(_: CloneResult | null, form: Form
 
 export async function issuePreviewAction(siteId: string) {
   await requireAdmin();
+  if (await trialOf(siteId)) notFound(); // a trial is never shared
   const t = await issuePreviewToken(siteId);
   revalidatePath("/admin/sites");
   return t;

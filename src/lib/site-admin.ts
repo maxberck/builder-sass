@@ -12,7 +12,9 @@ export type CloneResult = { ok: true; siteId: string; clientEmail: string | null
  * New site = copy of `sourceId`'s pages (Puck JSON incl. root theme/motion, navbar, footer) and tags, in one transaction.
  * The source is only read. Domains, contact messages and the preview token are never copied.
  */
-export async function cloneSite(sourceId: string, name: string, owner: CloneOwner): Promise<CloneResult> {
+export async function cloneSite(
+  sourceId: string, name: string, owner: CloneOwner, opts: { trial?: true; tx?: Prisma.TransactionClient } = {},
+): Promise<CloneResult> {
   name = name.trim().slice(0, 120);
   if (!name) return { ok: false, error: "Donnez un nom au nouveau site." };
   let email: string | null = null;
@@ -25,13 +27,13 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
   // Hashed before the transaction: scrypt must not hold a pooled connection open.
   const passwordHash = owner.kind === "new" ? await hashPassword(owner.password) : null;
   try {
-    return await prisma.$transaction(async (tx) => {
+    const body = async (tx: Prisma.TransactionClient): Promise<CloneResult> => {
       const source = await tx.site.findUnique({ where: { id: sourceId }, include: { pages: true } });
-      if (!source) return { ok: false, error: "Site source introuvable." } as const;
+      if (!source) return { ok: false, error: "Site source introuvable." };
       let ownerId: string | null = null;
       if (owner.kind === "existing") {
         const user = await tx.user.findUnique({ where: { id: owner.userId }, select: { id: true, email: true } });
-        if (!user) return { ok: false, error: "Compte client introuvable." } as const;
+        if (!user) return { ok: false, error: "Compte client introuvable." };
         ownerId = user.id;
         email = user.email;
       } else if (owner.kind === "new") {
@@ -39,7 +41,7 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
         const user = await tx.user.create({ data: { email: email!, passwordHash: passwordHash!, role: "CLIENT", mustChangePassword: true } });
         ownerId = user.id;
       }
-      const site = await tx.site.create({ data: { name, tags: source.tags, sourceSiteId: source.id, ownerId } });
+      const site = await tx.site.create({ data: { name, tags: source.tags, sourceSiteId: source.id, ownerId, isTrial: opts.trial === true } });
       await tx.page.createMany({
         data: source.pages.map((p) => ({
           siteId: site.id,
@@ -50,8 +52,9 @@ export async function cloneSite(sourceId: string, name: string, owner: CloneOwne
           delivered: structuredClone(p.puckData) as Prisma.InputJsonValue, // what the client receives (not the template's later edits)
         })),
       });
-      return { ok: true, siteId: site.id, clientEmail: email } as const;
-    });
+      return { ok: true, siteId: site.id, clientEmail: email };
+    };
+    return opts.tx ? await body(opts.tx) : await prisma.$transaction(body); // opts.tx: the caller's transaction (trial.ts holds the user-row lock)
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { ok: false, error: "Un compte existe déjà avec cette adresse." };
     throw e;
@@ -107,8 +110,8 @@ export async function liveSessionRole(s: Session) {
 
 /** A template must stay admin-owned: a client owner could edit (and so mutate) the demo everyone clones. */
 export async function assignableOwner(siteId: string, ownerId: string | null) {
-  const site = await prisma.site.findUnique({ where: { id: siteId }, select: { isTemplate: true } });
-  if (!site) return false;
+  const site = await prisma.site.findUnique({ where: { id: siteId }, select: { isTemplate: true, isTrial: true } });
+  if (!site || site.isTrial) return false; // a trial belongs to its client: moving it would give one user two
   if (!ownerId) return true;
   const user = await prisma.user.findUnique({ where: { id: ownerId }, select: { role: true } });
   return !!user && (!site.isTemplate || user.role === "ADMIN");

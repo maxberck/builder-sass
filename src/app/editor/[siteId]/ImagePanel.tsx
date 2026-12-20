@@ -120,7 +120,13 @@ function Panel({ target, siteId, close }: { target: ImageTarget; siteId: string;
 }
 
 /** Mounted inside Puck (it needs the store). */
-export function ImagePanel({ siteId }: { siteId: string }) {
+export function ImagePanel({ siteId, trial }: { siteId: string; trial: boolean }) {
   const { target, close } = useContext(Ctx);
+  // A trial uploads nothing (the server refuses it too): a note instead of the panel.
+  if (target && trial) return (
+    <Modal title="Changer l'image" onClose={close}>
+      <p className="leading-relaxed">Dans votre vrai site, cliquez sur une photo pour la remplacer.</p>
+    </Modal>
+  );
   return target ? <Panel key={`${target.id}:${target.src}`} target={target} siteId={siteId} close={close} /> : null;
 }

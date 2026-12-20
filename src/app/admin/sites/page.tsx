@@ -13,6 +13,7 @@ export default async function SitesPage() {
   const session = await requireAdmin();
   const [sites, clients, pages] = await Promise.all([
     prisma.site.findMany({
+      where: { isTrial: false },
       orderBy: [{ isTemplate: "desc" }, { createdAt: "asc" }],
       select: {
         id: true, name: true, tags: true, isTemplate: true, previewToken: true, previewExpiresAt: true,

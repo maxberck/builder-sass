@@ -49,14 +49,19 @@ while (stack.length) {
   }
   for (const spec of importsOf(src)) {
     assert.ok(!/(^|\/)generated\/prisma|^@prisma\/|^next\/headers$|^server-only$|^node:/.test(spec), `client-reachable import "${spec}": ${chain}`);
+    // The editor and dashboard bundles never carry the demos' content (all 65 seeds): the page passes plain props.
+    assert.ok(!(/^src\/(app\/(editor|dashboard)|components\/app)\//.test(chain) && /(^|\/)lib\/demo$|prisma\/restaurants/.test(spec)), `editor/dashboard client reaches the demo seeds: ${chain}`);
     const next = resolveImport(file, spec);
     if (next) stack.push([next, `${chain} -> ${relative(ROOT, next)}`]);
   }
 }
 
 // Sensitive modules carry the marker, so next build refuses them in a client bundle.
-for (const f of ["auth", "authorization", "prisma", "rate-limit", "contact-messages", "site-admin", "media-store", "order-storage", "order-store", "proposals", "accounts", "../app/editor/[siteId]/pages"])
+for (const f of ["auth", "authorization", "prisma", "rate-limit", "contact-messages", "site-admin", "media-store", "order-storage", "order-store", "featured-styles", "style-access", "proposals", "accounts", "../app/editor/[siteId]/pages"])
   assert.match(readFileSync(join(SRC, "lib", `${f}.ts`), "utf8"), SERVER_ONLY, `src/lib/${f}.ts imports "server-only"`);
+// style-keys.ts reaches client components (StyleCarousel): it must stay free of the demos' seed content.
+assert.doesNotMatch(readFileSync(join(SRC, "lib/style-keys.ts"), "utf8"), /\blib\/demo\b|prisma\/restaurants|\.\/demo\b|prisma/, "style-keys.ts stays seed-free");
+
 // Every server action file is a "use server" module.
 for (const f of files(join(SRC, "app")).filter((f) => /\/actions\.ts$/.test(f)))
   assert.ok(directive(readFileSync(f, "utf8"), "use server"), `${relative(ROOT, f)} starts with "use server"`);

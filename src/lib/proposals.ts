@@ -20,8 +20,8 @@ export const pageHash = (puckData: unknown) =>
 /** An admin's edits of a client-owned site become a proposal; everything else publishes directly. */
 export async function proposalMode(siteId: string, role: "ADMIN" | "CLIENT") {
   if (role !== "ADMIN") return false;
-  const site = await prisma.site.findUnique({ where: { id: siteId }, select: { owner: { select: { role: true } } } });
-  return site?.owner?.role === "CLIENT";
+  const site = await prisma.site.findUnique({ where: { id: siteId }, select: { isTrial: true, owner: { select: { role: true } } } });
+  return site?.owner?.role === "CLIENT" && !site.isTrial; // a trial is the client's sandbox: the admin never proposes on it
 }
 
 const lockSite = (tx: Prisma.TransactionClient, siteId: string) => tx.$queryRaw`SELECT id FROM "Site" WHERE id = ${siteId} FOR UPDATE`;
@@ -32,8 +32,8 @@ export async function saveProposalPage(siteId: string, slug: string, data: Data,
   await prisma.$transaction(async (tx) => {
     await lockSite(tx, siteId); // two admin tabs saving different pages must not drop each other's page
     // Owner re-read under the lock: a site moved to an admin or unlinked since proposalMode() gets no proposal.
-    const site = await tx.site.findUnique({ where: { id: siteId }, select: { owner: { select: { role: true } } } });
-    if (site?.owner?.role !== "CLIENT") throw new Error("Le propriétaire du site a changé : rechargez l’éditeur.");
+    const site = await tx.site.findUnique({ where: { id: siteId }, select: { isTrial: true, owner: { select: { role: true } } } });
+    if (site?.owner?.role !== "CLIENT" || site.isTrial) throw new Error("Le propriétaire du site a changé : rechargez l’éditeur.");
     const row = await tx.siteProposal.findUnique({ where: { siteId } });
     const pages: ProposalPages = row?.status === "PENDING" ? (row.pages as unknown as ProposalPages) : {};
     // The base of a page already in the proposal is kept: a resave must not hide a live change made since.

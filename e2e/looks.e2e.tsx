@@ -7,6 +7,7 @@ import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { chromium } from "playwright";
 import { RESTAURANTS } from "../prisma/restaurants";
+import { demoSiteKey, isFeaturedDemo } from "../src/lib/demo";
 import { styleFields } from "../src/app/editor/[siteId]/styles";
 import { themeStyle } from "../src/components/puck-blocks/tokens/themes";
 import { puckConfig } from "../src/config/puck.config";
@@ -74,7 +75,7 @@ async function main() {
     await Promise.all([0, 1, 2, 3].map(async () => {
       const p = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 360, height: 800 } });
       await p.addInitScript("globalThis.__name = (f) => f"); // tsx
-      await p.goto(`${BASE}/demo/album`, { timeout: 120_000 });
+      await p.goto(`${BASE}/demo/${demoSiteKey(RESTAURANTS.find((r) => isFeaturedDemo(r.id))!)}`, { timeout: 120_000 });
       await p.waitForLoadState("networkidle");
       // The app's own styles and fonts; only the site's content is replaced.
       await p.evaluate(() => { document.body.innerHTML = '<div class="site-theme relative bg-background text-foreground" data-ornaments="none"></div>'; });
