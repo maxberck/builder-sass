@@ -9,7 +9,10 @@ import { cn } from "@/lib/utils";
 import { orderDownloadAction, setOrderStatusAction } from "../actions";
 
 export type OrderView = {
-  id: string; status: string; cuisine: string; clientele: string; ambiance: string; styleWish: string; notes: string;
+  id: string; status: string; siteId: string | null;
+  /** The client owns the order's site (or any site when the order has none): it can be delivered. */
+  hasSite: boolean;
+  cuisine: string; clientele: string; ambiance: string; styleWish: string; notes: string;
   model: string; modelHref: string | null; files: OrderFile[]; createdAt: string; purgedAt: string | null;
 };
 
@@ -38,7 +41,8 @@ function Download({ orderId, file }: { orderId: string; file: OrderFile }) {
   );
 }
 
-function Actions({ order, hasSite }: { order: OrderView; hasSite: boolean }) {
+function Actions({ order }: { order: OrderView }) {
+  const { hasSite } = order;
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const move = (to: string) => start(async () => setError((await setOrderStatusAction(order.id, order.status, to)).error));
@@ -53,19 +57,20 @@ function Actions({ order, hasSite }: { order: OrderView; hasSite: boolean }) {
           <button type="button" disabled={pending} className={pillDanger} onClick={() => confirm("Annuler cette commande ? Cette action est définitive.") && move("CANCELLED")}>Annuler</button>
         )}
       </div>
-      {can("DELIVERED") && !hasSite && <p className="text-sm text-muted-foreground">Attribuez d&apos;abord un site à ce client</p>}
+      {can("DELIVERED") && !hasSite && <p className="text-sm text-muted-foreground">{order.siteId ? "Attribuez d'abord à ce client le site de la commande" : "Attribuez d'abord un site à ce client"}</p>}
       <FormError message={error ?? undefined} />
     </div>
   );
 }
 
-function Order({ order, hasSite }: { order: OrderView; hasSite: boolean }) {
+function Order({ order }: { order: OrderView }) {
   const texts = [["Type de cuisine", order.cuisine], ["Clientèle", order.clientele], ["Ambiance", order.ambiance], ["Style souhaité", order.styleWish], ["Remarques", order.notes]] as const;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Badge variant="outline">{ORDER_LABELS[order.status as OrderStatus] ?? order.status}</Badge>
         <span className="text-muted-foreground">Passée le {order.createdAt}</span>
+        {order.siteId && <a href={`/editor/${order.siteId}`} className={pillLink}>Ouvrir le site</a>}
       </div>
       <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
         <div>
@@ -94,22 +99,22 @@ function Order({ order, hasSite }: { order: OrderView; hasSite: boolean }) {
           </ul>
         )}
       </div>
-      <Actions order={order} hasSite={hasSite} />
+      <Actions order={order} />
     </div>
   );
 }
 
-export function OrderSection({ orders, hasSite }: { orders: OrderView[]; hasSite: boolean }) {
+export function OrderSection({ orders }: { orders: OrderView[] }) {
   const [latest, ...older] = orders;
   return (
     <section aria-labelledby="commande" className={cn(card, "space-y-5 p-5 sm:p-7")}>
       <h2 id="commande" className={cardTitle}>Commande</h2>
       {!latest && <p className="text-muted-foreground">Aucune commande.</p>}
-      {latest && <Order order={latest} hasSite={hasSite} />}
+      {latest && <Order order={latest} />}
       {older.length > 0 && (
         <details className="space-y-5 border-t border-foreground/10 pt-4">
           <summary className={cn(pillOutline, "w-fit cursor-pointer")}>Commandes précédentes ({older.length})</summary>
-          {older.map((o) => <div key={o.id} className="border-t border-foreground/10 pt-5 first:border-0 first:pt-0"><Order order={o} hasSite={hasSite} /></div>)}
+          {older.map((o) => <div key={o.id} className="border-t border-foreground/10 pt-5 first:border-0 first:pt-0"><Order order={o} /></div>)}
         </details>
       )}
     </section>

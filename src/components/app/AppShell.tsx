@@ -6,6 +6,7 @@ import { Dock } from "@/components/app/Dock";
 import { BRAND, focus } from "@/components/landing/ui";
 import { segments, segmentState } from "@/components/ui/pills";
 import { homePath, type Session } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 type Item = { href: string; label: string };
 // The first item is the landing view: keep it equal to homePath(role).
@@ -34,7 +35,7 @@ function Segments({ items, current }: { items: Item[]; current: string }) {
 }
 
 /** Frame of every dashboard page: grey canvas, logo, dock, container and h1. Not a guard: the page calls require*() itself. */
-export function AppShell({ role, current, heading, tail, intro, site, children }: {
+export async function AppShell({ role, current, heading, tail, intro, site, children }: {
   role: Session["role"];
   current: string;
   heading: string;
@@ -44,6 +45,7 @@ export function AppShell({ role, current, heading, tail, intro, site, children }
   site?: { id: string; name: string; proposal?: boolean };
   children: ReactNode;
 }) {
+  const received = role === "ADMIN" ? await prisma.order.count({ where: { status: "RECEIVED" } }) : 0;
   return (
     // Grey canvas, so the secondary text is darker here: 4.5:1 on it too.
     <div className="min-h-dvh bg-muted text-foreground [--muted-foreground:oklch(0.5_0_0)] max-md:pb-20 md:pl-18">
@@ -62,7 +64,11 @@ export function AppShell({ role, current, heading, tail, intro, site, children }
         label="Navigation principale"
         side="left"
         items={[
-          ...NAV[role].map((n) => ({ ...n, current: n.href === current })),
+          ...NAV[role].map((n) => ({
+            ...n,
+            current: n.href === current,
+            ...(received > 0 && n.href === "/admin/clients" && { badge: { count: received, label: `${received} commande${received > 1 ? "s reçues" : " reçue"}` } }),
+          })),
           { href: "/change-password", label: "mot de passe", icon: <KeyRound />, current: current === "/change-password" },
           { label: "se déconnecter", icon: <LogOut />, action: logoutAction, danger: true },
         ]}
