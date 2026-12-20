@@ -17,6 +17,9 @@ export default async function ClientsPage() {
     orderBy: [{ role: "asc" }, { email: "asc" }],
     select: { id: true, email: true, firstName: true, lastName: true, role: true, mustChangePassword: true, totpEnabledAt: true, _count: { select: { sites: { where: { isTrial: false } } } }, orders: { where: { status: { in: [...OPEN_STATUSES] } }, take: 1, select: { status: true } } },
   });
+  // Open orders first, the received ones before those being prepared; the query's order otherwise (stable sort).
+  const rank = (u: (typeof users)[number]) => [...OPEN_STATUSES, undefined].indexOf(u.orders[0]?.status as (typeof OPEN_STATUSES)[number] | undefined);
+  users.sort((a, b) => rank(a) - rank(b));
   const clients = users.filter((u) => u.role === "CLIENT").length;
 
   return (

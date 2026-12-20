@@ -34,6 +34,7 @@ async function main() {
     await prisma.page.update({ where: { id: home.id }, data: { puckData: data as object } });
     // A pending proposal, so the comparison page has something to show (stored as the admin's own edit of the home page).
     await saveProposalPage(id, "/", JSON.parse(JSON.stringify(data)), users.ADMIN.id);
+    await prisma.order.create({ data: { userId: users.CLIENT.id, cuisine: "Belge", clientele: "Familles", siteId: id } });
     const site = [`/dashboard/sites/${id}/domains`, `/dashboard/sites/${id}/messages`, `/dashboard/sites/${id}/proposition`];
     const PAGES: [Role | null, string[]][] = [
       ["ADMIN", ["/admin/sites", "/admin/clients", `/admin/clients/${users.CLIENT.id}`, "/admin/scraper", ...site]],
@@ -75,6 +76,16 @@ async function main() {
             const [box, frame] = [(await image.boundingBox())!, (await image.locator("iframe").boundingBox())!];
             assert.ok(box.height > 100 && Math.abs(frame.width - box.width) < 3 && frame.height >= box.height - 3, `${what}: …fills its box`);
           }
+          // Received orders (the shared database may hold real ones too): counted for an admin, never shown to a client.
+          const badge = p.getByRole("link", { name: /^clients, \d+ commandes? reçues?$/ });
+          if (role === "ADMIN") {
+            const n = await prisma.order.count({ where: { status: "RECEIVED" } });
+            assert.equal(await badge.getAttribute("aria-label"), `clients, ${n} commande${n > 1 ? "s reçues" : " reçue"}`, `${what}: order badge`);
+            assert.equal(await badge.locator("[data-badge]").innerText(), String(n), `${what}: badge number`);
+          } else assert.equal(await p.locator("[data-badge]").count(), 0, `${what}: no badge`);
+          if (path === "/admin/clients") assert.match(await p.locator("tbody tr").first().innerText(), /Commande reçue/, `${what}: received orders first`);
+          if (path === `/admin/clients/${users.CLIENT.id}`)
+            assert.equal(await p.getByRole("link", { name: "Ouvrir le site" }).getAttribute("href"), `/editor/${id}`, `${what}: link to the order's site`);
           const square = await p.locator("main").locator("button:not(:is(h2, h4) button), [class*='h-9']:is(a, select), [data-slot=badge]").evaluateAll((els) =>
             els.filter((e) => e.getClientRects().length && parseFloat(getComputedStyle(e).borderTopLeftRadius) < e.getBoundingClientRect().height / 2 - 1).map((e) => e.outerHTML.slice(0, 120)));
           assert.deepEqual(square, [], `${what}: full-radius controls`);

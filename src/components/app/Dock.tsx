@@ -21,6 +21,8 @@ export type DockItem = {
   danger?: boolean;
   /** Anchor of a guide step (`data-guide`). */
   guide?: string;
+  /** Count on the icon; `label` is read after the item's name. */
+  badge?: { count: number; label: string };
 } & (
   /** `hard`: a document navigation (the editor's links). */
   | { href: string; hard?: boolean; current?: boolean }
@@ -44,9 +46,10 @@ function Item({ item, x, y, bar }: { item: DockItem; x: MotionValue<number>; y: 
     <>
       <motion.span
         style={item.wide ? { height: size, minWidth: size } : { width: size, height: size }}
-        className={cn(bar && "max-sm:max-w-9", item.wide ? "sm:gap-2 sm:px-3 [&_svg]:size-5" : "[&_svg]:size-1/2", "flex shrink-0 items-center justify-center rounded-xl transition-colors", item.danger ? "border border-destructive bg-background text-destructive group-hover:border-destructive/70" : "bg-muted text-muted-foreground group-hover:text-foreground", "group-disabled:opacity-40 group-aria-pressed:bg-foreground group-aria-pressed:text-background group-aria-[current=page]:bg-cobalt group-aria-[current=page]:text-white")}
+        className={cn("relative", bar && "max-sm:max-w-9", item.wide ? "sm:gap-2 sm:px-3 [&_svg]:size-5" : "[&_svg]:size-1/2", "flex shrink-0 items-center justify-center rounded-xl transition-colors", item.danger ? "border border-destructive bg-background text-destructive group-hover:border-destructive/70" : "bg-muted text-muted-foreground group-hover:text-foreground", "group-disabled:opacity-40 group-aria-pressed:bg-foreground group-aria-pressed:text-background group-aria-[current=page]:bg-cobalt group-aria-[current=page]:text-white")}
       >
         {item.icon}
+        {item.badge && <span aria-hidden data-badge="" className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-cobalt px-1 text-[11px] font-semibold text-white ring-2 ring-background">{item.badge.count}</span>}
         {item.wide && <span aria-hidden className="text-xs font-medium first-letter:uppercase max-sm:hidden">{item.label}</span>}
       </motion.span>
       <span
@@ -73,7 +76,7 @@ function Item({ item, x, y, bar }: { item: DockItem; x: MotionValue<number>; y: 
         item.hard ? (
           <a href={item.href} aria-label={item.label} className={button}>{face}</a>
         ) : (
-          <Link href={item.href} aria-current={item.current ? "page" : undefined} aria-label={item.label} className={button}>{face}</Link>
+          <Link href={item.href} aria-current={item.current ? "page" : undefined} aria-label={item.badge ? `${item.label}, ${item.badge.label}` : item.label} className={button}>{face}</Link>
         )
       ) : "action" in item ? (
         <form action={item.action} className="max-md:w-full"><button type="submit" aria-label={item.label} className={button}>{face}</button></form>

@@ -40,7 +40,7 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
     select: {
       id: true, email: true, firstName: true, lastName: true, role: true, mustChangePassword: true, totpEnabledAt: true, createdAt: true, updatedAt: true,
       restaurantName: true, companyName: true, legalForm: true, vatNumber: true, phone: true, emailVerifiedAt: true,
-      orders: { orderBy: { createdAt: "desc" }, select: { id: true, demoId: true, cuisine: true, clientele: true, ambiance: true, styleWish: true, notes: true, files: true, status: true, filesPurgedAt: true, createdAt: true } },
+      orders: { orderBy: { createdAt: "desc" }, select: { id: true, demoId: true, cuisine: true, clientele: true, ambiance: true, styleWish: true, notes: true, files: true, status: true, siteId: true, filesPurgedAt: true, createdAt: true } },
       sites: {
         where: { isTrial: false },
         orderBy: { createdAt: "desc" },
@@ -63,7 +63,8 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
   const orders = user.orders.map((o) => {
     const demo = featuredDemos.find((r) => r.id === o.demoId);
     return {
-      id: o.id, status: o.status, cuisine: o.cuisine, clientele: o.clientele, ambiance: o.ambiance, styleWish: o.styleWish, notes: o.notes,
+      id: o.id, status: o.status, siteId: o.siteId,
+      hasSite: o.siteId ? user.sites.some((s) => s.id === o.siteId) : user.sites.length > 0, cuisine: o.cuisine, clientele: o.clientele, ambiance: o.ambiance, styleWish: o.styleWish, notes: o.notes,
       model: modelName(o.demoId), modelHref: demo ? demoHref(demo) : null, files: o.files as OrderFile[],
       createdAt: dateFmt.format(o.createdAt), purgedAt: o.filesPurgedAt ? dateFmt.format(o.filesPurgedAt) : null,
     };
@@ -90,7 +91,7 @@ export default async function UserPage({ params }: PageProps<"/admin/clients/[us
         <UserForm user={user} />
       </section>
 
-      <OrderSection orders={orders} hasSite={user.sites.length > 0} />
+      <OrderSection orders={orders} />
 
       <section aria-labelledby="sites" className="space-y-5">
         <h2 id="sites" className={cardTitle}>Sites liés ({user.sites.length})</h2>

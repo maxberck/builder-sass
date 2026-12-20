@@ -19,8 +19,9 @@ export const FIELD_LIMITS = { cuisine: 200, clientele: 500, ambiance: 1000, styl
 export type OrderFields = { cuisine: string; clientele: string; ambiance: string; styleWish: string; notes: string; restaurantName?: string };
 export type FieldError = { error: string; field: keyof OrderFields };
 export type OrderFile = { path: string; name: string; size: number; mime: string };
+export const fileSize = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
 
-const LABELS = { cuisine: "Type de cuisine", clientele: "Clientèle", ambiance: "Ambiance", styleWish: "Style souhaité", notes: "Remarques" } as const;
+export const FIELD_LABELS = { cuisine: "Type de cuisine", clientele: "Clientèle", ambiance: "Ambiance", styleWish: "Style souhaité", notes: "Remarques" } as const;
 const MULTILINE = new Set<string>(["ambiance", "styleWish", "notes"]);
 const REQUIRED = new Set<string>(["cuisine", "clientele"]);
 
@@ -34,7 +35,7 @@ export function parseOrderForm(form: FormData | Record<string, unknown>, opts: {
     let v = typeof raw === "string" ? raw.normalize("NFC") : "";
     if (multi) v = v.replace(/\r\n?/g, "\n").replace(/ *\n */g, "\n");
     v = v.replace(/ +/g, " ").trim();
-    const label = LABELS[k];
+    const label = FIELD_LABELS[k];
     if (multi ? /[^\P{C}\n\u200C\u200D]/u.test(v) : /[^\P{C}\u200C\u200D]/u.test(v)) return { error: `${label} : caractères non autorisés.`, field: k };
     if (v.length > FIELD_LIMITS[k]) return { error: `${label} : ${FIELD_LIMITS[k]} caractères maximum.`, field: k };
     if (v === "" && (REQUIRED.has(k) || (k === "styleWish" && opts.otherStyle))) return { error: `${label} : champ requis.`, field: k };

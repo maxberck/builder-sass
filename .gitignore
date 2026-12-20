@@ -95,4 +95,6 @@ CLAUDE.local.md
 .eslintcache
 /tmp
 /.superpowers
+# admin workshop: client orders and files (scripts/atelier.ts)
+/.atelier
 .mail-outbox.jsonl

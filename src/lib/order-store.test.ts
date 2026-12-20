@@ -9,7 +9,7 @@ import type { OrderStorage, StoredObject } from "@/lib/order-storage";
 import { orderSubmitChecks, orderUploadChecks } from "@/lib/rate-limit";
 import { MAX_UPLOAD_OBJECTS, ownsPath, PURGE_DAYS, type OrderFields } from "./orders";
 import {
-  cronAuthorized, newUploadId, notifyAdmins, openOrder, orderDownloadUrl, prepareUpload, purgeOrders, setOrderStatus, submitOrder, uploadedFiles,
+  cronAuthorized, newUploadId, notifyAdmins, openOrder, orderDownloadUrl, orderMail, prepareUpload, purgeOrders, setOrderStatus, submitOrder, uploadedFiles,
 } from "./order-store";
 
 const run = randomUUID().slice(0, 8);
@@ -124,6 +124,20 @@ async function main() {
   assert.deepEqual(await openOrder(client.id), { id: orderId, demoId: "demo-resto-kuro", status: "RECEIVED", createdAt: order.createdAt });
   assert.equal(await openOrder(other.id), null);
 
+  // the e-mail carries the whole order: every filled field, the contact details, the files; empty fields are left out
+  const full1 = orderMail({
+    userId: "u1", demoId: "demo-resto-kuro", cuisine: "Belge", clientele: "Familles", ambiance: "Calme\n<script>x</script>", styleWish: "", notes: "Fermé le lundi",
+    files: [{ path: "u1/a/b.pdf", name: "carte & vins.pdf", size: 2 * 1024 * 1024, mime: "application/pdf" }],
+    user: { email: "lea@test.invalid", firstName: "Léa", lastName: "Dupont", phone: "0470 00 00 00", restaurantName: "Chez Léa" },
+  });
+  assert.equal(full1.subject, "Nouvelle commande — Chez Léa");
+  for (const part of ["Léa Dupont", "lea@test.invalid", "0470 00 00 00", "Belge", "Familles", "Calme", "Fermé le lundi", "carte & vins.pdf", "2,0 Mo", "/admin/clients/u1"])
+    assert.ok(full1.text.includes(part), `text has ${part}`);
+  assert.ok(!full1.text.includes("Style souhaité"), "empty field left out");
+  assert.ok(!full1.text.includes("u1/a/b.pdf") && !full1.html.includes("u1/a/b.pdf"), "no Storage path");
+  assert.ok(!full1.html.includes("<script>") && !full1.html.includes("carte & vins"), "client text escaped");
+  assert.ok(full1.html.includes("Calme<br>"), "line breaks kept");
+
   // e-mail: one line per admin, subject with the restaurant name
   const outbox = join(mkdtempSync(join(tmpdir(), "order-")), "outbox.jsonl");
   const saved = { MAIL_OUTBOX: process.env.MAIL_OUTBOX, RESEND_API_KEY: process.env.RESEND_API_KEY };
@@ -180,6 +194,14 @@ async function main() {
   const site = await prisma.site.create({ data: { name: `e2e-${run}`, ownerId: client.id } });
   siteIds.push(site.id);
   assert.ok("value" in (await setOrderStatus(second, "IN_PROGRESS", "DELIVERED")));
+
+  // an order linked to a site (atelier) is delivered only once that very site belongs to the client
+  const own = await prisma.site.create({ data: { name: `e2e-${run}-atelier` } });
+  siteIds.push(own.id);
+  const linked = await prisma.order.create({ data: { userId: client.id, cuisine: "x", clientele: "y", status: "IN_PROGRESS", siteId: own.id } });
+  assert.ok("error" in (await setOrderStatus(linked.id, "IN_PROGRESS", "DELIVERED")), "another site of the client is not enough");
+  await prisma.site.update({ where: { id: own.id }, data: { ownerId: client.id } });
+  assert.ok("value" in (await setOrderStatus(linked.id, "IN_PROGRESS", "DELIVERED")));
 
   // purgeOrders
   const now = new Date();
