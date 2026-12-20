@@ -23,6 +23,7 @@
 - Details in `.claude/rules/auth-and-landing.md` and `.claude/rules/architecture.md`. Every site-scoped page/action calls `requireSiteAccess(siteId)` from `src/lib/authorization.ts` (404 when not allowed).
 
 ## Orders (project B)
+- From an order to its site (project D): skill `atelier` + `scripts/atelier.ts`; `apercu --envoyer` and `livrer` reach the client, so each needs the user's explicit yes.
 - Follow `.claude/rules/orders.md` (journey, Supabase Storage, purge cron, limits, deploy checklist). Order e2e: app on the fake Storage (`RESEND_API_KEY= SUPABASE_URL=http://localhost:54399 SUPABASE_SECRET_KEY=fake MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx next dev -p 3100`; the empty `RESEND_API_KEY=` beats the env file, unset would not), then `RESEND_API_KEY= SUPABASE_URL=http://localhost:54399 SUPABASE_SECRET_KEY=fake MAIL_OUTBOX=$PWD/.mail-outbox.jsonl npx tsx --conditions=react-server --env-file=.env e2e/order.e2e.ts`.
 
 ## Security Scanners & Hardening
