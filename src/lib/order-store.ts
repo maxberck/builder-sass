@@ -151,7 +151,7 @@ export async function purgeOrders(now: Date, storage: OrderStorage = supabaseSto
   return { orders, orphans: orphans.length };
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 type MailOrder = {
   userId: string; demoId: string | null; cuisine: string; clientele: string; ambiance: string; styleWish: string; notes: string; files: unknown;
