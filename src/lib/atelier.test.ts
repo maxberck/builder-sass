@@ -72,6 +72,14 @@ async function main() {
   fails(await writeOrderPage("missing", "/", next, at), /Commande introuvable/, "unknown order");
   assert.equal(pageHash((await reload(o.id)).site!.pages.find((p) => p.slug === "/")!.puckData), at, "refusals write nothing");
 
+  // an emptied title falls back to the site's name, never to the demo's
+  const untitled = copy(saved.puckData);
+  untitled.root = { props: { ...untitled.root?.props, title: "" } };
+  const renamed = await writeOrderPage(o.id, "/", untitled, at);
+  assert.ok("value" in renamed);
+  assert.equal((await reload(o.id)).site!.pages.find((p) => p.slug === "/")!.title, `e2e-${run}`, "site name as the title");
+  assert.ok("value" in (await writeOrderPage(o.id, "/", saved.puckData as unknown as Data, renamed.value.base)));
+
   // a new page is created; not over one that appeared meanwhile; removal keeps the home page
   const added = await writeOrderPage(o.id, "/traiteur", next, "");
   assert.ok("value" in added, JSON.stringify(added));
@@ -132,6 +140,12 @@ async function main() {
   assert.equal(await findPreviewPage(token, "/"), null, "preview link closed");
   assert.equal(await prisma.site.count({ where: { id: trial.id } }), 0, "trial deleted");
   fails(await deliverOrder(o.id), /pas en préparation/, "twice");
+  // a closed order has no preview any more: no new public link, no e-mail
+  const mails = sent.length;
+  fails(await orderPreview(o.id, settings), /close/, "preview after delivery");
+  fails(await sendPreview(o.id, settings, send(true)), /close/, "e-mail after delivery");
+  assert.equal((await reload(o.id)).site!.previewToken, null);
+  assert.equal(sent.length, mails);
   // the site went to somebody else meanwhile
   await prisma.site.update({ where: { id: (await reload(twin.id)).siteId! }, data: { ownerId: o.userId } });
   fails(await deliverOrder(twin.id), /autre compte/, "another owner");

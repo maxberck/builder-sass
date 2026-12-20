@@ -8,14 +8,49 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Mail } from "../src/lib/mail";
+import { stripJpegMetadata } from "../src/lib/media";
 import type { OrderStorage } from "../src/lib/order-storage";
 import { prisma } from "../src/lib/prisma";
-import { run as cli } from "./atelier";
+import { run as cli, upright } from "./atelier";
 
 const id = randomUUID().slice(0, 8);
 const root = mkdtempSync(join(tmpdir(), "atelier-"));
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==", "base64");
 const userIds: string[] = [];
+
+const sips = (...args: string[]) => execFileSync("sips", args, { stdio: "pipe" }).toString();
+
+/** 64×32 JPEG, quarters red / green / blue / white (reading order), carrying an EXIF orientation. */
+function quarters(orientation: number): string {
+  const W = 64, H = 32, bmp = Buffer.alloc(54 + W * H * 3);
+  bmp.write("BM");
+  bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(W, 18); bmp.writeInt32LE(H, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+  const BGR = [[0, 0, 255], [0, 255, 0], [255, 0, 0], [255, 255, 255]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) Buffer.from(BGR[(y >= H / 2 ? 2 : 0) + (x >= W / 2 ? 1 : 0)]).copy(bmp, 54 + ((H - 1 - y) * W + x) * 3);
+  const src = join(root, "q.bmp"), jpg = join(root, `q${orientation}.jpg`);
+  writeFileSync(src, bmp);
+  sips("-s", "format", "jpeg", src, "--out", jpg);
+  const tiff = Buffer.from([0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, orientation, 0, 0, 0, 0, 0, 0]);
+  const exif = Buffer.concat([Buffer.from("Exif\0\0", "latin1"), tiff]);
+  const bytes = readFileSync(jpg);
+  writeFileSync(jpg, Buffer.concat([bytes.subarray(0, 2), Buffer.from([0xff, 0xe1, 0, exif.length + 2]), exif, bytes.subarray(2)]));
+  return jpg;
+}
+/** Colours of the top-left and top-right quarters, and whether the picture is a portrait. */
+function seen(path: string) {
+  writeFileSync(join(root, "bare.jpg"), stripJpegMetadata(readFileSync(path))!); // as published: no orientation tag left
+  sips("-s", "format", "bmp", join(root, "bare.jpg"), "--out", join(root, "seen.bmp"));
+  const b = readFileSync(join(root, "seen.bmp"));
+  const w = b.readInt32LE(18), h = b.readInt32LE(22), bytes = b.readUInt16LE(28) / 8, stride = Math.ceil((w * bytes) / 4) * 4;
+  const at = (x: number, y: number) => {
+    const o = b.readUInt32LE(10) + (h > 0 ? h - 1 - y : y) * stride + x * bytes;
+    const [blue, green, red] = [b[o] > 128, b[o + 1] > 128, b[o + 2] > 128];
+    return red && green && blue ? "W" : red ? "R" : green ? "G" : "B";
+  };
+  const H = Math.abs(h);
+  return `${at(w >> 2, H >> 2)}${at(w - (w >> 2), H >> 2)}${H > w ? " portrait" : ""}`;
+}
 
 async function main() {
   const server = createServer((req, res) => (req.url!.includes("absent") ? res.writeHead(404).end() : res.end(PNG))).listen(0);
@@ -88,6 +123,27 @@ async function main() {
     writeFileSync(home, "{ pas du JSON");
     await ko(/JSON/, "ecrire", order.id, "/");
     await ok("lire", order.id);
+    // changed in the database after a write (an old editor tab published): our version is kept aside by the next read
+    const mineText = readFileSync(home, "utf8").replace("Éditeur", "Terminal");
+    writeFileSync(home, mineText);
+    await ok("ecrire", order.id, "/");
+    await prisma.page.update({ where: { siteId_slug: { siteId, slug: "/" } }, data: { puckData: page } });
+    await ok("lire", order.id);
+    const kept = (text: string) => backups().some((f) => readFileSync(join(dir, "sauvegardes", f), "utf8") === text);
+    assert.ok(kept(mineText), "saved round kept");
+    const steady = backups().length;
+    await ok("lire", order.id);
+    assert.equal(backups().length, steady, "nothing to keep when nothing changed");
+    // a draft never saved survives a page of the same address created in the editor, and a plain read
+    const draft = join(dir, "pages/brunch.json"), draftText = JSON.stringify({ ...page, root: { props: { title: "Brunch" } } });
+    writeFileSync(draft, draftText);
+    await ok("lire", order.id);
+    assert.equal(readFileSync(draft, "utf8"), draftText, "draft left in place");
+    await prisma.page.create({ data: { siteId, slug: "/brunch", title: "Brunch", puckData: page } });
+    await ko(/a changé/, "ecrire", order.id, "/brunch");
+    await ok("lire", order.id);
+    assert.ok(kept(draftText), "draft kept aside");
+    await ok("retirer", order.id, "/brunch");
     // a new page, then removed
     await ko(/n'existe pas/, "ecrire", order.id, "/traiteur");
     writeFileSync(join(dir, "pages/traiteur.json"), readFileSync(home));
@@ -103,6 +159,13 @@ async function main() {
     assert.equal((await prisma.media.findUniqueOrThrow({ where: { id: media[1] } })).siteId, siteId);
     await ko(/introuvable/, "photo", order.id, "absente.png");
     if (process.platform === "darwin") {
+      // EXIF rotation goes into the pixels: the upload drops the tag, and the photo would be published sideways
+      const expected = ["RG", "GR", "WB", "BW", "RB portrait", "BR portrait", "WG portrait", "GW portrait"];
+      for (const [i, want] of expected.entries()) assert.equal(seen(upright(quarters(i + 1), root)), want, `orientation ${i + 1}`);
+      const turned = (await ok("photo", order.id, quarters(6))).match(/media\/([\w-]+)\.jpg/)!;
+      writeFileSync(join(root, "stored.jpg"), (await prisma.media.findUniqueOrThrow({ where: { id: turned[1] } })).bytes);
+      assert.equal(seen(join(root, "stored.jpg")), "BR portrait", "stored upright");
+      assert.match(sips("-g", "pixelWidth", join(root, "stored.jpg")), /pixelWidth: 32\b/, "a small photo is not enlarged");
       // an iPhone photo becomes a JPEG
       writeFileSync(join(root, "source.png"), PNG);
       execFileSync("sips", ["-s", "format", "heic", "-z", "64", "64", join(root, "source.png"), "--out", join(root, "photo.heic")], { stdio: "pipe" });
@@ -132,6 +195,15 @@ async function main() {
     await ko(/pas en préparation/, "livrer", order.id);
     assert.ok(existsSync(dir));
     await prisma.order.update({ where: { id: order.id }, data: { status: "IN_PROGRESS" } });
+    // unsaved work is never delivered without a word, nor erased
+    const saved = readFileSync(home, "utf8");
+    writeFileSync(home, saved.replace("{", "{ "));
+    await ko(/_accueil\.json/, "livrer", order.id);
+    writeFileSync(home, saved);
+    writeFileSync(join(dir, "pages/oubli.json"), saved);
+    await ko(/oubli\.json/, "livrer", order.id);
+    assert.equal((await prisma.site.findUniqueOrThrow({ where: { id: siteId } })).ownerId, null);
+    rmSync(join(dir, "pages/oubli.json"));
     await ok("livrer", order.id);
     assert.ok(!existsSync(dir), "client files removed from this computer");
     assert.equal((await prisma.site.findUniqueOrThrow({ where: { id: siteId } })).ownerId, u.id);

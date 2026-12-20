@@ -34,6 +34,7 @@ Design: `docs/superpowers/specs/2026-12-19-commande-design.md`. No payment yet (
 - `creer` copies a template without owner and sets `Order.siteId` (unique, `SetNull`) + `IN_PROGRESS` in one transaction under a lock on the Order row. The client sees nothing, and edits are not proposals, until `livrer` (`setSiteOwner`, preview token revoked, `setOrderStatus`; the status last, so it can be run again).
 - `ecrire` = the editor's checks without the locked structure, plus a compare-and-set on `pageHash` under row locks (a save made in the editor meanwhile is never overwritten). Refuses a template, a trial, an owned site and a site with a domain (it has no `updateTag`). Writes `delivered` and `Page.title` too.
 - `apercu --envoyer` needs a public `NEXT_PUBLIC_APP_DOMAIN`, `RESEND_API_KEY`, `MAIL_FROM` and `MAIL_REPLY_TO` (`sendBlocker`: `sendMail` alone answers true without a key outside production). A live link is kept and extended to 30 days.
+- `photo` re-encodes every JPEG / HEIC upright (`upright`, `sips` through a BMP): `storeMedia` drops the EXIF orientation. `lire` moves every local version it replaces to `sauvegardes/`.
 - `voir` never prints the profile's names, e-mail or phone.
 - Tests: `src/lib/atelier.test.ts`, `scripts/atelier.test.ts` (in `verify:db`); browser journey `npx tsx --conditions=react-server --env-file=.env e2e/atelier.e2e.ts` (app on :3100, no e-mail, no Storage).
 

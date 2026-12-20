@@ -4,7 +4,7 @@
 // Working files in .atelier/<order>/ (gitignored, client data), deleted by `livrer`.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
 import type { Data } from "@measured/puck";
 import { createOrderSite, deliverOrder, orderPreview, removeOrderPage, sendPreview, writeOrderPage } from "../src/lib/atelier";
@@ -119,15 +119,19 @@ async function pull({ root, out }: Ctx, id: string) {
   const { siteId, pages } = await sitePages(id);
   const dir = join(root, id);
   mkdirSync(join(dir, "pages"), { recursive: true, mode: 0o700 });
-  // Local edits never saved are about to be replaced: keep them aside.
-  const unsaved = Object.entries(readIndex(dir)).filter(([slug, known]) => {
+  // Whatever is about to be replaced and exists nowhere else is kept aside: an unsaved edit, a draft whose address was taken
+  // meanwhile, a saved round that the editor overwrote. A draft of a page the site doesn't have stays where it is.
+  const known = readIndex(dir);
+  const incoming = new Map(pages.map((p) => [p.slug, pageHash(p.puckData)]));
+  const lost = [...new Set([...incoming.keys(), ...Object.keys(known)])].filter((slug) => {
     const path = join(dir, "pages", pageFile(slug));
-    return existsSync(path) && sha(readFileSync(path, "utf8")) !== known.text;
+    if (!existsSync(path)) return false;
+    return !known[slug] || sha(readFileSync(path, "utf8")) !== known[slug].text || known[slug].base !== incoming.get(slug);
   });
-  if (unsaved.length) {
+  if (lost.length) {
     const to = backupDir(dir);
-    for (const [slug] of unsaved) copyFileSync(join(dir, "pages", pageFile(slug)), join(to, pageFile(slug)));
-    out(`Retouches locales non enregistrées gardées dans ${to}`);
+    for (const slug of lost) renameSync(join(dir, "pages", pageFile(slug)), join(to, pageFile(slug)));
+    out(`Versions locales remplacées, gardées dans ${to} : ${lost.join(" ")}`);
   }
   const index: Index = {};
   for (const p of pages) {
@@ -177,18 +181,30 @@ async function drop({ root, out }: Ctx, id: string, slug: string) {
 
 const MEDIA_ERRORS: Record<string, string> = { "too-big": "image trop lourde, même réduite", quota: "le site a atteint 100 Mo d'images", type: "format non accepté", rate: "trop d'images en peu de temps, réessayez plus tard" };
 
+/**
+ * JPEG copy of a photo, turned the way it was taken: the upload drops the EXIF tag that tells browsers to rotate it.
+ * sips (macOS, no image dependency) applies the tag only when the target format can't hold one, hence the BMP in between.
+ */
+export function upright(path: string, dir: string): string {
+  const sips = (...args: string[]) => execFileSync("sips", args, { stdio: "pipe" }).toString();
+  const name = join(dir, basename(path, extname(path))), bmp = `${name}-web.bmp`, jpg = `${name}-web.jpg`;
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  try {
+    sips("-s", "format", "bmp", path, "--out", bmp);
+    const sides = [...sips("-g", "pixelWidth", "-g", "pixelHeight", bmp).matchAll(/pixel\w+: (\d+)/g)].map((m) => Number(m[1]));
+    sips("-s", "format", "jpeg", "-s", "formatOptions", "85", ...(Math.max(...sides) > 2400 ? ["-Z", "2400"] : []), bmp, "--out", jpg);
+  } finally {
+    rmSync(bmp, { force: true });
+  }
+  return jpg;
+}
+
 async function photo({ root, out }: Ctx, id: string, file: string) {
   const { siteId } = await sitePages(id);
   const dir = join(root, id);
   let path = [join(dir, "fichiers", file), resolve(file)].find((p) => existsSync(p) && statSync(p).isFile());
   if (!path) throw new Error(`Fichier introuvable : ${file}`);
-  if (/\.hei[cf]$/i.test(extname(path)) || statSync(path).size > MAX_BYTES) {
-    // macOS tool: no image dependency for an operator script.
-    const jpg = join(dir, "fichiers", `${basename(path, extname(path))}-web.jpg`);
-    mkdirSync(join(dir, "fichiers"), { recursive: true, mode: 0o700 });
-    execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "80", "-Z", "2400", path, "--out", jpg], { stdio: "pipe" });
-    path = jpg;
-  }
+  if (/\.(hei[cf]|jpe?g)$/i.test(path) || statSync(path).size > MAX_BYTES) path = upright(path, join(dir, "fichiers"));
   const admin = await prisma.user.findFirst({ where: { role: "ADMIN" }, orderBy: { createdAt: "asc" }, select: { id: true } });
   if (!admin) throw new Error("Aucun compte admin dans cette base.");
   const r = await storeMedia({
@@ -208,8 +224,14 @@ async function preview(ctx: Ctx, id: string, send: boolean) {
 }
 
 async function deliver({ root, out }: Ctx, id: string) {
+  const dir = join(root, id), pages = join(dir, "pages"), known = Object.entries(readIndex(dir));
+  const unsaved = (existsSync(pages) ? readdirSync(pages) : []).filter((f) => {
+    const entry = known.find(([slug]) => pageFile(slug) === f);
+    return !entry || sha(readFileSync(join(pages, f), "utf8")) !== entry[1].text;
+  });
+  if (unsaved.length) throw new Error(`Retouches locales non enregistrées : ${unsaved.join(", ")}. Enregistrez-les (ecrire), ou relisez le site (lire) et supprimez les brouillons.`);
   value(await deliverOrder(id));
-  rmSync(join(root, id), { recursive: true, force: true }); // `id` is a real order id here, never a path
+  rmSync(dir, { recursive: true, force: true }); // `id` is a real order id here, never a path
   out("Site livré : il est dans le compte du client, la commande est « Livrée ». Aucun e-mail n'est parti.");
 }
 

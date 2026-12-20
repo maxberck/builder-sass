@@ -28,7 +28,7 @@ Tool: `npx tsx --conditions=react-server --env-file=.env scripts/atelier.ts <com
 - Copy through `restaurant-brief-strategist`; new colours or fonts through `brand-color-typography-director`; a changed structure through `uxplanet-style-architect`.
 - Client photos: look at each one, then `photo <commande> fichier-1.jpg` and put the printed URL in the block, with a truthful `alt`. A photo of the demo restaurant's room, dishes or team never stays.
 - A page with nothing true to say: `retirer <commande> /histoire`, then remove its links (navbar, buttons, footer) on every page.
-- The user may edit in the web editor at the same time: run `lire` again before each new round. A refused `ecrire` (« a changé ») = `lire`, redo the edit on the fresh file; the previous local file is in `sauvegardes/`.
+- The user may edit in the web editor at the same time: run `lire` again before each new round, and tell them to reload any editor tab opened before yours was saved (an old tab that publishes replaces the whole page). A refused `ecrire` (« a changé ») = `lire`, redo the edit on the fresh file; every local version it replaces is kept in `sauvegardes/`.
 - After each round: what changed, the editor link, the list « à demander au client ».
 
 ## 4. Avant l'aperçu
@@ -36,8 +36,10 @@ Tool: `npx tsx --conditions=react-server --env-file=.env scripts/atelier.ts <com
 - Run `anti-slop-ui-auditor` on the preview link (`apercu <commande>` prints it).
 - Missing information: give the list to the user; they decide whether the preview can go without it.
 
+- If the order was cancelled or marked delivered on the web, `.atelier/<commande>/` still holds the client's files: offer to delete it.
+
 ## 5. Envoyer, corriger, livrer
 - `apercu <commande>` shows the e-mail; ask; after the yes, `apercu <commande> --envoyer`. It refuses a local address or missing mail settings. Report « envoyé » only if the script says so.
 - Corrections: back to 3. The same link shows the new version at once, so finish a round before saving if the client may be looking.
-- The client agrees (the user tells you): ask, then `livrer <commande>`: site in their account, order « Livrée », trial deleted, preview link closed, local files deleted. No e-mail leaves: remind the user to tell the client, and that the domain is added in `/dashboard/sites/<id>/domains`.
+- The client agrees (the user tells you): ask, then `livrer <commande>`: site in their account, order « Livrée », trial deleted, preview link closed, local files deleted (refused while a local page is not saved). No e-mail leaves: remind the user to tell the client, and that the domain is added in `/dashboard/sites/<id>/domains`.
 - From then on, changes go through the editor as proposals.
