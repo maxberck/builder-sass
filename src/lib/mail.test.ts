@@ -29,6 +29,9 @@ assert.equal(call!.url, "https://api.resend.com/emails");
 assert.equal((call!.init.headers as Record<string, string>).Authorization, "Bearer re_key");
 assert.deepEqual(JSON.parse(call!.init.body as string), { from: env.MAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html });
 
+assert.equal(await sendMail({ ...mail, replyTo: "studio@exemple.be" }, env), true);
+assert.equal(JSON.parse(call!.init.body as string).reply_to, "studio@exemple.be");
+
 status = 500;
 const logged: string[] = [];
 const realError = console.error;

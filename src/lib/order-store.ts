@@ -6,7 +6,7 @@ import { supabaseStorage, type OrderStorage, type StoredObject } from "@/lib/ord
 import type { Checked } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import {
-  canMoveTo, checkUpload, MAX_FILE_BYTES, MAX_FILES, MAX_UPLOAD_OBJECTS, OPEN_STATUSES, ORDER_MIME, ORPHAN_HOURS, ownsPath, purgeDue,
+  canMoveTo, checkUpload, FIELD_LABELS, fileSize, MAX_FILE_BYTES, MAX_FILES, MAX_UPLOAD_OBJECTS, OPEN_STATUSES, ORDER_MIME, ORPHAN_HOURS, ownsPath, purgeDue,
   type OrderFields, type OrderFile, type OrderStatus,
 } from "./orders";
 
@@ -153,25 +153,41 @@ export async function purgeOrders(now: Date, storage: OrderStorage = supabaseSto
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** One e-mail per admin for a new order; called in after(), so it logs instead of throwing. No file attached. */
+type MailOrder = {
+  userId: string; demoId: string | null; cuisine: string; clientele: string; ambiance: string; styleWish: string; notes: string; files: unknown;
+  user: { email: string; firstName: string; lastName: string; phone: string; restaurantName: string };
+};
+
+/** The whole order for the admins. Files are listed, never attached nor linked: downloading stays behind the admin login. */
+export function orderMail(order: MailOrder) {
+  const { user } = order;
+  const name = user.restaurantName || user.email;
+  const link = appUrl(`/admin/clients/${order.userId}`);
+  const files = order.files as OrderFile[];
+  const rows = [
+    ["Contact", [`${user.firstName} ${user.lastName}`.trim(), user.email, user.phone].filter(Boolean).join(" · ")],
+    ["Modèle", modelName(order.demoId)],
+    ...(Object.keys(FIELD_LABELS) as (keyof typeof FIELD_LABELS)[]).map((k) => [FIELD_LABELS[k], order[k]]),
+    ["Fichiers", files.map((f) => `${f.name} (${fileSize(f.size)})`).join("\n")],
+  ].filter(([, value]) => value);
+  return {
+    subject: `Nouvelle commande — ${name}`,
+    text: [`Nouvelle commande de ${name}.`, ...rows.map(([label, value]) => `${label} :${value.includes("\n") ? "\n" : " "}${value}`), `Fiche client : ${link}`].join("\n\n"),
+    html: `<p>Nouvelle commande de ${esc(name)}.</p>${rows.map(([label, value]) => `<p><strong>${label}</strong><br>${esc(value).replace(/\n/g, "<br>")}</p>`).join("")}<p><a href="${esc(link)}">Fiche client</a></p>`,
+  };
+}
+
+/** One e-mail per admin for a new order; called in after(), so it logs instead of throwing. */
 export async function notifyAdmins(orderId: string): Promise<void> {
   try {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      select: { userId: true, demoId: true, cuisine: true, user: { select: { email: true, restaurantName: true } } },
+      include: { user: { select: { email: true, firstName: true, lastName: true, phone: true, restaurantName: true } } },
     });
     if (!order) return;
-    const name = order.user.restaurantName || order.user.email;
-    const link = appUrl(`/admin/clients/${order.userId}`);
-    const model = modelName(order.demoId);
+    const mail = orderMail(order);
     const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { email: true } });
-    for (const a of admins)
-      await sendMail({
-        to: a.email,
-        subject: `Nouvelle commande — ${name}`,
-        text: `Nouvelle commande de ${name}.\n\nModèle : ${model}\nCuisine : ${order.cuisine}\n\nFiche client : ${link}`,
-        html: `<p>Nouvelle commande de ${esc(name)}.</p><p>Modèle : ${esc(model)}<br>Cuisine : ${esc(order.cuisine)}</p><p><a href="${esc(link)}">Fiche client</a></p>`,
-      });
+    for (const a of admins) await sendMail({ to: a.email, ...mail });
   } catch {
     console.error("[order] admin notification failed");
   }

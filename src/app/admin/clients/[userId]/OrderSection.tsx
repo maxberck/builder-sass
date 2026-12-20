@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { FormError } from "@/app/login/AuthShell";
 import { Badge } from "@/components/ui/badge";
 import { card, cardTitle, pillDanger, pillLink, pillOutline, pillPrimary } from "@/components/ui/pills";
-import { canMoveTo, ORDER_LABELS, type OrderFile, type OrderStatus } from "@/lib/orders";
+import { canMoveTo, fileSize, ORDER_LABELS, type OrderFile, type OrderStatus } from "@/lib/orders";
 import { cn } from "@/lib/utils";
 import { orderDownloadAction, setOrderStatusAction } from "../actions";
 
@@ -13,7 +13,6 @@ export type OrderView = {
   model: string; modelHref: string | null; files: OrderFile[]; createdAt: string; purgedAt: string | null;
 };
 
-const size = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
 const kind = (mime: string) => (mime === "application/pdf" ? "PDF" : "Image");
 
 function Download({ orderId, file }: { orderId: string; file: OrderFile }) {
@@ -88,7 +87,7 @@ function Order({ order, hasSite }: { order: OrderView; hasSite: boolean }) {
             {order.files.map((f) => (
               <li key={f.path} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span className="break-all">{f.name}</span>
-                <span className="text-muted-foreground">{kind(f.mime)} · {size(f.size)}</span>
+                <span className="text-muted-foreground">{kind(f.mime)} · {fileSize(f.size)}</span>
                 <Download orderId={order.id} file={f} />
               </li>
             ))}

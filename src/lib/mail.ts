@@ -1,7 +1,7 @@
 import "server-only";
 import { appendFileSync } from "node:fs";
 
-export type Mail = { to: string; subject: string; text: string; html: string };
+export type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
 
 export function mailProblem(env: NodeJS.ProcessEnv): string | null {
   if (env.NODE_ENV !== "production") return null;
@@ -27,7 +27,7 @@ export async function sendMail(m: Mail, env = process.env): Promise<boolean> {
   const key = env.RESEND_API_KEY?.trim();
   if (!key) {
     // Outside production without a key: the message goes to the outbox file, else the console.
-    const line = JSON.stringify({ to: m.to, subject: m.subject, text: m.text });
+    const line = JSON.stringify({ to: m.to, subject: m.subject, text: m.text, replyTo: m.replyTo });
     try {
       if (env.MAIL_OUTBOX) appendFileSync(env.MAIL_OUTBOX, `${line}\n`);
       else console.log(`[mail] ${line}`);
@@ -42,7 +42,7 @@ export async function sendMail(m: Mail, env = process.env): Promise<boolean> {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({ from: env.MAIL_FROM, to: [m.to], subject: m.subject, text: m.text, html: m.html }),
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [m.to], subject: m.subject, text: m.text, html: m.html, reply_to: m.replyTo }),
     });
     if (!res.ok) console.error(`[mail] Resend answered ${res.status} for a message to ${domainOf(m.to)}`);
     return res.ok;
