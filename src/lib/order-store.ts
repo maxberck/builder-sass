@@ -104,9 +104,10 @@ export async function setOrderStatus(orderId: string, from: OrderStatus, to: Ord
   if (to === "DELIVERED") {
     // Count, status change and trial deletion are one unit; the trial goes only when this call really moved the order.
     return prisma.$transaction(async (tx) => {
-      const order = await tx.order.findUnique({ where: { id: orderId }, select: { userId: true } });
+      const order = await tx.order.findUnique({ where: { id: orderId }, select: { userId: true, siteId: true } });
       if (!order) return { error: "Commande introuvable." };
-      if ((await tx.site.count({ where: { ownerId: order.userId, isTrial: false } })) === 0) return { error: "Attribuez d'abord un site à ce client." };
+      // An order with its own site (atelier) needs that very site, not just any site of the client.
+      if ((await tx.site.count({ where: { ownerId: order.userId, isTrial: false, ...(order.siteId && { id: order.siteId }) } })) === 0) return { error: "Attribuez d'abord un site à ce client." };
       const r = await tx.order.updateMany({ where: { id: orderId, status: from }, data: { status: to, statusAt: new Date() } });
       if (r.count !== 1) return { error: "La commande a changé entre-temps : rechargez la page." };
       await tx.site.deleteMany({ where: { ownerId: order.userId, isTrial: true } });

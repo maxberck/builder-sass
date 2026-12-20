@@ -27,6 +27,7 @@ model Site {
   previewExpiresAt DateTime?
   media            Media[]
   proposal         SiteProposal?
+  order            Order?
 
   @@index([ownerId])
 }
@@ -176,7 +177,7 @@ model Order {
   id            String    @id @default(cuid())
   userId        String
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  demoId        String?   // one of FEATURED_DEMO_IDS; null = « Autre style »
+  demoId        String? // one of FEATURED_DEMO_IDS; null = « Autre style »
   cuisine       String
   clientele     String
   ambiance      String    @default("")
@@ -186,6 +187,8 @@ model Order {
   status        String    @default("RECEIVED") // RECEIVED | IN_PROGRESS | DELIVERED | CANCELLED
   statusAt      DateTime  @default(now()) // last status change (purge counts from DELIVERED / CANCELLED)
   filesPurgedAt DateTime?
+  siteId        String?   @unique // site built for this order (scripts/atelier.ts); null = none yet
+  site          Site?     @relation(fields: [siteId], references: [id], onDelete: SetNull)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

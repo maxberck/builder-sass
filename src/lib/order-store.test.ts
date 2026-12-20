@@ -181,6 +181,14 @@ async function main() {
   siteIds.push(site.id);
   assert.ok("value" in (await setOrderStatus(second, "IN_PROGRESS", "DELIVERED")));
 
+  // an order linked to a site (atelier) is delivered only once that very site belongs to the client
+  const own = await prisma.site.create({ data: { name: `e2e-${run}-atelier` } });
+  siteIds.push(own.id);
+  const linked = await prisma.order.create({ data: { userId: client.id, cuisine: "x", clientele: "y", status: "IN_PROGRESS", siteId: own.id } });
+  assert.ok("error" in (await setOrderStatus(linked.id, "IN_PROGRESS", "DELIVERED")), "another site of the client is not enough");
+  await prisma.site.update({ where: { id: own.id }, data: { ownerId: client.id } });
+  assert.ok("value" in (await setOrderStatus(linked.id, "IN_PROGRESS", "DELIVERED")));
+
   // purgeOrders
   const now = new Date();
   // Shared dev DB with a fake Storage: purgeOrders must not mark a real closed order purged (its files live in the real Storage).
