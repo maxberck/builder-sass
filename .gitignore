@@ -72,7 +72,7 @@ next-env.d.ts
 /src/generated/prisma
 
 # graphify
-/graphify-out
+graphify-out/
 
 # playwright MCP inspection output
 /.playwright-mcp

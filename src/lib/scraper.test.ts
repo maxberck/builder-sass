@@ -70,6 +70,8 @@ async function ssrf() {
   assert.equal(hits.length, 0);
   const loop = fake({ "https://public.example/": to("https://public.example/") });
   assert.equal(await fetchHtml("https://public.example/", resolve, loop), null, "redirect loop stops");
+  const huge = new Response("x".repeat(3 * 1024 * 1024), { headers: { "content-type": "text/html" } });
+  assert.equal(await fetchHtml("https://public.example/", resolve, fake({ "https://public.example/": huge })), null, "page over 2 MB dropped");
 
 }
 

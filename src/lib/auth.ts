@@ -76,29 +76,33 @@ export async function verifyPassword(password: string, stored: string) {
 /** Stored with older parameters: replace it after a successful login. */
 export const needsRehash = (stored: string) => !stored.startsWith(PREFIX);
 
-// ---- Signed session token: base64url(json).base64url(hmac) ----
+// ---- Signed tokens: base64url(json).base64url(hmac(prefix + body)) ----
+// The prefix ("" session, "mfa." challenge, "device." trusted device) stops one kind of token from validating as another.
 
 const sign = (data: string) => createHmac("sha256", secret()).update(data).digest("base64url");
 
-export function encodeSession(s: Omit<Session, "exp">, now = Date.now()) {
-  const body = Buffer.from(JSON.stringify({ ...s, exp: Math.floor(now / 1000) + SESSION_TTL_S })).toString("base64url");
-  return `${body}.${sign(body)}`;
+function encodeToken(prefix: string, data: object, ttlS: number, now: number) {
+  const body = Buffer.from(JSON.stringify({ ...data, exp: Math.floor(now / 1000) + ttlS })).toString("base64url");
+  return `${body}.${sign(prefix + body)}`;
 }
 
-export function decodeSession(token: string | undefined, now = Date.now()): Session | null {
+function decodeToken<T extends { exp: number }>(prefix: string, token: string | undefined, now: number): T | null {
   if (!token) return null;
   const [body, sig] = token.split(".");
   if (!body || !sig) return null;
   const a = Buffer.from(sig);
-  const b = Buffer.from(sign(body));
+  const b = Buffer.from(sign(prefix + body));
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
-    const s = JSON.parse(Buffer.from(body, "base64url").toString()) as Session;
-    return s.exp * 1000 > now ? s : null;
+    const t = JSON.parse(Buffer.from(body, "base64url").toString()) as T;
+    return t.exp * 1000 > now ? t : null;
   } catch {
     return null;
   }
 }
+
+export const encodeSession = (s: Omit<Session, "exp">, now = Date.now()) => encodeToken("", s, SESSION_TTL_S, now);
+export const decodeSession = (token: string | undefined, now = Date.now()) => decodeToken<Session>("", token, now);
 
 // ---- MFA challenge: short-lived proof that the password step passed ----
 
@@ -106,25 +110,11 @@ export const MFA_COOKIE = "mfa_challenge";
 export type Challenge = { uid: string; sv: number; nonce: string; purpose: "verify" | "enroll" | "email"; next: string | null; exp: number };
 export const challengeTtl = (purpose: Challenge["purpose"]) => ({ verify: 300, enroll: 900, email: 600 })[purpose];
 
-// Signed over "mfa." + body so a session signature can never validate a challenge, and vice versa.
-export function encodeChallenge(c: Omit<Challenge, "exp">, now = Date.now()) {
-  const body = Buffer.from(JSON.stringify({ ...c, exp: Math.floor(now / 1000) + challengeTtl(c.purpose) })).toString("base64url");
-  return `${body}.${sign(`mfa.${body}`)}`;
-}
+export const encodeChallenge = (c: Omit<Challenge, "exp">, now = Date.now()) => encodeToken("mfa.", c, challengeTtl(c.purpose), now);
 
 export function decodeChallenge(token: string | undefined, now = Date.now()): Challenge | null {
-  if (!token) return null;
-  const [body, sig] = token.split(".");
-  if (!body || !sig) return null;
-  const a = Buffer.from(sig);
-  const b = Buffer.from(sign(`mfa.${body}`));
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-  try {
-    const c = JSON.parse(Buffer.from(body, "base64url").toString()) as Challenge;
-    return (c.purpose === "verify" || c.purpose === "enroll" || c.purpose === "email") && c.exp * 1000 > now ? c : null;
-  } catch {
-    return null;
-  }
+  const c = decodeToken<Challenge>("mfa.", token, now);
+  return c && (c.purpose === "verify" || c.purpose === "enroll" || c.purpose === "email") ? c : null;
 }
 
 // ---- Trusted device: stateless 30-day proof that this browser passed the e-mail code (clients only; callers exclude admins) ----
@@ -133,25 +123,11 @@ export const DEVICE_COOKIE = "device";
 export const DEVICE_TTL_S = 30 * 86400;
 export type Device = { uid: string; sv: number; exp: number };
 
-// Signed over "device." + body, like the challenge's "mfa." prefix.
-export function encodeDevice(d: Omit<Device, "exp">, now = Date.now()) {
-  const body = Buffer.from(JSON.stringify({ ...d, exp: Math.floor(now / 1000) + DEVICE_TTL_S })).toString("base64url");
-  return `${body}.${sign(`device.${body}`)}`;
-}
+export const encodeDevice = (d: Omit<Device, "exp">, now = Date.now()) => encodeToken("device.", d, DEVICE_TTL_S, now);
 
 export function decodeDevice(token: string | undefined, now = Date.now()): Device | null {
-  if (!token) return null;
-  const [body, sig] = token.split(".");
-  if (!body || !sig) return null;
-  const a = Buffer.from(sig);
-  const b = Buffer.from(sign(`device.${body}`));
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-  try {
-    const d = JSON.parse(Buffer.from(body, "base64url").toString()) as Device;
-    return typeof d.uid === "string" && typeof d.sv === "number" && d.exp * 1000 > now ? d : null;
-  } catch {
-    return null;
-  }
+  const d = decodeToken<Device>("device.", token, now);
+  return d && typeof d.uid === "string" && typeof d.sv === "number" ? d : null;
 }
 
 // ---- Cookie helpers (server components / actions / route handlers) ----

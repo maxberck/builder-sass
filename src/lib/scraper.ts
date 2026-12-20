@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
+import { readCapped } from "./media";
 
 const UA = "Mozilla/5.0 (compatible; LeadAudit/1.0)";
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
@@ -160,6 +161,8 @@ for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], 
 for (const [net, bits] of [["::", 127], ["64:ff9b::", 96], ["64:ff9b:1::", 48], ["100::", 64], ["2001:db8::", 32], ["2002::", 16], ["fc00::", 7], ["fe80::", 10]] as const) PRIVATE.addSubnet(net, bits, "ipv6");
 export const isPrivateAddress = (ip: string) => PRIVATE.check(ip, isIP(ip) === 6 ? "ipv6" : "ipv4");
 
+const MAX_PAGE = 2 * 1024 * 1024;
+
 type Resolve = (host: string) => Promise<{ address: string }[]>;
 const resolveAll: Resolve = (host) => lookup(host, { all: true });
 
@@ -179,7 +182,9 @@ export async function fetchHtml(url: string, resolve = resolveAll, get: typeof f
       continue;
     }
     if (!res.ok || !res.headers.get("content-type")?.includes("html")) return null;
-    return { html: await res.text(), finalUrl: url };
+    // A hostile site could stream gigabytes: stop at MAX_PAGE instead of buffering it whole.
+    const body = await readCapped(res.body, MAX_PAGE);
+    return body && { html: new TextDecoder().decode(body), finalUrl: url };
   }
   return null;
 }
