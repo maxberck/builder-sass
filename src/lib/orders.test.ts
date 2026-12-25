@@ -26,6 +26,11 @@ assert.ok("error" in parseOrderForm({ ...ok, cuisine: "a\u0007b" }, no)); // sti
 assert.ok("error" in parseOrderForm({ ...ok, notes: "a\u200Eb" }, no)); // other format chars still refused
 assert.ok("error" in parseOrderForm({ ...ok, cuisine: "a\nb" }, no)); // newline only in long fields
 assert.deepEqual(parseOrderForm({ ...ok, notes: "a\nb" }, no), { value: { ...ok, cuisine: "Ramen", notes: "a\nb" } });
+// Browsers send line breaks as CRLF: a full-length text made of them still passes; a huge one is refused before the clean-up (40 000 spaces took 2 s).
+assert.ok("value" in parseOrderForm({ ...ok, notes: `a${"\r\n".repeat(1998)}b` }, no));
+const orderStart = performance.now();
+assert.equal((parseOrderForm({ ...ok, notes: `a${" ".repeat(40_000)}b` }, no) as FieldError).field, "notes");
+assert.ok(performance.now() - orderStart < 500, "oversized field refused without cleaning it");
 // fichiers
 assert.deepEqual(checkUpload({ name: "IMG_1.HEIC", size: 5e6, type: "image/heic" }, 0), { value: { ext: "heic" } });
 assert.ok("error" in checkUpload({ name: "a.html", size: 10, type: "text/html" }, 0));

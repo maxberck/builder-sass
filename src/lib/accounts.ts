@@ -1,7 +1,7 @@
 import "server-only"; // callers: admin actions (requireAdmin first) and the profile action (requireUser, own id only)
 import { Prisma } from "@/generated/prisma/client";
 import { credentialsError, hashPassword } from "@/lib/auth";
-import { EMAIL_RE } from "@/lib/contact";
+import { isEmail } from "@/lib/contact";
 import { cleanName, cleanSiteName, parseCreatedAt, parseProfile, type Profile } from "@/lib/people";
 import { prisma } from "@/lib/prisma";
 import { assignableOwner } from "@/lib/site-admin";
@@ -48,7 +48,7 @@ export async function createUser(input: { email: string; password: string; first
 /** Identity and role. A role or e-mail change revokes every session; a demoted admin loses its MFA state. */
 export async function updateUser(actorId: string, userId: string, input: { email: string; firstName: string; lastName: string; role: string }): Promise<Result> {
   const email = input.email.trim().toLowerCase();
-  if (!EMAIL_RE.test(email)) return { error: "Adresse e-mail invalide." };
+  if (!isEmail(email)) return { error: "Adresse e-mail invalide." };
   if (!isRole(input.role)) return { error: "Rôle invalide." };
   const n = names(input);
   if ("error" in n) return n;

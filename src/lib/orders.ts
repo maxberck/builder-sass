@@ -32,12 +32,15 @@ export function parseOrderForm(form: FormData | Record<string, unknown>, opts: {
   for (const k of Object.keys(FIELD_LIMITS) as (keyof typeof FIELD_LIMITS)[]) {
     const multi = MULTILINE.has(k);
     const raw = get(k);
+    const label = FIELD_LABELS[k];
+    const tooLong = { error: `${label} : ${FIELD_LIMITS[k]} caractères maximum.`, field: k };
+    // Before the clean-up, whose patterns are quadratic on long runs of spaces. Twice the limit: browsers send a line break as CRLF.
+    if (typeof raw === "string" && raw.length > FIELD_LIMITS[k] * 2) return tooLong;
     let v = typeof raw === "string" ? raw.normalize("NFC") : "";
     if (multi) v = v.replace(/\r\n?/g, "\n").replace(/ *\n */g, "\n");
     v = v.replace(/ +/g, " ").trim();
-    const label = FIELD_LABELS[k];
     if (multi ? /[^\P{C}\n\u200C\u200D]/u.test(v) : /[^\P{C}\u200C\u200D]/u.test(v)) return { error: `${label} : caractères non autorisés.`, field: k };
-    if (v.length > FIELD_LIMITS[k]) return { error: `${label} : ${FIELD_LIMITS[k]} caractères maximum.`, field: k };
+    if (v.length > FIELD_LIMITS[k]) return tooLong;
     if (v === "" && (REQUIRED.has(k) || (k === "styleWish" && opts.otherStyle))) return { error: `${label} : champ requis.`, field: k };
     value[k] = v;
   }

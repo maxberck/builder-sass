@@ -2,7 +2,7 @@ import "server-only"; // build fails if a client component imports this module (
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { EMAIL_RE } from "./contact";
+import { isEmail } from "./contact";
 
 export const SESSION_COOKIE = "session";
 const SESSION_TTL_S = 60 * 60 * 24 * 7;
@@ -207,7 +207,7 @@ export const MIN_PASSWORD = 10;
 
 /** Validation for new accounts (signup + admin provisioning). Expects an already lowercased/trimmed email. */
 export function credentialsError(email: string, password: string): "invalid" | "length" | null {
-  if (!EMAIL_RE.test(email)) return "invalid";
+  if (!isEmail(email)) return "invalid";
   if (password.length < MIN_PASSWORD) return "length";
   return null;
 }

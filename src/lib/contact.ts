@@ -3,7 +3,9 @@ export const CONTACT_LIMITS = { name: 100, email: 254, phone: 30, message: 5000,
 
 export type ContactInput = { senderName: string; senderEmail: string; phone: string | null; message: string; sourcePath: string };
 
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Length first: the pattern is quadratic, a 60 000-character address froze the server for 6 s. */
+export const isEmail = (s: string) => s.length <= CONTACT_LIMITS.email && EMAIL_RE.test(s);
 const PHONE_RE = /^[0-9+().\s-]+$/;
 
 /** Field accessor: undefined when missing, null when present but not a string (rejects the whole body). */
@@ -16,7 +18,7 @@ export function parseContact(body: unknown): ContactInput | null {
   const name = str(b, "name"), email = str(b, "email")?.toLowerCase(), phone = str(b, "phone"), message = str(b, "message");
   if (name == null || email == null || phone == null || message == null) return null;
   if (!name || name.length > CONTACT_LIMITS.name) return null;
-  if (email.length > CONTACT_LIMITS.email || !EMAIL_RE.test(email)) return null;
+  if (!isEmail(email)) return null;
   if (phone && (phone.length > CONTACT_LIMITS.phone || !PHONE_RE.test(phone))) return null;
   if (!message || message.length > CONTACT_LIMITS.message) return null;
   const p = b.sourcePath;

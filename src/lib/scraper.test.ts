@@ -1,7 +1,7 @@
 // Run: npx tsx src/lib/scraper.test.ts
 import assert from "node:assert/strict";
 import { byContact, mapsUrl, priorityOf, searchRank } from "../app/admin/scraper/statuses";
-import { fetchHtml, isPrivateAddress, normalizeUrl, notYetSaved, overpassQuery, parsePage, scoreAudit } from "./scraper";
+import { auditSite, fetchHtml, isPrivateAddress, normalizeUrl, notYetSaved, overpassQuery, parsePage, scoreAudit } from "./scraper";
 
 // Overpass query: multilingual area name, country scope, capped limit, no quote break-out.
 const oq = overpassQuery("restaurant", 'saint-gilles"];out;', "be", 99_999);
@@ -73,6 +73,18 @@ async function ssrf() {
   const huge = new Response("x".repeat(3 * 1024 * 1024), { headers: { "content-type": "text/html" } });
   assert.equal(await fetchHtml("https://public.example/", resolve, fake({ "https://public.example/": huge })), null, "page over 2 MB dropped");
 
+  // Hostile page: quadratic e-mail pattern (40 000 letters took 2.6 s), then nesting that overflows the parser's helpers.
+  const start = performance.now();
+  assert.deepEqual(parsePage(`<body>${"a".repeat(40_000)} info@plomb.fr`).emails, ["info@plomb.fr"]);
+  assert.deepEqual(parsePage('<a href="mailto:a@b.be">x</a>'.repeat(40_000)).emails, ["a@b.be"]);
+  const nested = `<body>${"<div>".repeat(20_000)}x`;
+  assert.throws(() => parsePage(nested), /nested/);
+  assert.ok(performance.now() - start < 1_000, "hostile pages stay cheap");
+  const page = (body: string) => async (url: string) => ({ html: body, finalUrl: url });
+  const bad = await auditSite("https://public.example", page(nested));
+  assert.deepEqual([bad.reachable, bad.techScore, bad.auditNotes], [true, 0, "Page could not be analysed"], "one hostile site doesn't fail the run");
+  const mixed = await auditSite("https://public.example", async (url) => ({ html: url.endsWith("/contact") ? nested : "<title>ok</title>a@b.be", finalUrl: url }));
+  assert.deepEqual([mixed.techScore, mixed.emails], [40, ["a@b.be"]], "a hostile /contact page is ignored");
 }
 
 ssrf().then(() => console.log("scraper tests passed"), (e) => { console.error(e); process.exit(1); });
