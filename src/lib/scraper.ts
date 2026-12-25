@@ -119,17 +119,28 @@ export function normalizeUrl(input: string): string | null {
   return url.origin;
 }
 
-const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
+// Bounded parts (RFC 5321 lengths): with "+", a page of 80 000 letters without "@" took 10 s.
+const EMAIL_RE = /[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,63}/gi;
 const ASSET_RE = /\.(png|jpe?g|gif|svg|webp|css|js)$/i;
 
+const MAX_DEPTH = 512; // same cap as Chrome's parser
+
+/** Throws on a page nested past MAX_DEPTH: domutils 3 is quadratic on deep trees and overflows the stack (CVE-2026-145164/145165). */
 export function parsePage(html: string): PageSignals {
   const $ = cheerio.load(html);
-  const mailtos = $('a[href^="mailto:"]').map((_, el) => ($(el).attr("href") ?? "").slice(7).split("?")[0]).get();
+  let level = $.root().contents().get();
+  for (let depth = 0; level.length; depth++) {
+    if (depth > MAX_DEPTH) throw new Error("Page nested too deep");
+    level = level.flatMap((n) => ("children" in n ? n.children : []));
+  }
+  // Attributes read off the nodes: wrapping each one in $(el) is quadratic (12 s on a page full of links).
+  const hrefs = (scheme: string) => $(`a[href^="${scheme}"]`).get().map((el) => el.attribs.href.slice(scheme.length));
+  const mailtos = hrefs("mailto:").map((h) => h.split("?")[0]);
   const text = $("body").text();
   const emails = [...new Set([...mailtos, ...(text.match(EMAIL_RE) ?? [])].map((e) => e.toLowerCase()))].filter(
     (e) => e && !ASSET_RE.test(e),
   );
-  const phones = [...new Set($('a[href^="tel:"]').map((_, el) => ($(el).attr("href") ?? "").slice(4).trim()).get())].filter(Boolean);
+  const phones = [...new Set(hrefs("tel:").map((h) => h.trim()))].filter(Boolean);
   const years = [...text.matchAll(/(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(\d{4})/gi)].map((m) => Number(m[1]));
   return {
     hasViewport: $('meta[name="viewport"]').length > 0,
@@ -189,18 +200,28 @@ export async function fetchHtml(url: string, resolve = resolveAll, get: typeof f
   return null;
 }
 
-export async function auditSite(origin: string): Promise<Audit> {
+/** Pages come from third-party sites: one that can't be parsed must not fail the whole run. */
+function tryParse(html: string): PageSignals | null {
+  try {
+    return parsePage(html);
+  } catch {
+    return null;
+  }
+}
+
+export async function auditSite(origin: string, load: (url: string) => ReturnType<typeof fetchHtml> = fetchHtml): Promise<Audit> {
   // Try HTTPS first, fall back to HTTP for legacy sites.
   const home =
-    (await fetchHtml(origin).catch(() => null)) ??
-    (origin.startsWith("https://") ? await fetchHtml(origin.replace("https://", "http://")).catch(() => null) : null);
+    (await load(origin).catch(() => null)) ??
+    (origin.startsWith("https://") ? await load(origin.replace("https://", "http://")).catch(() => null) : null);
   if (!home) {
     return { reachable: false, hasHttps: false, isMobileFriendly: false, emails: [], phones: [], techScore: 0, auditNotes: "Site unreachable" };
   }
-  const contact = await fetchHtml(new URL("/contact", home.finalUrl).href).catch(() => null);
-  const s = parsePage(home.html);
-  const c = contact ? parsePage(contact.html) : null;
+  const s = tryParse(home.html);
   const hasHttps = home.finalUrl.startsWith("https://");
+  if (!s) return { reachable: true, hasHttps, isMobileFriendly: false, emails: [], phones: [], techScore: 0, auditNotes: "Page could not be analysed" };
+  const contact = await load(new URL("/contact", home.finalUrl).href).catch(() => null);
+  const c = contact ? tryParse(contact.html) : null;
   const { techScore, notes } = scoreAudit(hasHttps, s);
   return {
     reachable: true,

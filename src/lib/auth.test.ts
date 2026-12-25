@@ -59,6 +59,11 @@ assert.equal(credentialsError("a@b.co", "123456789"), "length");
 assert.equal(credentialsError("not-an-email", "1234567890"), "invalid");
 assert.equal(credentialsError("a b@c.co", "1234567890"), "invalid", "no spaces");
 assert.equal(credentialsError("", ""), "invalid", "email checked first");
+assert.equal(credentialsError(`${"a".repeat(250)}@b.co`, "1234567890"), "invalid", "254 characters at most");
+// Public signup: the pattern is quadratic on this input, so the length must be refused first (40 000 characters took 3 s).
+const emailStart = performance.now();
+assert.equal(credentialsError(`a@${".".repeat(40_000)}@`, "1234567890"), "invalid");
+assert.ok(performance.now() - emailStart < 500, "oversized e-mail refused without running the pattern");
 assert.equal(passwordError("x".repeat(9), "x".repeat(9)), "length");
 assert.equal(passwordError("a".repeat(10), "b".repeat(10)), "confirm");
 assert.equal(passwordError("a".repeat(10), "a".repeat(10)), null);

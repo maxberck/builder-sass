@@ -10,6 +10,7 @@ const NOTES: Record<string, string> = {
   "Missing meta description": "Description absente",
   "No copyright year": "Année de copyright absente",
   "Site unreachable": "Site injoignable",
+  "Page could not be analysed": "Page impossible à analyser",
   "No issues found": "Rien à signaler",
   "No website (prime prospect)": "Pas de site web",
   "Invalid URL": "Adresse invalide",

@@ -12,3 +12,20 @@ vulnerabilities:
       Missing bounds check in uuid v3/v5/v6 when `buf` is passed. @measured/puck only calls v4() without `buf`
       (checked in its dist on 2026-12-02). npm audit's "fix" is a downgrade to puck 0.13.
     expired_at: 2027-03-01
+  - id: CVE-2026-139877
+    purls: ["pkg:npm/mysql2@3.24.4"]
+    statement: >-
+      SQL injection in mysql2 under NO_BACKSLASH_ESCAPES. Pulled only by the prisma CLI, never imported by the app, whose
+      database is PostgreSQL (@prisma/adapter-pg). Pinned by prisma 7.10.1. Drop once prisma 7 ships mysql2 >= 3.25.0.
+    expired_at: 2027-03-01
+  - id: CVE-2026-145164
+    purls: ["pkg:npm/domutils@3.2.2"]
+    statement: &domutils >-
+      Resource exhaustion in domutils on deep trees, reached by the lead scraper through cheerio. Mitigated in parsePage
+      (src/lib/scraper.ts): 2 MB per page, trees deeper than 512 refused before any selector, parse errors caught per site.
+      No fix to install: cheerio 1.2.0 (latest) breaks with domutils 4 (checked on 2026-12-25). Drop once cheerio takes domutils >= 4.1.0.
+    expired_at: 2027-03-01
+  - id: CVE-2026-145165
+    purls: ["pkg:npm/domutils@3.2.2"]
+    statement: *domutils
+    expired_at: 2027-03-01
