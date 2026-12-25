@@ -213,9 +213,6 @@ export default function Home() {
   return (
     <div className="landing home text-foreground">
       <Intro />
-      {/* Arms #intro before first paint (needs to run synchronously right after it). */}
-      {/* eslint-disable-next-line @next/next/no-sync-scripts -- 300-byte same-origin gate; async would flash the page before the intro */}
-      <script src="/intro-gate.js" />
       <Raster />
       <a href="#contenu" className={`sr-only bg-foreground px-4 py-3 text-background focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 ${focus}`}>
         Aller au contenu

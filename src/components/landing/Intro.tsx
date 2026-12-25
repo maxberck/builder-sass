@@ -299,35 +299,41 @@ export function Intro() {
   }, []);
 
   return (
-    // The gate script adds data-play before hydration: that attribute is expected to differ.
-    <div id="intro" ref={root} className="intro" suppressHydrationWarning>
-      <div aria-hidden>
-        <div ref={stage} className="intro-stage">
-          <canvas ref={handL} className="intro-canvas" />
-          <canvas ref={handR} className="intro-canvas" />
-          <div ref={frame} className="intro-frame">
-            <div className="intro-frame-bar">
-              <span>SOCLE.EXE</span>
-              <span className="flex gap-0.5"><i>_</i><i>□</i><i>×</i></span>
+    <>
+      {/* The gate script adds data-play before hydration: that attribute is expected to differ. */}
+      <div id="intro" ref={root} className="intro" suppressHydrationWarning>
+        <div aria-hidden>
+          <div ref={stage} className="intro-stage">
+            <canvas ref={handL} className="intro-canvas" />
+            <canvas ref={handR} className="intro-canvas" />
+            <div ref={frame} className="intro-frame">
+              <div className="intro-frame-bar">
+                <span>SOCLE.EXE</span>
+                <span className="flex gap-0.5"><i>_</i><i>□</i><i>×</i></span>
+              </div>
             </div>
           </div>
-        </div>
-        <div ref={win} className="intro-win">
-          <div className="intro-win-bar">
-            <span className="flex items-center gap-1.5"><span className="intro-win-icon" />Votre site</span>
-            <span className="flex gap-0.5"><i>_</i><i>□</i><i>×</i></span>
+          <div ref={win} className="intro-win">
+            <div className="intro-win-bar">
+              <span className="flex items-center gap-1.5"><span className="intro-win-icon" />Votre site</span>
+              <span className="flex gap-0.5"><i>_</i><i>□</i><i>×</i></span>
+            </div>
+            <div className="intro-win-menu">
+              <span><u>F</u>ichier</span><span><u>É</u>dition</span><span><u>A</u>ffichage</span><span><u>A</u>ide</span>
+            </div>
+            <canvas ref={eye} className="intro-win-view" />
+            <div className="intro-win-status"><span>1 objet(s)</span><span /></div>
           </div>
-          <div className="intro-win-menu">
-            <span><u>F</u>ichier</span><span><u>É</u>dition</span><span><u>A</u>ffichage</span><span><u>A</u>ide</span>
-          </div>
-          <canvas ref={eye} className="intro-win-view" />
-          <div className="intro-win-status"><span>1 objet(s)</span><span /></div>
+          <canvas ref={grid} className="intro-grid" />
         </div>
-        <canvas ref={grid} className="intro-grid" />
+        <button type="button" data-skip className="intro-skip">
+          Passer l’intro
+        </button>
       </div>
-      <button type="button" data-skip className="intro-skip">
-        Passer l’intro
-      </button>
-    </div>
+      {/* Arms #intro before first paint: runs synchronously right after it. Inert type in the browser: React never runs a
+          script it renders there and warns about it (Next guide preventing-flash-before-hydration). */}
+      {/* eslint-disable-next-line @next/next/no-sync-scripts -- 300-byte same-origin gate; async would flash the page before the intro */}
+      <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} src="/intro-gate.js" suppressHydrationWarning />
+    </>
   );
 }
